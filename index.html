@@ -1442,7 +1442,7 @@ function generatePersonal830(c,opts={}){
 }
 function controls(c){
  const x=ensure(c);
- return `<div class="numlab"><h4>04 · 角色数值设计 / STAT DESIGN LAB</h4><p>设置一级基础值与进阶增幅；每级成长和种族成长使用固定参数。计算结果独立预览，不会自动覆盖「基础属性」中的手填总数值。</p>
+ return `<div class="numlab"><h4>✧ 个性化数值生成与成长设计</h4><p>设置一级基础值与进阶增幅；每级成长和种族成长使用固定参数。计算结果独立预览，不会自动覆盖「基础属性」中的手填总数值。</p>
  <section class="v830-personal"><h4>个性化 Lv.1 基础数值生成 · 技能与天赋深度分析</h4><p>读取当前通用人设的战斗定位、攻击属性类型、战斗风格、技能及天赋效果。仅生成建议，不直接修改总值。</p><label>定位覆盖（仅本次模拟）<select id="v830Role"><option value="">读取人物原定位</option>${['均衡','先锋','辅助','强攻','爆发','防御','治疗','控制','刺杀','持续输出'].map(k=>`<option>${k}</option>`).join('')}</select></label><div class="numactions"><button type="button" id="v830Generate">分析并生成建议</button><button type="button" id="v830Apply" disabled>确认写入 Lv.1 基础值</button></div><div id="v830Result" class="numresult"></div><p id="v830Reasons" role="status"></p><details id="v831Evidence"><summary>逐项技能与天赋分析依据</summary><div id="v831Details"></div></details></section>
  <div class="numgrid">
  <label>成长曲线<select data-num="curve"><option value="linear" ${x.curve==='linear'?'selected':''}>线性：每级固定成长</option><option value="quadratic" ${x.curve==='quadratic'?'selected':''}>递增：每级成长逐步提高</option></select></label>
@@ -1480,7 +1480,7 @@ function downloadCSV(){
 }
 function mount(){
  const pane=document.querySelector('[data-pane="battle"]'),anchor=$('v403Advanced');if(!pane||!anchor)return;
- let host=$('numLabHost');if(!host){host=document.createElement('div');host.id='numLabHost';anchor.after(host)}
+ let host=$('numLabHost');if(!host){host=document.createElement('div');host.id='numLabHost'}const meta=$('v403BattleMeta');if(meta&&host.previousElementSibling!==meta)meta.after(host);else if(!host.isConnected)anchor.before(host);
  const m=current();if(!m)return;host.innerHTML=controls(m.c);
  if(!host.dataset.numericEventsBound){host.addEventListener('input',change);host.addEventListener('change',change);host.dataset.numericEventsBound='1';}
  let suggestion=null,owner=null;
@@ -1504,6 +1504,7 @@ function init(){
  document.querySelectorAll('[data-tab="battle"]').forEach(b=>b.addEventListener('click',()=>setTimeout(mount,60)));
  $('characters')?.addEventListener('click',()=>setTimeout(mount,60));
  $('atlasGrid34')?.addEventListener('click',()=>setTimeout(mount,60));
+ window.aiyerMountNumeric830=mount;
  mount();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
