@@ -3929,4 +3929,4 @@ $('apply').onclick=()=>{try{if(!result||signature!==sig())throw Error('角色或
 $('undo').onclick=()=>{try{if(!undo)throw Error('本次会话没有可撤销导入，请使用已下载的备份');bridge().flushSave();let key='aiyer_character_editor_v2';if(localStorage.getItem(key)!==undo.next&&!confirm('导入后档案已有变化，撤销将恢复导入前全部档案，继续？'))return;localStorage.setItem(key,undo.raw);bridge().replaceState753(JSON.parse(undo.raw));undo=null;invalidate();status('已恢复导入前档案')}catch(e){status(e.message)}};window.aiyerImport753={parse,office,aiAdapter:null,registerAI(fn){if(typeof fn!=='function')throw Error('需要识别函数');this.aiAdapter=fn}};
 })();
 
-</script><script src="./ocr754.js"></script><script src="./navigation800.js?v=8.3.7-profile-dedup"></script></body></html>
+</script><script src="./ocr754.js"></script><script src="./navigation800.js?v=8.3.7-merged-profile"></script></body></html>
