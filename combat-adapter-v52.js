@@ -39,9 +39,24 @@ function inferSkill(s={},stats={}){
  return {fields,evidence,issues,complete};
 }
 
+
+/* V5.6: explicit attribute expressions, never executable text. */
+function inferFormula(s={}){
+ const clauses=plain(String(s.effect||s.description||'').replace(/<br\s*\/?>|<\/p>|<\/div>/gi,'；')).normalize('NFKC').split(/[。；;\n]+/).map(x=>x.trim()).filter(Boolean);
+ const attrs={'攻击力':'attack','防御力':'defense','最大生命值':'hp','最大生命':'hp','最大魔力值':'mp','最大魔力':'mp','速度':'speed'};
+ const rules=[['damage',/^(?:对(?:单个)?敌人)?造成\s*(?:自身)?(攻击力|防御力|最大生命值?|最大魔力值?|速度)(?:的)?\s*(\d+(?:\.\d+)?)\s*%\s*(?:的)?(?:物理|魔法|元素)?伤害$/],['heal',/^(?:为自身)?恢复\s*(?:自身)?(攻击力|防御力|最大生命值?|最大魔力值?|速度)(?:的)?\s*(\d+(?:\.\d+)?)\s*%\s*(?:的)?生命(?:值)?$/],['shield',/^(?:获得|生成)\s*(?:自身)?(攻击力|防御力|最大生命值?|最大魔力值?|速度)(?:的)?\s*(\d+(?:\.\d+)?)\s*%\s*(?:的)?护盾$/],['manaGain',/^(?:自身)?恢复\s*(?:自身)?(最大魔力值?)(?:的)?\s*(\d+(?:\.\d+)?)\s*%\s*(?:的)?魔力(?:值)?$/],['hpCost',/^(?:自身)?消耗\s*(?:自身)?(最大生命值?)(?:的)?\s*(\d+(?:\.\d+)?)\s*%\s*(?:的)?生命(?:值)?$/]];
+ const result={},seen=new Set();
+ for(const clause of clauses)for(const [k,re] of rules){const m=clause.match(re);if(!m)continue;if(seen.has(k))delete result[k];else result[k]={stat:attrs[m[1]],percent:Number(m[2]),source:clause};seen.add(k);break}
+ // Reject competing clauses of the same effect, including conditional text.
+ for(const k of Object.keys(result)){const re={damage:/伤害/,heal:/恢复.*生命/,shield:/护盾/,manaGain:/恢复.*魔力/,hpCost:/消耗.*生命/}[k];if(clauses.filter(t=>re.test(t)).length!==1)delete result[k]}
+ return result;
+}
+function formulaValue(formula,stats){if(!formula||!['hp','mp','attack','defense','speed'].includes(formula.stat))return null;const n=number(stats[formula.stat]),p=number(formula.percent);return n===null||p===null||!Number.isFinite(n*p/100)?null:n*p/100}
+function resolveStats(c,config){const old=c.combat?.numericDesign?.stats||{};return Object.fromEntries(['hp','mp','attack','defense','speed'].map(k=>[k,number(config.attributeValues?.[k]??(k==='mp'?config.manaMax:k==='hp'?config.hpMax:undefined)??old[k]?.base)]))}
+
 function adapt(c={},config={}){
  const missing=[],skills=[],talents=[];
- const cap=number(config.manaMax??c.combat?.numericDesign?.stats?.mp?.base);
+ const stats=resolveStats(c,config),cap=stats.mp;
  const regen=number(config.manaRegen);
  if(cap===null)missing.push('魔力上限');if(regen===null)missing.push('每回合魔力恢复');
  const raw=Array.isArray(c.skills)?c.skills.slice(0,5):[];
@@ -50,8 +65,9 @@ function adapt(c={},config={}){
   const id=String(i),x=config.skills?.[id]||{},label=plain(s.name)||'技能'+(i+1);
   const cost=x.cost!==undefined?number(x.cost):costOf(s.cost,cap);
   const cooldown=x.interval!==undefined?number(x.interval):cooldownOf(s.cooldown);
-  const damage=number(x.damage),heal=number(x.heal),shield=number(x.shield);
-  const fields={priority:number(x.priority),manaGain:number(x.manaGain),hpCost:number(x.hpCost),supportTurns:number(x.supportTurns),minRound:number(x.minRound)};
+  const inferred=inferFormula(s);const value=k=>x[k]!==undefined?number(x[k]):x.formulaFields?.includes(k)?formulaValue(inferred[k],stats):null;
+  const damage=value('damage'),heal=value('heal'),shield=value('shield');
+  const fields={priority:number(x.priority),manaGain:value('manaGain'),hpCost:value('hpCost'),supportTurns:number(x.supportTurns),minRound:number(x.minRound)};
   if(cost===null)missing.push(label+'：魔力消耗');
   if(cooldown===null||cooldown<1||!Number.isInteger(cooldown))missing.push(label+'：冷却间隔');
   if(damage===null||heal===null||shield===null)missing.push(label+'：伤害、治疗、护盾（无效果填0）');
@@ -64,9 +80,9 @@ function adapt(c={},config={}){
  rawTalents.forEach((t,i)=>{if(t.active!==true)return;const x=config.talents?.[String(i)];if(!x||x.confirmed!==true){missing.push((plain(t.name)||'天赋'+(i+1))+'：生效机制未确认');return;}talents.push({...x,active:true})});
  if(plain(c.talentEffect)||plain(c.talentFree)||plain(c.talent)){if(config.profileTalentConfirmed!==true)missing.push('人物固有天赋：生效机制未确认');else if(config.profileTalent)talents.push({...config.profileTalent,active:true});}
  if(config.raceTalentConfirmed!==true)missing.push('种族天赋机制未确认');else if(config.raceTalent)talents.push({...config.raceTalent,active:true});
- return {complete:missing.length===0,missing,input:{manaMax:cap,manaRegen:regen,hpMax:number(config.hpMax??c.combat?.numericDesign?.stats?.hp?.base),skills,talents},race:c.race||''};
+ return {complete:missing.length===0,missing,input:{manaMax:cap,manaRegen:regen,hpMax:stats.hp,skills,talents},race:c.race||''};
 }
 function evaluateProfile(c,config){const a=adapt(c,config);return {...a,evaluation:a.complete?engine.evaluate(a.input):null}}
 function weightFactors(evaluation){const f=evaluation?.factors||{};return {hp:f.hp??1,mp:f.mp??1,attack:f.atk??1,defense:f.def??1,speed:f.speed??1}}
-const api={adapt,evaluateProfile,costOf,cooldownOf,weightFactors,inferSkill};if(typeof module==='object'&&module.exports)module.exports=api;else root.aiyerCombatAdapterV52=api;
+const api={adapt,evaluateProfile,costOf,cooldownOf,weightFactors,inferSkill,inferFormula,formulaValue,resolveStats};if(typeof module==='object'&&module.exports)module.exports=api;else root.aiyerCombatAdapterV52=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
