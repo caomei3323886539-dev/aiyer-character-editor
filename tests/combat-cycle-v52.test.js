@@ -30,3 +30,13 @@ assert.equal(a.inferSkill({effect:'造成300点伤害；造成400点伤害'}).fi
 assert.equal(a.inferSkill({effect:'造成攻击力的250%物理伤害'},{}).complete,false);
 assert.equal(a.inferSkill({effect:'造成300点伤害；每回合恢复100点魔力'}).fields.manaGain,undefined);
 console.log('V5.5 recognition assertions passed');
+
+const dynamicProfile={skills:[{name:'倍率测试',cost:'最大魔力的10%',cooldown:'0回合',effect:'造成攻击力的250%物理伤害；恢复最大生命值的15%生命；生成防御力的300%护盾；恢复最大魔力的8%魔力'}],combat:{numericDesign:{stats:{hp:{base:1200},mp:{base:1000},attack:{base:120},defense:{base:80},speed:{base:100}}}}};
+const dynamicConfig={manaRegen:0,raceTalentConfirmed:true,skills:{'0':{formulaFields:['damage','heal','shield','manaGain'],priority:1,hpCost:0,supportTurns:0,minRound:1,conditionsConfirmed:true}}};
+const d1=a.adapt(dynamicProfile,dynamicConfig);
+assert.equal(d1.complete,true);assert.equal(d1.input.skills[0].damage,300);assert.equal(d1.input.skills[0].heal,180);assert.equal(d1.input.skills[0].shield,240);assert.equal(d1.input.skills[0].manaGain,80);
+const d2=a.adapt(dynamicProfile,{...dynamicConfig,attributeValues:{hp:2000,mp:1500,attack:200,defense:100,speed:110}});
+assert.equal(d2.input.skills[0].damage,500);assert.equal(d2.input.skills[0].heal,300);assert.equal(d2.input.skills[0].shield,300);assert.equal(d2.input.skills[0].cost,150);assert.equal(d2.input.skills[0].manaGain,120);
+assert.equal(a.adapt(dynamicProfile,{...dynamicConfig,skills:{'0':{...dynamicConfig.skills['0'],damage:42}}}).input.skills[0].damage,42);
+assert.deepEqual(a.inferFormula({effect:'造成攻击力的250%伤害；当生命低于50%时额外造成100点伤害'}),{});
+console.log('V5.6 dynamic formula assertions passed');
