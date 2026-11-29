@@ -2,7 +2,7 @@ name: V5 combat regression
 on:
   push:
     branches:
-      - dev/combat-cycle-v5
+      - main
   workflow_dispatch:
 permissions:
   contents: read
