@@ -1233,7 +1233,7 @@ const esc404=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>
 const names=['普通攻击','主力技','衍生技1','衍生技2','绝招'];
 const rows=[['hp','生命'],['mp','魔力'],['attack','攻击'],['defense','防御'],['speed','速度']];
 const cols=[['total','总数值'],['levelBonus','升级加成'],['speciesBonus','种族加成'],['contractBonus','契约物加成'],['weaponBonus','武器加成'],['magicBonus','魔装加成']];
-const fixedGrowth404={hp:{levelBonus:'120',speciesBonus:'500'},mp:{levelBonus:'120',speciesBonus:'500'},attack:{levelBonus:'50',speciesBonus:'100'},defense:{levelBonus:'15',speciesBonus:'1500'},speed:{levelBonus:'10',speciesBonus:'—'}};
+const fixedGrowth404={hp:{levelBonus:'120',speciesBonus:'500'},mp:{levelBonus:'120',speciesBonus:'500'},attack:{levelBonus:'50',speciesBonus:'100'},defense:{levelBonus:'15',speciesBonus:'1500'},speed:{levelBonus:'2',speciesBonus:'—'}};
 
 const advanced=[['critRate','暴击率'],['critDamage','暴击伤害'],['energyEfficiency','魔力获取效率'],['healingBonus','治疗加成'],['elementDamage','元素伤害加成'],['elementResistance','元素抗性'],['neutralResistance','无视-系抗性'],['elementPen','元素穿透']];
 const fixedExperience404=[0,1310,2180,3700,4000,4400,4800,5200,5500,5700,6270,7440,8620,9790,10960,12140,13310,14480,15660,16830,17000,17150,17300,17440,17590,17740,17890,18040,18190,18330,18510,19970,21430,22890,24350,25820,27280,28740,30200,31660,31980,32020,32070,32120,32170,32210,32260,32310,32360,32400,32720,37000,40980,45110,49240,53360,57490,61620,65750,69880,70580,72330,74090,75840,77600,79350,81110,82860,84620,86370,87230,93850,100460,107080,113690,120310,126920,133540,140150,146770,147280,147670,148060,148450,148840,149240,149630,150020,150400,150800];
@@ -1372,7 +1372,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 'use strict';
 const keys=[['hp','生命 HP'],['mp','魔力 MP'],['attack','攻击 ATK'],['defense','防御 DEF'],['speed','速度']];
-const fixedNum={hp:{level:120,species:500},mp:{level:120,species:500},attack:{level:50,species:100},defense:{level:15,species:1500},speed:{level:10,species:0}};
+const fixedNum={hp:{level:120,species:500},mp:{level:120,species:500},attack:{level:50,species:100},defense:{level:15,species:1500},speed:{level:2,species:0}};
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[k]));
 const $=id=>document.getElementById(id);
@@ -1878,7 +1878,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </style>
 <script>
 (function(){'use strict';
-const KEY='aiyer_character_editor_v2',ATTR=[['hp','生命',120,500],['mp','魔力',120,500],['attack','攻击',50,100],['defense','防御',15,1500],['speed','速度',10,0]];
+const KEY='aiyer_character_editor_v2',ATTR=[['hp','生命',120,500],['mp','魔力',120,500],['attack','攻击',50,100],['defense','防御',15,1500],['speed','速度',2,0]];
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const number=x=>{if(x===null||x===undefined)return 0;let t=String(x).trim().replace(/,/g,'');if(!t||t.endsWith('%'))return 0;let v=Number(t);return Number.isFinite(v)?v:0};
 const fmt=n=>Number(n.toFixed(3)).toLocaleString('zh-CN',{maximumFractionDigits:3});
@@ -1913,7 +1913,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .v451-card{background:#f3faff;border:1px solid #b8dce9;border-radius:14px;padding:15px;margin:12px 0;color:#27536d}.v451-card h4{margin:0 0 10px;color:#187da7}.v451-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.v451-options label{font-size:12px;font-weight:650;display:flex;flex-direction:column;gap:5px}.v451-options input,.v451-options select{box-sizing:border-box;width:100%;min-width:0;border:1px solid #bed8e7;background:white;padding:9px;border-radius:8px}.v451-scroll{max-width:100%;overflow-x:auto}.v451-table{width:100%;min-width:850px;border-collapse:collapse;font-size:12px}.v451-table td,.v451-table th{border:1px solid #c5e0ed;padding:9px;text-align:right;white-space:nowrap}.v451-table th:first-child,.v451-table td:first-child{text-align:left}.v451-table th{background:#deeff8}.v451-table tr td:last-child{background:#e4f6eb;font-weight:750}.v451-note{font-size:12px;line-height:1.7;color:#6b7484}.v451-actions{display:flex;gap:8px;flex-wrap:wrap}.v451-actions button{border:1px solid #a6d0e5;background:white;color:#15698e;padding:9px 12px;border-radius:8px}@media(max-width:700px){.v451-options{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.v451-options{grid-template-columns:1fr}}
 </style><script>
 (function(){'use strict';
-const KEY='aiyer_character_editor_v2',ATTR=[['hp','生命',120,500],['mp','魔力',120,500],['attack','攻击',50,100],['defense','防御',15,1500],['speed','速度',10,0]];
+const KEY='aiyer_character_editor_v2',ATTR=[['hp','生命',120,500],['mp','魔力',120,500],['attack','攻击',50,100],['defense','防御',15,1500],['speed','速度',2,0]];
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const x=Number(String(v??'').trim().replace(/,/g,''));return Number.isFinite(x)?x:0};
 const bounded=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
@@ -1957,7 +1957,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script>
 (function(){'use strict';
 const KEY='aiyer_character_editor_v2';
-const ATTR=[['hp','生命',120,500],['mp','魔力',120,500],['attack','攻击',50,100],['defense','防御',15,1500],['speed','速度',10,0]];
+const ATTR=[['hp','生命',120,500],['mp','魔力',120,500],['attack','攻击',50,100],['defense','防御',15,1500],['speed','速度',2,0]];
 const $=id=>document.getElementById(id),escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const numeric=v=>{const s=String(v??'').trim().replace(/,/g,'');if(!s)return 0;const n=Number(s);return Number.isFinite(n)?n:0};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
