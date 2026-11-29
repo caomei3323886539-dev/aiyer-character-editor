@@ -11,6 +11,34 @@ function costOf(v,cap){
  const m=t.match(/^(\d+(?:\.\d+)?)\s*(?:点)?\s*(?:魔力(?:值)?|MP)?$/i);return m?Number(m[1]):null;
 }
 function cooldownOf(v){const t=plain(v);if(/^(无|无冷却)$/.test(t))return 1;const m=t.match(/^(\d+)\s*(?:回合)?$/);return m?Number(m[1])+1:null}
+
+/* Conservative extraction: only complete, unconditional, single-effect clauses. */
+function inferSkill(s={},stats={}){
+ const fields={},evidence={},issues=[];
+ const raw=String(s.effect||s.description||'').replace(/<br\s*\/?>|<\/p>|<\/div>/gi,'；');
+ const clauses=plain(raw).normalize('NFKC').split(/[。；;\n]+/).map(x=>x.trim()).filter(Boolean);
+ const patterns=[
+ ['damage',/^(?:对(?:单个)?敌人)?造成\s*(\d+(?:\.\d+)?)\s*(?:点)?(?:物理|魔法|元素)?伤害$/],
+ ['heal',/^(?:为自身)?恢复\s*(\d+(?:\.\d+)?)\s*(?:点)?生命(?:值)?$/],
+ ['shield',/^(?:获得|生成)\s*(\d+(?:\.\d+)?)\s*(?:点)?护盾$/],
+ ['manaGain',/^(?:自身)?恢复\s*(\d+(?:\.\d+)?)\s*(?:点)?魔力(?:值)?$/],
+ ['hpCost',/^(?:自身)?消耗\s*(\d+(?:\.\d+)?)\s*(?:点)?生命(?:值)?$/]
+ ];
+ const seen=new Set();
+ for(const clause of clauses){
+  let matched=false;
+  for(const [k,re] of patterns){const m=clause.match(re);if(!m)continue;matched=true;if(seen.has(k)){delete fields[k];delete evidence[k];issues.push('重复效果：'+k)}else{fields[k]=Number(m[1]);evidence[k]=clause;seen.add(k)}break}
+  if(matched)continue;
+  const m=clause.match(/^(?:对(?:单个)?敌人)?造成\s*(?:自身)?攻击力(?:的)?\s*(\d+(?:\.\d+)?)\s*%\s*(?:的)?(?:物理|魔法|元素)?伤害$/);
+  if(m&&!seen.has('damage')&&number(stats.attack)!==null){fields.damage=number(stats.attack)*Number(m[1])/100;evidence.damage=clause+'（按当前攻击力估算）';seen.add('damage');continue}
+  if(m&&seen.has('damage')){delete fields.damage;delete evidence.damage;seen.add('damage')}
+  issues.push('未解析：'+clause);
+ }
+ const complete=clauses.length>0&&issues.length===0;
+ if(complete){for(const k of ['damage','heal','shield','manaGain','hpCost','supportTurns'])if(fields[k]===undefined)fields[k]=0;fields.minRound=1;fields.conditionsConfirmed=true;}
+ return {fields,evidence,issues,complete};
+}
+
 function adapt(c={},config={}){
  const missing=[],skills=[],talents=[];
  const cap=number(config.manaMax??c.combat?.numericDesign?.stats?.mp?.base);
@@ -40,5 +68,5 @@ function adapt(c={},config={}){
 }
 function evaluateProfile(c,config){const a=adapt(c,config);return {...a,evaluation:a.complete?engine.evaluate(a.input):null}}
 function weightFactors(evaluation){const f=evaluation?.factors||{};return {hp:f.hp??1,mp:f.mp??1,attack:f.atk??1,defense:f.def??1,speed:f.speed??1}}
-const api={adapt,evaluateProfile,costOf,cooldownOf,weightFactors};if(typeof module==='object'&&module.exports)module.exports=api;else root.aiyerCombatAdapterV52=api;
+const api={adapt,evaluateProfile,costOf,cooldownOf,weightFactors,inferSkill};if(typeof module==='object'&&module.exports)module.exports=api;else root.aiyerCombatAdapterV52=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
