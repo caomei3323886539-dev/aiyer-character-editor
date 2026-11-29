@@ -1,0 +1,22 @@
+name: V5 combat regression
+on:
+  push:
+    branches:
+      - dev/combat-cycle-v5
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check combat-cycle-v5.js
+      - run: node --check combat-adapter-v52.js
+      - run: node --check combat-weights-v53.js
+      - run: node --check combat-workbench-v54.js
+      - run: node tests/combat-cycle-v52.test.js
+      - run: node tests/combat-weights-v53.test.js
