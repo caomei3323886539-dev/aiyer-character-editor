@@ -8,12 +8,12 @@ function mount(host,c,invalidate){
  const section=host.querySelector('#v835Personal');if(!section||c.characterType==='companion')return null;
  const old=section.querySelector('[data-v54]');if(old)old.remove();
  const panel=el('details');panel.dataset.v54='1';panel.className='v830-personal';panel.style.cssText='margin:12px 0;padding:12px;border:1px solid #96bce6;border-radius:12px;min-width:0;overflow:hidden';
- const summary=el('summary','✧ V5.5 战斗循环与智能参数识别');panel.append(summary);
+ const summary=el('summary','✧ V5.6 战斗循环与动态倍率');panel.append(summary);
  const saved=c.combat?.numericDesign?.cycleV54||{};
  const enabled=el('input');enabled.type='checkbox';enabled.checked=saved.enabled===true;
  const enableLabel=el('label');enableLabel.append(enabled,document.createTextNode(' 启用 V5 动态权重（未启用时保留 V4）'));panel.append(enableLabel);
  panel.append(el('p','每回合一次主动行动，冷却 N 回合 = 释放间隔 N+1。缺失数据不会猜测；明确无效果填 0。'));
- const fields={};const skillFields={};const talentFields={};
+ const fields={};const skillFields={};const talentFields={};const formulaFields={};
  function numberField(parent,name,value,min=0,max=1e12,step='any'){
   const label=el('label',name);const input=el('input');input.type='number';input.min=String(min);input.max=String(max);input.step=step;input.value=value??'';label.append(input);parent.append(label);return input;
  }
@@ -33,6 +33,7 @@ function mount(host,c,invalidate){
   d.append(el('p','档案消耗：'+String(s.cost||'未填写')+'；冷却：'+String(s.cooldown||'未填写')));
   const g=grid(d),x=saved.skills?.[String(i)]||{},f={};
   for(const [k,n,step] of [['cost','消耗覆盖（留空读取档案）','any'],['interval','释放间隔覆盖（留空读取档案）','1'],['priority','释放优先级','1'],['damage','单次伤害','any'],['heal','单次治疗','any'],['shield','单次护盾','any'],['manaGain','施法回魔','any'],['hpCost','自身生命消耗','any'],['supportTurns','支援持续回合','1'],['minRound','最早释放回合','1']])f[k]=numberField(g,n,x[k],k==='interval'||k==='minRound'?1:0,1e12,step);
+  const linked=root.aiyerCombatAdapterV52.inferFormula(s);formulaFields[String(i)]={};for(const [k,v] of Object.entries(linked)){const box=checkField(d,'动态倍率：'+v.source+'（固定值优先）',x.formulaFields?.includes(k)??(x[k]===undefined));formulaFields[String(i)][k]=box;}
   f.conditionsConfirmed=checkField(d,'已确认当前简化规则可表达该技能的触发条件',x.conditionsConfirmed);
   skillFields[String(i)]=f;panel.append(d);
  });
@@ -56,7 +57,7 @@ function mount(host,c,invalidate){
   for(const [id,f] of Object.entries(skillFields)){
    const skill=skills[Number(id)],a=api.inferSkill(skill,{attack});
    for(const [k,v] of Object.entries(a.fields)){
-    if(k==='conditionsConfirmed')continue;
+    if(k==='conditionsConfirmed'||formulaFields[id]?.[k]?.checked)continue;
     if(f[k]&&f[k].value===''){f[k].value=String(v);count++}
    }
    if(f.priority.value===''){f.priority.value=String(Number(id)+1);count++}
@@ -77,7 +78,7 @@ function mount(host,c,invalidate){
   }return out;
  }
  function config(){const x={enabled:enabled.checked,...read(fields),skills:{},talents:{}};
-  for(const [id,f] of Object.entries(skillFields))x.skills[id]=read(f);
+  for(const [id,f] of Object.entries(skillFields)){x.skills[id]=read(f);x.skills[id].formulaFields=Object.entries(formulaFields[id]||{}).filter(([k,b])=>b.checked).map(([k])=>k);}
   for(const [id,f] of Object.entries(talentFields)){const t=read(f);if(t.confirmed&&['costReduction','manaRegen','onCastMana','cooldownReduction','damageBonus'].some(k=>t[k]===undefined))throw Error('已确认天赋仍有数值缺失，请填0或具体值');
    if(id==='race'){x.raceTalentConfirmed=t.confirmed;x.raceTalent=t}
    else if(id==='profile'){x.profileTalentConfirmed=t.confirmed;x.profileTalent=t}
@@ -90,13 +91,14 @@ function mount(host,c,invalidate){
   report.replaceChildren();if(!enabled.checked){status.textContent='V4 模式：未启用战斗反馈。';return v4}
   panel.open=true;
   try{
-   const cfg=config(),a=root.aiyerCombatAdapterV52.evaluateProfile(profile,cfg);
+   const cfg=config();const adapter=root.aiyerCombatAdapterV52,weights=root.aiyerCombatWeightsV53;let a=adapter.evaluateProfile(profile,cfg);
    if(!a.complete)throw Error(a.missing.join('；'));
    const e=a.evaluation,f=root.aiyerCombatWeightsV53.factors(e,cfg);
    if(!f.complete)throw Error(f.missing.join('；'));
    const old=Object.fromEntries(Object.keys(labels).map(k=>[k,Number(profile.combat?.numericDesign?.stats?.[k]?.base)]));
-   const result=root.aiyerCombatWeightsV53.allocate(v4.weights,f.factors,v4.config.locked,old);
+   const result=weights.allocate(v4.weights,f.factors,v4.config.locked,old);
    if(result.errors.length)throw Error(result.errors.join('；'));
+   const predicted=adapter.evaluateProfile(profile,{...cfg,attributeValues:result.values});if(predicted.complete){table(['属性变动后复算','当前','建议属性'],[['30回合平均输出',fmt(e.long.averageDamage),fmt(predicted.evaluation.long.averageDamage)],['平均耗魔',fmt(e.long.averageCost),fmt(predicted.evaluation.long.averageCost)],['技能中断',e.long.blocked,predicted.evaluation.long.blocked]]);}
    status.textContent='战斗风格：'+e.style+'；长期保持率：'+(e.retention===null?'不适用':fmt(e.retention*100)+'%')+'；种族：'+a.race;
    table(['周期','平均耗魔','平均输出','释放频率','剩余魔力','中断'],[e.short,e.mid,e.long].map(r=>[r.rounds,fmt(r.averageCost),fmt(r.averageDamage),fmt(r.castFrequency*100)+'%',fmt(r.remainingMana),r.blocked]));
    chart(e.long.rows,'mana','30回合魔力续航','#548ed0');chart(e.long.rows,'damage','30回合输出','#8575c7');
