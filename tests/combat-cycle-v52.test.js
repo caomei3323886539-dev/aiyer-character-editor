@@ -19,3 +19,14 @@ const result=a.evaluateProfile(c,config);assert.equal(result.complete,true);asse
 assert.deepEqual(a.weightFactors({factors:{atk:1.2,def:1.1}}),{hp:1,mp:1,attack:1.2,defense:1.1,speed:1});
 assert.equal(e.adjustWeights({mp:100},{mp:1.2},{mp:true}).mp,100);
 console.log('V5.2 assertions passed');
+
+const recognized=a.inferSkill({effect:'造成攻击力的250%物理伤害；恢复100点魔力。'},{attack:120});
+assert.equal(recognized.fields.damage,300);
+assert.equal(recognized.fields.manaGain,100);
+assert.equal(recognized.fields.heal,0);
+assert.equal(recognized.complete,true);
+assert.equal(a.inferSkill({effect:'当生命低于50%时造成300点伤害'}).complete,false);
+assert.equal(a.inferSkill({effect:'造成300点伤害；造成400点伤害'}).fields.damage,undefined);
+assert.equal(a.inferSkill({effect:'造成攻击力的250%物理伤害'},{}).complete,false);
+assert.equal(a.inferSkill({effect:'造成300点伤害；每回合恢复100点魔力'}).fields.manaGain,undefined);
+console.log('V5.5 recognition assertions passed');
