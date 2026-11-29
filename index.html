@@ -1378,11 +1378,7 @@ const $=id=>document.getElementById(id);
 const n=v=>{if(v===null||v===undefined||String(v).trim()==='')return 0;const x=Number(String(v).replace(/,/g,''));return Number.isFinite(x)?x:0};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const fmt=v=>Number.isFinite(v)?Number(v.toFixed(2)).toLocaleString('zh-CN',{maximumFractionDigits:2}):'—';
-function current(){
- try{if(typeof list!=='undefined'&&Array.isArray(list)&&list.length&&typeof active!=='undefined')return {c:list.find(c=>c.id===active)||list[0],save:()=>{if(typeof save==='function')save()}}}catch(e){}
- try{const data=JSON.parse(localStorage.getItem('aiyer_character_editor_v2')||'null');if(data?.list?.length){return {c:data.list.find(c=>c.id===data.active)||data.list[0],save:()=>localStorage.setItem('aiyer_character_editor_v2',JSON.stringify(data))}}}catch(e){}
- return null;
-}
+function current(){const bridge=window.aiyerProfileBridge,c=bridge?.getCurrent?.();return c?{c,save:()=>{if(bridge.flushSave()!==true)throw Error('档案保存失败');return true}}:null}
 function ensure(c){
  c.combat??={};c.combat.baseAttributes??={};c.combat.numericDesign??={};
  const x=c.combat.numericDesign;
@@ -1471,15 +1467,18 @@ function analyzePersonal831(c){
  const found=[...text.matchAll(pattern)].map(m=>Number(m[1]||m[2])).filter(v=>Number.isFinite(v)&&v>0);
  if(found.length){const pct=Math.max(...found);multipliers.push(label+' '+pct+'%');delta[key]+=Math.min(8,2+Math.log2(1+pct/100)*2)*(conditional?.5:1)}
  }
- if(cost!==null&&cost>0){const pressure=cost/(cd===null?2:Math.max(1,cd+1));delta.mp+=Math.min(7,Math.log2(1+pressure/10)*1.8);flags.push('魔力消耗 '+cost+(cd===null?'，冷却未知':' / 冷却 '+cd+' 回合'))}
+ const percentCost=kind==='技能'&&cost===null?plain(t.cost).trim().match(/^(?:消耗\s*)?(?:自身\s*)?(?:最大魔力(?:值|上限)?|魔力上限)\s*(?:的)?\s*(\d+(?:\.\d+)?)\s*%$/):null;
+ if(percentCost&&Number(percentCost[1])<=100){const pct=Number(percentCost[1]);delta.mp+=Math.min(7,Math.log2(1+pct/5)*2/(cd===null?1.5:Math.sqrt(cd+1)));flags.push('最大魔力百分比消耗 '+pct+'%（按相对资源压力估算）')}
+ else if(cost!==null&&cost>0){const pressure=cost/(cd===null?2:Math.max(1,cd+1));delta.mp+=Math.min(7,Math.log2(1+pressure/10)*1.8);flags.push('魔力消耗 '+cost+(cd===null?'，冷却未知':' / 冷却 '+cd+' 回合'))}
  else if(cost===0)flags.push('零消耗');
  else if(kind==='技能'&&plain(t.cost).trim())flags.push('消耗为非固定数值：'+plain(t.cost).trim()+'（不计入固定魔力权重）');
  if(cd!==null){flags.push('冷却 '+cd+' 回合');if(cd===0&&/连击|攻击|伤害/.test(text))delta.speed+=2}
  else if(kind==='技能'&&plain(t.cooldown).trim())flags.push('冷却为非固定回合：'+plain(t.cooldown).trim()+'（按未知冷却处理）');
+ const mechanisms=[['防护',/护盾|减伤|伤害减免|格挡/,{hp:2,defense:4}],['治疗',/治疗|生命恢复|回复生命/,{hp:2,mp:3}],['机动',/瞬移|闪避|连击|行动频率|攻速/,{speed:4}],['召唤',/召唤|召唤物/,{mp:4}],['控制',/眩晕|冻结|沉默|束缚|击退/,{mp:1,speed:2}]];for(const [label,re,bonus] of mechanisms){if(re.test(text)&&!new RegExp('(?:无法|不能|不会|禁止|免疫)\\s*(?:'+re.source+')').test(text)){for(const [k,v] of Object.entries(bonus))delta[k]+=v*(conditional?.5:1);flags.push('机制倾向：'+label)}}
  if(conditional)flags.push('存在触发条件（倍率权重折减，非实际触发概率）');
  if(enemy&&multipliers.length===0&&/\d+(?:\.\d+)?\s*%/.test(text))flags.push('目标相关百分比未计入自身属性倍率');
  if(kind==='天赋'&&t.active!==true){for(const k of Object.keys(delta))delta[k]*=.5;flags.push('未激活：仅作为设计倾向参考')}
- for(const k of Object.keys(scores))scores[k]+=delta[k];
+ for(const k of Object.keys(scores)){delta[k]=Math.min(10,delta[k]);scores[k]+=delta[k];}
  details.push({kind,slot,name:name||'未命名',multipliers,flags,delta});
  }
  return {details,delta:Object.fromEntries(Object.entries(scores).map(([k,v])=>[k,Math.min(18,v)]))};
@@ -1497,7 +1496,8 @@ function generatePersonal830(c,opts={}){
  const plain=v=>String(v??'').replace(/<[^>]*>/g,' ');
  const skills=(Array.isArray(c.skills)?c.skills:[]).slice(0,5),talents=(Array.isArray(c.combat?.talents)?c.combat.talents:[]).slice(0,4);
  const text=[...skills.map(t=>[t?.description,t?.effect].map(plain).join(' ')),...talents.map(t=>plain(t?.effect)),plain(c.talentMode==='preset'?c.talentEffect||c.talent:c.talentFree||c.talent)].join(' ');
- for(const [label,re,delta] of rules)if(re.test(text))add('机制关键词：'+label,delta);
+ // Mechanism evidence is already counted per skill below; retain only dependency hints not quantified by explicit multipliers.
+ for(const [label,re,delta] of rules.slice(0,3))if(re.test(text))add('属性依赖提示：'+label,delta.map(v=>v*.35));
  reasons.push('元素：'+(c.element||'未设置')+'（仅记录，不强制属性倾向）','天赋加成字段不计入基础值，固定成长与种族加成保持原规则');
  const analysis=analyzePersonal831(c);const extra=keys.map(k=>analysis.delta[k]);if(extra.some(v=>v>0))add('逐项机制定量倾向（单属性额外权重上限18）',extra);
  const identity=[c.personality,c.story,c.details,c.weaponName,c.weaponAbility,c.weaponDescription].map(plain).join(' ');const traits=[['重装与守护',/重甲|重型武器|巨盾|守护|坚韧/,[10,0,0,14,-8]],['敏捷与机动',/敏捷|高速|瞬移|疾速|灵活|迅捷/,[0,0,5,-8,18]],['魔导与术式',/魔导|术式|咏唱|法师|魔法师/,[0,18,4,0,-5]],['力量与重击',/巨斧|巨剑|重击|蛮力|力量型/,[5,0,15,4,-8]],['治疗与支援',/治愈|医疗|支援|辅助型/,[8,12,-8,0,0]]];for(const [label,re,delta] of traits)if(re.test(identity))add('人设特征：'+label,delta);
@@ -1516,6 +1516,8 @@ function distributePersonal832(c,options={}){
  let lo=0,hi=10;for(let j=0;j<64;j++){const mid=(lo+hi)/2,total=free.reduce((a,i)=>a+Math.min(200,Math.max(45,requested[i]*mid)),0);if(total<remaining)lo=mid;else hi=mid}
  free.forEach(i=>{const k=keys[i],w=Math.min(200,Math.max(45,requested[i]*(lo+hi)/2));weights[k]=w;result[k]=Number((base[i]*w/100).toFixed(0))});
  }
+ // Correct integer rounding using free attributes only, without exceeding allowed weights.
+ if(!errors.length&&free.length){for(let step=0;step<32;step++){const actual=keys.reduce((sum,k,i)=>sum+result[k]/base[i]*100,0),gap=500-actual,sign=Math.sign(gap);let best=-1,err=Math.abs(gap);for(const i of free){const next=result[keys[i]]+sign,w=next/base[i]*100;if(w<45-1e-8||w>200+1e-8)continue;const e=Math.abs(gap-sign*100/base[i]);if(e<err-1e-9){best=i;err=e}}if(best<0)break;result[keys[best]]+=sign;}for(const i of free)weights[keys[i]]=result[keys[i]]/base[i]*100;}
  const actual=errors.length?null:keys.reduce((sum,k,i)=>sum+result[k]/base[i]*100,0);
  return {...generated,values:result,weights,errors,actualBudget:actual,config:{mode,position:options.position||'',weights:Object.fromEntries(keys.map((k,i)=>[k,Math.max(45,Math.min(200,Number(manual[k])||100))])),locked:Object.fromEntries(keys.map(k=>[k,!!locked[k]]))}};
 }
