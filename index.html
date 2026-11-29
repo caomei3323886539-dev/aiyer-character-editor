@@ -3258,9 +3258,9 @@ function documentHTML(c){
   const sections=[
    ['基础资料',[['契约者姓名',x.name],['种族',x.race],['大陆龄属 / Age.',x.age],['性别属性',x.gender],['所属',x.affiliation],['定位',x.profilePosition],['性格特色',x.personality]]],
    ['形象设定',[['身高',x.height],['体重',x.weight],['身体信息',x.bodyOther],['身体信息补充',x.body],['外貌信息',x.appearanceBasic],['衣着',x.clothing],['外貌信息补充',x.appearance]]],
-   ['武器设定',[['武器类型',x.weaponType],['武器名称',x.weaponName],['武器能力',x.weaponEffect],['武器描述',x.weaponDescription]]],
+   ['武器设定',[['武器名称',x.weaponName],['武器能力',x.weaponEffect],['武器描述',x.weaponDescription]]],
    ['种族天赋与契约魔技',[...exportTalentRows817(x),...(Array.isArray(x.skills)?x.skills:[]).flatMap((sk,i)=>[['契约魔技 '+(i+1)+' · 名称',sk?.name],['契约魔技 '+(i+1)+' · 描述',sk?.description],['技能效果',sk?.effect],['消耗',sk?.cost],['冷却',sk?.cooldown]])]],
-   ['背景与偏好',[['所属阵营',x.camp],['喜欢',x.liked],['讨厌',x.disliked],['角色故事',x.story],['详细设定',x.details]]]
+   ['背景与偏好',[['喜欢',x.liked],['讨厌',x.disliked],['角色故事',x.story],['详细设定',x.details]]]
   ];
   const portrait=safeImg(c.portrait)?'<img class="portrait" src="'+safeImg(c.portrait)+'" alt="伴生器立绘">':'';
   const gallery=$('v570IncludeGallery').checked?(Array.isArray(c.gallery)?c.gallery:[]).slice(0,24):[];
@@ -3405,7 +3405,7 @@ function fields(c){
 }
 allFields=function(c){return isCompanion(c)?fields(c):oldAllFields(c)};
 function companionHTML(c){
- const x=c.companionProfile472||{},fs=fields(c),name=x.name||c.name||'未命名伴生器',groups=[...new Set(fs.map(f=>f.group))];
+ const x=c.companionProfile472||{},fs=fields(c).filter(f=>!['所属阵营','阵营','武器类型','camp','weaponType'].includes(f.label)),name=x.name||c.name||'未命名伴生器',groups=[...new Set(fs.map(f=>f.group))];
  const portrait=c.portrait?`<img class="portrait" alt="伴生器立绘" src="${safe(c.portrait)}">`:'';
  const sections=groups.map(g=>`<section><h2>${safe(g)}</h2>${fs.filter(f=>f.group===g).map(f=>`<div class="entry"><b>${safe(f.label)}</b><div class="value">${f.type==='rich'?clean(f.value):safe(f.value)}</div></div>`).join('')}</section>`).join('');
  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safe(name)} · 伴生器档案</title><style>body{box-sizing:border-box;font:16px/1.8 system-ui,'Microsoft YaHei',sans-serif;max-width:960px;margin:0 auto;padding:clamp(16px,4vw,42px);color:#284760;background:linear-gradient(125deg,#f4fbff,#e4f5ff)}h1{color:#256b93;font-size:clamp(25px,5vw,40px);overflow-wrap:anywhere}h2{font-size:23px;color:#32799d;border-bottom:1px solid #bed8e7;padding-bottom:8px}.entry{margin:16px 0;break-inside:avoid}.entry b{color:#3d7292}.value{overflow-wrap:anywhere;white-space:pre-wrap}.value p{margin:6px 0}.portrait{display:block;max-width:min(100%,380px);max-height:550px;object-fit:contain;float:right;margin:0 0 20px 24px}@media(max-width:650px){.portrait{float:none;margin:10px auto;max-height:440px}}@media print{body{background:#fff}}</style></head><body><div style="color:#6291ae">AIYER CONTINENT / COMPANION PROFILE</div><h1>艾耶尔大陆 · ${safe(name)}</h1><p>档案类型：伴生器人设</p>${portrait}${sections||'<p>尚未填写伴生器资料。</p>'}</body></html>`;
