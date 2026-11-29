@@ -1518,6 +1518,13 @@ function distributePersonal832(c,options={}){
  const actual=errors.length?null:keys.reduce((sum,k,i)=>sum+result[k]/base[i]*100,0);
  return {...generated,values:result,weights,errors,actualBudget:actual,config:{mode,position:options.position||'',weights:Object.fromEntries(keys.map((k,i)=>[k,Math.max(45,Math.min(200,Number(manual[k])||100))])),locked:Object.fromEntries(keys.map(k=>[k,!!locked[k]]))}};
 }
+function companionPersonal840(c,options={}){
+ const x=c?.companionProfile472||{},skills=(Array.isArray(x.skills)?x.skills:[]).slice(0,4).map(t=>({...t})),old=x.numericDesign840?.stats||{};
+ const model={element:x.element||'',role:String(x.position||''),skills, talentMode:x.talentMode,talentName:x.talentName,talentEffect:x.talentEffect,talentFree:x.talentFree,talent:x.talent,combat:{meta:{position:String(x.position||''),attackType:x.attackType||'',combatStyle:x.combatStyle||''},talents:[],numericDesign:{stats:old}}};
+ if(x.weaponEffect)model.combat.talents.push({name:x.weaponName||'伴生器武器',effect:x.weaponEffect,active:true});
+ return distributePersonal832(model,options);
+}
+window.aiyerCompanionPersonal840=companionPersonal840;
 function controls(c){
  const x=ensure(c);
  const pc=x.personal832||{};
@@ -2459,7 +2466,8 @@ host.innerHTML=`<div class="v472-header" data-v803-part="basic"><div class="v472
 <section class="v472-section" data-v803-part="basic"><h4>基础资料</h4><div class="v472-grid">${info.slice(0,5).join('')}</div></section>
 <section class="v472-section" data-v803-part="story"><h4>性格特色</h4><div class="v472-grid">${info[5]}</div></section>
 <section class="v472-section" data-v803-part="look"><h4>身体与外貌</h4><div class="v472-grid">${info.slice(6).join('')}</div></section>
-<section class="v472-section" data-v803-part="ability"><h4>战斗定位</h4><div class="v472-grid">${positioning.join('')}</div></section>
+<section class="v472-section" data-v803-part="ability"><h4>战斗定位与个性化数值</h4><div class="v472-grid">${positioning.join('')}${input('攻击属性类型','attackType',x.attackType||'',{choices:[['','未设置'],['物理','物理'],['魔法','魔法'],['物理/魔法','物理/魔法']]})}${input('战斗风格','combatStyle',x.combatStyle||'',{choices:[['','未设置'],['近战','近战'],['远程','远程'],['近战/远程','近战/远程']]})}</div>
+<div class="numlab" data-comp840><h4>✧ 伴生器个性化 Lv.1 基础数值生成</h4><p>依据定位、攻击属性、战斗风格、四项伴生魔技、种族天赋及武器能力生成建议。暂沿用通用五维500权重预算；不改变通用人设。</p><label>生成模式<select data-comp840-mode><option value="balanced">标准平衡</option><option value="character">人物特色优先</option><option value="custom">自定义权重</option></select></label><div class="v832-weights">${[['hp','生命 HP'],['mp','魔力 MP'],['attack','攻击 ATK'],['defense','防御 DEF'],['speed','行动频率']].map(([k,l])=>'<div class="v832-weight"><label>'+l+' · 原值<input type="number" min="0" step="'+(k==='speed'?'0.01':'1')+'" data-comp840-base="'+k+'" value="'+esc(x.numericDesign840?.stats?.[k]?.base??'')+'" placeholder="未填写"></label><label>自定义权重<input type="number" min="45" max="200" value="100" data-comp840-weight="'+k+'" disabled></label><label><input type="checkbox" data-comp840-lock="'+k+'">锁定原值</label></div>').join('')}</div><div class="numactions"><button type="button" data-comp840-generate>分析并生成建议</button><button type="button" data-comp840-apply disabled>确认写入伴生器基础值</button></div><p data-comp840-status role="status">尚未生成建议</p><div class="numresult" data-comp840-result></div><details><summary>分析依据</summary><div data-comp840-evidence></div></details></div></section>
 <section class="v472-section" data-v803-part="weapon"><h4>武器资料</h4><p class="v472-muted">填写武器名、武器能力与武器描述；能力和描述均支持独立富文本编辑。</p><div class="v472-grid">${weapon.join('')}</div></section>
 <section class="v472-section" data-v803-part="compSkills"><h4>伴生魔技（四项）</h4><p class="v472-muted">每项分别填写技能名称、技能消耗、冷却回合、技能描述与技能效果；技能描述保留独立富文本编辑。</p><div class="v472-grid">${skills}</div></section>
 <section class="v472-section" data-v803-part="compTalent"><h4>种族天赋</h4><div class="v472-grid">${companionTalent(x)}</div></section>
@@ -2525,6 +2533,41 @@ function v501SchedulePreview(){clearTimeout(v501PreviewTimer);v501PreviewTimer=s
 host.addEventListener('input',e=>{if(e.target.closest('[data-v472-field],.v477-edit'))v501SchedulePreview()});
 host.addEventListener('change',v501SchedulePreview);
 host.addEventListener('focusout',v501SchedulePreview);
+// Companion numeric drafts are isolated from the general profile and never auto-applied.
+let comp840Draft=null;
+const comp840Keys=[['hp','生命 HP'],['mp','魔力 MP'],['attack','攻击 ATK'],['defense','防御 DEF'],['speed','行动频率']];
+function comp840Signature(c){return JSON.stringify(c?.companionProfile472||{})}
+function comp840Options(panel){return {mode:panel.querySelector('[data-comp840-mode]').value,weights:Object.fromEntries(comp840Keys.map(([k])=>[k,Number(panel.querySelector('[data-comp840-weight="'+k+'"]').value)])),locked:Object.fromEntries(comp840Keys.map(([k])=>[k,panel.querySelector('[data-comp840-lock="'+k+'"]').checked]))}}
+function comp840Invalidate(panel){comp840Draft=null;panel.querySelector('[data-comp840-apply]').disabled=true;panel.querySelector('[data-comp840-result]').replaceChildren();panel.querySelector('[data-comp840-evidence]').replaceChildren();panel.querySelector('[data-comp840-status]').textContent='资料或配置已改变，请重新生成。'}
+host.addEventListener('input',e=>{const panel=host.querySelector('[data-comp840]');if(!panel)return; if(e.target.closest('[data-v472-field],[data-v472-shared],[data-comp840]'))comp840Invalidate(panel)});
+host.addEventListener('change',e=>{const panel=host.querySelector('[data-comp840]');if(!panel)return;if(e.target.matches('[data-comp840-mode]'))for(const input of panel.querySelectorAll('[data-comp840-weight]'))input.disabled=e.target.value!=='custom';if(e.target.closest('[data-comp840]')||e.target.closest('[data-v472-field],[data-v472-shared]'))comp840Invalidate(panel)});
+host.addEventListener('click',e=>{
+ const panel=e.target.closest('[data-comp840]');if(!panel||!e.target.closest('[data-comp840-generate],[data-comp840-apply]'))return;
+ const c=activeCharacter();if(c?.characterType!=='companion')return;
+ flushRich();const status=panel.querySelector('[data-comp840-status]');
+ if(e.target.closest('[data-comp840-generate]')){
+  comp840Invalidate(panel);
+  if(typeof window.aiyerCompanionPersonal840!=='function'){status.textContent='数值引擎尚未准备好';return}
+  const stats=Object.fromEntries(comp840Keys.map(([k])=>[k,{base:panel.querySelector('[data-comp840-base="'+k+'"]').value}]));
+  const model={...c,companionProfile472:{...c.companionProfile472,numericDesign840:{stats}}};
+  const result=window.aiyerCompanionPersonal840(model,comp840Options(panel));
+  if(result.errors.length){status.textContent=result.errors.join('；');return}
+  comp840Draft={owner:c,panel,signature:comp840Signature(c),result};
+  panel.querySelector('[data-comp840-result]').innerHTML=comp840Keys.map(([k,l])=>'<div><small>'+esc(l)+(result.config.locked[k]?' · 已锁定':'')+'</small><strong>'+esc(result.values[k])+'</strong><small>原值 '+esc(stats[k].base||'—')+' · 权重 '+esc(result.weights[k].toFixed(2))+'%</small></div>').join('');
+  panel.querySelector('[data-comp840-evidence]').innerHTML='<p>'+esc(result.reasons.join('；'))+'</p>'+result.analysis.details.map(d=>'<p><strong>'+esc(d.name)+'</strong> · '+esc([...d.multipliers,...d.flags].join('；')||'无明确倍率或消耗')+'</p>').join('');
+  status.textContent='实际预算 '+result.actualBudget.toFixed(2)+' / 500（含取整误差）；尚未写入';
+  panel.querySelector('[data-comp840-apply]').disabled=!!window.__aiyerReadOnlyRecovery;
+ }else{
+  const d=comp840Draft;if(!d||d.owner!==c||d.panel!==panel||d.signature!==comp840Signature(c)||window.__aiyerReadOnlyRecovery){comp840Invalidate(panel);return}
+  if(!confirm('仅写入当前伴生器五项 Lv.1 基础值，不修改通用人设。继续？'))return;
+  const x=profile(c),previous=x.numericDesign840,stats={...previous?.stats};
+  for(const [k] of comp840Keys)stats[k]={...stats[k],base:String(d.result.values[k])};
+  x.numericDesign840={...previous,stats,config:d.result.config};
+  if(window.aiyerProfileBridge?.flushSave?.()!==true){if(previous===undefined)delete x.numericDesign840;else x.numericDesign840=previous;status.textContent='保存失败，已恢复原值。';return}
+  for(const [k] of comp840Keys)panel.querySelector('[data-comp840-base="'+k+'"]').value=stats[k].base;
+  comp840Draft=null;panel.querySelector('[data-comp840-apply]').disabled=true;status.textContent='已保存当前伴生器 Lv.1 基础值。';
+ }
+});
 window.aiyerSyncCompanionCard=draw;
 document.addEventListener('aiyer:character-type-changed',draw);
 
@@ -3356,6 +3399,7 @@ function fields(c){
  const talent=x.talentMode==='preset'?(x.talentPreset||x.talent||''):(x.talentFree||x.talent||'');
  if(talent)out.push({group:'伴生器·种族天赋',label:'固定种族天赋',value:String(talent),type:'rich'});
  (Array.isArray(x.skills)?x.skills:[]).forEach((sk,i)=>{if(!sk)return;for(const [k,label] of [['name','名称'],['description','描述']])if(sk[k])out.push({group:'伴生器·契约魔技',label:'契约魔技 '+(i+1)+' · '+label,value:String(sk[k]),type:k==='description'?'rich':'text'});});
+ for(const [key,label] of [['hp','生命 HP'],['mp','魔力 MP'],['attack','攻击 ATK'],['defense','防御 DEF'],['speed','行动频率']]){const v=x.numericDesign840?.stats?.[key]?.base;if(v!=null&&String(v).trim()!=='')out.push({group:'伴生器·Lv.1 基础数值',label,value:String(v),type:'text'});}
  // Include additional populated companion-only fields, without leaking general-character data.
  const known=new Set([...labels.map(v=>v[0]),'talent','talentMode','talentPreset','talentFree','skills','_isolatedProfileVersion']);
  for(const [key,value] of Object.entries(x)){if(known.has(key)||key.startsWith('_')||value==null||typeof value==='object'||!String(value).trim())continue;out.push({group:'伴生器·其他资料',label:key,value:String(value),type:'text'});}
