@@ -1241,12 +1241,11 @@ function expForLevel404(level){const l=Math.max(1,Math.min(90,Math.floor(Number(
 const metas=[['position','战斗定位'],['attackType','攻击属性类型'],['combatStyle','战斗风格'],['expRequired','升级所需经验'],['rank','等阶'],['levelCap','等级上限'],['advancementCondition','进阶条件']];
 let backupState=null;
 function getState(){
- try{if(typeof list!=='undefined'&&Array.isArray(list)&&list.length&&typeof active!=='undefined')return {list,active,global:true}}catch(e){}
- try{const data=JSON.parse(localStorage.getItem('aiyer_character_editor_v2')||'null');if(data&&Array.isArray(data.list)&&data.list.length)return {...data,global:false}}catch(e){}
- if(!backupState)backupState={list:[{id:'v404-new',name:'未命名角色',skills:[]}],active:'v404-new'};
- return {...backupState,global:false};
+ const bridge=window.aiyerProfileBridge;
+ const current=bridge?.getCurrent?.();
+ return {bridge,c:current||null};
 }
-function getModel(){const s=getState();return {s,c:s.list.find(c=>c.id===s.active)||s.list[0]}}
+function getModel(){const s=getState();return {s,c:s.c}}
 function ensure(c){
  c.combat=c.combat&&typeof c.combat==='object'?c.combat:{};
  const x=c.combat;x.meta=x.meta&&typeof x.meta==='object'?x.meta:{};
@@ -1312,11 +1311,11 @@ function render(){
  talents.innerHTML=x.talents.map((t,i)=>`<div class="v404-skill"><h4>天赋 ${i+1}</h4>${field('talent'+i,'name','天赋名称',t.name)}<label>属性加成<textarea data-v404-section="talent${i}" data-v404-key="bonus">${esc404(t.bonus)}</textarea></label><label>固定效果<textarea data-v404-section="talent${i}" data-v404-key="effect">${esc404(t.effect)}</textarea></label><label><input type="checkbox" data-v404-section="talent${i}" data-v404-key="active" ${t.active?'checked':''}> 已激活</label></div>`).join('');
  card.innerHTML=`<div class="v404-block"><h4>${esc404(c.name||'未命名角色')} · 战斗档案</h4><p>${'★'.repeat(Number(c.rarity)||5)} · ${esc404(c.element||'未设元素')}</p><p>等级 ${esc404(x.level||'—')} · 生命 ${esc404(x.baseAttributes.hp.total||'—')} · 魔力 ${esc404(x.baseAttributes.mp.total||'—')} · 攻击 ${esc404(x.baseAttributes.attack.total||'—')} · 防御 ${esc404(x.baseAttributes.defense.total||'—')}</p><p>武器：${esc404(c.weaponName||'未设置')}</p></div>`;
  const status=el('v404Status');if(status)status.textContent='✓ 进阶属性已补齐；空白字段使用预设值，已录入的数值保持不变。';
- try{const state=getState();if(window.__aiyerReadOnlyRecovery)throw Error('已进入只读恢复模式');if(state.global&&typeof save==='function')save();else localStorage.setItem('aiyer_character_editor_v2',JSON.stringify({list:state.list,active:state.active}))}catch(e){if(status)status.textContent='⚠ 数据显示正常，但保存失败：'+e.message;}
+ // Rendering must never write a separate archive snapshot.
 }
 function write(ev){
  const t=ev.target,section=t.dataset.v404Section;if(!section)return;
- const {s,c}=getModel(),x=ensure(c),k=t.dataset.v404Key,v=t.type==='checkbox'?t.checked:t.value;
+ const {s,c}=getModel();if(!c||window.__aiyerReadOnlyRecovery)return;const x=ensure(c),k=t.dataset.v404Key,v=t.type==='checkbox'?t.checked:t.value;
  if(section==='meta'){if(k==='levelCap'||k==='advancementCondition'||k==='expRequired')return;x.meta[k]=v;}
  else if(section==='core'){x[k]=v===''?'':String(Math.min(90,Math.max(1,Math.floor(Number(v)||1))));x.meta.expRequired=String(expForLevel404(x.level));const xp=el('v403BattleMeta')?.querySelector('[data-fixed-exp404]');if(xp)xp.value=x.meta.expRequired;if(ev.type==='change')t.value=x[k];}
  else if(section==='character'){
@@ -1328,10 +1327,10 @@ function write(ev){
    }
  }
  else if(section==='advanced'){x.advancedAttributes[k]=v;}
- else if(section==='base'){if(['levelBonus','speciesBonus'].includes(t.dataset.v404Col))return;x.baseAttributes[k][t.dataset.v404Col]=v;if(t.dataset.v404Col==='total'&&['hp','attack','defense'].includes(k))x[k]=v}
+ else if(section==='base'){if(['levelBonus','speciesBonus'].includes(t.dataset.v404Col))return;x.baseAttributes[k][t.dataset.v404Col]=v;if(t.dataset.v404Col==='total')x[k]=v}
  else if(section.startsWith('skill'))c.skills[Number(section.slice(5))][k]=v;
  else if(section.startsWith('talent'))x.talents[Number(section.slice(6))][k]=v;
- try{if(window.__aiyerReadOnlyRecovery)throw Error('已进入只读恢复模式');if(s.global&&typeof save==='function')save();else localStorage.setItem('aiyer_character_editor_v2',JSON.stringify({list:s.list,active:s.active}))}catch(e){el('v404Status').textContent='⚠ 自动保存失败，请导出 JSON 备份：'+e.message}
+ try{if(s.bridge.flushSave()!==true)throw Error('未能确认写入');el('v404Status').textContent='✓ 已保存当前角色战斗属性'}catch(e){el('v404Status').textContent='⚠ 自动保存失败，请导出 JSON 备份：'+e.message}
  // Don't replace the active input while typing.
 }
 function setup(){
