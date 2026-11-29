@@ -1272,7 +1272,15 @@ function ensure(c){
  return x;
 }
 const selectOptions404={position:['输出','坦克','辅助','治疗','召唤'],attackType:['物理','魔法','物理/魔法'],combatStyle:['近战','远程','近战/远程'],rank:['1','2','3','4','5','6','7','8']};
-document.addEventListener('change',e=>{const t=e.target;if(t?.matches?.('select[data-v404-section="meta"][data-v404-key="position"]')){const p=t.parentElement.querySelector('[data-v838-preview]');if(p)p.innerHTML=window.aiyerRoleIcon838(t.value)} });
+// Update before delegated save/render handlers can replace or detach the select.
+function syncRolePreview838(e){
+ const t=e.target;
+ if(!t?.matches?.('select[data-v404-section="meta"][data-v404-key="position"]'))return;
+ const p=t.closest('.v838-role-select')?.querySelector('[data-v838-preview]');
+ if(p)p.innerHTML=window.aiyerRoleIcon838(t.value);
+}
+document.addEventListener('input',syncRolePreview838,true);
+document.addEventListener('change',syncRolePreview838,true);
 function metaField404(k,label,value){
  if(k==='levelCap'||k==='advancementCondition')return `<label>${label}<input value="${esc404(value)}" readonly aria-readonly="true" title="系统固定规则"></label>`;
  if(k==='expRequired')return `<label>${label}<input data-fixed-exp404 value="${esc404(value)}" readonly aria-readonly="true" title="来自各等级经验值全览.xlsx，随等级自动更新"></label>`;
