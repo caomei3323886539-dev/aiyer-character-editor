@@ -1455,7 +1455,7 @@ function svgCurve(c,stat){
 }
 function analyzePersonal831(c){
  const plain=v=>String(v??'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').normalize('NFKC');
- const number=(v,unit)=>{const t=plain(v).trim();if(!t)return null;const m=t.match(unit==='cost'?/^(?:魔力消耗\s*[:：]?\s*)?(\d+(?:\.\d+)?)\s*(?:MP|魔力|点)?$/i:/^(?:冷却\s*[:：]?\s*)?(\d+(?:\.\d+)?)\s*(?:回合|轮|turns?)?$/i);return m&&Number.isFinite(Number(m[1]))?Number(m[1]):null};
+ const number=(v,unit)=>{const t=plain(v).trim().replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1');if(!t)return null;if(/^(?:无|无消耗|无冷却|无需消耗|无需冷却|不消耗魔力|零消耗|零冷却|免费|none)$/i.test(t))return 0;const m=t.match(unit==='cost'?/^(?:(?:技能)?(?:魔力|MP)?(?:消耗|耗费|花费)\s*[:：]?\s*)?(?:(?:MP|魔力(?:值)?)\s*[:：]?\s*)?(\d+(?:\.\d+)?)\s*(?:点\s*)?(?:MP|魔力(?:值)?)?\s*(?:点)?$/i:/^(?:(?:技能)?冷却(?:时间|回合)?\s*[:：]?\s*)?(?:CD\s*[:：]?\s*)?(\d+(?:\.\d+)?)\s*(?:个\s*)?(?:回合|轮|turns?)?$/i);return m&&Number.isFinite(Number(m[1]))?Number(m[1]):null};
  const deps=[['hp','生命',/(?:最大)?生命(?:值|上限)?/],['mp','魔力',/魔力(?:值|上限)?/],['attack','攻击',/攻击力/],['defense','防御',/防御力/],['speed','速度',/行动频率|攻击速度|攻速|速度/]];
  const skills=(Array.isArray(c.skills)?c.skills:[]).slice(0,5),talents=(Array.isArray(c.combat?.talents)?c.combat.talents:[]).slice(0,4);
  const records=[...skills.map((t,i)=>({kind:'技能',slot:i+1,t:t||{}})),...talents.map((t,i)=>({kind:'天赋',slot:i+1,t:t||{}})),{kind:'种族天赋',slot:1,t:{name:c.talentName, effect:c.talentMode==='preset'?c.talentEffect||c.talent:c.talentFree||c.talent}}];
@@ -1473,9 +1473,9 @@ function analyzePersonal831(c){
  }
  if(cost!==null&&cost>0){const pressure=cost/(cd===null?2:Math.max(1,cd+1));delta.mp+=Math.min(7,Math.log2(1+pressure/10)*1.8);flags.push('魔力消耗 '+cost+(cd===null?'，冷却未知':' / 冷却 '+cd+' 回合'))}
  else if(cost===0)flags.push('零消耗');
- else if(kind==='技能'&&plain(t.cost).trim())flags.push('消耗格式待人工核对');
+ else if(kind==='技能'&&plain(t.cost).trim())flags.push('消耗为非固定数值：'+plain(t.cost).trim()+'（不计入固定魔力权重）');
  if(cd!==null){flags.push('冷却 '+cd+' 回合');if(cd===0&&/连击|攻击|伤害/.test(text))delta.speed+=2}
- else if(kind==='技能'&&plain(t.cooldown).trim())flags.push('冷却格式待人工核对');
+ else if(kind==='技能'&&plain(t.cooldown).trim())flags.push('冷却为非固定回合：'+plain(t.cooldown).trim()+'（按未知冷却处理）');
  if(conditional)flags.push('存在触发条件（倍率权重折减，非实际触发概率）');
  if(enemy&&multipliers.length===0&&/\d+(?:\.\d+)?\s*%/.test(text))flags.push('目标相关百分比未计入自身属性倍率');
  if(kind==='天赋'&&t.active!==true){for(const k of Object.keys(delta))delta[k]*=.5;flags.push('未激活：仅作为设计倾向参考')}
@@ -1519,7 +1519,7 @@ function distributePersonal832(c,options={}){
 }
 function companionPersonal840(c,options={}){
  const x=c?.companionProfile472||{},skills=(Array.isArray(x.skills)?x.skills:[]).slice(0,4).map(t=>({...t})),old=x.numericDesign840?.stats||{};
- const model={element:x.element||'',role:String(x.position||''),skills, talentMode:x.talentMode,talentName:x.talentName,talentEffect:x.talentEffect,talentFree:x.talentFree,talent:x.talent,combat:{meta:{position:String(x.position||''),attackType:x.attackType||'',combatStyle:x.combatStyle||''},talents:[],numericDesign:{stats:old}}};
+ const model={element:c.element??x.element??'',role:String(x.position||''),skills, talentMode:x.talentMode,talentName:x.talentName,talentEffect:x.talentEffect,talentFree:x.talentFree,talent:x.talent,combat:{meta:{position:String(x.position||''),attackType:x.attackType||'',combatStyle:x.combatStyle||''},talents:[],numericDesign:{stats:old}}};
  if(x.weaponEffect)model.combat.talents.push({name:x.weaponName||'伴生器武器',effect:x.weaponEffect,active:true});
  return distributePersonal832(model,options);
 }
@@ -2533,7 +2533,7 @@ host.addEventListener('focusout',v501SchedulePreview);
 // Companion numeric drafts are isolated from the general profile and never auto-applied.
 let comp840Draft=null;
 const comp840Keys=[['hp','生命 HP'],['mp','魔力 MP'],['attack','攻击 ATK'],['defense','防御 DEF'],['speed','速度']];
-function comp840Signature(c){return JSON.stringify(c?.companionProfile472||{})}
+function comp840Signature(c){return JSON.stringify([c?.element??null,c?.companionProfile472||{}])}
 function comp840Options(panel){return {mode:panel.querySelector('[data-comp840-mode]').value,weights:Object.fromEntries(comp840Keys.map(([k])=>[k,Number(panel.querySelector('[data-comp840-weight="'+k+'"]').value)])),locked:Object.fromEntries(comp840Keys.map(([k])=>[k,panel.querySelector('[data-comp840-lock="'+k+'"]').checked]))}}
 function comp840Invalidate(panel){comp840Draft=null;panel.querySelector('[data-comp840-apply]').disabled=true;panel.querySelector('[data-comp840-result]').replaceChildren();panel.querySelector('[data-comp840-evidence]').replaceChildren();panel.querySelector('[data-comp840-status]').textContent='资料或配置已改变，请重新生成。'}
 host.addEventListener('input',e=>{const panel=host.querySelector('[data-comp840]');if(!panel)return; if(e.target.closest('[data-v472-field],[data-v472-shared],[data-comp840]'))comp840Invalidate(panel)});
@@ -2551,7 +2551,7 @@ host.addEventListener('click',e=>{
   if(result.errors.length){status.textContent=result.errors.join('；');return}
   comp840Draft={owner:c,panel,signature:comp840Signature(c),result};
   panel.querySelector('[data-comp840-result]').innerHTML=comp840Keys.map(([k,l])=>'<div><small>'+esc(l)+(result.config.locked[k]?' · 已锁定':'')+'</small><strong>'+esc(result.values[k])+'</strong><small>原值 '+esc(stats[k].base||'—')+' · 权重 '+esc(result.weights[k].toFixed(2))+'%</small></div>').join('');
-  panel.querySelector('[data-comp840-evidence]').innerHTML='<p>'+esc(result.reasons.join('；'))+'</p>'+result.analysis.details.map(d=>'<p><strong>'+esc(d.name)+'</strong> · '+esc([...d.multipliers,...d.flags].join('；')||'无明确倍率或消耗')+'</p>').join('');
+  panel.querySelector('[data-comp840-evidence]').innerHTML='<p>'+esc(result.reasons.join('；'))+'</p>'+result.analysis.details.map(d=>'<p><strong>'+esc(d.name)+'</strong> · '+esc([...d.multipliers,...d.flags].join('；')||'未识别到固定倍率或消耗，不影响生成')+'</p>').join('');
   status.textContent='实际预算 '+result.actualBudget.toFixed(2)+' / 500（含取整误差）；尚未写入';
   panel.querySelector('[data-comp840-apply]').disabled=!!window.__aiyerReadOnlyRecovery;
  }else{
