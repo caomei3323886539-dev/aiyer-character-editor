@@ -8,7 +8,7 @@ function mount(host,c,invalidate){
  const section=host.querySelector('#v835Personal');if(!section||c.characterType==='companion')return null;
  const old=section.querySelector('[data-v54]');if(old)old.remove();
  const panel=el('details');panel.dataset.v54='1';panel.className='v830-personal';panel.style.cssText='margin:12px 0;padding:12px;border:1px solid #96bce6;border-radius:12px;min-width:0;overflow:hidden';
- const summary=el('summary','✧ V5 战斗循环与持续战斗评估');panel.append(summary);
+ const summary=el('summary','✧ V5.5 战斗循环与智能参数识别');panel.append(summary);
  const saved=c.combat?.numericDesign?.cycleV54||{};
  const enabled=el('input');enabled.type='checkbox';enabled.checked=saved.enabled===true;
  const enableLabel=el('label');enableLabel.append(enabled,document.createTextNode(' 启用 V5 动态权重（未启用时保留 V4）'));panel.append(enableLabel);
@@ -47,7 +47,24 @@ function mount(host,c,invalidate){
  (c.combat?.talents||[]).forEach((t,i)=>{if(t.active===true)talentBlock(String(i),'已激活天赋 · '+String(t.name||i+1),saved.talents?.[i])});
  talentBlock('race','种族天赋 · '+String(c.race||'未设置'),{...saved.raceTalent,confirmed:saved.raceTalentConfirmed});
  if(c.talentEffect||c.talentFree||c.talent)talentBlock('profile','人物固有天赋',{...saved.profileTalent,confirmed:saved.profileTalentConfirmed});
+ const auto=el('button','自动识别已有技能参数');auto.type='button';auto.style.minHeight='44px';panel.append(auto);
  const status=el('p');status.setAttribute('role','status');panel.append(status);
+ auto.addEventListener('click',()=>{
+  const api=root.aiyerCombatAdapterV52;if(!api?.inferSkill){status.textContent='识别模块未加载，请刷新页面。';return}
+  let count=0;const issues=[];
+  const attack=stats.attack?.base;
+  for(const [id,f] of Object.entries(skillFields)){
+   const skill=skills[Number(id)],a=api.inferSkill(skill,{attack});
+   for(const [k,v] of Object.entries(a.fields)){
+    if(k==='conditionsConfirmed')continue;
+    if(f[k]&&f[k].value===''){f[k].value=String(v);count++}
+   }
+   if(f.priority.value===''){f.priority.value=String(Number(id)+1);count++}
+   if(a.issues.length)issues.push((skill.name||'技能'+(Number(id)+1))+'：'+a.issues.join('、'));
+   if(a.complete&&!f.conditionsConfirmed.checked)issues.push((skill.name||'技能'+(Number(id)+1))+'：请确认识别结果及触发条件');
+  }
+  clear();status.textContent='已补充 '+count+' 项空白参数；已有数值未覆盖。优先级默认按技能槽位递增，可修改。'+(issues.length?' 待确认：'+issues.join('；'):' 请检查识别结果。');
+ });
  const report=el('div');report.style.cssText='overflow-x:auto;max-width:100%';panel.append(report);
  const clear=()=>{report.replaceChildren();status.textContent='参数已改变，请重新生成建议。';invalidate()};
  panel.addEventListener('input',clear);panel.addEventListener('change',clear);
