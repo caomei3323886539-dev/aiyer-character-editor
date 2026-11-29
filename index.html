@@ -2131,11 +2131,10 @@ const KEY='aiyer_character_editor_v2',ELEMENTS=['火','水','风','雷','冰','�
 const $=id=>document.getElementById(id);
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function model(){
- try{if(typeof list!=='undefined'&&Array.isArray(list)&&typeof active!=='undefined'){
- const c=list.find(x=>x&&x.id===active);if(c)return {c,save:()=>{if(typeof save==='function')save();else localStorage.setItem(KEY,JSON.stringify({list,active}))}};
- }}catch(e){}
- try{const data=JSON.parse(localStorage.getItem(KEY)||'null');const c=data?.list?.find(x=>x&&x.id===data.active);if(c)return {c,save:()=>localStorage.setItem(KEY,JSON.stringify(data))}}catch(e){}
- return null;
+ const bridge=window.aiyerProfileBridge;
+ const c=bridge?.getCurrent?.();
+ if(!c)return null;
+ return {c,save:()=>{if(bridge.flushSave?.()!==true)throw Error('未能确认写入当前档案');return true}};
 }
 function ensure(c){
  c.equipment??={};c.equipment.contract??={};
@@ -2172,7 +2171,7 @@ function draw(){
  <div class="v463-actions"><button type="button" id="v463Add">＋ 添加普通契约物</button><span class="v463-tag">旧数据兼容</span></div>
  <p class="v463-note" id="v463Status" role="status">修改自动保存至当前角色的 JSON 档案。现有战斗计算仍仅读取旧版主契约记录。</p>`;
 }
-function persist(m){try{m.save();return true}catch(e){const status=$('v463Status');if(status)status.textContent='保存失败：'+e.message+'。请导出 JSON 备份。';return false}}
+function persist(m){try{m.save();const status=$('v463Status');if(status)status.textContent='✓ 已保存至当前角色档案';return true}catch(e){const status=$('v463Status');if(status)status.textContent='保存失败：'+e.message+'。请导出 JSON 备份。';return false}}
 function input(e){
  const t=e.target,kind=t?.dataset?.v463Kind,key=t?.dataset?.v463Key;
  if(!kind||!key)return;
@@ -2199,7 +2198,7 @@ function click(e){
 function setup(){
  const host=$('v463ContractTypes');if(!host)return;
  host.addEventListener('input',input);
- host.addEventListener('change',e=>{if(e.target.tagName==='SELECT')input(e)});
+ host.addEventListener('change',input);
  host.addEventListener('click',click);
  document.querySelectorAll('.tabs [data-tab="contract"]').forEach(t=>t.addEventListener('click',()=>setTimeout(draw,0)));
  // Only redraw on role navigation, never during form input (prevents losing focus).
@@ -2238,11 +2237,10 @@ const num=(v,min=0,max=1e9)=>Math.min(max,Math.max(min,Number.isFinite(Number(v)
 const integer=(v,min=0,max=1e9)=>Math.floor(num(v,min,max));
 let selected='companion',characterId='';
 function model(){
- try{if(typeof list!=='undefined'&&Array.isArray(list)&&typeof active!=='undefined'){
- const c=list.find(x=>x&&x.id===active);if(c)return {c,save:()=>{if(typeof save==='function')save();else localStorage.setItem(KEY,JSON.stringify({list,active}))}};
- }}catch(e){}
- try{const d=JSON.parse(localStorage.getItem(KEY)||'null');const c=d?.list?.find(x=>x&&x.id===d.active);if(c)return {c,save:()=>localStorage.setItem(KEY,JSON.stringify(d))}}catch(e){}
- return null;
+ const bridge=window.aiyerProfileBridge;
+ const c=bridge?.getCurrent?.();
+ if(!c)return null;
+ return {c,save:()=>{if(bridge.flushSave?.()!==true)throw Error('未能确认写入当前档案');return true}};
 }
 function ensure(c){
  c.equipment??={};c.equipment.contract??={};
