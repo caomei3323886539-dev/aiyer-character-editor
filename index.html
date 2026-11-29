@@ -1401,7 +1401,7 @@ function growthGain833(c,key,level,per,legacyCurve='linear'){
 }
 window.aiyerGrowth833=growthGain833;
 function compareProfiles834(profiles,options={}){
- const keys=['hp','mp','attack','defense','speed'],base=[1200,1000,120,80,1],step=[120,120,50,15,.01],species=[500,500,100,1500,0];
+ const keys=['hp','mp','attack','defense','speed'],base=[1200,1000,120,80,100],step=[120,120,50,15,2],species=[500,500,100,1500,0];
  const L=Math.max(1,Math.min(90,Math.floor(Number(options.level)||1))),S=Math.max(0,Math.min(8,Math.floor(Number(options.stage)||0))),rate=Math.max(0,Math.min(100,Number(options.rate)||0));
  const reference=base.map((v,i)=>(v+step[i]*(L-1))*(1+rate*S/100)+species[i]);
  const read=v=>{if(v===null||v===undefined||!String(v).trim())return null;const n=Number(v);return Number.isFinite(n)&&n>=0?n:null};
@@ -1485,12 +1485,13 @@ function analyzePersonal831(c){
  return {details,delta:Object.fromEntries(Object.entries(scores).map(([k,v])=>[k,Math.min(18,v)]))};
 }
 function generatePersonal830(c,opts={}){
- const keys=['hp','mp','attack','defense','speed'],baseline=[1200,1000,120,80,1],m=c.combat?.meta||{},w=[100,100,100,100,100],reasons=[];
+ const keys=['hp','mp','attack','defense','speed'],baseline=[1200,1000,120,80,100],m=c.combat?.meta||{},w=[100,100,100,100,100],reasons=[];
  const add=(label,delta)=>{delta.forEach((n,i)=>w[i]+=n);reasons.push(label)};
- const position=opts.position||m.position||c.role||'',attackType=m.attackType||'',style=m.combatStyle||'';
+ const position=opts.position||m.position||c.role||'',attackType=m.attackType||c.profilePosition||'',style=m.combatStyle||'';
  const roles={'输出':[-15,-20,70,-40,5],'坦克':[50,-30,-35,55,-40],'召唤':[-10,60,10,-35,-25],'先锋':[18,-8,20,12,-8],'辅助':[-10,40,-35,-10,15],'均衡':[0,0,0,0,0],'强攻':[0,-5,32,-12,-5],'爆发':[-15,10,35,-15,10],'防御':[35,-10,-20,40,-15],'治疗':[15,60,-45,-15,-15],'控制':[-5,25,-15,-5,15],'刺杀':[-25,-5,30,-20,35],'持续输出':[15,10,15,0,-5]};
  const role=Object.hasOwn(roles,position)?position:Object.keys(roles).find(k=>position.includes(k));if(role)add('战斗定位：'+role,roles[role]);else reasons.push('战斗定位未识别：采用均衡起点');
  if(attackType==='魔法')add('魔法攻击：魔力倾向',[0,15,5,-5,-5]);else if(attackType==='物理')add('物理攻击：攻击倾向',[0,-10,15,0,0]);
+ if(['物理/魔法','物理+魔法'].includes(attackType))add('混合攻击：攻击与魔力并重',[0,8,10,0,-3]);
  if(style==='近战')add('近战：生存倾向',[10,-5,5,10,-5]);else if(style==='远程')add('远程：输出与机动倾向',[-8,5,8,-8,8]);
  const rules=[['生命依赖',/基于.{0,12}生命|生命.{0,8}(?:比例|上限).{0,12}(?:伤害|治疗|护盾)|最大生命值.{0,12}(?:伤害|治疗|护盾)/,[12,0,0,0,0]],['防御依赖',/防御.{0,12}(?:转化|倍率|比例)|基于.{0,10}防御/,[0,0,0,14,0]],['攻击依赖',/攻击力.{0,12}(?:倍率|比例|伤害)|基于.{0,10}攻击力/,[0,0,12,0,0]],['防护机制',/护盾|减伤|伤害减免|格挡/,[7,0,0,8,0]],['魔力机制',/魔力(?:消耗|恢复|上限)|持续施法|召唤/,[0,12,0,0,0]],['机动机制',/连击|行动频率|攻速|速度|闪避|先手/,[0,0,0,0,12]],['恢复机制',/治疗|复苏|生命恢复/,[6,8,0,0,0]]];
  const plain=v=>String(v??'').replace(/<[^>]*>/g,' ');
@@ -1499,27 +1500,28 @@ function generatePersonal830(c,opts={}){
  for(const [label,re,delta] of rules)if(re.test(text))add('机制关键词：'+label,delta);
  reasons.push('元素：'+(c.element||'未设置')+'（仅记录，不强制属性倾向）','天赋加成字段不计入基础值，固定成长与种族加成保持原规则');
  const analysis=analyzePersonal831(c);const extra=keys.map(k=>analysis.delta[k]);if(extra.some(v=>v>0))add('逐项机制定量倾向（单属性额外权重上限18）',extra);
+ const identity=[c.personality,c.story,c.details,c.weaponName,c.weaponAbility,c.weaponDescription].map(plain).join(' ');const traits=[['重装与守护',/重甲|重型武器|巨盾|守护|坚韧/,[10,0,0,14,-8]],['敏捷与机动',/敏捷|高速|瞬移|疾速|灵活|迅捷/,[0,0,5,-8,18]],['魔导与术式',/魔导|术式|咏唱|法师|魔法师/,[0,18,4,0,-5]],['力量与重击',/巨斧|巨剑|重击|蛮力|力量型/,[5,0,15,4,-8]],['治疗与支援',/治愈|医疗|支援|辅助型/,[8,12,-8,0,0]]];for(const [label,re,delta] of traits)if(re.test(identity))add('人设特征：'+label,delta);
  const bounded=w.map(n=>Math.max(45,Math.min(200,n))),sum=bounded.reduce((a,b)=>a+b,0),weights=bounded.map(n=>n*500/sum);
- return {values:Object.fromEntries(keys.map((k,i)=>[k,Number((baseline[i]*weights[i]/100).toFixed(k==='speed'?2:0))])),weights:Object.fromEntries(keys.map((k,i)=>[k,Number(weights[i].toFixed(2))])),reasons,analysis};
+ return {values:Object.fromEntries(keys.map((k,i)=>[k,Number((baseline[i]*weights[i]/100).toFixed(0))])),weights:Object.fromEntries(keys.map((k,i)=>[k,Number(weights[i].toFixed(2))])),reasons,analysis};
 }
 function distributePersonal832(c,options={}){
- const keys=['hp','mp','attack','defense','speed'],base=[1200,1000,120,80,1],mode=['balanced','character','custom'].includes(options.mode)?options.mode:'balanced',generated=generatePersonal830(c,options);
+ const keys=['hp','mp','attack','defense','speed'],base=[1200,1000,120,80,100],mode=['balanced','character','custom'].includes(options.mode)?options.mode:'balanced',generated=generatePersonal830(c,options);
  const old=c.combat?.numericDesign?.stats||{},locked=options.locked||{},manual=options.weights||{};
  const read=(v)=>v===null||v===undefined||String(v).trim()===''?null:Number(v);
  const requested=keys.map((k,i)=>mode==='custom'?Math.max(45,Math.min(200,Number(manual[k])||100)):mode==='character'?Math.max(45,Math.min(200,100+(generated.weights[k]-100)*1.5)):generated.weights[k]);
  const result={},weights={},errors=[],free=[];let remaining=500;
- keys.forEach((k,i)=>{if(!locked[k]){free.push(i);return}const v=read(old[k]?.base);if(v===null||!Number.isFinite(v)||v<0){errors.push(k+'：锁定需要有效的原始基础值');return}const w=v/base[i]*100;result[k]=v;weights[k]=w;remaining-=w});
+ keys.forEach((k,i)=>{if(!locked[k]){free.push(i);return}const v=read(old[k]?.base);if(v===null||!Number.isFinite(v)||v<0){errors.push(k+'：锁定需要有效的原始基础值');return}if(k==='speed'&&!Number.isInteger(v)){errors.push('速度：旧版小数值请解除锁定并重新生成，或手动填写整数');return}const w=v/base[i]*100;result[k]=v;weights[k]=w;remaining-=w});
  if(remaining< -1e-8||(!free.length&&Math.abs(remaining)>1e-8)||free.length&&(remaining<45*free.length-1e-8||remaining>200*free.length+1e-8))errors.push('锁定后的剩余预算无法满足未锁定属性45–200权重范围；请解除锁定或调整原始值。');
  if(!errors.length&&free.length){
  let lo=0,hi=10;for(let j=0;j<64;j++){const mid=(lo+hi)/2,total=free.reduce((a,i)=>a+Math.min(200,Math.max(45,requested[i]*mid)),0);if(total<remaining)lo=mid;else hi=mid}
- free.forEach(i=>{const k=keys[i],w=Math.min(200,Math.max(45,requested[i]*(lo+hi)/2));weights[k]=w;result[k]=Number((base[i]*w/100).toFixed(k==='speed'?2:0))});
+ free.forEach(i=>{const k=keys[i],w=Math.min(200,Math.max(45,requested[i]*(lo+hi)/2));weights[k]=w;result[k]=Number((base[i]*w/100).toFixed(0))});
  }
  const actual=errors.length?null:keys.reduce((sum,k,i)=>sum+result[k]/base[i]*100,0);
  return {...generated,values:result,weights,errors,actualBudget:actual,config:{mode,position:options.position||'',weights:Object.fromEntries(keys.map((k,i)=>[k,Math.max(45,Math.min(200,Number(manual[k])||100))])),locked:Object.fromEntries(keys.map(k=>[k,!!locked[k]]))}};
 }
 function companionPersonal840(c,options={}){
  const x=c?.companionProfile472||{},skills=(Array.isArray(x.skills)?x.skills:[]).slice(0,4).map(t=>({...t})),old=x.numericDesign840?.stats||{};
- const model={element:c.element??x.element??'',role:String(x.position||''),skills, talentMode:x.talentMode,talentName:x.talentName,talentEffect:x.talentEffect,talentFree:x.talentFree,talent:x.talent,combat:{meta:{position:String(x.position||''),attackType:x.attackType||'',combatStyle:x.combatStyle||''},talents:[],numericDesign:{stats:old}}};
+ const model={element:c.element??x.element??'',role:String(x.position||''),profilePosition:x.profilePosition,personality:x.personality,story:x.story,details:x.details,weaponName:x.weaponName,weaponAbility:x.weaponEffect,weaponDescription:x.weaponDescription,skills, talentMode:x.talentMode,talentName:x.talentName,talentEffect:x.talentEffect,talentFree:x.talentFree,talent:x.talent,combat:{meta:{position:String(x.position||''),attackType:x.attackType||'',combatStyle:x.combatStyle||''},talents:[],numericDesign:{stats:old}}};
  if(x.weaponEffect)model.combat.talents.push({name:x.weaponName||'伴生器武器',effect:x.weaponEffect,active:true});
  return distributePersonal832(model,options);
 }
