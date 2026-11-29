@@ -1,0 +1,2 @@
+/* Read-only Alpha 1 adapter. No independent archive writes. */
+window.AstralArchiveStore=Object.freeze({read(){try{const bridge=window.parent!==window?window.parent.aiyerProfileBridge:null;if(bridge)return {list:bridge.getAll(),active:bridge.getCurrent()?.id};const data=JSON.parse(localStorage.getItem('aiyer_character_editor_v2')||'null');return {list:Array.isArray(data?.list)?data.list:[],active:data?.active}}catch{return {list:[],active:null}}}});
