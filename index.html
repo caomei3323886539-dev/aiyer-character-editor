@@ -756,6 +756,20 @@ function migrateSkills860(c){
   const backupKey=key==='skillMeta'?'combat540SkillMeta':'combatSkills';
   c.legacySkills860[backupKey]??=copy(owner[key]);owner[key]=map.map(i=>owner[key][i]||{});
  }
+ const d=c.combat?.numericDesign,cycle=d?.cycleV54;
+ if(c.characterType!=='companion'&&c.legacySkills860&&cycle&&typeof cycle==='object'&&!cycle.skillSlots860){
+  c.legacySkills860.cycleV54??=copy(cycle);
+  if(cycle.skills&&typeof cycle.skills==='object')cycle.skills=Object.fromEntries(map.filter(i=>Object.prototype.hasOwnProperty.call(cycle.skills,String(i))).map(i=>[String(map.indexOf(i)),cycle.skills[String(i)]]));
+  for(const t of [...Object.values(cycle.talents||{}),cycle.raceTalent,cycle.profileTalent]){
+   if(!t||typeof t!=='object'||t.skillId==null||t.skillId==='')continue;
+   const i=map.indexOf(Number(t.skillId));if(i<0){t.confirmed=false;t.skillId='legacy-removed';if(t===cycle.raceTalent)cycle.raceTalentConfirmed=false;if(t===cycle.profileTalent)cycle.profileTalentConfirmed=false}else t.skillId=String(i);
+  }
+  cycle.enabled=false;cycle.skillSlots860=4;
+ }
+ for(const data of [d,c.companionProfile472?.numericDesign840]){
+  const rows=data?.effectDesignV57?.skills;if(!Array.isArray(rows)||rows.length<5)continue;
+  data.legacyEffectSkills860??=copy(rows);data.effectDesignV57.skills=map.map((i,j)=>({...rows[i],slot:j,type:types[j]}));
+ }
  const cp=c.companionProfile472;
  if(Array.isArray(cp?.skills)&&cp.skills.length>4){cp.legacySkills860??=copy(cp.skills);cp.skills=cp.skills.slice(0,4)}
  return c;
@@ -1471,7 +1485,7 @@ function analyzePersonal831(c){
  const plain=v=>String(v??'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').normalize('NFKC');
  const number=(v,unit)=>{const t=plain(v).trim().replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1');if(!t)return null;if(/^(?:无|无消耗|无冷却|无需消耗|无需冷却|不消耗魔力|零消耗|零冷却|免费|none)$/i.test(t))return 0;const m=t.match(unit==='cost'?/^(?:(?:技能)?(?:魔力|MP)?(?:消耗|耗费|花费)\s*[:：]?\s*)?(?:(?:MP|魔力(?:值)?)\s*[:：]?\s*)?(\d+(?:\.\d+)?)\s*(?:点\s*)?(?:MP|魔力(?:值)?)?\s*(?:点)?$/i:/^(?:(?:技能)?冷却(?:时间|回合)?\s*[:：]?\s*)?(?:CD\s*[:：]?\s*)?(\d+(?:\.\d+)?)\s*(?:个\s*)?(?:回合|轮|turns?)?$/i);return m&&Number.isFinite(Number(m[1]))?Number(m[1]):null};
  const deps=[['hp','生命',/(?:最大)?生命(?:值|上限)?/],['mp','魔力',/魔力(?:值|上限)?/],['attack','攻击',/攻击力/],['defense','防御',/防御力/],['speed','速度',/行动频率|攻击速度|攻速|速度/]];
- const skills=(Array.isArray(c.skills)?c.skills:[]).slice(0,5),talents=(Array.isArray(c.combat?.talents)?c.combat.talents:[]).slice(0,4);
+ const skills=(Array.isArray(c.skills)?c.skills:[]).slice(0,4),talents=(Array.isArray(c.combat?.talents)?c.combat.talents:[]).slice(0,4);
  const records=[...skills.map((t,i)=>({kind:'技能',slot:i+1,t:t||{}})),...talents.map((t,i)=>({kind:'天赋',slot:i+1,t:t||{}})),{kind:'种族天赋',slot:1,t:{name:c.talentName, effect:c.talentMode==='preset'?c.talentEffect||c.talent:c.talentFree||c.talent}}];
  const scores={hp:0,mp:0,attack:0,defense:0,speed:0},details=[];
  for(const {kind,slot,t} of records){
@@ -1515,7 +1529,7 @@ function generatePersonal830(c,opts={}){
  if(style==='近战')add('近战：生存倾向',[10,-5,5,10,-5]);else if(style==='远程')add('远程：输出与机动倾向',[-8,5,8,-8,8]);
  const rules=[['生命依赖',/基于.{0,12}生命|生命.{0,8}(?:比例|上限).{0,12}(?:伤害|治疗|护盾)|最大生命值.{0,12}(?:伤害|治疗|护盾)/,[12,0,0,0,0]],['防御依赖',/防御.{0,12}(?:转化|倍率|比例)|基于.{0,10}防御/,[0,0,0,14,0]],['攻击依赖',/攻击力.{0,12}(?:倍率|比例|伤害)|基于.{0,10}攻击力/,[0,0,12,0,0]],['防护机制',/护盾|减伤|伤害减免|格挡/,[7,0,0,8,0]],['魔力机制',/魔力(?:消耗|恢复|上限)|持续施法|召唤/,[0,12,0,0,0]],['机动机制',/连击|行动频率|攻速|速度|闪避|先手/,[0,0,0,0,12]],['恢复机制',/治疗|复苏|生命恢复/,[6,8,0,0,0]]];
  const plain=v=>String(v??'').replace(/<[^>]*>/g,' ');
- const skills=(Array.isArray(c.skills)?c.skills:[]).slice(0,5),talents=(Array.isArray(c.combat?.talents)?c.combat.talents:[]).slice(0,4);
+ const skills=(Array.isArray(c.skills)?c.skills:[]).slice(0,4),talents=(Array.isArray(c.combat?.talents)?c.combat.talents:[]).slice(0,4);
  const text=[...skills.map(t=>[t?.description,t?.effect].map(plain).join(' ')),...talents.map(t=>plain(t?.effect)),plain(c.talentMode==='preset'?c.talentEffect||c.talent:c.talentFree||c.talent)].join(' ');
  // Mechanism evidence is already counted per skill below; retain only dependency hints not quantified by explicit multipliers.
  for(const [label,re,delta] of rules.slice(0,3))if(re.test(text))add('属性依赖提示：'+label,delta.map(v=>v*.35));
