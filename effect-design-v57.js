@@ -290,10 +290,20 @@ function mechanismKeys602(row){
  return keys.filter(k=>k!=='印记'||!keys.some(x=>x!=='印记'&&x.endsWith('印记')));
 }
 
+const artPackKey878='astral-element-skill-art-v1';
+const artElements878=['火','水','风','雷','冰','草','地','光','暗','空数'];
+let artPack878=null;
+function validateArt878(pack){if(pack?.format!=='astral-element-art'||pack.version!==1||!pack.icons)throw Error('不是有效的十元素技能图标资源包');const icons={};for(const k of artElements878){const list=pack.icons[k];if(!Array.isArray(list)||list.length!==4||!list.every(v=>typeof v==='string'&&v.length<100000&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(v)))throw Error('图标资源缺失或格式错误：'+k);icons[k]=list.slice()}return {format:pack.format,version:1,icons}}
+try{const raw=localStorage.getItem(artPackKey878);if(raw)artPack878=validateArt878(JSON.parse(raw))}catch{}
+function normalizeArtElement878(value){let v=String(value??'').trim().replace(/(?:元素|属性)$/,'');v=({木:'草',岩:'地',月:'暗'})[v]||v;return artElements878.includes(v)?v:''}
+function refreshArt878(){for(const e of document.querySelectorAll('[data-art878]')){const [k,i]=e.dataset.art878.split(':');const src=artPack878?.icons?.[k]?.[Number(i)];if(!src)continue;const im=document.createElement('img');im.src=src;im.alt='';e.replaceChildren(im)}}
+function artPackControls878(section){const wrap=document.createElement('details');wrap.className='v830-personal';const summary=document.createElement('summary');summary.textContent='十元素技能图标资源';const note=document.createElement('p');note.textContent=artPack878?'已安装十元素40款图标，自动匹配角色元素。':'尚未安装绘制版资源包，暂使用原有默认图标。';const picker=document.createElement('input');picker.type='file';picker.accept='.json,application/json';picker.setAttribute('aria-label','导入十元素技能图标资源包');picker.onchange=async()=>{try{const f=picker.files[0];if(!f)return;if(f.size>4*1024*1024)throw Error('资源包超过4MB');const pack=validateArt878(JSON.parse(await f.text()));localStorage.setItem(artPackKey878,JSON.stringify(pack));artPack878=pack;refreshArt878();note.textContent='已安装40款图标；切换角色元素时自动匹配。'}catch(e){note.textContent='导入失败：'+e.message}finally{picker.value=''}};wrap.append(summary,note,picker);section.append(wrap)}
+fetch('./assets/astral-element-skill-art.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(p=>{if(p&&!artPack878){artPack878=validateArt878(p);refreshArt878()}}).catch(()=>{});
 function skillArt600(i,element,row,model,custom){
  const [a,b,motif]=iconElements601[element]||iconElements601['空数'];
  const e=document.createElement('span');e.className='v60-icon'+(i===3?' v601-ultimate':'');e.setAttribute('aria-hidden','true');
  if(typeof custom==='string'&&/^data:image\/(?:png|jpeg|webp);base64,/.test(custom)){const im=document.createElement('img');im.src=custom;im.alt='';e.append(im);return e;}
+ const artElement=normalizeArtElement878(element);if(artElement){e.dataset.art878=artElement+':'+i;const src=artPack878?.icons?.[artElement]?.[i];if(src){const im=document.createElement('img');im.src=src;im.alt='';e.append(im);return e;}}
  const special=iconMotif601(row,model),frame=i===3?'#f8d38b':b;
  e.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="9" fill="'+a+'"/><path d="M0 44L44 0H64V20L20 64H0Z" fill="#fff" opacity=".09"/><circle cx="32" cy="32" r="25" fill="none" stroke="'+frame+'" opacity=".23"/><path d="'+roleArt601[i%4]+'" fill="none" stroke="'+frame+'" stroke-width="1.5" opacity=".5"/><g fill="none" stroke="'+b+'" stroke-linejoin="round" stroke-linecap="round"><path d="'+motif+'" stroke-width="'+(special?'1.6':'2.8')+'" opacity="'+(special?'.5':'1')+'"/>'+(special?'<path d="'+special+'" stroke-width="2.8"/>':'')+'</g><rect x="2.5" y="2.5" width="59" height="59" rx="7" fill="none" stroke="'+frame+'" stroke-width="'+(i===3?'2':'1')+'"/><path d="M7 7H16M7 7V16M57 57H48M57 57V48" stroke="'+frame+'" stroke-width="2"/></svg>';return e;
 }
@@ -423,6 +433,7 @@ function mount(host,c,invalidate){
  for(const [kind,id,title,generate] of [['skills','v57SkillGen','技能数值生成',skillSuggestions],['talents','v57TalentGen','四天赋数值生成',talentSuggestions]]){
   const section=make('section');section.id=id;section.className='v830-personal';
   section.append(make('h4','✧ '+(companion&&kind==='skills'?'伴生器技能数值生成':title)),make('p','按当前档案生成独立建议。暂定系数不是正式规则；仅保存建议，不覆盖原技能、天赋或激活状态。'));
+  if(kind==='skills')artPackControls878(section);
   const button=make('button','分析并生成建议'),redesign=make('button','原创四技能重构'),save=make('button','确认保存数值建议'),report=make('div'),status=make('p');button.type=save.type='button';save.disabled=true;status.setAttribute('role','status');
   const actions=make('div');actions.className=kind==='skills'?'numactions v59-actions':'numactions';actions.append(button);if(kind==='skills'){redesign.type='button';actions.append(redesign)}actions.append(save);section.append(actions,status,report);host.querySelector('.numlab').append(section);
   let pending=null,stamp='',displayedSkills=null,displayStamp='';
