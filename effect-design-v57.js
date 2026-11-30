@@ -87,6 +87,55 @@ function skillSuggestions(c){
   const phases=phaseRows(text);if(phases.length){delete suggestedFormula.damage;delete values.damage;}const damageElement=(text.match(/(空数|火|水|风|雷|冰|草|地|光|暗)(?:系|属性)伤害/)||[])[1]||'';const row={slot:i,type,name,values,formula:suggestedFormula,issues:[...new Set(issues)],evidence,mechanisms,role,race,attackType,damageElement,originalText:text,phases};row.details=detailLines(row);return row;
  });
 }
+
+/* V5.9: original kit proposals, separate from source skill text. */
+function redesignSkills(profile){
+ const c=modelFor(profile),api=root.aiyerCombatAdapterV52,stats=api.resolveStats(c,{}),role=plain(c.combat?.meta?.position||c.role),source=c.skills||[],text=source.map(originalText).join('；'),element=plain(c.element||profile.element),mana=stats.mp??1000;
+ const spatial=/置换|交换位置|传送|空间|瞬移/.test(text),healer=/治疗/.test(role),tank=/坦克/.test(role),summoner=/召唤/.test(role),support=/辅助/.test(role);
+ const theme=spatial?'空间':summoner?'契约':healer?'复苏':tank?'守御':support?'共鸣':element||'战技';
+ const elementName=/^(火|水|风|雷|冰|草|地|光|暗|空数)$/.test(element)?element+'属性':(/空数/.test(text)?'空数属性':'');
+ const dmg=elementName+'伤害',base=[0,10,7,25],cd=[1,3,2,6];
+ const kits=spatial?[
+ ['空·裂隙连击','向目标释放空间裂隙，连续攻击两次。第二次命中赋予目标1层「空间印记」，最多3层，持续3回合。', 'damage', 'attack',65,2],
+ ['空·相位置换','与10米内符合条件的目标交换位置，并在原位置引发空间震荡；命中带有空间印记的敌人时，额外增加1层印记。施法可被打断。','damage','attack',210,1],
+ ['空·追迹魔枪','对带有空间印记的敌人释放追迹魔枪，消耗其1层印记。每次触发最多释放3发，未满足条件时不可释放。','damage','attack',78,3],
+ ['空·界域天击','展开圆形空间界域，释放光柱攻击范围内敌人。消耗目标全部空间印记，每层使本次伤害倍率额外增加60个百分点。','damage','attack',480,1]
+ ]:healer?[
+ [theme+'·微光','攻击单个敌人，同时为生命比例最低的友方附加1层「生息」，最多3层，持续3回合。','damage','attack',85,1],
+ [theme+'·回流','治疗生命比例最低的友方，并赋予1层生息。','heal','hp',12,1],
+ [theme+'·回响','友方拥有生息时可释放，消耗1层生息，为其恢复生命。','heal','hp',8,1],
+ [theme+'·新生','治疗全体友方，并消耗其生息，每层额外恢复施术者最大生命值的3%。','heal','hp',18,1]
+ ]:tank?[
+ [theme+'·反击','攻击单体敌人并获得1层「守势」，最多3层，持续3回合。','damage','defense',100,1],
+ [theme+'·壁垒','为自身生成护盾并获得1层守势。','shield','defense',250,1],
+ [theme+'·震荡','消耗1层守势，对单体敌人释放防御反击。','damage','defense',180,1],
+ [theme+'·坚城','为自身生成护盾，消耗全部守势，每层使护盾倍率额外增加60个百分点。','shield','defense',480,1]
+ ]:summoner?[
+ [theme+'·引导','攻击单个敌人并积累1层「契印」，最多3层，持续3回合。','damage','attack',95,1],
+ [theme+'·显现','召唤契约幻影持续3回合。幻影每回合攻击一次，按施术者攻击力计算。','damage','attack',100,1],
+ [theme+'·协击','消耗1层契印，令现存幻影追加一次攻击；无幻影时不可释放。','damage','attack',160,1],
+ [theme+'·共赴','消耗全部契印，令幻影与施术者共同发动一次攻击，每层使伤害倍率额外增加45个百分点。','damage','attack',420,1]
+ ]:support?[
+ [theme+'·标记','攻击单个敌人并施加1层「共鸣」，最多3层，持续3回合。','damage','attack',90,1],
+ [theme+'·调律','使单个友方攻击力提高18%，持续3回合，并为其生成护盾。','shield','defense',150,1],
+ [theme+'·回声','消耗敌人1层共鸣，对其发动追加攻击。','damage','attack',150,1],
+ [theme+'·协奏','为全体友方恢复魔力，并使其攻击力提高25%，持续3回合。','manaGain','mp',12,1]
+ ]:[
+ [theme+'·连击','连续攻击单个敌人两次，赋予目标1层「战技印记」，最多3层，持续3回合。','damage','attack',60,2],
+ [theme+'·贯击','对单个敌人发动强化攻击，并赋予1层战技印记。','damage','attack',260,1],
+ [theme+'·追击','消耗目标1层战技印记，发动追加攻击；无印记时不可释放。','damage','attack',180,1],
+ [theme+'·终式','对范围内敌人发动爆发攻击，消耗目标全部战技印记，每层使伤害倍率额外增加50个百分点。','damage','attack',520,1]
+ ];
+ return kits.map(([name,originalText,k,stat,percent,hits],i)=>{
+ const values={cost:Math.ceil(mana*base[i]/100),interval:cd[i]},formula={[k]:{stat,percent,source:'原创设计建议'}};
+ const val=api.formulaValue(formula[k],stats);if(val!==null)values[k]=round(val*hits);
+ const row={slot:i,type:skillType(i),name,originalText,values,formula,mechanisms:['原创重构'],issues:['原创机制尚未接入战斗模拟，需确认平衡及与原世界观的一致性'],evidence:['依据：'+(role||'未指定定位')+'；'+theme+'机制；'+(stats.mp===null?'暂用参考魔力1000':'已保存基础魔力')],damageElement:elementName.replace('属性',''),attackType:plain(c.combat?.meta?.attackType||c.profilePosition),phases:[]};
+ if(hits>1){row.phases=[{label:'每次攻击',stat,percent,hits,source:'原创设计',explicit:false}];delete row.formula[k];delete row.values[k]}
+ if(summoner&&i===1&&!spatial&&!healer&&!tank){row.mechanisms.push('持续伤害');row.values.durationTurns=3}
+ row.details=detailLines(row);return row;
+ });
+}
+
 function talentSuggestions(c){
  c=modelFor(c);
  const role=plain(c.combat?.meta?.position||c.role),race=plain(c.race);
@@ -112,8 +161,8 @@ function mount(host,c,invalidate){
  for(const [kind,id,title,generate] of [['skills','v57SkillGen','技能数值生成',skillSuggestions],['talents','v57TalentGen','四天赋数值生成',talentSuggestions]]){
   const section=make('section');section.id=id;section.className='v830-personal';
   section.append(make('h4','✧ '+(companion&&kind==='skills'?'伴生器技能数值生成':title)),make('p','按当前档案生成独立建议。暂定系数不是正式规则；仅保存建议，不覆盖原技能、天赋或激活状态。'));
-  const button=make('button','分析并生成建议'),save=make('button','确认保存数值建议'),report=make('div'),status=make('p');button.type=save.type='button';save.disabled=true;status.setAttribute('role','status');
-  const actions=make('div');actions.className='numactions';actions.append(button,save);section.append(actions,status,report);host.querySelector('.numlab').append(section);
+  const button=make('button','分析并生成建议'),redesign=make('button','原创四技能重构'),save=make('button','确认保存数值建议'),report=make('div'),status=make('p');button.type=save.type='button';save.disabled=true;status.setAttribute('role','status');
+  const actions=make('div');actions.className='numactions';actions.append(button);if(kind==='skills'){redesign.type='button';actions.append(redesign)}actions.append(save);section.append(actions,status,report);host.querySelector('.numlab').append(section);
   let pending=null,stamp='';
   function render(rows){report.replaceChildren();for(const row of rows){const d=make('details');d.open=true;d.append(make('summary',(kind==='skills'?(row.type==='衍生技Ⅰ'?'衍生技':row.type||skillType(row.slot,companion)):(row.slot+1))+' · '+row.name+(kind==='talents'?(row.active?'（已激活）':'（未激活）'):'')));
    let detailRefresh=()=>{};
@@ -135,9 +184,10 @@ function mount(host,c,invalidate){
   if(companion&&kind==='talents')section.insertBefore(make('p','伴生器原档案没有独立四天赋槽位；此页提供四个独立数值设计建议位，不读取通用人设天赋，也不改变固定种族天赋。'),actions);
   const saved=dataFor(c)?.effectDesignV57?.[kind];if(Array.isArray(saved)){const history=kind==='skills'&&saved.length>=5?[saved[0],saved[1],saved[2],saved[4]]:saved;render(JSON.parse(JSON.stringify(history)));status.textContent='已保存的历史建议；重新分析可更新。'}
   button.onclick=()=>{const p=root.aiyerProfileBridge?.getCurrent?.();if(p!==c)return;if(companion)root.aiyerFlushCompanionRich?.();else root.aiyerRich510?.flushGeneral?.();pending=generate(p);stamp=signature(p);render(pending);save.disabled=!!root.__aiyerReadOnlyRecovery;status.textContent='建议已生成；可修改后确认保存。'};
+  redesign.onclick=()=>{const p=root.aiyerProfileBridge?.getCurrent?.();if(p!==c)return;if(companion)root.aiyerFlushCompanionRich?.();else root.aiyerRich510?.flushGeneral?.();pending=redesignSkills(p);stamp=signature(p);render(pending);save.disabled=!!root.__aiyerReadOnlyRecovery;status.textContent='原创四技能方案已生成，原技能未修改。';};
   save.onclick=()=>{const p=root.aiyerProfileBridge?.getCurrent?.();if(!pending||p!==c||signature(p)!==stamp||root.__aiyerReadOnlyRecovery){status.textContent='角色资料已变化或处于只读状态，请重新生成。';return}if(pending.some(r=>Object.entries(r.values).some(([k,v])=>n(v)===null||(k==='cost'&&!Number.isInteger(v))))){status.textContent='请修正无效数值。';return}if(!confirm('保存独立数值建议？原技能和天赋不会被覆盖。'))return;
    if(companion){p.companionProfile472??={};p.companionProfile472.numericDesign840??={};}const data=dataFor(p);if(!data){status.textContent='数值档案未初始化';return}const previous=data.effectDesignV57;data.effectDesignV57={...previous,[kind]:JSON.parse(JSON.stringify(pending))};if(root.aiyerProfileBridge.flushSave()!==true){data.effectDesignV57=previous;status.textContent='保存未确认，请检查存储。';return}pending=null;save.disabled=true;status.textContent='数值建议已保存。';invalidate?.();};
  }
 }
-root.aiyerEffectDesignV57={mount,skillSuggestions,talentSuggestions,modelFor,skillType,detailLines,phaseRows};
+root.aiyerEffectDesignV57={mount,skillSuggestions,talentSuggestions,modelFor,skillType,detailLines,phaseRows,redesignSkills};
 })(window);
