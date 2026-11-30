@@ -89,6 +89,36 @@ function skillSuggestions(c){
 }
 
 /* V5.9: original kit proposals, separate from source skill text. */
+/* V5.9.2: deterministic three/four-character poetic naming, based on actual profile cues. */
+function originalSkillNames(c,kit,element){
+ const source=(c.skills||[]).map(x=>plain(x.name)+' '+originalText(x)).join('；');
+ const profile=[c.personality,c.story,c.details,c.weaponName,c.weaponAbility,c.weaponEffect,c.weaponDescription,c.talentEffect,c.talentFree].map(plain).join('；');
+ const combined=source+'；'+profile;
+ const pools={
+ spatial:[['隙光','流隙','空弦','虚迹'],['移星','折界','渡空','迁影'],['追隙','裂芒','逐空','回枪'],['天幕','空庭','星穹','虚界']],
+ healer:[['微光','花息','晨露','柔光'],['回春','愈光','生息','清露'],['回响','续息','余辉','花信'],['新生','长春','晨曦','花海']],
+ tank:[['坚锋','岩锋','守刃','铁壁'],['坚垒','护阵','磐石','守庭'],['反震','回锋','震壁','破阵'],['坚城','山岳','永垒','不移']],
+ summoner:[['契光','引灵','灵印','召音'],['唤灵','契影','灵现','星契'],['灵袭','协鸣','追灵','契击'],['万灵','众契','灵庭','群星']],
+ support:[['轻音','星音','鸣弦','微光'],['调律','和鸣','共振','清音'],['余音','回声','续弦','应和'],['协奏','乐章','同辉','合鸣']],
+ damage:[['轻锋','流刃','迅矢','星芒'],['贯星','破锋','穿云','疾光'],['追影','回锋','逐光','续击'],['天辉','星落','长虹','破晓']]
+ };
+ const imagery=[[/百合|花瓣|花海|花卉|花朵/,'花'],[/月光|月亮|月华|月色/,'月'],[/星光|星辰|星辉|星空/,'星'],[/琴|乐章|音律|歌唱|旋律/,'音'],[/羽翼|翅膀|飞羽/,'羽'],[/霜|冰晶|雪/,'霜'],[/火焰|烈焰|炎/,'焰'],[/海洋|海浪|潮汐/,'潮'],[/雷电|雷鸣|闪电/,'雷'],[/风暴|微风|清风/,'风'],[/森林|藤蔓|树叶/,'叶'],[/光环|圣光|神圣/,'辉'],[/暗影|阴影|黑夜/,'影']];
+ const elementMotif={火:'焰',水:'潮',风:'风',雷:'雷',冰:'霜',草:'叶',地:'岩',光:'辉',暗:'影',空数:'空'};
+ const motif=imagery.find(([re])=>re.test(source))?.[1]||imagery.find(([re])=>re.test(profile))?.[1]||elementMotif[element]||(kit==='spatial'?'空':kit==='healer'?'花':'星');
+ const gentle=/温柔|懒散|沉静|文静|优雅|善良/.test(profile), fierce=/冲动|傲娇|好战|勇猛|暴躁/.test(profile);
+ const ending=kit==='spatial'?['轻斩','流转','逐迹','天落']:kit==='healer'?['轻语','回春','续梦','花开']:kit==='tank'?['坚守','护身','反震','镇守']:kit==='summoner'?['引契','显灵','协击','降临']:kit==='support'?['轻鸣','和鸣','回音','奏鸣']:['连击','贯击','追击','终鸣'];
+ const weapon=/巨斧|战斧|斧/.test(combined)?'斧':/长枪|魔枪|枪矛/.test(combined)?'枪':/弓箭|长弓|弓/.test(combined)?'矢':/剑|刀刃/.test(combined)?'刃':/法杖|权杖/.test(combined)?'杖':'';
+ const hash=str=>{let h=2166136261;for(const ch of str){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
+ const seed=hash([c.name,c.race,c.position,c.role,source,profile,element].join('|'));
+ const used=new Set();
+ return (pools[kit]||pools.damage).map((choices,i)=>{
+  const base=choices[(seed+i*17)%choices.length];
+  const prefix=base.includes(motif)?base:motif+base;
+  const candidates=[...(kit==='spatial'&&weapon==='枪'&&i===2?[motif==='空'?'逐空魔枪':motif+'影魔枪']:[]),...(i===0&&weapon&&kit==='damage'?[motif+weapon+'轻击']:[]),prefix+(gentle&&i===0?'语':fierce&&i===3?'破':'') ,base+ending[i],motif+ending[i]];
+  const name=candidates.find(x=>/^[\u3400-\u9fff]{3,4}$/.test(x)&&!used.has(x))||['流光轻击','星辉流转','余光追迹','天穹终鸣'][i];used.add(name);return name;
+ });
+}
+
 function redesignSkills(profile){
  const c=modelFor(profile),api=root.aiyerCombatAdapterV52,stats=api.resolveStats(c,{}),role=plain(c.combat?.meta?.position||c.role),source=c.skills||[],text=source.map(originalText).join('；'),element=plain(c.element||profile.element),mana=stats.mp??1000;
  const spatial=/置换|交换位置|传送|空间|瞬移/.test(text),healer=/治疗/.test(role),tank=/坦克/.test(role),summoner=/召唤/.test(role),support=/辅助/.test(role);
@@ -126,7 +156,9 @@ function redesignSkills(profile){
  [theme+'·追击','消耗目标1层战技印记，发动追加攻击；无印记时不可释放。','damage','attack',180,1],
  [theme+'·终式','对范围内敌人发动爆发攻击，消耗目标全部战技印记，每层使伤害倍率额外增加50个百分点。','damage','attack',520,1]
  ];
- return kits.map(([name,originalText,k,stat,percent,hits],i)=>{
+ const names=originalSkillNames(c,spatial?'spatial':healer?'healer':tank?'tank':summoner?'summoner':support?'support':'damage',element);
+ return kits.map(([_oldName,originalText,k,stat,percent,hits],i)=>{
+ const name=names[i];
  const values={cost:Math.ceil(mana*base[i]/100),interval:cd[i]},formula={[k]:{stat,percent,source:'原创设计建议'}};
  const val=api.formulaValue(formula[k],stats);if(val!==null)values[k]=round(val*hits);
  const row={slot:i,type:skillType(i),name,originalText,values,formula,mechanisms:['原创重构'],issues:['原创机制尚未接入战斗模拟，需确认平衡及与原世界观的一致性'],evidence:['依据：'+(role||'未指定定位')+'；'+theme+'机制；'+(stats.mp===null?'暂用参考魔力1000':'已保存基础魔力')],damageElement:elementName.replace('属性',''),attackType:plain(c.combat?.meta?.attackType||c.profilePosition),phases:[]};
@@ -215,5 +247,5 @@ function mount(host,c,invalidate){
    if(companion){p.companionProfile472??={};p.companionProfile472.numericDesign840??={};}const data=dataFor(p);if(!data){status.textContent='数值档案未初始化';return}const previous=data.effectDesignV57;data.effectDesignV57={...previous,[kind]:JSON.parse(JSON.stringify(pending))};if(root.aiyerProfileBridge.flushSave()!==true){data.effectDesignV57=previous;status.textContent='保存未确认，请检查存储。';return}pending=null;save.disabled=true;status.textContent='数值建议已保存。';invalidate?.();};
  }
 }
-root.aiyerEffectDesignV57={mount,skillSuggestions,talentSuggestions,modelFor,skillType,detailLines,phaseRows,redesignSkills};
+root.aiyerEffectDesignV57={mount,skillSuggestions,talentSuggestions,modelFor,skillType,detailLines,phaseRows,redesignSkills,originalSkillNames};
 })(window);
