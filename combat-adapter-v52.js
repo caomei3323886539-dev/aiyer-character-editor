@@ -59,7 +59,7 @@ function adapt(c={},config={}){
  const stats=resolveStats(c,config),cap=stats.mp;
  const regen=number(config.manaRegen);
  if(cap===null)missing.push('魔力上限');if(regen===null)missing.push('每回合魔力恢复');
- const raw=Array.isArray(c.skills)?c.skills.slice(0,5):[];
+ const raw=Array.isArray(c.skills)?c.skills.slice(0,4):[];
  raw.forEach((s,i)=>{
   if(!plain(s.name)&&!plain(s.effect)&&!plain(s.description))return;
   const id=String(i),x=config.skills?.[id]||{},label=plain(s.name)||'技能'+(i+1);
