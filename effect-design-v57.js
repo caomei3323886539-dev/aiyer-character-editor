@@ -11,6 +11,38 @@ function modelFor(c){
  return {...x,characterType:'companion',role:x.position||'',skills:Array.from({length:4},(_,i)=>x.skills?.[i]||{}),combat:{meta:{position:x.position||'',attackType:x.attackType||'',combatStyle:x.combatStyle||''},talents:Array.isArray(x.talents)?x.talents:[],numericDesign:x.numericDesign840||{}}};
 }
 function skillType(i){return ['普通攻击','主力技','衍生技','绝招'][i]}
+
+const statNames={attack:'攻击力',defense:'防御力',hp:'最大生命值',mp:'最大魔力值',speed:'速度'};
+function originalText(s){return [...new Set([s.description,s.effect].map(v=>plain(String(v??'').replace(/<br\s*\/?>|<\/p>|<\/div>/gi,'\n'))).filter(Boolean))].join('\n')}
+function phaseRows(text){
+ const rows=[];
+ for(const m of text.matchAll(/(?:第)?([一二三四五六七八九十\d]+)(?:段|阶段)[：:]\s*([^；;。\n]+(?:[。；;]|$)?)/g)){
+  const line=m[2].trim(),v=line.match(/(攻击力|防御力|最大生命值|最大魔力值|速度)(?:的)?\s*(\d+(?:\.\d+)?)\s*%/),hit=line.match(/(?:[×xX*]\s*(\d+)|(?:共|连续)\s*(\d+)\s*(?:次|段|发))/);
+  if(v&&/伤害/.test(line))rows.push({label:m[1]+'段',stat:Object.keys(statNames).find(k=>statNames[k]===v[1]),percent:Number(v[2]),hits:hit?Number(hit[1]||hit[2]):1,source:line,explicit:true});
+ }
+ return rows;
+}
+function detailLines(row){
+ const v=row.values||{},f=row.formula||{},lines=[];
+ const suffix=row.damageElement?row.damageElement+'属性伤害':row.attackType==='物理'?'物理伤害':row.attackType==='魔法'?'魔法伤害':'伤害';
+ const area=row.mechanisms?.includes('范围效果'),dot=row.mechanisms?.includes('持续伤害');
+ const effect=(k)=>f[k]?statNames[f[k].stat]+'的'+f[k].percent+'%':Number.isFinite(v[k])?v[k]+'点':null;
+ const damage=effect('damage');
+ if(row.phases?.length){for(const p of row.phases)lines.push({label:p.label,text:statNames[p.stat]+'的'+p.percent+'% × '+p.hits+' 次'+suffix,source:'原文数值'});}
+ else if(damage)lines.push({label:dot?'持续伤害':area?'范围伤害':'伤害',text:(dot?'每回合造成':area?'对范围内目标造成':'造成')+damage+suffix+(dot&&Number.isFinite(v.durationTurns)?'，持续'+v.durationTurns+'回合':''),source:f.damage?.source||'原文/固定值'});
+ for(const [k,label,prefix] of [['heal','治疗','恢复'],['shield','护盾','获得'],['manaGain','魔力恢复','恢复'],['hpCost','生命消耗','消耗']]){
+  const val=effect(k);if(val&&((f[k]?.percent??v[k])>0))lines.push({label,text:prefix+val+(k==='heal'||k==='hpCost'?'生命值':k==='shield'?'护盾':'魔力'),source:f[k]?.source||'固定值'});
+ }
+ if(row.mechanisms?.includes('位置交换'))lines.push({label:'位置交换',text:'与原设定允许的目标交换位置。',source:'原文机制'});
+ if(row.mechanisms?.includes('空间传送'))lines.push({label:'空间传送',text:'按原设定的接触、目的地及中断条件进行传送。',source:'原文机制'});
+ if(Number.isFinite(v.rangeMeters))lines.push({label:'作用范围',text:v.rangeMeters+'米（范围形状及含义以原文为准）',source:'原文/设计参数'});
+ if(Number.isFinite(v.maxTargets))lines.push({label:'最大人数',text:v.maxTargets+'人',source:'原文/设计参数'});
+ if(Number.isFinite(v.maxProjectiles))lines.push({label:'投射数量',text:'最多'+v.maxProjectiles+'发；不默认全部命中或倍率相乘。',source:'原文/设计参数'});
+ if(Number.isFinite(v.controlTurns))lines.push({label:'控制',text:'参考持续'+v.controlTurns+'回合，触发及抗性规则以原文为准。',source:'设计建议'});
+ if(row.mechanisms?.includes('可中断'))lines.push({label:'中断机制',text:'保留原文规定的中断条件及结果。',source:'原文机制'});
+ return lines;
+}
+
 function skillSuggestions(c){
  c=modelFor(c);
  const companion=c.characterType==='companion',api=root.aiyerCombatAdapterV52,stats=api.resolveStats(c,{}),role=plain(c.combat?.meta?.position||c.role),race=plain(c.race),attackType=plain(c.combat?.meta?.attackType||c.profilePosition);
@@ -19,7 +51,7 @@ function skillSuggestions(c){
  const mana=stats.mp??1000, provisionalMana=stats.mp===null;
  return Array.from({length:4},(_,i)=>{
   const s=active[i]||{},type=skillType(i,companion),group=type.startsWith('衍生技')?'衍生技':type,t=templates[group];
-  const text=plain([s.description,s.effect].filter(Boolean).join('；')),name=plain(s.name)||'未设置',formula=api.inferFormula(s),inferred=api.inferSkill(s,stats),values={},issues=[],evidence=[],mechanisms=[],suggestedFormula={};
+  const text=originalText(s),name=plain(s.name)||'未设置',formula=api.inferFormula(s),inferred=api.inferSkill(s,stats),values={},issues=[],evidence=[],mechanisms=[],suggestedFormula={};
   if(name==='未设置'&&!text)return {slot:i,type,name,values,issues:['未填写技能'],evidence,mechanisms};
   const complex=/若|当|概率|每次|叠层|叠加|触发|连击|召唤|持续|每回合|额外|根据/.test(text);
   const damage=/伤害|斩击|射击|打击|攻击敌/.test(text),heal=/治疗|恢复生命|回复生命/.test(text),shield=/护盾|屏障/.test(text),control=/眩晕|冻结|沉默|束缚|击退|控制/.test(text),dot=/持续伤害|每回合.{0,12}伤害|灼烧|中毒/.test(text),summon=/召唤/.test(text),buff=/增益|强化|提升|减伤/.test(text),regen=/恢复魔力|回复魔力|回魔/.test(text),chain=/连击|追加|连锁|衍生|触发/.test(text);
@@ -52,7 +84,7 @@ function skillSuggestions(c){
   if(!mechanisms.length)issues.push('未识别明确战斗效果');if((swap||teleport)&&!damage)evidence.push('功能型技能：不生成攻击伤害');
   if(!text)issues.push('缺少技能效果描述');
   evidence.push('技能类型：'+type+'；定位：'+(role||'未填写')+'；攻击类型：'+(attackType||'未填写'));
-  return {slot:i,type,name,values,formula:suggestedFormula,issues:[...new Set(issues)],evidence,mechanisms,role,race};
+  const phases=phaseRows(text);if(phases.length){delete suggestedFormula.damage;delete values.damage;}const damageElement=(text.match(/(空数|火|水|风|雷|冰|草|地|光|暗)(?:系|属性)伤害/)||[])[1]||'';const row={slot:i,type,name,values,formula:suggestedFormula,issues:[...new Set(issues)],evidence,mechanisms,role,race,attackType,damageElement,originalText:text,phases};row.details=detailLines(row);return row;
  });
 }
 function talentSuggestions(c){
@@ -84,9 +116,21 @@ function mount(host,c,invalidate){
   const actions=make('div');actions.className='numactions';actions.append(button,save);section.append(actions,status,report);host.querySelector('.numlab').append(section);
   let pending=null,stamp='';
   function render(rows){report.replaceChildren();for(const row of rows){const d=make('details');d.open=true;d.append(make('summary',(kind==='skills'?(row.type==='衍生技Ⅰ'?'衍生技':row.type||skillType(row.slot,companion)):(row.slot+1))+' · '+row.name+(kind==='talents'?(row.active?'（已激活）':'（未激活）'):'')));
+   let detailRefresh=()=>{};
+   if(kind==='skills'){
+    const box=make('div');box.style.cssText='border:1px solid #a9c9e5;border-radius:10px;padding:12px;margin:10px 0;background:rgba(120,170,215,.07)';
+    const heading=make('h4','能力详情 · 数值化技能描述');heading.style.cssText='margin:0 0 8px;color:inherit';box.append(heading);
+    const source=make('p',row.originalText||'旧版建议未保存原文，请重新生成。');source.style.whiteSpace='pre-wrap';box.append(source);
+    const list=make('div');box.append(list);
+    detailRefresh=()=>{row.details=detailLines(row);list.replaceChildren();for(const l of row.details){const p=make('p');const b=make('strong',l.label+'：');const value=make('span',l.text);value.style.cssText='font-weight:600;color:inherit';p.append(b,value,make('small','（'+l.source+'）'));list.append(p)}if(!row.details.length)list.append(make('p','暂无可明确数值化的效果；保留原技能描述。'));};detailRefresh();d.append(box);
+    const edit=make('details');edit.append(make('summary','调整技能倍率与分段'));
+    for(const [k,f] of Object.entries(row.formula||{})){const label=make('label',(fields[k]||k)+' · '+statNames[f.stat]+'倍率（%）'),input=make('input');input.type='number';input.min='0';input.step='0.1';input.value=String(f.percent);input.addEventListener('input',()=>{if(input.value!==''&&input.checkValidity()&&Number.isFinite(input.valueAsNumber)){f.percent=input.valueAsNumber;const v=root.aiyerCombatAdapterV52.formulaValue(f,root.aiyerCombatAdapterV52.resolveStats(modelFor(c),{}));if(v!==null)row.values[k]=round(v);detailRefresh()}});label.append(input);edit.append(label)}
+    for(const p of row.phases||[]){for(const [key,title,step] of [['percent','倍率（%）','0.1'],['hits','段内次数','1']]){const label=make('label',p.label+' '+title),input=make('input');input.type='number';input.min=key==='hits'?'1':'0';input.step=step;input.value=String(p[key]);input.addEventListener('input',()=>{if(input.value!==''&&input.checkValidity()&&Number.isFinite(input.valueAsNumber)){p[key]=input.valueAsNumber;detailRefresh()}});label.append(input);edit.append(label)}}
+    if(edit.children.length>1)d.append(edit);
+   }
    if(row.mechanisms?.length)d.append(make('p','识别机制：'+row.mechanisms.join('、')));
-   if(kind==='skills')for(const [k,f] of Object.entries(row.formula||{}))d.append(make('p',(fields[k]||k)+'：'+(attrs[f.stat]||f.stat)+' × '+f.percent+'%（'+f.source+'；手动修改固定数值后以手动值为准）'));
-   for(const [k,v] of Object.entries(row.values)){const label=make('label',fields[k]||k),input=make('input');input.type='number';input.min='0';input.step=k==='cost'?'1':'any';input.value=String(v);input.addEventListener('input',()=>{if(input.value!==''&&input.checkValidity()&&Number.isFinite(input.valueAsNumber)){row.values[k]=input.valueAsNumber;if(row.formula?.[k]){delete row.formula[k];status.textContent='已手动覆盖 '+(fields[k]||k)+' 的倍率换算结果。';}}else row.values[k]=null});label.append(input);d.append(label)}
+
+   for(const [k,v] of Object.entries(row.values)){if(kind==='skills'&&row.formula?.[k])continue;const label=make('label',fields[k]||k),input=make('input');input.type='number';input.min='0';input.step=k==='cost'?'1':'any';input.value=String(v);input.addEventListener('input',()=>{if(input.value!==''&&input.checkValidity()&&Number.isFinite(input.valueAsNumber)){row.values[k]=input.valueAsNumber;if(row.formula?.[k]){delete row.formula[k];status.textContent='已手动覆盖 '+(fields[k]||k)+' 的倍率换算结果。';}}else row.values[k]=null;detailRefresh()});label.append(input);d.append(label)}
    if(row.evidence?.length)d.append(make('p',row.evidence.join('；')));if(row.issues?.length)d.append(make('p','待确认：'+row.issues.join('；')));report.append(d)}}
   if(companion&&kind==='talents')section.insertBefore(make('p','伴生器原档案没有独立四天赋槽位；此页提供四个独立数值设计建议位，不读取通用人设天赋，也不改变固定种族天赋。'),actions);
   const saved=dataFor(c)?.effectDesignV57?.[kind];if(Array.isArray(saved)){const history=kind==='skills'&&saved.length>=5?[saved[0],saved[1],saved[2],saved[4]]:saved;render(JSON.parse(JSON.stringify(history)));status.textContent='已保存的历史建议；重新分析可更新。'}
@@ -95,5 +139,5 @@ function mount(host,c,invalidate){
    if(companion){p.companionProfile472??={};p.companionProfile472.numericDesign840??={};}const data=dataFor(p);if(!data){status.textContent='数值档案未初始化';return}const previous=data.effectDesignV57;data.effectDesignV57={...previous,[kind]:JSON.parse(JSON.stringify(pending))};if(root.aiyerProfileBridge.flushSave()!==true){data.effectDesignV57=previous;status.textContent='保存未确认，请检查存储。';return}pending=null;save.disabled=true;status.textContent='数值建议已保存。';invalidate?.();};
  }
 }
-root.aiyerEffectDesignV57={mount,skillSuggestions,talentSuggestions,modelFor,skillType};
+root.aiyerEffectDesignV57={mount,skillSuggestions,talentSuggestions,modelFor,skillType,detailLines,phaseRows};
 })(window);
