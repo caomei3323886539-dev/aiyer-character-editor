@@ -7,13 +7,13 @@ function simulate(input={},rounds=30,withTalents=true){
  const horizon=clamp(Math.floor(num(rounds,30)),1,120);
  const cap=Math.max(0,num(input.manaMax)), initial=clamp(num(input.initialMana,cap),0,cap);
  const talents=(input.talents||[]).filter(t=>withTalents&&t.active===true);
- const skills=(input.skills||[]).slice(0,5).map((s,i)=>({id:String(s.id??i),name:String(s.name||'技能'+(i+1)),priority:num(s.priority),cost:Math.max(0,num(s.cost)),cooldown:Math.max(1,Math.floor(num(s.cooldown,1))),damage:Math.max(0,num(s.damage)),heal:Math.max(0,num(s.heal)),shield:Math.max(0,num(s.shield)),manaGain:Math.max(0,num(s.manaGain)),hpCost:Math.max(0,num(s.hpCost)),supportTurns:Math.max(0,Math.floor(num(s.supportTurns))),minRound:Math.max(1,Math.floor(num(s.minRound,1))),index:i})).sort((a,b)=>b.priority-a.priority||a.index-b.index);
+ const skills=(input.skills||[]).slice(0,5).map((s,i)=>({id:String(s.id??i),name:String(s.name||'技能'+(i+1)),priority:num(s.priority),cost:Math.max(0,num(s.cost)),cooldown:Math.max(1,Math.floor(num(s.cooldown,1))),damage:Math.max(0,num(s.damage)),heal:Math.max(0,num(s.heal)),shield:Math.max(0,num(s.shield)),manaGain:Math.max(0,num(s.manaGain)),hpCost:Math.max(0,num(s.hpCost)),supportTurns:Math.max(0,Math.floor(num(s.supportTurns))),minRound:Math.max(1,Math.floor(num(s.minRound,1))),weaponRole:s.weaponRole||'',index:i})).sort((a,b)=>b.priority-a.priority||a.index-b.index);
  const ids=new Set();for(const s of skills){if(ids.has(s.id))throw Error('重复技能 ID');ids.add(s.id)}
  const warnings=[];if(!skills.length)warnings.push('缺少结构化技能参数');
  for(const s of input.skills||[])if(s.cost==null||s.cost===''||s.cooldown==null||s.cooldown==='')warnings.push('技能消耗或冷却未填写：'+(s.name||'未命名'));
  const counts=Object.fromEntries(skills.map(s=>[s.id,0])),next=Object.fromEntries(skills.map(s=>[s.id,s.minRound]));
  let mana=initial,spent=0,recovered=0,blocked=0,damage=0,heal=0,shield=0,hpCost=0,supportEnd=0,supportRounds=0,firstBlocked=null;
- const rows=[];
+ const rows=[],rules=input.weaponRules||[],last={},bank={},buffs={};
  const perRoundRegen=Math.max(0,num(input.manaRegen)+talents.reduce((v,t)=>v+num(t.manaRegen),0));
  for(let turn=1;turn<=horizon;turn++){
   const ready=skills.filter(s=>next[s.id]<=turn);
@@ -30,6 +30,19 @@ function simulate(input={},rounds=30,withTalents=true){
    h=chosen.heal;sh=chosen.shield;hp=chosen.hpCost;
    gain=chosen.manaGain+Math.max(0,mods.reduce((v,t)=>v+num(t.onCastMana),0));
    next[chosen.id]=turn+Math.max(1,chosen.cooldown-Math.floor(mods.reduce((v,t)=>v+Math.max(0,num(t.cooldownReduction)),0)));
+   const main=chosen.weaponRole==='主力技能',ultimate=chosen.weaponRole==='绝招';
+   for(const [i,r] of rules.entries()){
+    const b=buffs[i];if(b&&turn<=b.until&&((r.effect==='nextMain'&&main&&dmg>0)||(r.effect==='nextHeal'&&h>0))){if(r.effect==='nextMain')dmg*=1+r.value;else h*=1+r.value;delete buffs[i]}
+    if(r.event==='spent')bank[i]=(bank[i]||0)+cost;
+    if(turn-(last[i]??-999)<r.interval)continue;
+    const hit=r.event==='main'?main:r.event==='ultimate'?ultimate:r.event==='heal'?h>0:r.event==='spent'?cap>0&&bank[i]>=cap*.3:false;if(!hit)continue;
+    if(r.effect==='cooldown'){if(next[chosen.id]-turn<3)continue;next[chosen.id]--}
+    else if(r.effect==='mana'){gain+=cap*r.value;if(r.event==='spent')bank[i]-=cap*.3}
+    else if(r.effect==='damage'){if(dmg<=0)continue;dmg*=1+r.value}
+    else if(r.effect==='heal')h*=1+r.value;
+    else if(r.effect==='nextMain'||r.effect==='nextHeal')buffs[i]={until:turn+2};
+    else continue;last[i]=turn;
+   }
    counts[chosen.id]++;if(chosen.supportTurns)supportEnd=Math.max(supportEnd,turn+chosen.supportTurns-1);
   }
   const recovery=Math.min(cap-mana,perRoundRegen+gain);mana+=recovery;
