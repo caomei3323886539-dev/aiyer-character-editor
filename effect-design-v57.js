@@ -24,13 +24,13 @@ function skillSuggestions(c){
   for(const [ok,k] of [[damage,'伤害'],[heal,'治疗'],[shield,'防护'],[control,'控制'],[dot,'持续伤害'],[summon,'召唤'],[buff,'增益'],[regen,'资源恢复'],[chain,'连锁触发']])if(ok)mechanisms.push(k);
   const count=Math.max(1,[damage,heal,shield,control,dot,summon,buff,regen].filter(Boolean).length),share=1/Math.sqrt(count);
   const fixed=api.costOf(s.cost,stats.mp),interval=api.cooldownOf(s.cooldown);
-  if(fixed!==null){values.cost=fixed;evidence.push('沿用原技能消耗')}else if(!plain(s.cost)&&text&&!/被动/.test(text)){const pct=group==='普通攻击'?0:Math.min(.4,t[1]*(summon?1.25:1)*(count>1?1.15:1));values.costPercent=round(pct*100);if(stats.mp!==null)values.cost=Math.ceil(stats.mp*pct);evidence.push('建议魔力消耗比例（按技能类型与效果数量）')}else issues.push('消耗机制需补充');
+  if(fixed!==null){values.cost=fixed;evidence.push('沿用原技能消耗')}else if(!plain(s.cost)&&text&&!/被动/.test(text)){const pct=group==='普通攻击'?0:Math.min(.4,t[1]*(summon?1.25:1)*(count>1?1.15:1));evidence.push('建议消耗：最大魔力的 '+round(pct*100)+'%');if(stats.mp!==null)values.cost=Math.ceil(stats.mp*pct);evidence.push('建议魔力消耗比例（按技能类型与效果数量）')}else issues.push('消耗机制需补充');
   if(interval!==null){values.interval=interval;evidence.push('沿用原冷却')}else if(!plain(s.cooldown)&&text&&!/被动/.test(text)){values.interval=t[2]+(control||summon?1:0);evidence.push('建议释放间隔')}else issues.push('冷却机制需补充');
   for(const [k,v] of Object.entries(inferred.fields))if(k!=='conditionsConfirmed')values[k]=v;
   for(const [k,f] of Object.entries(formula)){const v=api.formulaValue(f,stats);suggestedFormula[k]={stat:f.stat,percent:f.percent,source:'原文'};if(v===null)issues.push(k+'：缺少对应基础属性');else values[k]=round(v)}
-  function propose(k,stat,pct){if(values[k]!==undefined||formula[k])return;const p=round(pct);suggestedFormula[k]={stat,percent:p,source:'设计建议'};if(stats[stat]!==null&&stats[stat]!==undefined)values[k]=round(stats[stat]*p/100);else issues.push(k+'：缺少基础属性，仅生成倍率建议');values[k+'Percent']=p;}
+  function propose(k,stat,pct){if(values[k]!==undefined||formula[k])return;const p=round(pct);suggestedFormula[k]={stat,percent:p,source:'设计建议'};if(stats[stat]!==null&&stats[stat]!==undefined)values[k]=round(stats[stat]*p/100);else issues.push(k+'：缺少基础属性，仅生成倍率建议');}
   // Do not invent a replacement for explicit or conditional numeric effects.
-  const safe=!complex&&!/\d/.test(text)&&!/不造成|无法造成|免疫|取消|禁止|不会|不能/.test(text);
+  const safe=!complex&&!/\d/.test(text)&&!/不造成|无法造成|免疫|取消|禁止|不会|不能|不受|无伤害/.test(text);
   if(safe){
    if(damage){const stat=/基于.{0,8}防御|防御力转化/.test(text)?'defense':/基于.{0,8}生命|生命值转化/.test(text)?'hp':'attack';propose('damage',stat,t[0]*100*share*(role.includes('输出')?1.12:1)*(stat==='hp'?.1:1))}
    if(heal)propose('heal','hp',t[3]*100*share*(role.includes('治疗')?1.25:1));
@@ -76,8 +76,8 @@ function mount(host,c,invalidate){
   let pending=null,stamp='';
   function render(rows){report.replaceChildren();for(const row of rows){const d=make('details');d.open=true;d.append(make('summary',(kind==='skills'?(row.type||skillType(row.slot,companion)):(row.slot+1))+' · '+row.name+(kind==='talents'?(row.active?'（已激活）':'（未激活）'):'')));
    if(row.mechanisms?.length)d.append(make('p','识别机制：'+row.mechanisms.join('、')));
-   if(kind==='skills')for(const [k,f] of Object.entries(row.formula||{}))d.append(make('p',(fields[k]||k)+'：'+(attrs[f.stat]||f.stat)+' × '+f.percent+'%（'+f.source+'）'));
-   for(const [k,v] of Object.entries(row.values)){const label=make('label',fields[k]||k),input=make('input');input.type='number';input.min='0';input.step='any';input.value=String(v);input.addEventListener('input',()=>{if(input.value!==''&&input.checkValidity()&&Number.isFinite(input.valueAsNumber))row.values[k]=input.valueAsNumber;else row.values[k]=null});label.append(input);d.append(label)}
+   if(kind==='skills')for(const [k,f] of Object.entries(row.formula||{}))d.append(make('p',(fields[k]||k)+'：'+(attrs[f.stat]||f.stat)+' × '+f.percent+'%（'+f.source+'；手动修改固定数值后以手动值为准）'));
+   for(const [k,v] of Object.entries(row.values)){const label=make('label',fields[k]||k),input=make('input');input.type='number';input.min='0';input.step='any';input.value=String(v);input.addEventListener('input',()=>{if(input.value!==''&&input.checkValidity()&&Number.isFinite(input.valueAsNumber)){row.values[k]=input.valueAsNumber;if(row.formula?.[k]){delete row.formula[k];status.textContent='已手动覆盖 '+(fields[k]||k)+' 的倍率换算结果。';}}else row.values[k]=null});label.append(input);d.append(label)}
    if(row.evidence?.length)d.append(make('p',row.evidence.join('；')));if(row.issues?.length)d.append(make('p','待确认：'+row.issues.join('；')));report.append(d)}}
   if(companion&&kind==='talents')section.insertBefore(make('p','伴生器原档案没有独立四天赋槽位；此页提供四个独立数值设计建议位，不读取通用人设天赋，也不改变固定种族天赋。'),actions);
   const saved=dataFor(c)?.effectDesignV57?.[kind];if(Array.isArray(saved)){render(JSON.parse(JSON.stringify(saved)));status.textContent='已保存的历史建议；重新分析可更新。'}
