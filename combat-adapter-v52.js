@@ -54,9 +54,21 @@ function inferFormula(s={}){
 function formulaValue(formula,stats){if(!formula||!['hp','mp','attack','defense','speed'].includes(formula.stat))return null;const n=number(stats[formula.stat]),p=number(formula.percent);return n===null||p===null||!Number.isFinite(n*p/100)?null:n*p/100}
 function resolveStats(c,config){const old=c.combat?.numericDesign?.stats||{};return Object.fromEntries(['hp','mp','attack','defense','speed'].map(k=>[k,number(config.attributeValues?.[k]??(k==='mp'?config.manaMax:k==='hp'?config.hpMax:undefined)??old[k]?.base)]))}
 
+function weaponLink(c={},config={}){
+ const w=c.equipment?.exclusive||{},p=c.characterType==='companion'?c.companionProfile472||{}:c;
+ const norm=v=>plain(v).replace(/元素$/,'').replace(/^木$/,'草');
+ const element=norm(w.element),holder=norm(p.element||p.attribute||c.element),enabled=config.weaponEnabled!==false&&!!(plain(w.name)||element)&&number(w.attack)!==null;
+ const attack=enabled?number(w.attack):0,bonus=enabled&&element?number(w.elementDamage)||0:0;
+ const resonance=enabled&&!!element&&element===holder&&!!plain(w.resonanceEffect);
+ const inherent=enabled?plain(w.inherentEffect):'',resonanceText=resonance?plain(w.resonanceEffect):'';
+ const m=inherent.match(/^使用此武器造成(.+?)属性伤害时，伤害提高(\d+(?:\.\d+)?)%。$/);
+ const supported=m&&m[1]===element?Number(m[2]):0;
+ const pending=[];if(inherent&&!supported)pending.push('固有能力：条件机制待结构化');if(resonanceText)pending.push('共鸣效果：条件机制待结构化');
+ return {enabled,attack,element,holder,bonus,resonance,inherentBonus:supported,pending};
+}
 function adapt(c={},config={}){
  const missing=[],skills=[],talents=[];
- const stats=resolveStats(c,config),cap=stats.mp;
+ const stats=resolveStats(c,config),weapon=weaponLink(c,config);if(stats.attack!==null)stats.attack+=weapon.attack;const cap=stats.mp;
  const regen=number(config.manaRegen);
  if(cap===null)missing.push('魔力上限');if(regen===null)missing.push('每回合魔力恢复');
  const raw=Array.isArray(c.skills)?c.skills.slice(0,4):[];
@@ -73,16 +85,16 @@ function adapt(c={},config={}){
   if(damage===null||heal===null||shield===null)missing.push(label+'：伤害、治疗、护盾（无效果填0）');
   for(const [k,v] of Object.entries(fields))if(v===null)missing.push(label+'：'+k);
   if(x.conditionsConfirmed!==true)missing.push(label+'：触发条件及持续机制未确认');
-  skills.push({id,name:label,cost,cooldown,damage,heal,shield,...fields});
+  const skillElement=plain(x.element||s.element||s.attribute).replace(/元素$/,'').replace(/^木$/,'草');const multiplier=weapon.enabled&&skillElement&&skillElement===weapon.element?1+(weapon.bonus+weapon.inherentBonus)/100:1;skills.push({id,name:label,cost,cooldown,damage:damage===null?null:damage*multiplier,heal,shield,...fields});
  });
  if(!skills.length)missing.push('至少一个有效技能');
  const rawTalents=Array.isArray(c.combat?.talents)?c.combat.talents:[];
  rawTalents.forEach((t,i)=>{if(t.active!==true)return;const x=config.talents?.[String(i)];if(!x||x.confirmed!==true){missing.push((plain(t.name)||'天赋'+(i+1))+'：生效机制未确认');return;}talents.push({...x,active:true})});
  if(plain(c.talentEffect)||plain(c.talentFree)||plain(c.talent)){if(config.profileTalentConfirmed!==true)missing.push('人物固有天赋：生效机制未确认');else if(config.profileTalent)talents.push({...config.profileTalent,active:true});}
  if(config.raceTalentConfirmed!==true)missing.push('种族天赋机制未确认');else if(config.raceTalent)talents.push({...config.raceTalent,active:true});
- return {complete:missing.length===0,missing,input:{manaMax:cap,manaRegen:regen,hpMax:stats.hp,skills,talents},race:c.race||''};
+ return {weapon,complete:missing.length===0,missing,input:{manaMax:cap,manaRegen:regen,hpMax:stats.hp,skills,talents},race:c.race||''};
 }
-function evaluateProfile(c,config){const a=adapt(c,config);return {...a,evaluation:a.complete?engine.evaluate(a.input):null}}
+function evaluateProfile(c,config){const a=adapt(c,config);const baseline=adapt(c,{...config,weaponEnabled:false});return {...a,evaluation:a.complete?engine.evaluate(a.input):null,weaponBaseline:baseline.complete?engine.evaluate(baseline.input):null}}
 function weightFactors(evaluation){const f=evaluation?.factors||{};return {hp:f.hp??1,mp:f.mp??1,attack:f.atk??1,defense:f.def??1,speed:f.speed??1}}
-const api={adapt,evaluateProfile,costOf,cooldownOf,weightFactors,inferSkill,inferFormula,formulaValue,resolveStats};if(typeof module==='object'&&module.exports)module.exports=api;else root.aiyerCombatAdapterV52=api;
+const api={adapt,evaluateProfile,costOf,cooldownOf,weightFactors,inferSkill,inferFormula,formulaValue,resolveStats,weaponLink};if(typeof module==='object'&&module.exports)module.exports=api;else root.aiyerCombatAdapterV52=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
