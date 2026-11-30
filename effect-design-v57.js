@@ -24,7 +24,7 @@ function skillSuggestions(c){
   for(const [ok,k] of [[damage,'伤害'],[heal,'治疗'],[shield,'防护'],[control,'控制'],[dot,'持续伤害'],[summon,'召唤'],[buff,'增益'],[regen,'资源恢复'],[chain,'连锁触发']])if(ok)mechanisms.push(k);
   const count=Math.max(1,[damage,heal,shield,control,dot,summon,buff,regen].filter(Boolean).length),share=1/Math.sqrt(count);
   const fixed=api.costOf(s.cost,stats.mp),interval=api.cooldownOf(s.cooldown);
-  if(fixed!==null){values.cost=fixed;evidence.push('沿用原技能消耗')}else if(!plain(s.cost)&&text&&!/被动/.test(text)){const pct=group==='普通攻击'?0:Math.min(.4,t[1]*(summon?1.25:1)*(count>1?1.15:1));evidence.push('建议消耗：最大魔力的 '+round(pct*100)+'%');if(stats.mp!==null)values.cost=Math.ceil(stats.mp*pct);evidence.push('建议魔力消耗比例（按技能类型与效果数量）')}else issues.push('消耗机制需补充');
+  if(fixed!==null){values.cost=Math.ceil(fixed);evidence.push('沿用原技能消耗，换算为整数魔力值')}else if(!plain(s.cost)&&text&&!/被动/.test(text)){const pct=group==='普通攻击'?0:round(Math.min(.4,t[1]*(summon?1.25:1)*(count>1?1.15:1))*100);const costPercent=group==='普通攻击'?0:pct; if(stats.mp!==null||costPercent===0){values.cost=Math.ceil((stats.mp??0)*costPercent/100);evidence.push('消耗换算：'+(stats.mp===null?'零消耗':stats.mp+' × '+costPercent+'%')+' = '+values.cost+' 点魔力（向上取整）')}else issues.push('缺少最大魔力，无法将 '+costPercent+'% 换算为整数消耗')}else issues.push('消耗机制需补充');
   if(interval!==null){values.interval=interval;evidence.push('沿用原冷却')}else if(!plain(s.cooldown)&&text&&!/被动/.test(text)){values.interval=t[2]+(control||summon?1:0);evidence.push('建议释放间隔')}else issues.push('冷却机制需补充');
   for(const [k,v] of Object.entries(inferred.fields))if(k!=='conditionsConfirmed')values[k]=v;
   for(const [k,f] of Object.entries(formula)){const v=api.formulaValue(f,stats);suggestedFormula[k]={stat:f.stat,percent:f.percent,source:'原文'};if(v===null)issues.push(k+'：缺少对应基础属性');else values[k]=round(v)}
@@ -62,7 +62,7 @@ function talentSuggestions(c){
   return {slot:i,name:name||'天赋 '+(i+1),active:t.active===true,values,issues,evidence,role,race};
  });
 }
-const fields={cost:'魔力消耗',costPercent:'魔力消耗比例 %',damagePercent:'伤害倍率 %',healPercent:'治疗倍率 %',shieldPercent:'护盾倍率 %',manaGainPercent:'回魔倍率 %',controlTurns:'控制持续回合',interval:'释放间隔（冷却+1）',damage:'伤害',heal:'治疗',shield:'护盾',manaGain:'回魔',hpCost:'生命消耗',supportTurns:'支援回合',minRound:'最早释放回合',...attrs};
+const fields={cost:'魔力消耗（整数点）',costPercent:'魔力消耗比例 %',damagePercent:'伤害倍率 %',healPercent:'治疗倍率 %',shieldPercent:'护盾倍率 %',manaGainPercent:'回魔倍率 %',controlTurns:'控制持续回合',interval:'释放间隔（冷却+1）',damage:'伤害',heal:'治疗',shield:'护盾',manaGain:'回魔',hpCost:'生命消耗',supportTurns:'支援回合',minRound:'最早释放回合',...attrs};
 function mount(host,c,invalidate){
  const companion=c.characterType==='companion';
  const dataFor=p=>companion?p.companionProfile472?.numericDesign840:p.combat?.numericDesign;
@@ -77,12 +77,12 @@ function mount(host,c,invalidate){
   function render(rows){report.replaceChildren();for(const row of rows){const d=make('details');d.open=true;d.append(make('summary',(kind==='skills'?(row.type||skillType(row.slot,companion)):(row.slot+1))+' · '+row.name+(kind==='talents'?(row.active?'（已激活）':'（未激活）'):'')));
    if(row.mechanisms?.length)d.append(make('p','识别机制：'+row.mechanisms.join('、')));
    if(kind==='skills')for(const [k,f] of Object.entries(row.formula||{}))d.append(make('p',(fields[k]||k)+'：'+(attrs[f.stat]||f.stat)+' × '+f.percent+'%（'+f.source+'；手动修改固定数值后以手动值为准）'));
-   for(const [k,v] of Object.entries(row.values)){const label=make('label',fields[k]||k),input=make('input');input.type='number';input.min='0';input.step='any';input.value=String(v);input.addEventListener('input',()=>{if(input.value!==''&&input.checkValidity()&&Number.isFinite(input.valueAsNumber)){row.values[k]=input.valueAsNumber;if(row.formula?.[k]){delete row.formula[k];status.textContent='已手动覆盖 '+(fields[k]||k)+' 的倍率换算结果。';}}else row.values[k]=null});label.append(input);d.append(label)}
+   for(const [k,v] of Object.entries(row.values)){const label=make('label',fields[k]||k),input=make('input');input.type='number';input.min='0';input.step=k==='cost'?'1':'any';input.value=String(v);input.addEventListener('input',()=>{if(input.value!==''&&input.checkValidity()&&Number.isFinite(input.valueAsNumber)){row.values[k]=input.valueAsNumber;if(row.formula?.[k]){delete row.formula[k];status.textContent='已手动覆盖 '+(fields[k]||k)+' 的倍率换算结果。';}}else row.values[k]=null});label.append(input);d.append(label)}
    if(row.evidence?.length)d.append(make('p',row.evidence.join('；')));if(row.issues?.length)d.append(make('p','待确认：'+row.issues.join('；')));report.append(d)}}
   if(companion&&kind==='talents')section.insertBefore(make('p','伴生器原档案没有独立四天赋槽位；此页提供四个独立数值设计建议位，不读取通用人设天赋，也不改变固定种族天赋。'),actions);
   const saved=dataFor(c)?.effectDesignV57?.[kind];if(Array.isArray(saved)){render(JSON.parse(JSON.stringify(saved)));status.textContent='已保存的历史建议；重新分析可更新。'}
   button.onclick=()=>{const p=root.aiyerProfileBridge?.getCurrent?.();if(p!==c)return;if(companion)root.aiyerFlushCompanionRich?.();else root.aiyerRich510?.flushGeneral?.();pending=generate(p);stamp=signature(p);render(pending);save.disabled=!!root.__aiyerReadOnlyRecovery;status.textContent='建议已生成；可修改后确认保存。'};
-  save.onclick=()=>{const p=root.aiyerProfileBridge?.getCurrent?.();if(!pending||p!==c||signature(p)!==stamp||root.__aiyerReadOnlyRecovery){status.textContent='角色资料已变化或处于只读状态，请重新生成。';return}if(pending.some(r=>Object.values(r.values).some(v=>n(v)===null))){status.textContent='请修正无效数值。';return}if(!confirm('保存独立数值建议？原技能和天赋不会被覆盖。'))return;
+  save.onclick=()=>{const p=root.aiyerProfileBridge?.getCurrent?.();if(!pending||p!==c||signature(p)!==stamp||root.__aiyerReadOnlyRecovery){status.textContent='角色资料已变化或处于只读状态，请重新生成。';return}if(pending.some(r=>Object.entries(r.values).some(([k,v])=>n(v)===null||(k==='cost'&&!Number.isInteger(v))))){status.textContent='请修正无效数值。';return}if(!confirm('保存独立数值建议？原技能和天赋不会被覆盖。'))return;
    if(companion){p.companionProfile472??={};p.companionProfile472.numericDesign840??={};}const data=dataFor(p);if(!data){status.textContent='数值档案未初始化';return}const previous=data.effectDesignV57;data.effectDesignV57={...previous,[kind]:JSON.parse(JSON.stringify(pending))};if(root.aiyerProfileBridge.flushSave()!==true){data.effectDesignV57=previous;status.textContent='保存未确认，请检查存储。';return}pending=null;save.disabled=true;status.textContent='数值建议已保存。';invalidate?.();};
  }
 }
