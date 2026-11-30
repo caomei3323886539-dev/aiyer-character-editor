@@ -26,7 +26,7 @@ function mount(host,c,invalidate){
  const stats=c.combat?.numericDesign?.stats||{};
  fields.manaMax=numberField(g,'模拟魔力上限',saved.manaMax??stats.mp?.base);
  fields.hpMax=numberField(g,'模拟生命上限',saved.hpMax??stats.hp?.base,1);
- const skills=Array.isArray(c.skills)?c.skills.slice(0,5):[];
+ const skills=Array.isArray(c.skills)?c.skills.slice(0,4):[];
  skills.forEach((s,i)=>{
   if(!s.name&&!s.description&&!s.effect)return;
   const d=el('details');d.append(el('summary','技能 '+(i+1)+' · '+String(s.name||'未命名')));
@@ -77,7 +77,7 @@ function mount(host,c,invalidate){
    else if(e.value!==''){if(!e.checkValidity()||!Number.isFinite(e.valueAsNumber))throw Error('存在超出范围或不合法的数值');out[k]=e.valueAsNumber;}
   }return out;
  }
- function config(){const x={enabled:enabled.checked,...read(fields),skills:{},talents:{}};
+ function config(){const x={enabled:enabled.checked,...read(fields),skillSlots860:4,skills:{},talents:{}};
   for(const [id,f] of Object.entries(skillFields)){x.skills[id]=read(f);x.skills[id].formulaFields=Object.entries(formulaFields[id]||{}).filter(([k,b])=>b.checked).map(([k])=>k);}
   for(const [id,f] of Object.entries(talentFields)){const t=read(f);if(t.confirmed&&['costReduction','manaRegen','onCastMana','cooldownReduction','damageBonus'].some(k=>t[k]===undefined))throw Error('已确认天赋仍有数值缺失，请填0或具体值');
    if(id==='race'){x.raceTalentConfirmed=t.confirmed;x.raceTalent=t}
