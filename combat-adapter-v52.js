@@ -72,8 +72,9 @@ function weaponLink(c={},config={}){
  if((m=t.match(/^释放主力技能后恢复最大魔力的(\d+(?:\.\d+)?)%。每3回合最多触发一次。$/)))return {kind,event:'main',effect:'mana',value:Number(m[1])/100,interval:3};
  if((m=t.match(/^释放绝招后，下一次主力技能伤害提高(\d+(?:\.\d+)?)%，持续2回合。每3回合最多触发一次。$/)))return {kind,event:'ultimate',effect:'nextMain',value:Number(m[1])/100,interval:3};
  if((m=t.match(/^释放治疗技能后，下一次治疗量提高(\d+(?:\.\d+)?)%，持续2回合。每3回合最多触发一次。$/)))return {kind,event:'heal',effect:'nextHeal',value:Number(m[1])/100,interval:3};
+ if((m=t.match(/^对生命(高于70|低于40)%的目标造成直接伤害时，该次伤害提高(\d+(?:\.\d+)?)%。每2回合最多触发一次。$/)))return {kind,event:m[1]==='高于70'?'enemyHigh':'enemyLow',effect:'damage',value:Number(m[2])/100,interval:2};
  return null};
- for(const [kind,t] of [['固有能力',inherent],['共鸣效果',resonanceText]]){if(!t||(kind==='固有能力'&&m))continue;const r=parse(t,kind);if(r)rules.push(r);else pending.push(kind+'：当前单人循环不支持该条件');}
+ for(const [kind,t] of [['固有能力',inherent],['共鸣效果',resonanceText]]){if(!t||(kind==='固有能力'&&m))continue;const r=parse(t,kind);if(r){if(['enemyHigh','enemyLow'].includes(r.event)&&!Array.isArray(config.enemyHpPercentByTurn))pending.push(kind+'：需提供敌方生命比例场景');else rules.push(r)}else pending.push(kind+'：当前单人循环不支持该条件');}
  return {enabled,attack,element,holder,bonus,resonance,inherentBonus:supported,pending,rules};
 }
 function adapt(c={},config={}){
@@ -102,7 +103,7 @@ function adapt(c={},config={}){
  rawTalents.forEach((t,i)=>{if(t.active!==true)return;const x=config.talents?.[String(i)];if(!x||x.confirmed!==true){missing.push((plain(t.name)||'天赋'+(i+1))+'：生效机制未确认');return;}talents.push({...x,active:true})});
  if(plain(c.talentEffect)||plain(c.talentFree)||plain(c.talent)){if(config.profileTalentConfirmed!==true)missing.push('人物固有天赋：生效机制未确认');else if(config.profileTalent)talents.push({...config.profileTalent,active:true});}
  if(config.raceTalentConfirmed!==true)missing.push('种族天赋机制未确认');else if(config.raceTalent)talents.push({...config.raceTalent,active:true});
- return {weapon,complete:missing.length===0,missing,input:{manaMax:cap,manaRegen:regen,hpMax:stats.hp,skills,talents,weaponRules:weapon.rules},race:c.race||''};
+ return {weapon,complete:missing.length===0,missing,input:{manaMax:cap,manaRegen:regen,hpMax:stats.hp,skills,talents,weaponRules:weapon.rules,enemyHpPercentByTurn:config.enemyHpPercentByTurn},race:c.race||''};
 }
 function evaluateProfile(c,config){const a=adapt(c,config);const baseline=adapt(c,{...config,weaponEnabled:false});return {...a,evaluation:a.complete?engine.evaluate(a.input):null,weaponBaseline:baseline.complete?engine.evaluate(baseline.input):null}}
 function weightFactors(evaluation){const f=evaluation?.factors||{};return {hp:f.hp??1,mp:f.mp??1,attack:f.atk??1,defense:f.def??1,speed:f.speed??1}}
