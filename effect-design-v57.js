@@ -92,7 +92,7 @@ function skillSuggestions(c){
 /* V5.9.2: deterministic three/four-character poetic naming, based on actual profile cues. */
 function originalSkillNames(c,kit,element,variant=0){
  const source=(c.skills||[]).map(x=>plain(x.name)+' '+originalText(x)).join('；');
- const profile=[c.personality,c.story,c.details,c.weaponName,c.weaponAbility,c.weaponEffect,c.weaponDescription,c.talentEffect,c.talentFree].map(plain).join('；');
+ const profile=[c.personality,c.story,c.details,c.race,c.affiliation,c.weaponName,c.weaponAbility,c.weaponEffect,c.weaponDescription,c.talentEffect,c.talentFree].map(plain).join('；');
  const combined=source+'；'+profile;
  const pools={
  spatial:[['隙光','流隙','空弦','虚迹'],['移星','折界','渡空','迁影'],['追隙','裂芒','逐空','回枪'],['天幕','空庭','星穹','虚界']],
@@ -107,7 +107,7 @@ function originalSkillNames(c,kit,element,variant=0){
  const motif=imagery.find(([re])=>re.test(source))?.[1]||imagery.find(([re])=>re.test(profile))?.[1]||elementMotif[element]||(kit==='spatial'?'空':kit==='healer'?'花':'星');
  const gentle=/温柔|懒散|沉静|文静|优雅|善良/.test(profile), fierce=/冲动|傲娇|好战|勇猛|暴躁/.test(profile);
  const ending=kit==='spatial'?['轻斩','流转','逐迹','天落']:kit==='healer'?['轻语','回春','续梦','花开']:kit==='tank'?['坚守','护身','反震','镇守']:kit==='summoner'?['引契','显灵','协击','降临']:kit==='support'?['轻鸣','和鸣','回音','奏鸣']:['连击','贯击','追击','终鸣'];
- const weapon=/巨斧|战斧|斧/.test(combined)?'斧':/长枪|魔枪|枪矛/.test(combined)?'枪':/弓箭|长弓|弓/.test(combined)?'矢':/剑|刀刃/.test(combined)?'刃':/法杖|权杖/.test(combined)?'杖':'';
+ const weapon=/巨镰|战镰|镰刀/.test(combined)?'镰':/巨斧|战斧|斧/.test(combined)?'斧':/长枪|魔枪|枪矛/.test(combined)?'枪':/弓箭|长弓|弓/.test(combined)?'矢':/剑|刀刃/.test(combined)?'刃':/法杖|权杖/.test(combined)?'杖':'';
  const hash=str=>{let h=2166136261;for(const ch of str){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
  const seed=hash([c.name,c.race,c.position,c.role,source,profile,element].join('|'));
  const used=new Set();
@@ -119,9 +119,52 @@ function originalSkillNames(c,kit,element,variant=0){
  });
 }
 
+
+/* V6.0.6: evidence-driven character differentiation, independent of saved source records. */
+function profileFeatures606(profile){
+ const c=modelFor(profile),source=(c.skills||[]).map((x,i)=>({slot:i,name:plain(x.name),text:originalText(x)}));
+ const ability=source.map(x=>x.name+' '+x.text).join('；');
+ const weapon=[c.weaponName,c.weaponAbility,c.weaponEffect,c.weaponDescription].map(plain).join('；');
+ const lore=[c.personality,c.story,c.details,c.race,c.affiliation,c.appearanceBasic,c.bodyOther].map(plain).join('；');
+ const talent=[c.talentEffect,c.talentFree,c.talent,...(c.combat?.talents||[]).map(t=>[t?.name,t?.effect,t?.description].map(plain).join(' '))].map(plain).join('；');
+ const evidence=[];
+ const pick=(rules,text,category)=>{for(const [key,re] of rules){const m=text.match(re);if(m){evidence.push({category,key,match:m[0]});return key}}return ''};
+ const weaponType=pick([['斧',/巨斧|战斧|斧/],['枪',/长枪|魔枪|枪矛|长矛/],['弓',/弓箭|长弓|弓/],['镰',/巨镰|战镰|镰刀|镰/],['剑',/巨剑|长剑|剑|刀刃/],['杖',/法杖|权杖|魔杖/],['书',/魔导书|法典|魔法书/],['乐器',/竖琴|乐器|琴/]],weapon||ability,'武器');
+ const style=pick([['空间',/置换|交换位置|传送|空间|瞬移/],['召唤',/召唤|契约幻影|召唤物/],['治疗',/治疗|回复生命|恢复生命/],['防护',/护盾|屏障|格挡|减伤/],['持续',/持续伤害|灼烧|中毒|流血/],['连击',/连击|连续攻击|多段|追击/],['控制',/冻结|眩晕|束缚|沉默/],['远程',/投掷|投射|发射|射击/],['增益',/增益|强化|提升攻击/]],ability,'原技能');
+ const personality=pick([['迅烈',/冲动|傲娇|勇猛|好战|暴躁/],['从容',/懒散|沉静|冷静|优雅|文静/],['温和',/温柔|善良|体贴/]],plain(c.personality),'性格');
+ const imagery=pick([['花',/百合|花瓣|花海|花卉/],['月',/月光|月亮|月华|月色/],['星',/星光|星辰|星辉|星空/],['音',/音律|乐章|旋律|歌唱/],['羽',/羽翼|翅膀|飞羽/],['沙',/沙漠|沙尘|砂暴/],['晶',/晶石|水晶|星晶/]],ability+'；'+lore,'意象');
+ const talentCue=pick([['魔力恢复',/恢复魔力|回复魔力|魔力获取/],['防护',/护盾|减伤|防御力/],['持续',/持续伤害|灼烧|中毒/],['连击',/追加攻击|连击|追击/],['治疗',/治疗|恢复生命/]],talent,'天赋');
+ const race=plain(c.race),identity=plain(c.affiliation),element=plain(c.element||profile.element),role=plain(c.combat?.meta?.position||c.role),attackType=plain(c.combat?.meta?.attackType||c.profilePosition);
+ if(race)evidence.push({category:'种族',key:race,match:race});if(identity)evidence.push({category:'身份/阵营',key:identity,match:identity});if(element)evidence.push({category:'元素',key:element,match:element});if(role)evidence.push({category:'定位',key:role,match:role});
+ return {source,weaponType,style,personality,imagery,talentCue,race,identity,element,role,attackType,evidence};
+}
+function personalize606(row,features,stats,mana,variant=0){
+ const i=row.slot,kit=row.link604?.kit||'damage',f=features,source=f.source;
+ const direct=source.length>=5?[source[0],source[1],source[2],source[4]][i]:source[i];
+ const weaponActions={'斧':['横斩','重斩','回旋斩','裂地斩'],'枪':['突刺','贯刺','追刺','贯空枪'],'弓':['轻射','蓄力射击','追射','箭雨'],'镰':['扫斩','弧刃斩','回镰','圆弧斩'],'剑':['轻斩','突进斩','回刃','剑光'],'杖':['魔力弹','聚能术','追踪术','魔导爆发'],'书':['符文弹','术式展开','符文追击','术式共振'],'乐器':['音波','和弦','余音','乐章']};
+ const action=weaponActions[f.weaponType]?.[i];
+ // Flavor and budgets are proposed, not racial rules or new canonical abilities.
+ const factor=f.personality==='迅烈'?(i===3?1.10:i===1?1.05:1):f.personality==='从容'?(i===2?1.08:1):f.personality==='温和'&&(kit==='healer'||kit==='support')?1.04:1;
+ const styleFactor=kit==='damage'?(f.style==='连击'&&i===2?1.12:f.style==='远程'&&i===1?1.08:f.style==='持续'&&i===3?.92:1):1;
+ const variantFactor=variant?([1,1.04,.96,1.08,.92][Math.abs(variant)%5]):1;
+ const scale=factor*styleFactor*variantFactor;
+ for(const [k,x] of Object.entries(row.formula||{})){x.percent=round(x.percent*scale);const val=root.aiyerCombatAdapterV52.formulaValue(x,stats);if(val!==null)row.values[k]=round(val);}
+ for(const p of row.phases||[])p.percent=round(p.percent*scale);
+ const costFactor=f.talentCue==='魔力恢复'?1.04:f.personality==='从容'?.95:f.personality==='迅烈'?1.05:1;
+ if(Number.isFinite(row.values.cost))row.values.cost=Math.ceil(row.values.cost*costFactor);
+ if(kit==='damage'&&action){const first=['以'+action+'连续攻击单个敌人两次','以'+action+'对单个敌人发动强化攻击','以'+action+'发动追加攻击','以'+action+'对范围内敌人发动爆发攻击'][i];const endings=['，赋予目标1层「战技印记」，最多3层，持续3回合。','，并赋予1层战技印记。','，消耗目标1层战技印记；无印记时不可释放。','，消耗目标全部战技印记，每层使伤害倍率额外增加50个百分点。'];row.originalText=first+endings[i];}
+ // Spatial constraints come from actual evidence rather than a universal ten-metre assumption.
+ if(kit==='spatial'&&i===1){const swap=source.find(x=>/交换位置|互换位置|置换/.test(x.text));const match=swap?.text.match(/(\d+(?:\.\d+)?)\s*(?:米|m\b)/i);if(match){const range=Number(match[1]);row.values.rangeMeters=range;row.originalText=row.originalText.replace('10米内',range+'米内');}else row.originalText=row.originalText.replace('10米内','原设定允许范围内');if(!swap||!/打断|中断/.test(swap.text))row.originalText=row.originalText.replace('施法可被打断。','中断规则待确认。');}
+ if(kit==='spatial'&&i===2){const shot=source.find(x=>/魔枪|投掷|投射/.test(x.name+' '+x.text)),m=shot?.text.match(/(?:最多(?:同时)?(?:投掷|发射|释放)?|至多)\s*(\d+)\s*(?:发|枚)/);if(m&&Number(m[1])>=1&&Number(m[1])<=100){const max=Number(m[1]);row.values.maxProjectiles=max;const count=Math.min(3,max);row.originalText=row.originalText.replace('最多释放3发','最多释放'+count+'发（原设定上限'+max+'发）');if(row.phases?.length)row.phases[0].hits=count;}}
+ row.design606={version:1,features:f.evidence.map(x=>({...x})),sourceSlot:direct?.slot??null,sourceName:direct?.name||'',sourceText:direct?.text||'',multiplierScale:round(scale),costScale:round(costFactor),variant,notes:['原始设定是依据，原创机制仍是设计建议。','种族与身份仅用于背景及命名参考，不擅自赋予种族战斗加成。']};
+ row.evidence.push('人物特征：'+(f.evidence.map(x=>x.category+' '+x.key).join(' / ')||'资料不足，使用基础模板'),'倍率调整：×'+round(scale)+'；消耗调整：×'+round(costFactor)+'（设计建议）');
+ if(direct?.text)row.issues.push('请核对原能力的限制条件；原创方案不自动替代原始机制');
+ row.details=detailLines(row);return row;
+}
+
 function redesignSkills(profile,variant=0){
  const c=modelFor(profile),api=root.aiyerCombatAdapterV52,stats=api.resolveStats(c,{}),role=plain(c.combat?.meta?.position||c.role),source=c.skills||[],text=source.map(originalText).join('；'),element=plain(c.element||profile.element),mana=stats.mp??1000;
- const spatial=/置换|交换位置|传送|空间|瞬移/.test(text),healer=/治疗/.test(role),tank=/坦克/.test(role),summoner=/召唤/.test(role),support=/辅助/.test(role);
+ const features=profileFeatures606(profile);const spatial=/置换|交换位置|传送|空间|瞬移/.test(text),healer=/治疗/.test(role)||(!role&&features.style==='治疗'),tank=/坦克/.test(role)||(!role&&features.style==='防护'),summoner=/召唤/.test(role)||(!role&&features.style==='召唤'),support=/辅助/.test(role)||(!role&&features.style==='增益');
  const theme=spatial?'空间':summoner?'契约':healer?'复苏':tank?'守御':support?'共鸣':element||'战技';
  const elementName=/^(火|水|风|雷|冰|草|地|光|暗|空数)$/.test(element)?element+'属性':(/空数/.test(text)?'空数属性':'');
  const dmg=elementName+'伤害',base=[0,10,7,25],cd=[1,3,2,6];
@@ -165,7 +208,7 @@ function redesignSkills(profile,variant=0){
  const row={slot:i,type:skillType(i),name,originalText,values,formula,link604,mechanisms:['原创重构'],issues:['原创机制尚未接入战斗模拟，需确认平衡及与原世界观的一致性'],evidence:['依据：'+(role||'未指定定位')+'；'+theme+'机制；'+(stats.mp===null?'暂用参考魔力1000':'已保存基础魔力')],damageElement:elementName.replace('属性',''),attackType:plain(c.combat?.meta?.attackType||c.profilePosition),phases:[]};
  if(hits>1){row.phases=[{label:'每次攻击',stat,percent,hits,source:'原创设计',explicit:false}];delete row.formula[k];delete row.values[k]}
  if(summoner&&i===1&&!spatial&&!healer&&!tank){row.mechanisms.push('持续伤害');row.values.durationTurns=3}
- row.details=detailLines(row);return row;
+ return personalize606(row,features,stats,mana,variant);
  });
 }
 
@@ -303,6 +346,7 @@ function linkage604(rows){
 }
 function linkAction604(rule,stacks,summon){
  if(!rule)return {label:'待人工确认',blocked:true,after:stacks,bonus:0};
+ if(rule.kit==='spatial'&&rule.gain&&rule.requires&&stacks<rule.requires)return {label:'无额外叠层',blocked:false,after:stacks,bonus:0};
  if((rule.requires||0)>stacks||rule.requiresSummon&&!summon)return {label:'条件未满足',blocked:true,after:stacks,bonus:0};
  const spent=rule.consume==='all'?stacks:rule.consume||0;
  return {label:rule.gain?'积累 '+rule.gain+' 层':rule.consume==='all'?'消耗全部':rule.consume?'消耗 '+rule.consume+' 层':rule.summon?'召唤幻影':'独立效果',blocked:false,after:Math.max(0,Math.min(rule.cap,stacks-spent+(rule.gain||0))),bonus:spent*(rule.bonus||0)};
@@ -418,6 +462,7 @@ function mount(host,c,invalidate){
     for(const p of row.phases||[]){input(p.label+' 倍率（%）',p.percent,0,'any',v=>p.percent=v);input(p.label+' 次数',p.hits,1,'1',v=>p.hits=v)}
     for(const [k,v] of Object.entries(row.values||{})){if(row.formula?.[k])continue;const integer=['cost','interval','durationTurns','controlTurns','maxTargets','maxProjectiles','supportTurns','minRound'].includes(k);input(fields[k]||k,v,k==='interval'||k==='minRound'?1:0,integer?'1':'any',value=>row.values[k]=value)}
     if(row.locked605||root.__aiyerReadOnlyRecovery){edit.querySelectorAll('input').forEach(e=>e.disabled=true);levelButtons.forEach(b=>b.disabled=true)}if(edit.children.length>1)card.append(edit);
+    if(row.design606){const profile=make('details');profile.className='v605-tools';profile.append(make('summary','个性化设计依据 · 人物特征'));for(const f of row.design606.features||[])profile.append(make('p',f.category+'：'+f.key+'（原文线索：'+f.match+'）'));profile.append(make('p','倍率调整 ×'+row.design606.multiplierScale+'；消耗调整 ×'+row.design606.costScale),make('p',(row.design606.notes||[]).join(' ')));card.append(profile)}
     if(row.evidence?.length||row.issues?.length||row.mechanisms?.length){const note=make('details');note.className='v59-edit v59-note';note.append(make('summary','设计依据与待确认机制'));for(const [label,items] of [['识别机制',row.mechanisms],['设计依据',row.evidence],['待确认',row.issues]])if(items?.length)note.append(make('p',label+'：'+items.join('；')));card.append(note)}
    });
 
@@ -472,5 +517,5 @@ function mount(host,c,invalidate){
    if(companion){p.companionProfile472??={};p.companionProfile472.numericDesign840??={};}const data=dataFor(p);if(!data){status.textContent='数值档案未初始化';return}const previous=data.effectDesignV57;data.effectDesignV57={...previous,[kind]:JSON.parse(JSON.stringify(pending))};if(root.aiyerProfileBridge.flushSave()!==true){data.effectDesignV57=previous;status.textContent='保存未确认，请检查存储。';return}pending=null;save.disabled=true;status.textContent='数值建议已保存。';invalidate?.();};
  }
 }
-root.aiyerEffectDesignV57={mount,skillSuggestions,talentSuggestions,modelFor,skillType,detailLines,phaseRows,redesignSkills,originalSkillNames,phaseTotals602,mechanismKeys602,growth603,growthMetrics603,linkage604,linkRule604,linkAction604,mergeLocked605,singleSkill605,validSkills605,normalizePlans605};
+root.aiyerEffectDesignV57={mount,skillSuggestions,talentSuggestions,modelFor,skillType,detailLines,phaseRows,redesignSkills,originalSkillNames,phaseTotals602,mechanismKeys602,growth603,growthMetrics603,linkage604,linkRule604,linkAction604,mergeLocked605,singleSkill605,validSkills605,normalizePlans605,profileFeatures606,personalize606};
 })(window);
