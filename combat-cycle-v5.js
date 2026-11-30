@@ -13,7 +13,7 @@ function simulate(input={},rounds=30,withTalents=true){
  for(const s of input.skills||[])if(s.cost==null||s.cost===''||s.cooldown==null||s.cooldown==='')warnings.push('技能消耗或冷却未填写：'+(s.name||'未命名'));
  const counts=Object.fromEntries(skills.map(s=>[s.id,0])),next=Object.fromEntries(skills.map(s=>[s.id,s.minRound]));
  let mana=initial,spent=0,recovered=0,blocked=0,damage=0,heal=0,shield=0,hpCost=0,supportEnd=0,supportRounds=0,firstBlocked=null;
- const rows=[],rules=input.weaponRules||[],last={},bank={},buffs={};
+ const rows=[],rules=input.weaponRules||[],last={},bank={},buffs={},triggerCounts={};
  const perRoundRegen=Math.max(0,num(input.manaRegen)+talents.reduce((v,t)=>v+num(t.manaRegen),0));
  for(let turn=1;turn<=horizon;turn++){
   const ready=skills.filter(s=>next[s.id]<=turn);
@@ -35,13 +35,13 @@ function simulate(input={},rounds=30,withTalents=true){
     const b=buffs[i];if(b&&turn<=b.until&&((r.effect==='nextMain'&&main&&dmg>0)||(r.effect==='nextHeal'&&h>0))){if(r.effect==='nextMain')dmg*=1+r.value;else h*=1+r.value;delete buffs[i]}
     if(r.event==='spent')bank[i]=(bank[i]||0)+cost;
     if(turn-(last[i]??-999)<r.interval)continue;
-    const hit=r.event==='main'?main:r.event==='ultimate'?ultimate:r.event==='heal'?h>0:r.event==='spent'?cap>0&&bank[i]>=cap*.3:false;if(!hit)continue;
+    const enemyHp=input.enemyHpPercentByTurn?.[turn-1];const hit=r.event==='enemyHigh'?Number.isFinite(enemyHp)&&enemyHp>70:r.event==='enemyLow'?Number.isFinite(enemyHp)&&enemyHp<40:r.event==='main'?main:r.event==='ultimate'?ultimate:r.event==='heal'?h>0:r.event==='spent'?cap>0&&bank[i]>=cap*.3:false;if(!hit)continue;
     if(r.effect==='cooldown'){if(next[chosen.id]-turn<3)continue;next[chosen.id]--}
     else if(r.effect==='mana'){gain+=cap*r.value;if(r.event==='spent')bank[i]-=cap*.3}
     else if(r.effect==='damage'){if(dmg<=0)continue;dmg*=1+r.value}
     else if(r.effect==='heal')h*=1+r.value;
     else if(r.effect==='nextMain'||r.effect==='nextHeal')buffs[i]={until:turn+2};
-    else continue;last[i]=turn;
+    else continue;last[i]=turn;triggerCounts[i]=(triggerCounts[i]||0)+1;
    }
    counts[chosen.id]++;if(chosen.supportTurns)supportEnd=Math.max(supportEnd,turn+chosen.supportTurns-1);
   }
@@ -49,7 +49,7 @@ function simulate(input={},rounds=30,withTalents=true){
   spent+=cost;recovered+=recovery;damage+=dmg;heal+=h;shield+=sh;hpCost+=hp;if(turn<=supportEnd)supportRounds++;
   rows.push({turn,skillId:chosen?.id??null,skill:chosen?.name??'待机',cost,recovery,mana,damage:dmg,heal:h,shield:sh,hpCost:hp,resourceBlocked});
  }
- return {rounds:horizon,rows,counts,spent,recovered,averageCost:spent/horizon,averageRecovery:recovered/horizon,netCost:(spent-recovered)/horizon,castFrequency:Object.values(counts).reduce((a,b)=>a+b,0)/horizon,blocked,firstBlocked,remainingMana:mana,damage,averageDamage:damage/horizon,heal,shield,hpCost,supportCoverage:supportRounds/horizon,warnings};
+ return {rounds:horizon,rows,counts,weaponTriggerCounts:triggerCounts,spent,recovered,averageCost:spent/horizon,averageRecovery:recovered/horizon,netCost:(spent-recovered)/horizon,castFrequency:Object.values(counts).reduce((a,b)=>a+b,0)/horizon,blocked,firstBlocked,remainingMana:mana,damage,averageDamage:damage/horizon,heal,shield,hpCost,supportCoverage:supportRounds/horizon,warnings};
 }
 function evaluate(input={}){
  const short=simulate(input,5),mid=simulate(input,15),long=simulate(input,30),baseline=simulate(input,30,false);
