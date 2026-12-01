@@ -848,7 +848,49 @@ window.aiyerRace881={race,bonus,known:c=>Object.hasOwn(points,race(c)),points,un
 #v883Weapon .a261-tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center}#v883Weapon .a261-tag{display:inline-flex;align-items:center;gap:4px;border:1px solid #b8cde1;border-radius:5px;background:#ffffffc9;padding:3px 7px;font-size:12px;color:#31577d}#v883Weapon .a261-tag svg{width:21px;height:21px;color:var(--weapon-accent)}
 #v883Weapon .a891-ability small:first-child:before{display:none}#v883Weapon .a261-ability-icon{width:26px;height:26px;flex:none;color:var(--weapon-accent)}#v883Weapon .a891-ability[data-ability="resonance"]{border-left-color:#b39a63;background:linear-gradient(120deg,#fff,#f5f2e9 160%)}#v883Weapon .a891-ability[data-ability="resonance"] .a261-ability-icon{color:#9b8050}
 #v883Weapon .a891-hero .a892-art{justify-content:center}#v883Weapon .a892-art button{border:1px solid #c0cfe0;background:#f9fcff;color:#31577d;border-radius:7px}#v883Weapon .a891-identity>small{letter-spacing:.13em;font-size:10px;color:#718aa4}
-</style><style id="astral262">#v883Weapon .a262-tabs{display:flex;gap:6px;margin:10px 0}#v883Weapon .a262-tabs button{flex:1;min-height:44px;border:1px solid #b8cde1;background:#fff;color:#31577d}#v883Weapon .a262-tabs button[aria-pressed=true]{background:#315f89;color:white}#v883Weapon .a262-view .a260-config,#v883Weapon .a262-view>.numactions,#v883Weapon .a262-view .a892-art,#v883Weapon .a262-view .a262-element{display:none}#v883Weapon .a262-delta{font-size:12px;color:#31577d;margin-top:6px}#v883Weapon .a262-detail summary{cursor:pointer;padding:8px 0;color:#426584} .a892-dialog.a262-full{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;box-sizing:border-box;border-radius:0;background:#eaf3fc}.a262-full img{width:100%;height:calc(100dvh - 90px);max-width:none;max-height:none;object-fit:contain}.a262-full button{min-height:44px;width:100%}</style><script id="astral883-gear-gen">
+</style><style id="astral262">#v883Weapon .a262-tabs{display:flex;gap:6px;margin:10px 0}#v883Weapon .a262-tabs button{flex:1;min-height:44px;border:1px solid #b8cde1;background:#fff;color:#31577d}#v883Weapon .a262-tabs button[aria-pressed=true]{background:#315f89;color:white}#v883Weapon .a262-view .a260-config,#v883Weapon .a262-view>.numactions,#v883Weapon .a262-view .a892-art,#v883Weapon .a262-view .a262-element{display:none}#v883Weapon .a262-delta{font-size:12px;color:#31577d;margin-top:6px}#v883Weapon .a262-detail summary{cursor:pointer;padding:8px 0;color:#426584} .a892-dialog.a262-full{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;box-sizing:border-box;border-radius:0;background:#eaf3fc}.a262-full img{width:100%;height:calc(100dvh - 90px);max-width:none;max-height:none;object-fit:contain}.a262-full button{min-height:44px;width:100%}</style><style id="astral263">
+/* V2.6.3: scoped weapon presentation only */
+#v883Weapon .a891-weapon{padding:clamp(10px,3cqw,20px);border-color:#a9bfd5;box-shadow:inset 0 0 0 3px #ffffffa8;background:linear-gradient(150deg,#fff,#edf5fc 55%,#e0edf9)}
+#v883Weapon .a891-weapon>h3{margin:0 0 4px;font-size:20px;letter-spacing:.06em;color:#254d75}
+#v883Weapon .a891-weapon>p{color:#456582}
+#v883Weapon .a262-tabs{padding:4px;border:1px solid #bdcfe0;border-radius:12px;background:#e4eef8;gap:4px}
+#v883Weapon .a262-tabs button{border:1px solid transparent;border-radius:8px;background:transparent;font-weight:700;box-shadow:none}
+#v883Weapon .a262-tabs button[aria-pressed=true]{background:linear-gradient(125deg,#315e88,#46799e);border-color:#315e88;color:#fff;box-shadow:0 2px 5px #274a7326}
+#v883Weapon .a891-hero{border-radius:12px;padding:16px;background:radial-gradient(ellipse at 50% 52%,#fff 0%,#eaf5ff 35%,#d4e5f4 75%,#c2d6e9 100%);box-shadow:inset 0 0 0 3px #fff9,inset 0 0 0 4px #b7a07180}
+#v883Weapon .a891-identity>small{color:#456482;font-size:11px;letter-spacing:.12em}
+#v883Weapon .a891-identity strong{font-size:clamp(22px,5cqw,30px);line-height:1.3;color:#203f60}
+#v883Weapon .a261-tag{border-radius:6px;background:#f8fcff;color:#31577d;padding:4px 7px;line-height:1.35}
+#v883Weapon .a891-emblem:before{inset:9% 12%;box-shadow:0 0 0 6px #ffffff60,0 0 0 7px #9db9d155}
+#v883Weapon .a891-emblem:after{inset:18% 20%;border-style:dashed}
+#v883Weapon .a892-zoom{min-width:0;min-height:44px;box-shadow:none}
+#v883Weapon .a892-zoom img{height:clamp(210px,52cqw,320px);max-height:55vh}
+#v883Weapon .a891-results{gap:10px}
+#v883Weapon .a891-stat{position:relative;display:grid;align-content:start;gap:7px;padding:12px;border:1px solid #b8cde0;border-top:2px solid var(--weapon-accent);border-radius:8px;background:linear-gradient(145deg,#fff,#edf5fc);box-shadow:inset 0 0 0 2px #ffffffa0}
+#v883Weapon .a891-stat small{font-size:12px;font-weight:700;line-height:1.45;color:#385b7c}
+#v883Weapon .a891-stat strong,#v883Weapon .a891-stat input{font-size:clamp(20px,5cqw,28px);font-variant-numeric:tabular-nums;line-height:1.25;color:#244c74}
+#v883Weapon .a891-stat input{padding:8px 10px;min-width:0;background:#fff;border:1px solid #a9c1d8;border-radius:6px}
+#v883Weapon .a891-stat:has(.a891-unit) input{padding-inline-end:25px}
+#v883Weapon .a891-unit{position:static;justify-self:end;font-size:12px;line-height:1;color:#365b80;margin-top:-3px}
+#v883Weapon .a262-delta{margin:0;font-size:12px;line-height:1.5;overflow-wrap:anywhere;color:#365b80}
+#v883Weapon .a891-ability{gap:9px;padding:14px;border-radius:9px;background:linear-gradient(125deg,#fff,#eaf3fc);box-shadow:inset 0 0 0 2px #ffffff90}
+#v883Weapon .a891-ability[data-ability="resonance"]{background:linear-gradient(125deg,#fff,#f4efe2);border-color:#c8b78f;border-left-color:#9c8150}
+#v883Weapon .a891-ability small:first-child{font-size:13px;letter-spacing:.04em}
+#v883Weapon .a891-ability strong{font-size:19px;line-height:1.4;overflow-wrap:anywhere}
+#v883Weapon .a891-ability textarea,#v883Weapon .a891-ability input{background:#fff;border:1px solid #b6cbe0;border-radius:7px;padding:10px;font-size:15px;line-height:1.65}
+#v883Weapon .a262-detail summary{min-height:44px;box-sizing:border-box;padding:12px 0;border-top:1px solid #c5d6e5;font-size:13px}
+#v883Weapon .a262-detail p{font-size:14px;line-height:1.8}
+#v883Weapon .a260-config{border-radius:10px;padding:12px;background:#f8fcff}
+#v883Weapon .a260-config summary{min-height:44px;box-sizing:border-box}
+#v883Weapon .a260-config label,#v883Weapon .a262-element{font-weight:600;color:#365b80}
+#v883Weapon .a260-config input,#v883Weapon .a260-config select,#v883Weapon .a262-element select{min-height:44px;font-size:16px;background:#fff;border:1px solid #b6cbe0;border-radius:7px}
+#v883Weapon .a892-art button{min-height:44px}
+#v883Weapon .a891-weapon>.numactions button{min-height:48px;font-weight:700;border-radius:9px}
+#v883Weapon .a891-weapon>.numactions button:first-child{background:linear-gradient(130deg,#315e88,#46799e);color:#fff;border:1px solid #315e88}
+#v883Weapon .a891-weapon>.numactions button:disabled{opacity:.55;cursor:not-allowed}
+#v883Weapon .a891-weapon :is(button,input,select,textarea,summary):focus-visible{outline:2px solid #315e88;outline-offset:2px}
+@container(max-width:420px){#v883Weapon .a891-hero{padding:12px}#v883Weapon .a891-stat{padding:9px}#v883Weapon .a891-ability{padding:11px}#v883Weapon .a891-stat strong,#v883Weapon .a891-stat input{font-size:20px}#v883Weapon .a891-weapon>.numactions button{flex-basis:100%}}
+@container(max-width:265px){#v883Weapon .a891-results,#v883Weapon .a260-config .a883-grid{grid-template-columns:minmax(0,1fr)}}
+</style><script id="astral883-gear-gen">
 (function(){'use strict';
 const defs={weaponGen:['武器数值生成','v883Weapon'],contractGen:['契约物数值生成','v883Contract'],magicGen:['魔装数值生成','v883Magic']};
 const elements=['火','水','风','雷','冰','草','地','光','暗','空数'];const names={hp:'生命',attack:'攻击',defense:'防御',speed:'速度'};
