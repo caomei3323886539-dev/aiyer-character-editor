@@ -1028,7 +1028,7 @@ function contractDraft286(x,level,stars){
  const l=Math.max(1,Math.min(90,Math.floor(Number(level)||1))),s=Math.max(1,Math.min(5,Math.floor(Number(stars)||1)));
  const scale=(.6+.1*s)*(1+(l-1)*.025),individual=contractIndividual294(x),initial=contractInitial296(x),nature=contractNatures2110[contractNature2110(x)];
  return Object.fromEntries(contractStatKeys296.map(k=>{
- const modifier=k===nature.up?1.1:k===nature.down?.9:1;
+ const modifier=k===nature.up?1.1:(k===nature.down?0.9:1);
  return [k,Math.max(1,Math.round(initial[k]*scale*(1+individual[k]/100)*modifier))];
  }));
 }
