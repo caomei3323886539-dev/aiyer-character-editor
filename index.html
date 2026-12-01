@@ -1723,7 +1723,7 @@ function syncedAdvanced404(c,x,k){
 function editableElementAdvanced404(c,x,k){
  const element=elements404.includes(c.element)?c.element:'未选择';
  const label=k==='elementDamage'?element+'元素伤害加成':element+'元素抗性';
- if(k==='elementDamage'){const d=weaponDerived282(c,x);if(d.matched&&d.damage!==0)return field('advanced',k,label,x.advancedAttributes[k])+ '<p class="hint">武器元素伤害 +'+esc404(d.damage)+'%；合计 '+esc404(Number(d.elementTotal.toFixed(2)))+'%（仅同元素生效，基础值保持可编辑）</p>';}
+ if(k==='elementDamage'){const d=weaponDerived282(c,x);if(d.matched&&d.damage!==0)return `<label><span class="v837-attr-label"><span class="v837-attr-icon" data-icon="elementDamage" aria-hidden="true"></span>${esc404(label)}</span><input value="${esc404(Number(d.elementTotal.toFixed(2)))}%" readonly aria-readonly="true" title="最终加成 = 基础元素伤害 + 同元素武器伤害"></label><p class="hint">基础 ${esc404(x.advancedAttributes[k])} + 武器 ${esc404(d.damage)}% = ${esc404(Number(d.elementTotal.toFixed(2)))}%；修改基础值请在无同元素武器时进行。</p>`;}
  return field('advanced',k,label,x.advancedAttributes[k]);
 }
 function field(section,key,label,value){const heading=section==='advanced'?`<span class="v837-attr-label"><span class="v837-attr-icon" data-icon="${esc404(key)}" aria-hidden="true"></span>${esc404(label)}</span>`:label;return `<label>${heading}<input data-v404-section="${section}" data-v404-key="${key}" value="${esc404(value)}" placeholder="请输入数值"></label>`}
