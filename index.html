@@ -963,6 +963,21 @@ window.aiyerRace881={race,bonus,known:c=>Object.hasOwn(points,race(c)),points,un
 #v883Weapon .a274-actions button{flex:1 1 130px;min-height:48px}
 #v883Weapon .a274-actions button:last-child:not(:disabled){background:#315e88;color:white;border:1px solid #315e88}
 #v883Weapon .a274-actions button:disabled{opacity:1;color:#52677a;background:#e4ebf2;border:1px solid #b6c7d7}
+</style><style id="astral280-weapon-final">
+/* Weapon UI v2.8.0 — final responsive integration; preserves v2.7.4 write logic. */
+#v883Weapon .a891-weapon{--w280-ice:#d8f3ff;--w280-blue:#286e9d;--w280-gold:#b99b62;container-type:inline-size;min-width:0;overflow:visible}
+#v883Weapon .a891-weapon>h3{letter-spacing:.09em;color:#245f8b;border-bottom:1px solid #c2dcea;padding-bottom:12px}
+#v883Weapon .a891-weapon .a891-identity,#v883Weapon .a891-weapon .a891-emblem{min-width:0}
+#v883Weapon .a891-weapon .a260-stage,#v883Weapon .a891-weapon .a883-grid,#v883Weapon .a891-weapon .a891-results{min-width:0;max-width:100%}
+#v883Weapon .a891-weapon .a891-stat,#v883Weapon .a891-weapon .a273-compare{min-width:0;overflow-wrap:anywhere}
+#v883Weapon .a891-weapon .a892-art{min-width:0}
+#v883Weapon .a891-weapon .a892-art img{max-width:100%;height:auto;object-fit:contain}
+#v883Weapon .a891-weapon .a274-actions{display:flex!important;visibility:visible!important;opacity:1!important;position:sticky;bottom:max(0px,env(safe-area-inset-bottom));z-index:30;gap:10px;padding:12px;background:linear-gradient(120deg,#f7fcff,#e7f5ff);border:1px solid #9dc9df;border-top:2px solid #b99b62;border-radius:12px;box-shadow:0 -7px 24px #194f7d22;isolation:isolate}
+#v883Weapon .a891-weapon .a274-actions button{display:inline-flex!important;visibility:visible!important;align-items:center;justify-content:center;min-height:50px;flex:1 1 160px;white-space:normal;overflow-wrap:anywhere;font-weight:750}
+#v883Weapon .a891-weapon .a274-actions button:last-child:not(:disabled){background:linear-gradient(120deg,#276d9d,#3c91bc);border-color:#286e9d;color:#fff}
+#v883Weapon .a891-weapon :is(button,input,select,textarea,summary):focus-visible{outline:3px solid #247cbb;outline-offset:2px}
+@container(max-width:460px){#v883Weapon .a891-weapon .a274-actions{flex-direction:column;padding:9px;gap:7px}#v883Weapon .a891-weapon .a274-actions button{width:100%;flex:0 0 auto;min-height:48px}#v883Weapon .a891-weapon .a260-stage{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#v883Weapon .a891-weapon *,#v883Weapon .a891-weapon *::before,#v883Weapon .a891-weapon *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style><script id="astral883-gear-gen">
 (function(){'use strict';
 const defs={weaponGen:['武器数值生成','v883Weapon'],contractGen:['契约物数值生成','v883Contract'],magicGen:['魔装数值生成','v883Magic']};
