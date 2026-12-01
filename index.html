@@ -1685,6 +1685,18 @@ function ensure(c){
  window.aiyerMigrateSkills860(c);c.skills=Array.from({length:4},(_,i)=>({name:'',cost:'',cooldown:'',description:'',effect:'',...(Array.isArray(c.skills)&&c.skills[i]&&typeof c.skills[i]==='object'?c.skills[i]:{})}));
  return x;
 }
+/* V2.8.2: derived bonuses, preserving existing manually entered totals. */
+function weaponDerived282(c,x){
+ const w=c.equipment?.exclusive||{};
+ const raw=String(w.attack??'').trim(),dmg=String(w.elementDamage??'').trim();
+ const attack=raw!==''&&Number.isFinite(Number(raw))?Number(raw):0;
+ const damage=dmg!==''&&Number.isFinite(Number(dmg))?Number(dmg):0;
+ const matched=!!c.element&&c.element===w.element;
+ const stored=String(x.baseAttributes?.attack?.total??'').trim();
+ const total=stored!==''&&Number.isFinite(Number(stored))?String(Number(stored)+attack):stored;
+ const base=Number.parseFloat(String(x.advancedAttributes?.elementDamage??'15').replace('%',''));
+ return {attack,damage,matched,total,elementTotal:(Number.isFinite(base)?base:15)+(matched?damage:0)};
+}
 const selectOptions404={position:['输出','坦克','辅助','治疗','召唤'],attackType:['物理','魔法','物理/魔法'],combatStyle:['近战','远程','近战/远程'],rank:['1','2','3','4','5','6','7','8']};
 // Update before delegated save/render handlers can replace or detach the select.
 function syncRolePreview838(e){
@@ -1711,6 +1723,7 @@ function syncedAdvanced404(c,x,k){
 function editableElementAdvanced404(c,x,k){
  const element=elements404.includes(c.element)?c.element:'未选择';
  const label=k==='elementDamage'?element+'元素伤害加成':element+'元素抗性';
+ if(k==='elementDamage'){const d=weaponDerived282(c,x);if(d.matched&&d.damage!==0)return field('advanced',k,label,x.advancedAttributes[k])+ '<p class="hint">武器元素伤害 +'+esc404(d.damage)+'%；合计 '+esc404(Number(d.elementTotal.toFixed(2)))+'%（仅同元素生效，基础值保持可编辑）</p>';}
  return field('advanced',k,label,x.advancedAttributes[k]);
 }
 function field(section,key,label,value){const heading=section==='advanced'?`<span class="v837-attr-label"><span class="v837-attr-icon" data-icon="${esc404(key)}" aria-hidden="true"></span>${esc404(label)}</span>`:label;return `<label>${heading}<input data-v404-section="${section}" data-v404-key="${key}" value="${esc404(value)}" placeholder="请输入数值"></label>`}
@@ -1720,7 +1733,7 @@ function render(){
  if(!stats||!meta||!table||!adv||!skills||!talents||!card)throw Error('战斗档案容器不存在');
  meta.innerHTML=`<div class="v404-block"><h4>01 · 战术与成长</h4><div class="v404-grid">${metas.map(([k,l])=>metaField404(k,l,x.meta[k])).join('')}</div></div>`;
  stats.innerHTML=`<div class="v404-block"><h4>等级与基本战斗设定</h4><div class="v404-grid">${`<label>人物等级（1—90）<input type="number" min="1" max="90" data-v404-section="core" data-v404-key="level" value="${esc404(x.level)}"></label>`}<label>五星稀有度<select data-v404-section="character" data-v404-key="rarity">${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(c.rarity||5)===n?'selected':''}>${n} 星</option>`).join('')}</select></label><label>元素属性<select data-v404-section="character" data-v404-key="element"><option value="">未设置</option>${['火','水','风','雷','冰','草','地','光','暗','空数'].map(v=>`<option ${c.element===v?'selected':''}>${v}</option>`).join('')}</select></label></div></div>`;
- table.innerHTML=`<div class="v404-block"><h4>02 · 基础属性</h4><div class="v404-scroll"><table class="v404-table"><thead><tr><th>属性</th>${cols.map(x=>`<th>${x[1]}</th>`).join('')}</tr></thead><tbody>${rows.map(([k,label])=>`<tr><th>${label}</th>${cols.map(([col])=>`<td><input data-v404-section="base" data-v404-key="${k}" data-v404-col="${col}" value="${esc404(col==='weaponBonus'&&k==='attack'&&Number.isFinite(Number(c.equipment?.exclusive?.attack))&&String(c.equipment?.exclusive?.attack??'').trim()!==''?c.equipment.exclusive.attack:x.baseAttributes[k][col])}" ${col==='levelBonus'||col==='speciesBonus'||(col==='weaponBonus'&&k==='attack'&&String(c.equipment?.exclusive?.attack??'').trim()!==''&&Number.isFinite(Number(c.equipment.exclusive.attack)))?'readonly aria-readonly="true" title="固定成长参数，不可编辑"':''} placeholder="—"></td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="hint" id="weapon281Status">${(()=>{const w=c.equipment?.exclusive||{};const attack=String(w.attack??'').trim();const damage=String(w.elementDamage??'').trim();return '专属武器：'+(attack&&Number.isFinite(Number(attack))?'攻击 +'+esc404(attack):'未配置攻击')+'；'+(damage&&Number.isFinite(Number(damage))?esc404(w.element||'指定元素')+'伤害 +'+esc404(damage)+'%（独立效果，不计入基础攻击）':'未配置元素伤害')+'。最终属性请在养成计算器中查看；避免重复启用手填武器加成。'})()}</p><p class="hint" id="race881Status">升级加成固定；种族加成根据当前人设自动匹配（只读）。当前种族：${esc404(window.aiyerRace881.race(c)||"未填写")} · ${window.aiyerRace881.known(c)?"专属种族加成":"沿用旧版通用加成"}。已有手填总数值不自动覆盖，重新确认数值生成可同步计算。</p></div>`;
+ table.innerHTML=`<div class="v404-block"><h4>02 · 基础属性</h4><div class="v404-scroll"><table class="v404-table"><thead><tr><th>属性</th>${cols.map(x=>`<th>${x[1]}</th>`).join('')}</tr></thead><tbody>${rows.map(([k,label])=>`<tr><th>${label}</th>${cols.map(([col])=>`<td><input data-v404-section="base" data-v404-key="${k}" data-v404-col="${col}" value="${esc404(col==='total'&&k==='attack'?weaponDerived282(c,x).total:col==='weaponBonus'&&k==='attack'&&Number.isFinite(Number(c.equipment?.exclusive?.attack))&&String(c.equipment?.exclusive?.attack??'').trim()!==''?c.equipment.exclusive.attack:x.baseAttributes[k][col])}" ${col==='levelBonus'||col==='speciesBonus'||(col==='total'&&k==='attack'&&weaponDerived282(c,x).attack!==0)||(col==='weaponBonus'&&k==='attack'&&String(c.equipment?.exclusive?.attack??'').trim()!==''&&Number.isFinite(Number(c.equipment.exclusive.attack)))?'readonly aria-readonly="true" title="固定成长参数，不可编辑"':''} placeholder="—"></td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="hint" id="weapon281Status">${(()=>{const w=c.equipment?.exclusive||{};const attack=String(w.attack??'').trim();const damage=String(w.elementDamage??'').trim();return '专属武器：'+(attack&&Number.isFinite(Number(attack))?'攻击 +'+esc404(attack):'未配置攻击')+'；'+(damage&&Number.isFinite(Number(damage))?esc404(w.element||'指定元素')+'伤害 +'+esc404(damage)+'%（独立效果，不计入基础攻击）':'未配置元素伤害')+'。最终属性请在养成计算器中查看；避免重复启用手填武器加成。'})()}</p><p class="hint" id="race881Status">升级加成固定；种族加成根据当前人设自动匹配（只读）。当前种族：${esc404(window.aiyerRace881.race(c)||"未填写")} · ${window.aiyerRace881.known(c)?"专属种族加成":"沿用旧版通用加成"}。已有手填总数值不自动覆盖，重新确认数值生成可同步计算。</p></div>`;
  adv.innerHTML=`<div class="v404-block"><h4>03 · 进阶属性</h4><p class="hint">未填写的项目自动补齐参考初始值；对应元素伤害加成与元素抗性默认均为15%，随角色元素自动更名、数值可编辑；无视对应元素抗性与元素穿透同样随元素更名，四项数值均可编辑。</p><div class="v404-grid">${advanced.map(([k,l])=>['neutralResistance','elementPen'].includes(k)?syncedAdvanced404(c,x,k):['elementDamage','elementResistance'].includes(k)?editableElementAdvanced404(c,x,k):field('advanced',k,l,x.advancedAttributes[k])).join('')}</div></div>`;
  skills.innerHTML=c.skills.map((sk,i)=>`<div class="v404-skill"><h4>${String(i+1).padStart(2,'0')} · ${names[i]}</h4><div class="v404-grid">${['name','cost','cooldown'].map((k,j)=>field('skill'+i,k,['技能名称','技能消耗','冷却回合'][j],sk[k])).join('')}</div>${['description','effect'].map((k,j)=>`<label>${['技能描述','技能效果'][j]}<textarea data-v404-section="skill${i}" data-v404-key="${k}">${esc404(sk[k])}</textarea></label>`).join('')}</div>`).join('');
  talents.innerHTML=x.talents.map((t,i)=>`<div class="v404-skill"><h4>天赋 ${i+1}</h4>${field('talent'+i,'name','天赋名称',t.name)}<label>属性加成<textarea data-v404-section="talent${i}" data-v404-key="bonus">${esc404(t.bonus)}</textarea></label><label>固定效果<textarea data-v404-section="talent${i}" data-v404-key="effect">${esc404(t.effect)}</textarea></label><label><input type="checkbox" data-v404-section="talent${i}" data-v404-key="active" ${t.active?'checked':''}> 已激活</label></div>`).join('');
@@ -1742,7 +1755,7 @@ function write(ev){
    }
  }
  else if(section==='advanced'){x.advancedAttributes[k]=v;}
- else if(section==='base'){if(['levelBonus','speciesBonus'].includes(t.dataset.v404Col))return;x.baseAttributes[k][t.dataset.v404Col]=v;if(t.dataset.v404Col==='total')x[k]=v}
+ else if(section==='base'){if(['levelBonus','speciesBonus'].includes(t.dataset.v404Col)||(k==='attack'&&t.dataset.v404Col==='total'&&weaponDerived282(c,x).attack!==0))return;x.baseAttributes[k][t.dataset.v404Col]=v;if(t.dataset.v404Col==='total')x[k]=v}
  else if(section.startsWith('skill'))c.skills[Number(section.slice(5))][k]=v;
  else if(section.startsWith('talent'))x.talents[Number(section.slice(6))][k]=v;
  try{if(s.bridge.flushSave()!==true)throw Error('未能确认写入');el('v404Status').textContent='✓ 已保存当前角色战斗属性'}catch(e){el('v404Status').textContent='⚠ 自动保存失败，请导出 JSON 备份：'+e.message}
