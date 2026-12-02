@@ -7,7 +7,33 @@ function returnLobby(){navigate(null,true)}
 function showLobby(){$('work').hidden=true;$('lobby').hidden=false;setNav('星辉大厅');refreshBoard()}
 document.body.append($('nav'));
 let currentSection=null,transitioning=false,pending=null;
-async function animatePage(el,frames,duration){if(matchMedia('(prefers-reduced-motion: reduce)').matches||!el.animate)return;try{await el.animate(frames,{duration,easing:'cubic-bezier(.22,.61,.36,1)',fill:'none'}).finished}catch{}}
-async function navigate(section,push=true){if(transitioning){pending={section,push};return}if(section===currentSection)return;transitioning=true;setNav(section||'星辉大厅');const old=currentSection?$('work'):$('lobby');try{await animatePage(old,[{opacity:1},{opacity:.25}],180);if(section)renderWorkspace(section,push);else{if(push&&history.state?.workspace)history.pushState(null,'',location.pathname+location.search);showLobby()}currentSection=section;const next=section?$('work'):$('lobby');await animatePage(next,[{opacity:.25,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],360)}finally{transitioning=false;if(pending){const p=pending;pending=null;navigate(p.section,p.push)}}}
+async function navigate(section,push=true){
+if(transitioning){pending={section,push};return}
+if(section===currentSection)return;
+transitioning=true;setNav(section||'星辉大厅');
+const old=currentSection?$('work'):$('lobby');
+let overlay=null,animations=[];
+try{
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduced&&old.animate){
+overlay=old.cloneNode(true);
+overlay.removeAttribute('id');overlay.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+overlay.setAttribute('aria-hidden','true');overlay.inert=true;
+Object.assign(overlay.style,{position:'fixed',inset:'0',width:'100%',height:'100%',margin:'0',zIndex:'18',pointerEvents:'none',overflow:'hidden'});
+// preserve ID-based styling on the snapshot through inline computed layout where needed
+const originals=[old,...old.querySelectorAll('*')],copies=[overlay,...overlay.querySelectorAll('*')];
+for(let i=0;i<originals.length;i++){if(originals[i].id){const cs=getComputedStyle(originals[i]);for(const prop of ['display','position','gridTemplateColumns','gridTemplateRows','gap','padding','overflow','flex','width','height','maxHeight','maxWidth','objectFit'])if(i!==0)copies[i].style[prop]=cs[prop]}}
+document.body.append(overlay);
+}
+if(section)renderWorkspace(section,push);else{if(push&&history.state?.workspace)history.pushState(null,'',location.pathname+location.search);showLobby()}
+currentSection=section;
+const next=section?$('work'):$('lobby');
+if(overlay){
+const opts={duration:340,easing:'cubic-bezier(.22,.75,.25,1)',fill:'both'};
+animations=[overlay.animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(-10px)'}],opts),next.animate([{transform:'translateX(12px)'},{transform:'translateX(0)'}],opts)];
+await Promise.allSettled(animations.map(a=>a.finished));
+}
+}finally{overlay?.remove();animations.forEach(a=>a.cancel());transitioning=false;if(pending){const p=pending;pending=null;navigate(p.section,p.push)}}
+}
 function openWorkspace(section,push=true){if(section===currentSection&&!push){renderWorkspace(section,false);return}navigate(section,push)}
 window.addEventListener('popstate',e=>navigate(e.state?.workspace||null,false));$('back').onclick=returnLobby;setNav('星辉大厅');
