@@ -62,10 +62,11 @@ jobs:
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/index.html'
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/assets/landscape/astral-nav-v023.png'
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/assets/landscape/astral-nav-rail-v025.png'
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging android/app/build/outputs/apk/release/app-release.apk | grep "application-icon-"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: AstralArchive-Android-v0.2.5-signed
+          name: AstralArchive-Android-v0.2.6-signed
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
