@@ -62,7 +62,7 @@ class MainActivity : Activity() {
                 return try { startActivityForResult(params.createIntent(), 101); true } catch (e: Exception) { chooser?.onReceiveValue(null); chooser = null; true }
             }
         }
-        if (state == null || web.restoreState(state) == null) web.loadUrl("https://"+host+"/assets/landscape.html")
+        if (state == null || web.restoreState(state) == null) web.loadUrl("https://"+host+"/assets/android-landscape.html")
         web.post { immersive() }
         } catch (e: Exception) {
             Log.e("AstralArchive", "Startup failed", e)

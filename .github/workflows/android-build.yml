@@ -58,12 +58,12 @@ jobs:
       - name: Verify APK
         run: |
           test -s android/app/build/outputs/apk/release/app-release.apk
-          unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/landscape.html'
+          unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-landscape.html'
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/index.html'
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: AstralArchive-Android-v0.1.3-signed
+          name: AstralArchive-Android-v0.2.0-signed
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
