@@ -29,20 +29,7 @@ async function navigate(section,push=true){
 if(transitioning){pending={section,push};return}
 if(section===currentSection)return;
 transitioning=true;setNav(section||'星辉大厅');
-const old=currentSection?$('work'):$('lobby');
-let next=null,animations=[];
-try{
-if(section){if(currentSection)swapWorkspace();renderWorkspace(section,push);next=$('work');}
-else{if(push&&history.state?.workspace)history.pushState(null,'',location.pathname+location.search);showLobby();next=$('lobby')}
-currentSection=section;
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&old.animate){
-old.hidden=false;old.inert=true;next.inert=true;
-old.classList.add('transition-layer','transition-old');next.classList.add('transition-layer','transition-new');
-const opts={duration:340,easing:'cubic-bezier(.22,.75,.25,1)',fill:'both'};
-animations=[old.animate([{opacity:1,transform:'translate3d(0,0,0)'},{opacity:0,transform:'translate3d(-8px,0,0)'}],opts),next.animate([{transform:'translate3d(10px,0,0)'},{transform:'translate3d(0,0,0)'}],opts)];
-await Promise.allSettled(animations.map(a=>a.finished));
-}
-}finally{if(next&&old!==next)old.hidden=true;for(const el of [old,next])if(el){el.inert=false;el.classList.remove('transition-layer','transition-old','transition-new')}animations.forEach(a=>a.cancel());transitioning=false;if(pending){const p=pending;pending=null;navigate(p.section,p.push)}}
+try{const change=()=>{const old=currentSection?$('work'):$('lobby');if(section){if(currentSection)swapWorkspace();renderWorkspace(section,push)}else{if(push&&history.state?.workspace)history.pushState(null,'',location.pathname+location.search);showLobby()}const next=section?$('work'):$('lobby');if(old!==next)old.hidden=true;currentSection=section};if(window.AstralTransition)await window.AstralTransition.run(section,change);else change()}finally{transitioning=false;if(pending){const p=pending;pending=null;navigate(p.section,p.push)}}
 }
 function openWorkspace(section,push=true){if(section===currentSection&&!push){renderWorkspace(section,false);return}navigate(section,push)}
 window.addEventListener('popstate',e=>navigate(e.state?.workspace||null,false));$('back').onclick=returnLobby;setNav('星辉大厅');
