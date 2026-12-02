@@ -59,6 +59,8 @@ jobs:
         run: |
           test -s android/app/build/outputs/apk/release/app-release.apk
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-landscape.html'
+          unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-launch.js'
+          unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-launch.css'
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/index.html'
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/assets/landscape/astral-nav-v023.png'
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/assets/landscape/astral-nav-rail-v025.png'
@@ -67,7 +69,7 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: AstralArchive-Android-v0.2.11-signed
+          name: AstralArchive-Android-v0.3.0-signed
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
