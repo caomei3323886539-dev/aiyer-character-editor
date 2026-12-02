@@ -18,7 +18,7 @@ let spare=standby;
 function swapWorkspace(){const active=$('work');active.removeAttribute('id');active.querySelector('#back').removeAttribute('id');active.querySelector('#heading').removeAttribute('id');active.querySelector('#workspace').removeAttribute('id');spare.id='work';spare.querySelector('button').id='back';spare.querySelector('button').onclick=returnLobby;spare.querySelector('strong').id='heading';spare.querySelector('.workspace-grid').id='workspace';spare=active;return active}
 $('workspace').classList.add('workspace-grid');
 const nextFrame=()=>new Promise(r=>requestAnimationFrame(r));
-const warmImages=['assets/landscape/a_highly_detailed_anime_style_fantasy_celestial_b.png','assets/landscape/astral-nav-v023.png','assets/landscape/astral-nav-rail-v025.png'].map(src=>{const img=new Image();img.src=src;img.decode?.().catch(()=>{});return img});
+const warmImages=['assets/landscape/metatelon-lobby.png','assets/landscape/astral-nav-v023.png','assets/landscape/astral-nav-rail-v025.png'].map(src=>{const img=new Image();img.src=src;img.decode?.().catch(()=>{});return img});
 const warm=()=>{if(!document.hidden)readWorkspaceList()};if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1500});else setTimeout(warm,500);
 const perfEnabled=new URLSearchParams(location.search).get('perf')==='1'||localStorage.getItem('astral_perf')==='1';
 let samples=[],lastFrame=0,perfBox=null;
