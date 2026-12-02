@@ -46,3 +46,13 @@ await Promise.allSettled(animations.map(a=>a.finished));
 }
 function openWorkspace(section,push=true){if(section===currentSection&&!push){renderWorkspace(section,false);return}navigate(section,push)}
 window.addEventListener('popstate',e=>navigate(e.state?.workspace||null,false));$('back').onclick=returnLobby;setNav('星辉大厅');
+
+const displayBridge=window.AstralDisplay;
+if(displayBridge){
+ const label=document.createElement('label');label.textContent='刷新率模式 ';
+ const select=document.createElement('select');
+ for(const [v,t] of [[0,'自适应（系统决定）'],[60,'标准 60Hz'],[90,'高刷新 90Hz'],[120,'极致 120Hz']])select.add(new Option(t,String(v)));
+ select.value=String(displayBridge.mode());select.onchange=()=>displayBridge.setMode(Number(select.value));label.append(select);$('dialog').append(label);
+ if(perfEnabled){const nativeBox=document.createElement('output');nativeBox.className='perf-hud';nativeBox.style.top='22px';document.body.append(nativeBox);
+ setInterval(()=>{if(document.hidden)return;try{const s=JSON.parse(displayBridge.stats());nativeBox.textContent='原生窗口 '+s.frames+'帧/采样 | avg '+s.avg.toFixed(1)+'ms | max '+s.max.toFixed(1)+'ms | >16.7ms '+s.over16}catch{}},2000);}
+}

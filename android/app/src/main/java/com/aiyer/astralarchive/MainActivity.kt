@@ -18,6 +18,50 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private var chooser: ValueCallback<Array<Uri>>? = null
     private val host = "appassets.androidplatform.net"
+    private val prefs by lazy { getSharedPreferences("display", MODE_PRIVATE) }
+    private var frameCount = 0L
+    private var slowCount = 0L
+    private var totalNs = 0L
+    private var maxNs = 0L
+    private val metricsThread = android.os.HandlerThread("AstralFrameMetrics")
+    private val metricsListener = Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
+        val ns = metrics.getMetric(android.view.FrameMetrics.TOTAL_DURATION)
+        if (ns >= 0) synchronized(this) {
+            frameCount++; totalNs += ns
+            maxNs = maxOf(maxNs, ns)
+            if (ns > 16666667L) slowCount++
+        }
+    }
+    @Suppress("DEPRECATION")
+    private fun applyRefresh() {
+        val target = prefs.getInt("hz", 0)
+        val display = window.decorView.display ?: return
+        val current = display.mode
+        val modes = display.supportedModes.filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+        val selected = if (target == 0) null else modes.minByOrNull { kotlin.math.abs(it.refreshRate - target) }
+        window.attributes = window.attributes.apply {
+            preferredDisplayModeId = selected?.modeId ?: 0
+            preferredRefreshRate = selected?.refreshRate ?: 0f
+        }
+    }
+    inner class DisplayBridge {
+        @JavascriptInterface fun mode(): Int = prefs.getInt("hz", 0)
+        @JavascriptInterface fun setMode(hz: Int) {
+            if (hz !in listOf(0,60,90,120)) return
+            prefs.edit().putInt("hz",hz).apply()
+            runOnUiThread { applyRefresh() }
+        }
+        @JavascriptInterface fun stats(): String = synchronized(this@MainActivity) {
+            val result = org.json.JSONObject().put("frames",frameCount).put("avg",if(frameCount>0) totalNs.toDouble()/frameCount/1000000 else 0.0).put("max",maxNs/1000000.0).put("over16",slowCount).toString()
+            frameCount=0; totalNs=0; maxNs=0; slowCount=0
+            result
+        }
+    }
+    override fun onDestroy() {
+        window.removeOnFrameMetricsAvailableListener(metricsListener)
+        metricsThread.quitSafely()
+        super.onDestroy()
+    }
     private fun immersive() {
         try {
         if (Build.VERSION.SDK_INT >= 30) {
@@ -43,6 +87,10 @@ class MainActivity : Activity() {
         try {
         web = WebView(this)
         setContentView(web)
+        web.addJavascriptInterface(DisplayBridge(), "AstralDisplay")
+        metricsThread.start()
+        window.addOnFrameMetricsAvailableListener(metricsListener, android.os.Handler(metricsThread.looper))
+        web.post { applyRefresh() }
         val loader = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web.settings.apply {
             javaScriptEnabled = true
@@ -69,7 +117,7 @@ class MainActivity : Activity() {
             setContentView(TextView(this).apply { text = "星界档案启动失败\n" + e.javaClass.name + "\n" + e.message; textSize = 18f; setPadding(32,32,32,32) })
         }
     }
-    override fun onResume() { super.onResume(); if (::web.isInitialized) web.post { immersive() } }
+    override fun onResume() { super.onResume(); if (::web.isInitialized) web.post { immersive(); applyRefresh() } }
     override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); if (hasFocus && ::web.isInitialized) web.post { immersive() } }
     override fun onSaveInstanceState(outState: Bundle) { if (::web.isInitialized) web.saveState(outState); super.onSaveInstanceState(outState) }
     @Deprecated("Legacy file chooser callback")
