@@ -95,6 +95,7 @@ class MainActivity : Activity() {
         val loader = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web.settings.apply {
             javaScriptEnabled = true
+            mediaPlaybackRequiresUserGesture = false
             domStorageEnabled = true
             allowFileAccess = false
             allowContentAccess = true
@@ -118,7 +119,8 @@ class MainActivity : Activity() {
             setContentView(TextView(this).apply { text = "星界档案启动失败\n" + e.javaClass.name + "\n" + e.message; textSize = 18f; setPadding(32,32,32,32) })
         }
     }
-    override fun onResume() { super.onResume(); if (::web.isInitialized) web.post { immersive(); applyRefresh() } }
+    override fun onPause() { if (::web.isInitialized) { web.evaluateJavascript("window.AstralTitleMusic?.pause()", null); web.onPause() }; super.onPause() }
+    override fun onResume() { super.onResume(); if (::web.isInitialized) { web.onResume(); web.post { immersive(); applyRefresh(); web.evaluateJavascript("window.AstralTitleMusic?.resume()", null) } } }
     override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); if (hasFocus && ::web.isInitialized) web.post { immersive() } }
     override fun onSaveInstanceState(outState: Bundle) { if (::web.isInitialized) web.saveState(outState); super.onSaveInstanceState(outState) }
     @Deprecated("Legacy file chooser callback")
