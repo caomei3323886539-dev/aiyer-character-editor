@@ -35,18 +35,35 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build debug APK
+      - name: Prepare stable signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ASTRAL_KEYSTORE_BASE64 }}
+          ASTRAL_STORE_PASSWORD: ${{ secrets.ASTRAL_STORE_PASSWORD }}
+          ASTRAL_KEY_ALIAS: ${{ secrets.ASTRAL_KEY_ALIAS }}
+          ASTRAL_KEY_PASSWORD: ${{ secrets.ASTRAL_KEY_PASSWORD }}
+        run: |
+          for key in KEYSTORE_BASE64 ASTRAL_STORE_PASSWORD ASTRAL_KEY_ALIAS ASTRAL_KEY_PASSWORD; do
+            if [ -z "${!key}" ]; then echo "::error::Missing signing secret $key"; exit 1; fi
+          done
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/astral-release.jks"
+      - name: Build signed APK
         working-directory: android
-        run: gradle --no-daemon :app:assembleDebug
+        env:
+          ASTRAL_KEYSTORE_PATH: ${{ runner.temp }}/astral-release.jks
+          ASTRAL_STORE_PASSWORD: ${{ secrets.ASTRAL_STORE_PASSWORD }}
+          ASTRAL_KEY_ALIAS: ${{ secrets.ASTRAL_KEY_ALIAS }}
+          ASTRAL_KEY_PASSWORD: ${{ secrets.ASTRAL_KEY_PASSWORD }}
+        run: gradle --no-daemon :app:assembleRelease
       - name: Verify APK
         run: |
-          test -s android/app/build/outputs/apk/debug/app-debug.apk
-          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep 'assets/landscape.html'
-          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep 'assets/index.html'
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify android/app/build/outputs/apk/debug/app-debug.apk
+          test -s android/app/build/outputs/apk/release/app-release.apk
+          unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/landscape.html'
+          unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/index.html'
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: AstralArchive-Android-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: AstralArchive-Android-v0.1.3-signed
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30

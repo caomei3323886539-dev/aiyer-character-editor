@@ -2,7 +2,18 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
-    defaultConfig { applicationId = "com.aiyer.astralarchive"; minSdk = 29; targetSdk = 35; versionCode = 1; versionName = "0.1.0" }
+    defaultConfig { applicationId = "com.aiyer.astralarchive"; minSdk = 29; targetSdk = 35; versionCode = 3; versionName = "0.1.3" }
+    signingConfigs {
+        create("stable") {
+            storeFile = System.getenv("ASTRAL_KEYSTORE_PATH")?.let { file(it) }
+            storePassword = System.getenv("ASTRAL_STORE_PASSWORD")
+            keyAlias = System.getenv("ASTRAL_KEY_ALIAS")
+            keyPassword = System.getenv("ASTRAL_KEY_PASSWORD")
+        }
+    }
+    buildTypes {
+        getByName("release") { signingConfig = signingConfigs.getByName("stable") }
+    }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/web"))
