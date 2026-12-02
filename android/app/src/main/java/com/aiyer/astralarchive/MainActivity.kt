@@ -3,6 +3,7 @@ package com.aiyer.astralarchive
 import android.app.Activity
 import android.os.Bundle
 import android.os.Build
+import android.view.Window
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
@@ -58,7 +59,7 @@ class MainActivity : Activity() {
         }
     }
     override fun onDestroy() {
-        window.removeOnFrameMetricsAvailableListener(metricsListener)
+        if (metricsThread.isAlive) window.removeOnFrameMetricsAvailableListener(metricsListener)
         metricsThread.quitSafely()
         super.onDestroy()
     }
