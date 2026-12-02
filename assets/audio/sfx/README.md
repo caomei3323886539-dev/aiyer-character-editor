@@ -1,0 +1,1 @@
+Upload original Astral Touch WAV files here: astral-click.wav, astral-confirm.wav, astral-back.wav, astral-tab.wav, astral-success.wav, astral-cancel.wav. The engine uses synthesized fallback until assets are installed.
