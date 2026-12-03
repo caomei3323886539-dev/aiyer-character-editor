@@ -13,8 +13,8 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
     @Volatile private var offer:Offer?=null
     private val code=context.packageManager.getPackageInfo(context.packageName,0).longVersionCode
     private fun send(state:String,vararg values:Pair<String,Any>){val j=JSONObject().put("state",state);for((k,v) in values)j.put(k,v);emit(j)}
-    private fun read(name:String,limit:Int):ByteArray{
-        val c=URL("https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/main/resource-updates/$code/$name").openConnection() as HttpsURLConnection
+    private fun read(base:String,name:String,limit:Int):ByteArray{
+        val c=URL("$base/$code/$name").openConnection() as HttpsURLConnection
         c.connectTimeout=10000;c.readTimeout=15000;c.instanceFollowRedirects=false;c.useCaches=false
         try{
             if(c.responseCode==404)throw java.io.FileNotFoundException("暂无资源更新清单")
@@ -31,8 +31,17 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
             try{
                 send("resourceChecking")
                 context.assets.open("resource-signing-public.der").close()
-                val raw=read("manifest.json",2000000);val sig=read("manifest.sig",1024)
-                val (v,entries)=integrity.plan(raw,sig)
+                var best:Offer?=null
+                var last:Exception?=null
+                for(base in ResourceSources.bases){
+                    try{
+                        val raw=read(base,"manifest.json",2000000);val sig=read(base,"manifest.sig",1024)
+                        val (v,entries)=integrity.plan(raw,sig)
+                        if(best==null||v>best.version)best=Offer(raw,sig,v,entries)
+                    }catch(e:Exception){last=e}
+                }
+                val selected=best?:throw (last?:IllegalStateException("无可用资源线路"))
+                val (raw,sig,v,entries)=selected
                 if(!integrity.isNew(v))send("resourceCurrent")
                 else {offer=Offer(raw,sig,v,entries);send("resourceOffer","version" to v,"size" to entries.sumOf{it.size},"count" to entries.size)}
             }catch(e:Exception){send("resourceError","message" to (e.message?:e.javaClass.simpleName))}
