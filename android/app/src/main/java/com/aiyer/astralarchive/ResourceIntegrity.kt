@@ -38,6 +38,14 @@ class ResourceIntegrity(private val context:Context) {
         require(out.values.sumOf{it.size}<=250_000_000)
         return out
     }
+    fun plan(raw:ByteArray,sig:ByteArray):Pair<Long,List<ResourceDiscovery.Entry>> {
+        val j=verify(raw,sig);val v=j.getLong("resourceVersion")
+        val all=entries(j)
+        if(v<=(readPointer()?.optLong("highest",0)?:0))return v to emptyList()
+        val local=ResourceDiscovery(context).local()
+        return v to all.values.filter{local[it.path]!=it}
+    }
+    fun isNew(version:Long)=version>(readPointer()?.optLong("highest",0)?:0)
     private fun matches(file:File,e:ResourceDiscovery.Entry):Boolean {
         if(!file.isFile||file.length()!=e.size)return false
         val md=MessageDigest.getInstance("SHA-256")
