@@ -3,4 +3,5 @@
 
 .astral-transition-lobby .astral-transition-badge{width:clamp(180px,42vw,480px);height:clamp(100px,29vh,220px);object-fit:contain}.astral-transition-lobby .astral-transition-label{margin-top:4px}
 
-.astral-data-stream[hidden]{display:none!important}.astral-data-stream{position:absolute;inset:0;pointer-events:none;overflow:hidden}.astral-data-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;mix-blend-mode:normal;will-change:opacity;pointer-events:none}
+
+.astral-diamond[hidden]{display:none!important}.astral-diamond{position:absolute;inset:0;overflow:hidden;pointer-events:none}.astral-diamond-panel{position:absolute;inset:0;background:#b4d4f5 url('assets/interaction/curtain.png') center center / cover no-repeat;will-change:transform,opacity;backface-visibility:hidden}.astral-diamond-panel.top{clip-path:polygon(0 0,100% 0,50% 50.15%)}.astral-diamond-panel.right{clip-path:polygon(100% 0,100% 100%,49.85% 50%)}.astral-diamond-panel.bottom{clip-path:polygon(100% 100%,0 100%,50% 49.85%)}.astral-diamond-panel.left{clip-path:polygon(0 100%,0 0,50.15% 50%)}
