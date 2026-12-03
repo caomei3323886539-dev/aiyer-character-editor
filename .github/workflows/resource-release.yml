@@ -1,0 +1,63 @@
+name: Signed resource release staging
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_run:
+        description: Android build run ID containing candidate APK
+        required: true
+        type: string
+      artifact_name:
+        description: Exact APK artifact name
+        required: true
+        type: string
+      client_version:
+        description: Target installed client version
+        required: true
+        type: string
+      client_code:
+        description: Target installed client versionCode
+        required: true
+        type: string
+      resource_version:
+        description: Monotonically increasing resource version
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.candidate_run }}
+          name: ${{ inputs.artifact_name }}
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Sign and validate resource staging package
+        env:
+          RESOURCE_PRIVATE_KEY: ${{ secrets.ASTRAL_RESOURCE_PRIVATE_KEY }}
+          CLIENT_VERSION: ${{ inputs.client_version }}
+          CLIENT_CODE: ${{ inputs.client_code }}
+          RESOURCE_VERSION: ${{ inputs.resource_version }}
+        run: |
+          set -eu
+          test -n "$RESOURCE_PRIVATE_KEY" || { echo 'Resource signing secret missing'; exit 1; }
+          PUB=android/app/src/main/assets/resource-signing-public.der
+          test -s "$PUB" || { echo 'Pinned resource public key missing'; exit 1; }
+          umask 077
+          KEY=$(mktemp)
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s\n' "$RESOURCE_PRIVATE_KEY" > "$KEY"
+          unset RESOURCE_PRIVATE_KEY
+          mapfile -t APKS < <(find candidate -type f -name '*.apk')
+          test "${#APKS[@]}" -eq 1
+          python3 android/tools/publish_resources.py "${APKS[0]}" "$CLIENT_VERSION" "$CLIENT_CODE" "$RESOURCE_VERSION" "$KEY" "$PUB" staged
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-resource-staging
+          path: staged/resource-updates/
+          if-no-files-found: error
