@@ -45,6 +45,9 @@ class MainActivity : Activity() {
             preferredRefreshRate = selected?.refreshRate ?: 0f
         }
     }
+    inner class DeviceBridge {
+        @JavascriptInterface fun battery(): Int = (getSystemService(BATTERY_SERVICE) as android.os.BatteryManager).getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
+    }
     inner class DisplayBridge {
         @JavascriptInterface fun mode(): Int = prefs.getInt("hz", 0)
         @JavascriptInterface fun setMode(hz: Int) {
@@ -89,6 +92,7 @@ class MainActivity : Activity() {
         web = WebView(this)
         setContentView(web)
         web.addJavascriptInterface(DisplayBridge(), "AstralDisplay")
+        web.addJavascriptInterface(DeviceBridge(), "AstralDevice")
         metricsThread.start()
         window.addOnFrameMetricsAvailableListener(metricsListener, android.os.Handler(metricsThread.looper))
         web.post { applyRefresh() }
@@ -129,5 +133,5 @@ class MainActivity : Activity() {
         if (requestCode == 101) { chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data)); chooser = null }
     }
     @Deprecated("Legacy back navigation")
-    override fun onBackPressed() { if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed() }
+    override fun onBackPressed() { if (!::web.isInitialized) { super.onBackPressed(); return }; web.evaluateJavascript("window.AstralTerminal?.back() === true") { handled -> if (handled != "true") { if (web.canGoBack()) web.goBack() else finish() } } }
 }

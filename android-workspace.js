@@ -4,7 +4,7 @@ function node(tag,value,parent){const e=document.createElement(tag);if(value!=nu
 function renderWorkspace(section,push=true){if(push&&history.state?.workspace!==section)history.pushState({workspace:section},'','#'+encodeURIComponent(section));$('heading').textContent=section+' · 星界工作台';$('lobby').hidden=true;$('work').hidden=false;setNav(section);const root=$('workspace');root.replaceChildren();const side=node('aside',null,root),main=node('article',null,root);const list=readWorkspaceList();node('h3','角色档案 · '+list.length,side);for(const c of list){const b=node('button',name(c),side);b.onclick=()=>{workspaceRole=c.id;openWorkspace(section,false)}}const c=list.find(x=>workspaceRole!==null&&x.id===workspaceRole)||list[0];node('h2',sections[section]||section,main);if(section==='武器系统'){const gear=node('button','魔装系统',main);gear.onclick=()=>openWorkspace('魔装系统')}if(section==='魔装系统'){const overview=node('button','魔装总览',main);overview.onclick=()=>openWorkspace('魔装总览')}if(section==='数据管理'){node('p','当前应用共有 '+list.length+' 份档案。此阶段仅提供只读档案浏览，完整备份与迁移将在后续接入。',main);return}if(!c){node('p','当前应用尚无角色档案。浏览器存档与 Android 存档相互独立；档案迁移及新建功能尚未接入。',main);return}node('h3',name(c),main);const src=art(c);if(typeof src==='string'&&/^data:image\/(png|jpeg|webp|gif);/i.test(src)){const img=node('img',null,main);img.src=src;img.alt='角色立绘'}if(section==='角色档案'||section==='角色编辑'){for(const k of ['name','race','element','level','description','personality','background'])if(typeof c[k]==='string'||typeof c[k]==='number')node('p',k+'：'+c[k],main)}node('p','当前为独立工作台框架。此模块的编辑、数值结算及保存操作将在后续版本接入；现有档案不会被修改。',main)}
 function setNav(section){for(const b of $('nav').children){if(b.textContent===section)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
 function returnLobby(){navigate(null,true)}
-function showLobby(){$('work').hidden=true;$('lobby').hidden=false;setNav('星辉大厅');refreshBoard()}
+function showLobby(){$('work').hidden=true;$('lobby').hidden=false;setNav('星辉大厅');refreshBoard();window.AstralTerminal?.beforeLobby()}
 document.body.append($('nav'));
 let currentSection=null,transitioning=false,pending=null;
 let cachedList=null;
@@ -31,7 +31,7 @@ if(section===currentSection)return;
 transitioning=true;setNav(section||'星辉大厅');
 try{const change=()=>{const old=currentSection?$('work'):$('lobby');if(section){if(currentSection)swapWorkspace();renderWorkspace(section,push)}else{if(push&&history.state?.workspace)history.pushState(null,'',location.pathname+location.search);showLobby()}const next=section?$('work'):$('lobby');if(old!==next)old.hidden=true;currentSection=section};if(window.AstralTransition)await window.AstralTransition.run(section,change);else change()}finally{transitioning=false;if(pending){const p=pending;pending=null;navigate(p.section,p.push)}}
 }
-function openWorkspace(section,push=true){if(section===currentSection&&!push){renderWorkspace(section,false);return}navigate(section,push)}
+function openWorkspace(section,push=true){window.AstralTerminal?.beforeWorkspace();if(section===currentSection&&!push){renderWorkspace(section,false);return}navigate(section,push)}
 window.addEventListener('popstate',e=>navigate(e.state?.workspace||null,false));$('back').onclick=returnLobby;setNav('星辉大厅');
 
 const displayBridge=window.AstralDisplay;
