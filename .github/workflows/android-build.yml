@@ -94,10 +94,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish approved OTA release
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && steps.apk_version.outputs.version == '0.9.10'))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && steps.apk_version.outputs.version == '0.9.11'))
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: ${{ inputs.notes || 'Astral Network Final：动态双通道分段下载、缓存恢复、独立线路统计、剩余时间估算及安装授权优化。' }}
+          NOTES: ${{ inputs.notes || 'Astral Network OTA Test：仅递增版本号，用于验证 v0.9.10 网络下载性能。' }}
           VERSION: ${{ steps.apk_version.outputs.version }}
         shell: bash
         run: |
