@@ -4,6 +4,10 @@ import android.app.*
 import android.content.*
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.*
 import android.provider.Settings
 import android.widget.*
@@ -26,12 +30,28 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
     private var offer: JSONObject? = null
     private fun event(state:String, data:JSONObject=JSONObject()) { emit(data.put("state",state)) }
     fun dismiss() { if(offer!=null){offer=null;busy=false}; pending=null; event("idle") }
-    fun accept() { val j=offer ?: return; offer=null; download(j.getString("url"),j.getString("sha256"),j.getLong("size"),j.getLong("versionCode")) }
+    fun accept(mode:String) { if(mode !in listOf("wifi","mobile","smart"))return; val j=offer ?: return; offer=null; download(j.getString("url"),j.getString("sha256"),j.getLong("size"),j.getLong("versionCode"),mode) }
+    private val cm get() = activity.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+    private fun candidates(mode:String):List<Network> = cm.allNetworks.filter { n ->
+        val c=cm.getNetworkCapabilities(n) ?: return@filter false
+        c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) &&
+        when(mode){
+            "wifi" -> c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+            "mobile" -> c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+            else -> c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+        }
+    }.sortedBy { if(cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)==true) 0 else 1 }
+    private fun label(n:Network):String = if(cm.getNetworkCapabilities(n)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)==true) "Wi-Fi" else "移动数据"
+    private fun requestMobile():ConnectivityManager.NetworkCallback? {
+        val cb=object:ConnectivityManager.NetworkCallback(){}
+        return try { cm.requestNetwork(NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(),cb);cb } catch(e:Exception){null}
+    }
     private fun ui(block: () -> Unit) = activity.runOnUiThread { if (!activity.isFinishing && !activity.isDestroyed) block() }
     private fun toast(s: String) = ui { Toast.makeText(activity,s,Toast.LENGTH_LONG).show() }
-    private fun connection(url: String): java.net.HttpURLConnection {
+    private fun connection(url: String, network:Network?=null): java.net.HttpURLConnection {
         require(url.startsWith("https://"))
-        return (URL(url).openConnection() as java.net.HttpURLConnection).apply { connectTimeout=10000; readTimeout=15000; instanceFollowRedirects=true }
+        return ((network?.openConnection(URL(url)) ?: URL(url).openConnection()) as java.net.HttpURLConnection).apply { connectTimeout=10000; readTimeout=15000; instanceFollowRedirects=true }
     }
     fun check(manual: Boolean = false) {
         if (busy) return
@@ -59,7 +79,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
             } catch(e: Exception) { ui { busy=false; event("error",JSONObject().put("manual",manual).put("message","检查更新失败，请稍后重试")) } }
         }
     }
-    private fun download(url:String,hash:String,size:Long,code:Long) {
+    private fun download(url:String,hash:String,size:Long,code:Long,mode:String) {
         cancelled=false
         downloading=true
         event("connecting",JSONObject().put("size",size))
@@ -67,6 +87,8 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
             val dir=File(activity.cacheDir,"updates").apply{mkdirs()}
             val file=File(dir,"AstralArchive.apk")
             val part=File(dir,"$code-${hash.lowercase()}.part")
+            val mobile=if(mode!="wifi") requestMobile() else null
+            var previous:Network?=null
             try {
                 if(part.length()>size) part.delete()
                 var attempt=0
@@ -74,10 +96,20 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                     if(cancelled) throw java.io.InterruptedIOException("cancelled")
                     attempt++
                     val offset=part.length()
-                    ui { event("connecting",JSONObject().put("size",size).put("bytes",offset).put("attempt",attempt)) }
-                    val c=connection(url)
-                    active=c
+                    var networks=candidates(mode)
+                    if(networks.isEmpty()){
+                        ui { event("waitingNetwork",JSONObject().put("bytes",offset).put("size",size).put("mode",mode)) }
+                        repeat(50){if(cancelled)throw java.io.InterruptedIOException("cancelled");if(networks.isEmpty()){Thread.sleep(200);networks=candidates(mode)}}
+                    }
+                    val network=networks.firstOrNull{it!=previous} ?: networks.firstOrNull()
+                    if(network==null){if(attempt>=3)throw java.io.IOException("没有符合所选策略的可用网络");continue}
+                    previous=network
+                    val route=label(network)
+                    ui { event("connecting",JSONObject().put("size",size).put("bytes",offset).put("attempt",attempt).put("network",route)) }
+                    var conn:java.net.HttpURLConnection?=null
                     try {
+                        val c=connection(url,network)
+                        conn=c;active=c
                         c.setRequestProperty("Accept-Encoding","identity")
                         if(offset>0) c.setRequestProperty("Range","bytes=$offset-")
                         val response=c.responseCode
@@ -95,6 +127,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                             val buffer=ByteArray(65536)
                             while(true) {
                                 if(cancelled) throw java.io.InterruptedIOException("cancelled")
+                                if(network !in candidates(mode))throw java.io.IOException("网络已切换或不再符合流量策略")
                                 val n=input.read(buffer)
                                 if(n<0)break
                                 require(count+n<=size)
@@ -104,7 +137,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                                     lastUi=now
                                     val bytes=count
                                     val speed=(count-initial)*1000.0/maxOf(1L,now-started)/1000000.0
-                                    ui { if(!cancelled) event("download",JSONObject().put("percent",(bytes*100/size).toInt()).put("bytes",bytes).put("size",size).put("speed",speed)) }
+                                    ui { if(!cancelled) event("download",JSONObject().put("percent",(bytes*100/size).toInt()).put("bytes",bytes).put("size",size).put("speed",speed).put("network",route)) }
                                 }
                             }
                         } }
@@ -113,7 +146,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                         if(cancelled || attempt>=3 || e !is java.io.IOException) throw e
                         ui { event("retrying",JSONObject().put("attempt",attempt+1).put("bytes",part.length()).put("size",size)) }
                         repeat(attempt*10){if(cancelled)throw java.io.InterruptedIOException("cancelled");Thread.sleep(100)}
-                    } finally { active=null;c.disconnect() }
+                    } finally { active=null;conn?.disconnect() }
                 }
                 if(cancelled)throw java.io.InterruptedIOException("cancelled")
                 ui { event("verify") }
@@ -130,7 +163,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                 fun signatures(info:android.content.pm.PackageInfo)=info.signingInfo?.apkContentsSigners?.map{it.toCharsString()}?.toSet() ?: error("signature")
                 require(signatures(apk)==signatures(installed))
                 ui { downloading=false;busy=false;if(cancelled){event("idle")}else{pending=file;event("install");install()} }
-            } catch(e:Exception){file.delete();ui{downloading=false;busy=false;if(cancelled)event("idle") else event("error",JSONObject().put("manual",true).put("message","下载或校验失败，已保留可续传进度："+(e.message ?: "连接异常")))}}
+            } catch(e:Exception){file.delete();ui{downloading=false;busy=false;if(cancelled)event("idle") else event("error",JSONObject().put("manual",true).put("message","下载或校验失败，已保留可续传进度："+(e.message ?: "连接异常")))}} finally { if(mobile!=null)try{cm.unregisterNetworkCallback(mobile)}catch(_:Exception){} }
         }
     }
     fun authorize() { if(pending!=null) try { activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+activity.packageName))) } catch(e:Exception) { pending=null;event("error",JSONObject().put("manual",true).put("message","无法打开安装授权设置")) } }
