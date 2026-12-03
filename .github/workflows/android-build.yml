@@ -94,10 +94,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish approved OTA release
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && steps.apk_version.outputs.version == '0.9.3'))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && steps.apk_version.outputs.version == '0.9.4'))
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: ${{ inputs.notes || '首次 OTA 更新验证：冰蓝更新窗口、下载速度显示及存档继承验证。' }}
+          NOTES: ${{ inputs.notes || '星辉标题更新界面重制：标题自动检查更新、蓝白自定义更新窗口、下载进度及安全校验界面。' }}
           VERSION: ${{ steps.apk_version.outputs.version }}
         shell: bash
         run: |
