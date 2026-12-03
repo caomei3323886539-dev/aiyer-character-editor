@@ -11,7 +11,7 @@ window.AstralTransition={async run(section,change){
 if(!enabled||reduced.matches||document.hidden||!layer.animate){change();return}
 const entry=cache.get(names[section])||logo;
 await Promise.race([Promise.all([entry.ready,art.ready]),wait(150)]);
-badge.src=entry.i.complete&&entry.i.naturalWidth?entry.i.src:fallback;label.textContent=section||'星辉大厅';
+badge.src=entry.i.complete&&entry.i.naturalWidth?entry.i.src:fallback;label.textContent=section||'星辉大厅';layer.classList.toggle('astral-transition-lobby',!section);
 const tracks=[];let changed=false;
 const swap=()=>{if(!changed){changed=true;change()}};
 function track(el,frames,opts){const a=el.animate(frames,{fill:'both',...opts});tracks.push(a);return a}
@@ -20,13 +20,13 @@ const interrupt=()=>{if(document.hidden)tracks.forEach(a=>a.finish())};
 try{
 badge.style.opacity='0';label.style.opacity='0';layer.hidden=false;
 document.addEventListener('visibilitychange',interrupt);
-const enter=track(curtain,[{transform:'translate3d(108%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:360,easing:'cubic-bezier(.45,0,.2,1)'});
-const bi=track(badge,[{opacity:0,transform:'translate3d(0,10px,0) scale(.84)'},{opacity:1,transform:'translate3d(0,0,0) scale(1)'}],{delay:240,duration:280,easing:'cubic-bezier(.16,1,.3,1)'});
-const li=track(label,[{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{delay:290,duration:230,easing:'ease-out'});
-await done(enter);swap();await paint();await Promise.all([done(bi),done(li)]);await wait(140);
-const bo=track(badge,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.08)'}],{duration:240,easing:'ease-in-out'});
-const lo=track(label,[{opacity:1},{opacity:0}],{duration:180,easing:'ease-in-out'});
-const reveal=track(curtain,[{clipPath:'polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%)'},{clipPath:'polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,50% -150%,150% 50%,50% 250%,-50% 50%,50% -150%)'}],{duration:520,easing:'cubic-bezier(.45,0,.2,1)'});
+const enter=track(curtain,[{transform:'translate3d(108%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:420,easing:'cubic-bezier(.45,0,.2,1)'});
+const bi=track(badge,[{opacity:0,transform:'translate3d(0,10px,0) scale(.84)'},{opacity:1,transform:'translate3d(0,0,0) scale(1)'}],{delay:280,duration:340,easing:'cubic-bezier(.16,1,.3,1)'});
+const li=track(label,[{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{delay:340,duration:280,easing:'ease-out'});
+await done(enter);swap();await paint();await Promise.all([done(bi),done(li)]);await wait(330);
+const bo=track(badge,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.08)'}],{duration:340,easing:'ease-in-out'});
+const lo=track(label,[{opacity:1},{opacity:0}],{duration:260,easing:'ease-in-out'});
+const reveal=track(curtain,[{clipPath:'polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%)'},{clipPath:'polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,50% -150%,150% 50%,50% 250%,-50% 50%,50% -150%)'}],{duration:700,easing:'cubic-bezier(.45,0,.2,1)'});
 await Promise.all([done(bo),done(lo),done(reveal)]);
 }finally{layer.hidden=true;document.removeEventListener('visibilitychange',interrupt);tracks.forEach(a=>a.cancel());badge.style.opacity='';label.style.opacity='';swap()}
 }};})();
