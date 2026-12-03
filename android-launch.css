@@ -13,7 +13,7 @@
 #titleMusic{position:absolute;z-index:4;right:max(3%,env(safe-area-inset-right));top:max(3%,env(safe-area-inset-top));background:transparent;color:white;border:0;box-shadow:none;text-shadow:0 2px 6px #132c50;font-size:clamp(12px,3dvh,18px);padding:8px;min-height:44px}
 
 /* Astral Motion Alpha 1 */
-#launchTitle .launch-art,#launchTitle .launch-art.scene-visible{transition:opacity 1100ms ease-in-out;will-change:transform,opacity;transform-origin:center center}
+#launchTitle .launch-art,#launchTitle .launch-art.scene-visible{transition:opacity var(--astral-scene-transition,800ms) ease-in-out;will-change:transform,opacity;transform-origin:center center}
 @media(prefers-reduced-motion:reduce){#launchTitle .launch-art,#launchTitle .launch-art.scene-visible{transition:none;will-change:auto}}
 
 /* Astral Motion Alpha 2: independent atmospheric overlay */
