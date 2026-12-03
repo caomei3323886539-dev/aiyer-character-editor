@@ -1,6 +1,15 @@
 name: Android APK
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish verified Android release (after device acceptance)
+        type: boolean
+        default: false
+      notes:
+        description: Release notes
+        type: string
+        default: '正式版本更新'
   push:
     branches: [main]
     paths:
@@ -11,7 +20,7 @@ on:
       - '*.css'
       - 'assets/**'
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -84,3 +93,27 @@ jobs:
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Publish approved OTA release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ inputs.notes }}
+          VERSION: ${{ steps.apk_version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          CODE=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | sed -n "s/^package:.*versionCode='\([^']*\)'.*/\1/p")
+          test -n "$CODE"
+          mkdir -p ota
+          cp "$APK" ota/AstralArchive.apk
+          export CODE
+          python3 - <<'PY'
+          import os,json,hashlib,pathlib
+          p=pathlib.Path('ota/AstralArchive.apk')
+          v=os.environ['VERSION']
+          data=dict(versionName=v,versionCode=int(os.environ['CODE']),size=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest(),url=f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/android-v{v}/AstralArchive.apk",notes=os.environ['NOTES'])
+          pathlib.Path('ota/update.json').write_text(json.dumps(data,ensure_ascii=False),encoding='utf-8')
+          PY
+          gh release create "android-v$VERSION" ota/AstralArchive.apk ota/update.json --target "$GITHUB_SHA" --title "Astral Archive Android v$VERSION" --notes "$NOTES" --draft
+          gh release edit "android-v$VERSION" --draft=false --latest
