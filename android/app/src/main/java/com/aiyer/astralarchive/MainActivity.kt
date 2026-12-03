@@ -19,6 +19,7 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private val updater by lazy { AstralUpdate(this) { data -> if (::web.isInitialized) web.evaluateJavascript("window.AstralUpdateUI?.receive("+data.toString()+")", null) } }
     inner class UpdateBridge {
+        @JavascriptInterface fun badgeDiagnostics() { runOnUiThread { UpdateBadge.diagnostics(this@MainActivity) } }
         @JavascriptInterface fun check() { runOnUiThread { updater.check(true) } }
         @JavascriptInterface fun discover(mode:String) { runOnUiThread { updater.check(true,mode) } }
         @JavascriptInterface fun autoCheck() { runOnUiThread { updater.check(false) } }
