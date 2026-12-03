@@ -48,12 +48,13 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
     @Volatile private var cancelled = false
     @Volatile private var downloading = false
     @Volatile private var active: java.net.HttpURLConnection? = null
-    fun cancel() { if(downloading){cancelled=true;event("cancelling");Thread { active?.disconnect() }.start()} }
+    private val parallelConnections=java.util.concurrent.ConcurrentHashMap.newKeySet<java.net.HttpURLConnection>()
+    fun cancel() { if(downloading){cancelled=true;event("cancelling");Thread { active?.disconnect();parallelConnections.forEach{it.disconnect()} }.start()} }
     private var pending: File? = null
     private var offer: JSONObject? = null
     private fun event(state:String, data:JSONObject=JSONObject()) { emit(data.put("state",state)) }
     fun dismiss() { if(offer!=null){offer=null;busy=false}; pending=null; event("idle") }
-    fun accept(mode:String) { if(mode !in listOf("wifi","mobile","smart"))return; val j=offer ?: return; offer=null; download(j.getString("url"),j.getString("sha256"),j.getLong("size"),j.getLong("versionCode"),mode) }
+    fun accept(mode:String) { if(mode !in listOf("wifi","mobile","smart","dual"))return; val j=offer ?: return; offer=null; download(j.getString("url"),j.getString("sha256"),j.getLong("size"),j.getLong("versionCode"),mode) }
     private val cm get() = activity.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     private fun candidates(mode:String):List<Network> = cm.allNetworks.filter { n ->
         val c=cm.getNetworkCapabilities(n) ?: return@filter false
@@ -101,6 +102,57 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
             } catch(e: Exception) { ui { busy=false; event("error",JSONObject().put("manual",manual).put("message","检查更新失败："+(e.message ?: "网络异常"))) } }
         }
     }
+    private fun dualDownload(url:String,part:File,size:Long):Boolean {
+        if(part.length()!=0L || size<2) return false
+        if(cm.activeNetwork?.let{cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}==true)return false
+        var wifi=candidates("wifi").firstOrNull()
+        var cell=candidates("mobile").firstOrNull()
+        repeat(30){if(cancelled)return false;if(wifi==null || cell==null){Thread.sleep(200);wifi=candidates("wifi").firstOrNull();cell=candidates("mobile").firstOrNull()}}
+        val w=wifi ?: return false
+        val m=cell ?: return false
+        val pool=Executors.newFixedThreadPool(2)
+        val failed=java.util.concurrent.atomic.AtomicBoolean(false)
+        val bytes=java.util.concurrent.atomic.AtomicLong(0)
+        val started=SystemClock.elapsedRealtime()
+        val files=listOf(File(part.path+".wifi"),File(part.path+".cell"))
+        val split=size/2
+        fun segment(n:Network,mode:String,start:Long,end:Long,file:File):Boolean {
+            var conn:java.net.HttpURLConnection?=null
+            try {
+                val c=connection(url,n);conn=c;parallelConnections.add(c)
+                c.setRequestProperty("Accept-Encoding","identity")
+                c.setRequestProperty("Range","bytes=$start-$end")
+                if(c.responseCode!=206 || c.getHeaderField("Content-Range")!="bytes $start-$end/$size")throw java.io.IOException("Range unsupported")
+                var count=0L
+                var last=0L
+                c.inputStream.use{input->file.outputStream().use{out->
+                    val buf=ByteArray(65536)
+                    while(true){
+                        if(cancelled || failed.get())throw java.io.InterruptedIOException()
+                        val now=SystemClock.elapsedRealtime()
+                        if(now-last>=500 && n !in candidates(mode))throw java.io.IOException("Network lost")
+                        val read=input.read(buf)
+                        if(read<0)break
+                        if(count+read>end-start+1)throw java.io.IOException("Range overflow")
+                        out.write(buf,0,read);count+=read
+                        val total=bytes.addAndGet(read.toLong())
+                        if(now-last>=500){last=now;ui{if(!cancelled && !failed.get())event("download",JSONObject().put("bytes",total).put("size",size).put("percent",(total*100/size).toInt()).put("speed",total*1000.0/maxOf(1L,now-started)/1000000.0).put("network","Wi-Fi + 移动数据"))}}
+                    }
+                }}
+                if(count!=end-start+1)throw java.io.EOFException()
+                return true
+            }catch(e:Exception){failed.set(true);return false}finally{conn?.let{parallelConnections.remove(it);it.disconnect()}}
+        }
+        try {
+            val a=pool.submit<Boolean>{segment(w,"wifi",0,split-1,files[0])}
+            val b=pool.submit<Boolean>{segment(m,"mobile",split,size-1,files[1])}
+            val okA=a.get()
+            val okB=b.get()
+            if(!okA || !okB || cancelled)return false
+            part.outputStream().use{out->files.forEach{f->f.inputStream().use{it.copyTo(out)}}}
+            return part.length()==size
+        }finally{pool.shutdownNow();files.forEach{it.delete()}}
+    }
     private fun download(url:String,hash:String,size:Long,code:Long,mode:String) {
         cancelled=false
         downloading=true
@@ -113,6 +165,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
             var previous:Network?=null
             try {
                 if(part.length()>size) part.delete()
+                if(mode=="dual" && !dualDownload(url,part,size) && !cancelled) ui{event("retrying",JSONObject().put("attempt",1).put("bytes",part.length()).put("size",size))}
                 var attempt=0
                 while(part.length()<size) {
                     if(cancelled) throw java.io.InterruptedIOException("cancelled")
@@ -131,7 +184,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                     var conn:java.net.HttpURLConnection?=null
                     try {
                         val vpn=cm.activeNetwork?.let{cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}==true
-                        if(vpn && mode!="smart") throw java.io.IOException("VPN开启时请使用智能模式，或关闭VPN后选择指定网络")
+                        if(vpn && mode!="smart" && mode!="dual") throw java.io.IOException("VPN开启时请使用智能模式，或关闭VPN后选择指定网络")
                         val c=connection(url,if(vpn) null else network)
                         conn=c;active=c
                         c.setRequestProperty("Accept-Encoding","identity")
