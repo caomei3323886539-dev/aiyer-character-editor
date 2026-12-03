@@ -1,12 +1,9 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.9.7"
-val otaMirror = System.getenv("ASTRAL_OTA_MIRROR") ?: ""
-require(otaMirror.isEmpty() || otaMirror.matches(Regex("https://[A-Za-z0-9./_-]+")))
+val astralVersion = "0.9.6"
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
-    defaultConfig { applicationId = "com.aiyer.astralarchive"; minSdk = 29; targetSdk = 35; versionCode = 60; versionName = astralVersion; buildConfigField("String", "OTA_MIRROR", "\"$otaMirror\"") }
-    buildFeatures { buildConfig = true }
+    defaultConfig { applicationId = "com.aiyer.astralarchive"; minSdk = 29; targetSdk = 35; versionCode = 59; versionName = astralVersion }
     signingConfigs {
         create("stable") {
             storeFile = System.getenv("ASTRAL_KEYSTORE_PATH")?.let { file(it) }
