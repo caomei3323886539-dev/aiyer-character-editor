@@ -18,7 +18,19 @@ import androidx.webkit.WebViewAssetLoader
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private val updater by lazy { AstralUpdate(this) { data -> if (::web.isInitialized) web.evaluateJavascript("window.AstralUpdateUI?.receive("+data.toString()+")", null) } }
+    private val resourcePreviewBusy=java.util.concurrent.atomic.AtomicBoolean(false)
     inner class UpdateBridge {
+        @JavascriptInterface fun resourcePreview() {
+            if(!resourcePreviewBusy.compareAndSet(false,true))return
+            Thread {
+                val result=try { ResourceDiscovery(applicationContext).fetchPreview() }
+                    catch(e:Exception){org.json.JSONObject().put("error",e.message ?: e.javaClass.simpleName)}
+                runOnUiThread {
+                    resourcePreviewBusy.set(false)
+                    if(!isFinishing&&!isDestroyed&&::web.isInitialized)web.evaluateJavascript("window.AstralUpdateUI?.resourceResult("+result.toString()+")",null)
+                }
+            }.start()
+        }
         @JavascriptInterface fun badgeDiagnostics() { runOnUiThread { UpdateBadge.diagnostics(this@MainActivity) } }
         @JavascriptInterface fun check() { runOnUiThread { updater.check(true) } }
         @JavascriptInterface fun discover(mode:String) { runOnUiThread { updater.check(true,mode) } }
