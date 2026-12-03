@@ -67,9 +67,20 @@ jobs:
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/assets/landscape/metatelon-lobby.png'
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging android/app/build/outputs/apk/release/app-release.apk | grep "application-icon-"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
+      - name: Read built APK version
+        id: apk_version
+        shell: bash
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          VERSION=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          for name in archive edit combat skills weapon contract gear growth world data curtain; do
+            unzip -Z1 "$APK" | grep -Fx "assets/assets/interaction/$name.png"
+          done
       - uses: actions/upload-artifact@v4
         with:
-          name: AstralArchive-Android-v0.3.0-signed
+          name: AstralArchive-Android-v${{ steps.apk_version.outputs.version }}-signed
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
