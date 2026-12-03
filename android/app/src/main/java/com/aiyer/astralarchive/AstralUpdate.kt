@@ -21,7 +21,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
     private var pending: File? = null
     private var offer: JSONObject? = null
     private fun event(state:String, data:JSONObject=JSONObject()) { emit(data.put("state",state)) }
-    fun dismiss() { if(offer!=null){offer=null;busy=false}; event("idle") }
+    fun dismiss() { if(offer!=null){offer=null;busy=false}; pending=null; event("idle") }
     fun accept() { val j=offer ?: return; offer=null; download(j.getString("url"),j.getString("sha256"),j.getLong("size"),j.getLong("versionCode")) }
     private fun ui(block: () -> Unit) = activity.runOnUiThread { if (!activity.isFinishing && !activity.isDestroyed) block() }
     private fun toast(s: String) = ui { Toast.makeText(activity,s,Toast.LENGTH_LONG).show() }
@@ -83,7 +83,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
             } catch(e:Exception){file.delete();ui{busy=false;event("error",JSONObject().put("manual",true).put("message","更新下载或安全校验失败，请重新检查更新"))}}
         }
     }
-    fun authorize() { if(pending!=null) activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+activity.packageName))) }
+    fun authorize() { if(pending!=null) try { activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+activity.packageName))) } catch(e:Exception) { pending=null;event("error",JSONObject().put("manual",true).put("message","无法打开安装授权设置")) } }
     fun resume() { if(pending!=null && activity.packageManager.canRequestPackageInstalls()) install() }
     private fun install() {
         val file=pending ?: return
