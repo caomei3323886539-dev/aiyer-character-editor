@@ -103,7 +103,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
         }
     }
     private fun dualDownload(url:String,part:File,size:Long):Boolean {
-        if(part.length()!=0L || size<2) return false
+        if(size<2 || part.length()==size) return false
         fun vpnActive()=cm.activeNetwork?.let{cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}==true
         if(vpnActive())return false
         val chunk=2L*1024*1024
@@ -111,6 +111,29 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
         val dir=File(part.path+".chunks").apply{mkdirs()}
         fun piece(i:Int)=File(dir,i.toString())
         fun length(i:Int)=minOf(chunk,size-i*chunk)
+        if(part.length()>0){
+            part.inputStream().use{input->
+                val buffer=ByteArray(65536)
+                var remaining=part.length()
+                for(i in 0 until count){
+                    if(remaining<=0)break
+                    val f=piece(i)
+                    val take=minOf(length(i),remaining)
+                    val keep=f.length()>=take && f.length()<=length(i)
+                    val out=if(keep)null else f.outputStream()
+                    try{
+                        var left=take
+                        while(left>0){
+                            if(cancelled)throw java.io.InterruptedIOException()
+                            val n=input.read(buffer,0,minOf(left,buffer.size.toLong()).toInt())
+                            if(n<0)throw java.io.EOFException()
+                            out?.write(buffer,0,n);left-=n
+                        }
+                    }finally{out?.close()}
+                    remaining-=take
+                }
+            }
+        }
         val queue=java.util.concurrent.ConcurrentLinkedQueue<Int>()
         var cached=0L
         for(i in 0 until count){
@@ -122,6 +145,8 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
         val bytes=java.util.concurrent.atomic.AtomicLong(cached)
         val started=SystemClock.elapsedRealtime()
         val initial=cached
+        val wifiBytes=java.util.concurrent.atomic.AtomicLong(0)
+        val mobileBytes=java.util.concurrent.atomic.AtomicLong(0)
         val pool=Executors.newFixedThreadPool(2)
         fun worker(mode:String) {
             var failures=0
@@ -151,7 +176,8 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                             if(f.length()+read>length(i))throw java.io.IOException("Range overflow")
                             out.write(buf,0,read)
                             val total=bytes.addAndGet(read.toLong())
-                            if(now-last>=500){last=now;ui{if(!cancelled)event("download",JSONObject().put("bytes",bytes.get()).put("size",size).put("percent",(bytes.get()*100/size).toInt()).put("speed",(total-initial)*1000.0/maxOf(1L,now-started)/1000000.0).put("network","Adaptive · "+label(n)))}}
+                            (if(mode=="wifi")wifiBytes else mobileBytes).addAndGet(read.toLong())
+                            if(now-last>=500){last=now;ui{if(!cancelled)event("download",JSONObject().put("bytes",bytes.get()).put("size",size).put("percent",(bytes.get()*100/size).toInt()).put("speed",(total-initial)*1000.0/maxOf(1L,now-started)/1000000.0).put("network","Adaptive · "+label(n)).put("wifiBytes",wifiBytes.get()).put("mobileBytes",mobileBytes.get()).put("wifiSpeed",wifiBytes.get()*1000.0/maxOf(1L,now-started)/1000000.0).put("mobileSpeed",mobileBytes.get()*1000.0/maxOf(1L,now-started)/1000000.0))}}
                         }
                     }}
                     if(f.length()!=length(i))throw java.io.EOFException()
@@ -190,6 +216,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
             var previous:Network?=null
             try {
                 if(part.length()>size) part.delete()
+                dir.listFiles()?.filter{it.name!=part.name && it.name!=part.name+".chunks" && it.name!="AstralArchive.apk"}?.forEach{it.deleteRecursively()}
                 if(mode=="dual" && !dualDownload(url,part,size) && !cancelled) ui{event("retrying",JSONObject().put("attempt",1).put("bytes",part.length()).put("size",size))}
                 var attempt=0
                 while(part.length()<size) {
@@ -283,7 +310,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
             pending=null
             event("idle")
             val uri=FileProvider.getUriForFile(activity,activity.packageName+".updates",file)
-            activity.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            activity.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive").apply{clipData=ClipData.newRawUri("AstralArchive.apk",uri);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)})
         }catch(e:Exception){event("error",JSONObject().put("manual",true).put("message","无法打开系统安装器，请重新检查更新"))}
     }
 }
