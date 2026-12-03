@@ -20,6 +20,7 @@ class MainActivity : Activity() {
     private val updater by lazy { AstralUpdate(this) { data -> if (::web.isInitialized) web.evaluateJavascript("window.AstralUpdateUI?.receive("+data.toString()+")", null) } }
     inner class UpdateBridge {
         @JavascriptInterface fun check() { runOnUiThread { updater.check(true) } }
+        @JavascriptInterface fun discover(mode:String) { runOnUiThread { updater.check(true,mode) } }
         @JavascriptInterface fun autoCheck() { runOnUiThread { updater.check(false) } }
         @JavascriptInterface fun cancel() { runOnUiThread { updater.cancel() } }
         @JavascriptInterface fun accept(mode:String) { runOnUiThread { updater.accept(mode) } }
