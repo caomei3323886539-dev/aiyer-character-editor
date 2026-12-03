@@ -87,6 +87,17 @@ jobs:
           for name in archive edit combat skills weapon contract gear growth world data curtain; do
             unzip -Z1 "$APK" | grep -Fx "assets/assets/interaction/$name.png"
           done
+      - name: Generate packaged resource inventory
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          CODE=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -m1 '^package:' | grep -o "versionCode='[0-9]*'" | tr -cd '0-9')
+          test -n "$CODE"
+          python3 android/tools/resource_manifest.py "$APK" "${{ steps.apk_version.outputs.version }}" "$CODE" resource-manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AstralArchive-Resource-Inventory-${{ steps.apk_version.outputs.version }}
+          path: resource-manifest.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: AstralArchive-Android-v${{ steps.apk_version.outputs.version }}-signed
@@ -94,7 +105,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish approved OTA release
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && steps.apk_version.outputs.version == '0.9.16'))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish))
         env:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ inputs.notes || 'Astral Update Loading：复用标题加载条实时显示OTA下载、缓存进度、速度及校验状态。' }}
