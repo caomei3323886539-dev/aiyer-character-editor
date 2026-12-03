@@ -16,7 +16,7 @@ const tracks=[];let changed=false;
 const swap=()=>{if(!changed){changed=true;change()}};
 function track(el,frames,opts){const a=el.animate(frames,{fill:'both',...opts});tracks.push(a);return a}
 const done=a=>a.finished.catch(()=>{});
-const interrupt=()=>{if(document.hidden)tracks.forEach(a=>a.finish())};
+const interrupt=()=>{if(document.hidden)tracks.forEach(a=>{try{a.finish()}catch{}})};
 try{
 badge.style.opacity='0';label.style.opacity='0';layer.hidden=false;
 document.addEventListener('visibilitychange',interrupt);
@@ -26,7 +26,7 @@ const li=track(label,[{opacity:0,transform:'translateY(5px)'},{opacity:1,transfo
 await done(enter);swap();await paint();await Promise.all([done(bi),done(li)]);await wait(550);
 const bo=track(badge,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.08)'}],{duration:420,easing:'ease-in-out'});
 const lo=track(label,[{opacity:1},{opacity:0}],{duration:340,easing:'ease-in-out'});
-const reveal=track(curtain,[{clipPath:'polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%)'},{clipPath:'polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,50% -150%,150% 50%,50% 250%,-50% 50%,50% -150%)'}],{duration:900,easing:'cubic-bezier(.45,0,.2,1)'});
-await Promise.all([done(bo),done(lo),done(reveal)]);
+const reveal=track(layer,[{opacity:1},{opacity:0}],{duration:900,easing:'cubic-bezier(.35,0,.25,1)'});
+await Promise.all([done(bo),done(lo),done(reveal)]);await paint();
 }finally{layer.hidden=true;document.removeEventListener('visibilitychange',interrupt);tracks.forEach(a=>a.cancel());badge.style.opacity='';label.style.opacity='';swap()}
 }};})();
