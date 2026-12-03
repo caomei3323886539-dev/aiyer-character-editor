@@ -27,3 +27,22 @@
 @keyframes astral-light{from{transform:translate3d(-3%,0,0);opacity:.04}to{transform:translate3d(5%,3%,0);opacity:.13}}
 .astral-atmosphere.paused *,.astral-atmosphere.paused::before{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){#launchTitle .astral-atmosphere{display:none}}
+
+/* Astral Prelude v0.8.0 */
+#launchTitle .launch-art,#launchTitle .launch-art.scene-visible{transition:none}
+#launchTitle[data-phase="brand"] .launch-copy,#launchTitle[data-phase="brand"] #launchEnter,#launchTitle[data-phase="brand"] #titleMusic,#launchTitle[data-phase="brand"] #launchRegion,#launchTitle[data-phase="loading"] #launchEnter,#launchTitle[data-phase="loading"] #titleMusic,#launchTitle[data-phase="loading"] #launchRegion{visibility:hidden}
+#astralBrand{position:absolute;inset:0;z-index:10;background:#000;display:grid;place-items:center}
+#astralBrand img{width:36vw;max-height:70dvh;object-fit:contain;animation:astralBrandIn 600ms ease-out both}
+@keyframes astralBrandIn{from{opacity:0}to{opacity:1}}
+#astralLoading{position:absolute;z-index:5;left:max(8%,env(safe-area-inset-left));right:max(8%,env(safe-area-inset-right));bottom:max(6%,env(safe-area-inset-bottom));color:#fff;text-shadow:0 1px 5px #183650;pointer-events:none}
+#astralLoading strong,#astralLoading small{display:block;text-align:left}
+#astralLoading strong{font-size:clamp(14px,4dvh,30px)}
+#astralLoading small{font-size:clamp(10px,2.8dvh,20px);margin-top:.35em}
+.astral-load-row{display:flex;align-items:center;gap:2vw;margin-top:1.5dvh}
+.astral-load-track{position:relative;flex:1;height:max(2px,.5dvh);background:#ffffffb0;border-radius:2px}
+.astral-load-fill{position:absolute;inset:0 auto 0 0;width:0;background:#a3efff;box-shadow:0 0 7px #72dfff;transition:width 160ms linear}
+.astral-load-fill::after{content:'';position:absolute;right:0;top:50%;width:7px;height:7px;transform:translate(50%,-50%) rotate(45deg);background:white;box-shadow:0 0 8px #8eeaff}
+#astralLoadPercent{font-size:clamp(13px,3.5dvh,26px);min-width:3em;text-align:right;font-variant-numeric:tabular-nums}
+#astralLoading::before,#astralLoading::after{content:'';position:absolute;bottom:0;width:12px;height:24px;border-left:2px solid #a3efff;border-right:2px solid #fff;transform:skewX(-32deg)}
+#astralLoading::before{left:-4vw}#astralLoading::after{right:-4vw}
+@media(prefers-reduced-motion:reduce){#astralBrand img,.astral-load-fill{animation:none;transition:none}}
