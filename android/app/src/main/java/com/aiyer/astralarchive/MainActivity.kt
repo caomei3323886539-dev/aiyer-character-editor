@@ -19,7 +19,13 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private val updater by lazy { AstralUpdate(this) { data -> if (::web.isInitialized) web.evaluateJavascript("window.AstralUpdateUI?.receive("+data.toString()+")", null) } }
     private val resourcePreviewBusy=java.util.concurrent.atomic.AtomicBoolean(false)
+    private val resourceUpdater by lazy { ResourceUpdate(applicationContext){data->runOnUiThread{if(!isFinishing&&!isDestroyed&&::web.isInitialized)web.evaluateJavascript("window.AstralUpdateUI?.resourceEvent("+data.toString()+")",null)}} }
+    @Volatile private var mediaSnapshot:Map<String,java.io.File> = emptyMap()
     inner class UpdateBridge {
+        @JavascriptInterface fun resourceCheck(){resourceUpdater.check()}
+        @JavascriptInterface fun resourceAccept(){resourceUpdater.accept()}
+        @JavascriptInterface fun resourceDismiss(){resourceUpdater.dismiss()}
+        @JavascriptInterface fun resourceReload(){Thread{mediaSnapshot=ResourceIntegrity(applicationContext).snapshot();runOnUiThread{if(!isFinishing&&!isDestroyed){web.clearCache(false);web.loadUrl("https://"+host+"/assets/android-landscape.html")}}}.start()}
         @JavascriptInterface fun resourcePreview() {
             if(!resourcePreviewBusy.compareAndSet(false,true))return
             Thread {
@@ -132,7 +138,17 @@ class MainActivity : Activity() {
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         }
         web.webViewClient = object : WebViewClient() {
-            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = loader.shouldInterceptRequest(request.url)
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                val uri=request.url
+                if(uri.scheme=="https"&&uri.host==host&&request.method=="GET"){
+                    val p=uri.path?.removePrefix("/assets/")
+                    val f=mediaSnapshot[p]
+                    // Images only until media range handling is validated.
+                    val mime=when(p?.substringAfterLast('.')?.lowercase()){ "png"->"image/png";"jpg","jpeg"->"image/jpeg";"webp"->"image/webp";else->null }
+                    if(f!=null&&mime!=null)try{return WebResourceResponse(mime,null,f.inputStream())}catch(_:Exception){}
+                }
+                return loader.shouldInterceptRequest(uri)
+            }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = request.url.host != host
         }
         web.webChromeClient = object : WebChromeClient() {
@@ -142,7 +158,10 @@ class MainActivity : Activity() {
                 return try { startActivityForResult(params.createIntent(), 101); true } catch (e: Exception) { chooser?.onReceiveValue(null); chooser = null; true }
             }
         }
-        if (state == null || web.restoreState(state) == null) web.loadUrl("https://"+host+"/assets/android-landscape.html")
+        Thread {
+            mediaSnapshot=ResourceIntegrity(applicationContext).snapshot()
+            runOnUiThread { if(!isFinishing&&!isDestroyed && (state == null || web.restoreState(state) == null)) web.loadUrl("https://"+host+"/assets/android-landscape.html") }
+        }.start()
         web.post { immersive() }
         } catch (e: Exception) {
             Log.e("AstralArchive", "Startup failed", e)
