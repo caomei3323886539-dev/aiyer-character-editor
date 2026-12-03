@@ -21,6 +21,29 @@ import androidx.core.content.FileProvider
 class AstralUpdate(private val activity: Activity, private val emit: (JSONObject) -> Unit) {
     private val executor = Executors.newSingleThreadExecutor()
     private val base = "https://github.com/caomei3323886539-dev/aiyer-character-editor/releases/latest/download/update.json"
+    private val repo = "https://api.github.com/repos/caomei3323886539-dev/aiyer-character-editor"
+    private fun readJson(url:String):JSONObject {
+        val c=connection(url).apply { connectTimeout=6000; readTimeout=8000; useCaches=false; setRequestProperty("User-Agent","AstralArchive-OTA"); setRequestProperty("Accept","application/json") }
+        return try { if(c.responseCode!=200)throw java.io.IOException("HTTP "+c.responseCode); JSONObject(c.inputStream.bufferedReader().use{it.readText()}) } finally { c.disconnect() }
+    }
+    private fun validate(j:JSONObject):JSONObject {
+        val v=j.getString("versionName")
+        require(v.matches(Regex("[0-9]+\\.[0-9]+\\.[0-9]+")))
+        require(j.getString("url")=="https://github.com/caomei3323886539-dev/aiyer-character-editor/releases/download/android-v$v/AstralArchive.apk")
+        require(j.getLong("versionCode")>0 && j.getLong("size") in 1..500000000 && j.getString("sha256").matches(Regex("[a-fA-F0-9]{64}")))
+        return j
+    }
+    private fun readMetadata():JSONObject {
+        val errors=mutableListOf<String>()
+        try { return validate(readJson(base)) } catch(e:Exception){errors.add("Release:"+e.javaClass.simpleName)}
+        try {
+            val release=readJson("$repo/releases/latest")
+            val tag=release.getString("tag_name")
+            require(tag.matches(Regex("android-v[0-9]+\\.[0-9]+\\.[0-9]+")))
+            return validate(readJson("https://github.com/caomei3323886539-dev/aiyer-character-editor/releases/download/$tag/update.json"))
+        }catch(e:Exception){errors.add("API:"+e.javaClass.simpleName)}
+        throw java.io.IOException(errors.joinToString("；"))
+    }
     private var busy = false
     @Volatile private var cancelled = false
     @Volatile private var downloading = false
@@ -59,8 +82,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
         event("checking")
         executor.execute {
             try {
-                val c=connection(base)
-                val j=try { JSONObject(c.inputStream.bufferedReader().use { it.readText() }) } finally { c.disconnect() }
+                val j=readMetadata()
                 val installedInfo=activity.packageManager.getPackageInfo(activity.packageName,0)
                 val current=installedInfo.longVersionCode
                 val code=j.getLong("versionCode")
@@ -76,7 +98,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                     offer=j
                     event("offer",JSONObject().put("current",installedInfo.versionName).put("version",version).put("size",size).put("notes",j.optString("notes","正式版本更新")))
                 }
-            } catch(e: Exception) { ui { busy=false; event("error",JSONObject().put("manual",manual).put("message","检查更新失败，请稍后重试")) } }
+            } catch(e: Exception) { ui { busy=false; event("error",JSONObject().put("manual",manual).put("message","检查更新失败："+(e.message ?: "网络异常"))) } }
         }
     }
     private fun download(url:String,hash:String,size:Long,code:Long,mode:String) {
@@ -102,13 +124,15 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                         repeat(50){if(cancelled)throw java.io.InterruptedIOException("cancelled");if(networks.isEmpty()){Thread.sleep(200);networks=candidates(mode)}}
                     }
                     val network=networks.firstOrNull{it!=previous} ?: networks.firstOrNull()
-                    if(network==null){if(attempt>=3)throw java.io.IOException("没有符合所选策略的可用网络");continue}
+                    if(network==null){if(attempt>=4)throw java.io.IOException("没有符合所选策略的可用网络");continue}
                     previous=network
-                    val route=label(network)
+                    val route=if(cm.activeNetwork?.let{cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}==true) "VPN / 系统网络" else label(network)
                     ui { event("connecting",JSONObject().put("size",size).put("bytes",offset).put("attempt",attempt).put("network",route)) }
                     var conn:java.net.HttpURLConnection?=null
                     try {
-                        val c=connection(url,network)
+                        val vpn=cm.activeNetwork?.let{cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}==true
+                        if(vpn && mode!="smart") throw java.io.IOException("VPN开启时请使用智能模式，或关闭VPN后选择指定网络")
+                        val c=connection(url,if(vpn) null else network)
                         conn=c;active=c
                         c.setRequestProperty("Accept-Encoding","identity")
                         if(offset>0) c.setRequestProperty("Range","bytes=$offset-")
@@ -123,11 +147,13 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                         val initial=count
                         val started=SystemClock.elapsedRealtime()
                         var lastUi=0L
+                        var lastNetworkCheck=0L
                         c.inputStream.use { input -> java.io.FileOutputStream(part,append).use { out ->
                             val buffer=ByteArray(65536)
                             while(true) {
                                 if(cancelled) throw java.io.InterruptedIOException("cancelled")
-                                if(network !in candidates(mode))throw java.io.IOException("网络已切换或不再符合流量策略")
+                                val tick=SystemClock.elapsedRealtime()
+                                if(tick-lastNetworkCheck>=1000){lastNetworkCheck=tick;if(!vpn && network !in candidates(mode))throw java.io.IOException("网络已切换或不再符合流量策略")}
                                 val n=input.read(buffer)
                                 if(n<0)break
                                 require(count+n<=size)
