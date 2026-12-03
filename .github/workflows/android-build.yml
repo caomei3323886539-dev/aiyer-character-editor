@@ -59,6 +59,7 @@ jobs:
       - name: Build signed APK
         working-directory: android
         env:
+          ASTRAL_OTA_MIRROR: ${{ vars.ASTRAL_OTA_MIRROR }}
           ASTRAL_KEYSTORE_PATH: ${{ runner.temp }}/astral-release.jks
           ASTRAL_STORE_PASSWORD: ${{ secrets.ASTRAL_STORE_PASSWORD }}
           ASTRAL_KEY_ALIAS: ${{ secrets.ASTRAL_KEY_ALIAS }}
@@ -94,11 +95,13 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish approved OTA release
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && steps.apk_version.outputs.version == '0.9.6'))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish))
         env:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ inputs.notes || 'Astral Network：Wi-Fi与移动数据独立下载、授权智能切换、流量保护及断点续传。' }}
           VERSION: ${{ steps.apk_version.outputs.version }}
+          MIRROR: ${{ vars.ASTRAL_OTA_MIRROR }}
+          MIRROR_TOKEN: ${{ secrets.ASTRAL_OTA_MIRROR_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
@@ -118,3 +121,11 @@ jobs:
           if gh release view "android-v$VERSION" >/dev/null 2>&1; then echo "Release already exists; refusing to replace published assets"; exit 1; fi
           gh release create "android-v$VERSION" ota/AstralArchive.apk ota/update.json --target "$GITHUB_SHA" --title "Astral Archive Android v$VERSION" --notes "$NOTES" --draft
           gh release edit "android-v$VERSION" --draft=false --latest
+          if [ -n "$MIRROR" ]; then
+            test -n "$MIRROR_TOKEN"
+            curl --fail --retry 2 --max-time 300 -H "Authorization: Bearer $MIRROR_TOKEN" -H "Content-Type: application/vnd.android.package-archive" -T ota/AstralArchive.apk "$MIRROR/android-v$VERSION/AstralArchive.apk"
+            curl --fail --retry 2 --max-time 30 -H "Authorization: Bearer $MIRROR_TOKEN" -H "Content-Type: application/json" -T ota/update.json "$MIRROR/update.json"
+          fi
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/ota/update.json" --jq .sha 2>/dev/null || true)
+          args=(); if [ -n "$SHA" ]; then args=(-f "sha=$SHA"); fi
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/ota/update.json" -f message="Sync OTA metadata v$VERSION" -f content="$(base64 -w0 ota/update.json)" -f branch=main "${args[@]}" >/dev/null
