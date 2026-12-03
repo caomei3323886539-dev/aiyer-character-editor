@@ -29,6 +29,24 @@ class ResourceDiscovery(private val context: Context) {
         for(dir in listOf("landscape","audio","interaction","terminal"))walk("assets/$dir",out)
         return out
     }
+    fun fetchPreview():JSONObject {
+        val code=context.packageManager.getPackageInfo(context.packageName,0).longVersionCode
+        val url=java.net.URL("https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/main/resource-updates/$code/manifest.json")
+        val connection=url.openConnection() as javax.net.ssl.HttpsURLConnection
+        connection.connectTimeout=10000
+        connection.readTimeout=15000
+        connection.instanceFollowRedirects=false
+        connection.useCaches=false
+        try {
+            require(connection.responseCode==200){"资源清单暂不可用 (HTTP "+connection.responseCode+")"}
+            val out=java.io.ByteArrayOutputStream()
+            connection.inputStream.use { input ->
+                val buf=ByteArray(8192)
+                while(true){val n=input.read(buf);if(n<0)break;require(out.size()+n<=2_000_000){"资源清单过大"};out.write(buf,0,n)}
+            }
+            return compare(out.toString("UTF-8"))
+        } finally { connection.disconnect() }
+    }
     // Preview only: remote manifests are not trusted for installation.
     fun compare(raw:String):JSONObject {
         require(raw.length<=2_000_000){"资源清单过大"}
@@ -36,6 +54,8 @@ class ResourceDiscovery(private val context: Context) {
         require(manifest.getInt("schema")==1){"不支持的资源清单格式"}
         val code=context.packageManager.getPackageInfo(context.packageName,0).longVersionCode
         require(manifest.getLong("clientVersionCode")==code){"资源清单与客户端版本不兼容"}
+        val resourceVersion=manifest.getLong("resourceVersion")
+        require(resourceVersion>=1){"资源版本无效"}
         val files=manifest.getJSONArray("files")
         require(files.length() in 1..10000){"资源数量无效"}
         val remote=linkedMapOf<String,Entry>()
@@ -53,6 +73,6 @@ class ResourceDiscovery(private val context: Context) {
             changed.put(JSONObject().put("path",path).put("size",entry.size).put("sha256",entry.sha256).put("type",if(local.containsKey(path))"changed" else "new"))
         }
         for(path in local.keys-remote.keys)removed.put(path)
-        return JSONObject().put("clientVersionCode",code).put("unchanged",unchanged).put("downloadBytes",bytes).put("changed",changed).put("removed",removed).put("previewOnly",true)
+        return JSONObject().put("clientVersionCode",code).put("resourceVersion",resourceVersion).put("unchanged",unchanged).put("downloadBytes",bytes).put("changed",changed).put("removed",removed).put("previewOnly",true)
     }
 }
