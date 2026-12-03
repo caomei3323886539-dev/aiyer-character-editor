@@ -17,8 +17,14 @@ import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
-    private val updater by lazy { AstralUpdate(this) }
-    inner class UpdateBridge { @JavascriptInterface fun check() { runOnUiThread { updater.check(true) } } }
+    private val updater by lazy { AstralUpdate(this) { data -> if (::web.isInitialized) web.evaluateJavascript("window.AstralUpdateUI?.receive("+data.toString()+")", null) } }
+    inner class UpdateBridge {
+        @JavascriptInterface fun check() { runOnUiThread { updater.check(true) } }
+        @JavascriptInterface fun autoCheck() { runOnUiThread { updater.check(false) } }
+        @JavascriptInterface fun accept() { runOnUiThread { updater.accept() } }
+        @JavascriptInterface fun dismiss() { runOnUiThread { updater.dismiss() } }
+        @JavascriptInterface fun authorize() { runOnUiThread { updater.authorize() } }
+    }
     private var chooser: ValueCallback<Array<Uri>>? = null
     private val host = "appassets.androidplatform.net"
     private val prefs by lazy { getSharedPreferences("display", MODE_PRIVATE) }
@@ -96,7 +102,6 @@ class MainActivity : Activity() {
         web.addJavascriptInterface(DisplayBridge(), "AstralDisplay")
         web.addJavascriptInterface(DeviceBridge(), "AstralDevice")
         web.addJavascriptInterface(UpdateBridge(), "AstralUpdater")
-        if(state==null) web.postDelayed({ updater.check() }, 14000)
         metricsThread.start()
         window.addOnFrameMetricsAvailableListener(metricsListener, android.os.Handler(metricsThread.looper))
         web.post { applyRefresh() }
@@ -137,5 +142,5 @@ class MainActivity : Activity() {
         if (requestCode == 101) { chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data)); chooser = null }
     }
     @Deprecated("Legacy back navigation")
-    override fun onBackPressed() { if (!::web.isInitialized) { super.onBackPressed(); return }; web.evaluateJavascript("window.AstralTerminal?.back() === true") { handled -> if (handled != "true") { if (web.canGoBack()) web.goBack() else finish() } } }
+    override fun onBackPressed() { if (!::web.isInitialized) { super.onBackPressed(); return }; web.evaluateJavascript("window.AstralUpdateUI?.back() === true || window.AstralTerminal?.back() === true") { handled -> if (handled != "true") { if (web.canGoBack()) web.goBack() else finish() } } }
 }
