@@ -17,6 +17,8 @@ import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
+    private val updater by lazy { AstralUpdate(this) }
+    inner class UpdateBridge { @JavascriptInterface fun check() { runOnUiThread { updater.check(true) } } }
     private var chooser: ValueCallback<Array<Uri>>? = null
     private val host = "appassets.androidplatform.net"
     private val prefs by lazy { getSharedPreferences("display", MODE_PRIVATE) }
@@ -93,6 +95,8 @@ class MainActivity : Activity() {
         setContentView(web)
         web.addJavascriptInterface(DisplayBridge(), "AstralDisplay")
         web.addJavascriptInterface(DeviceBridge(), "AstralDevice")
+        web.addJavascriptInterface(UpdateBridge(), "AstralUpdater")
+        if(state==null) web.postDelayed({ updater.check() }, 14000)
         metricsThread.start()
         window.addOnFrameMetricsAvailableListener(metricsListener, android.os.Handler(metricsThread.looper))
         web.post { applyRefresh() }
@@ -124,7 +128,7 @@ class MainActivity : Activity() {
         }
     }
     override fun onPause() { if (::web.isInitialized) { web.evaluateJavascript("window.AstralTitleMusic?.pause()", null); web.onPause() }; super.onPause() }
-    override fun onResume() { super.onResume(); if (::web.isInitialized) { web.onResume(); web.post { immersive(); applyRefresh(); web.evaluateJavascript("window.AstralTitleMusic?.resume()", null) } } }
+    override fun onResume() { super.onResume(); updater.resume(); if (::web.isInitialized) { web.onResume(); web.post { immersive(); applyRefresh(); web.evaluateJavascript("window.AstralTitleMusic?.resume()", null) } } }
     override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); if (hasFocus && ::web.isInitialized) web.post { immersive() } }
     override fun onSaveInstanceState(outState: Bundle) { if (::web.isInitialized) web.saveState(outState); super.onSaveInstanceState(outState) }
     @Deprecated("Legacy file chooser callback")
