@@ -21,7 +21,7 @@ def inventory(apk, version, code):
             files.append(dict(path=path, size=len(data), sha256=hashlib.sha256(data).hexdigest()))
     if not files:
         raise ValueError("No packaged resources found")
-    return dict(schema=1, clientVersion=version, clientVersionCode=code, files=files)
+    return dict(schema=1, clientVersion=version, clientVersionCode=code, resourceVersion=1, files=files)
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
