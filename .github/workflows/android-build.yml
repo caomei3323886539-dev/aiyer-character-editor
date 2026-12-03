@@ -94,10 +94,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish approved OTA release
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && steps.apk_version.outputs.version == '0.9.5'))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && steps.apk_version.outputs.version == '0.9.6'))
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: ${{ inputs.notes || 'OTA下载稳定性优化：连接状态、超时控制、取消下载、自动重试及断点续传。' }}
+          NOTES: ${{ inputs.notes || 'Astral Network：Wi-Fi与移动数据独立下载、授权智能切换、流量保护及断点续传。' }}
           VERSION: ${{ steps.apk_version.outputs.version }}
         shell: bash
         run: |
