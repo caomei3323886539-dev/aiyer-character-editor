@@ -1,0 +1,15 @@
+name: Resource publishing test
+on:
+  push:
+    paths:
+      - 'android/tools/**'
+      - '.github/workflows/resource-publishing-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 android/tools/test_publish_resources.py
