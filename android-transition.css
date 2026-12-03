@@ -2,3 +2,5 @@
 .astral-transition-badge,.astral-transition-label{will-change:transform,opacity;backface-visibility:hidden}.astral-curtain{backface-visibility:hidden;contain:layout paint}
 
 .astral-transition-lobby .astral-transition-badge{width:clamp(180px,42vw,480px);height:clamp(100px,29vh,220px);object-fit:contain}.astral-transition-lobby .astral-transition-label{margin-top:4px}
+
+.astral-data-stream[hidden]{display:none!important}.astral-data-stream{position:absolute;inset:0;overflow:hidden;pointer-events:none}.astral-data-strip{position:absolute;left:0;width:100%;height:calc(100% / 12 + 0.5px);overflow:hidden;will-change:transform,opacity;backface-visibility:hidden}.astral-data-art{position:absolute;left:0;width:100%;height:calc(100dvh);background:#b4d4f5 url('assets/interaction/curtain.png') center center / cover no-repeat;pointer-events:none}
