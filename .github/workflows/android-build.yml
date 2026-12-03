@@ -94,10 +94,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish approved OTA release
-        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && steps.apk_version.outputs.version == '0.9.3'))
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: ${{ inputs.notes }}
+          NOTES: ${{ inputs.notes || '首次 OTA 更新验证：冰蓝更新窗口、下载速度显示及存档继承验证。' }}
           VERSION: ${{ steps.apk_version.outputs.version }}
         shell: bash
         run: |
@@ -115,5 +115,6 @@ jobs:
           data=dict(versionName=v,versionCode=int(os.environ['CODE']),size=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest(),url=f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/android-v{v}/AstralArchive.apk",notes=os.environ['NOTES'])
           pathlib.Path('ota/update.json').write_text(json.dumps(data,ensure_ascii=False),encoding='utf-8')
           PY
+          if gh release view "android-v$VERSION" >/dev/null 2>&1; then echo "Release already exists; refusing to replace published assets"; exit 1; fi
           gh release create "android-v$VERSION" ota/AstralArchive.apk ota/update.json --target "$GITHUB_SHA" --title "Astral Archive Android v$VERSION" --notes "$NOTES" --draft
           gh release edit "android-v$VERSION" --draft=false --latest
