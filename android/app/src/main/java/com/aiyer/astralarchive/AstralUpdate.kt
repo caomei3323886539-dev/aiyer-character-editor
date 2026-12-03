@@ -22,8 +22,8 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
     private val executor = Executors.newSingleThreadExecutor()
     private val base = "https://github.com/caomei3323886539-dev/aiyer-character-editor/releases/latest/download/update.json"
     private val repo = "https://api.github.com/repos/caomei3323886539-dev/aiyer-character-editor"
-    private fun readJson(url:String):JSONObject {
-        val c=connection(url).apply { connectTimeout=6000; readTimeout=8000; useCaches=false; setRequestProperty("User-Agent","AstralArchive-OTA"); setRequestProperty("Accept","application/json") }
+    private fun readJson(url:String,network:Network?=null):JSONObject {
+        val c=connection(url,network).apply { connectTimeout=15000; readTimeout=20000; useCaches=false; setRequestProperty("User-Agent","AstralArchive-OTA"); setRequestProperty("Accept","application/json") }
         return try { if(c.responseCode!=200)throw java.io.IOException("HTTP "+c.responseCode); JSONObject(c.inputStream.bufferedReader().use{it.readText()}) } finally { c.disconnect() }
     }
     private fun validate(j:JSONObject):JSONObject {
@@ -33,16 +33,64 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
         require(j.getLong("versionCode")>0 && j.getLong("size") in 1..500000000 && j.getString("sha256").matches(Regex("[a-fA-F0-9]{64}")))
         return j
     }
-    private fun readMetadata():JSONObject {
-        val errors=mutableListOf<String>()
-        try { return validate(readJson(base)) } catch(e:Exception){errors.add("Release:"+e.javaClass.simpleName)}
-        try {
-            val release=readJson("$repo/releases/latest")
-            val tag=release.getString("tag_name")
-            require(tag.matches(Regex("android-v[0-9]+\\.[0-9]+\\.[0-9]+")))
-            return validate(readJson("https://github.com/caomei3323886539-dev/aiyer-character-editor/releases/download/$tag/update.json"))
-        }catch(e:Exception){errors.add("API:"+e.javaClass.simpleName)}
-        throw java.io.IOException(errors.joinToString("；"))
+    private fun readMetadata(mode:String):JSONObject {
+        val vpn=cm.activeNetwork?.let{cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}==true
+        if(vpn && mode!="system")throw java.io.IOException("VPN已开启，请使用系统网络检测")
+        val mobile=if(mode=="mobile" || mode=="dual")requestMobile() else null
+        val pool=Executors.newFixedThreadPool(4)
+        val completion=java.util.concurrent.ExecutorCompletionService<JSONObject>(pool)
+        val errors=java.util.concurrent.ConcurrentLinkedQueue<String>()
+        val futures=mutableListOf<java.util.concurrent.Future<JSONObject>>()
+        try{
+            val routes:List<Network?> = if(mode=="system")listOf(null) else {
+                fun routesNow()=cm.allNetworks.filter{n->
+                    val c=cm.getNetworkCapabilities(n) ?: return@filter false
+                    c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && !c.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
+                    ((mode!="mobile" && c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) || (mode!="wifi" && c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)))
+                }.distinctBy{label(it)}
+                var available=routesNow()
+                repeat(25){if(available.isEmpty() || (mode=="dual" && available.size<2)){Thread.sleep(200);available=routesNow()}}
+                available
+            }
+            if(routes.isEmpty())throw java.io.IOException("没有可用的所选网络")
+            for(n in routes)for(api in listOf(false,true)){
+                futures.add(completion.submit(java.util.concurrent.Callable<JSONObject>{
+                    val route=if(n==null)"系统网络" else label(n)
+                    try{
+                        if(n!=null && cm.activeNetwork?.let{cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}==true)throw java.io.IOException("VPN状态变化")
+                        val j=if(!api)readJson(base,n) else {
+                            val release=readJson("$repo/releases/latest",n)
+                            val tag=release.getString("tag_name")
+                            require(tag.matches(Regex("android-v[0-9]+\\\\.[0-9]+\\\\.[0-9]+")))
+                            readJson("https://github.com/caomei3323886539-dev/aiyer-character-editor/releases/download/$tag/update.json",n)
+                        }
+                        validate(j).put("discoveryRoute",route)
+                    }catch(e:Exception){
+                        val reason=when(e){
+                            is java.net.UnknownHostException->"DNS解析失败"
+                            is java.net.SocketTimeoutException->"连接或读取超时"
+                            is javax.net.ssl.SSLException->"TLS连接失败"
+                            is java.net.ConnectException->"无法连接服务器"
+                            else->e.message ?: e.javaClass.simpleName
+                        }
+                        errors.add(route+"/"+(if(api)"API" else "Release")+"："+reason)
+                        throw e
+                    }
+                }))
+            }
+            val deadline=SystemClock.elapsedRealtime()+45000
+            repeat(futures.size){
+                val left=deadline-SystemClock.elapsedRealtime()
+                if(left<=0)throw java.io.IOException("检测超时；"+errors.joinToString("；"))
+                val f=completion.poll(left,java.util.concurrent.TimeUnit.MILLISECONDS) ?: throw java.io.IOException("检测超时；"+errors.joinToString("；"))
+                try{return f.get()}catch(_:java.util.concurrent.ExecutionException){}
+            }
+            throw java.io.IOException(errors.joinToString("；"))
+        }finally{
+            futures.forEach{it.cancel(true)}
+            pool.shutdownNow()
+            if(mobile!=null)try{cm.unregisterNetworkCallback(mobile)}catch(_:Exception){}
+        }
     }
     private var busy = false
     @Volatile private var cancelled = false
@@ -77,13 +125,14 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
         require(url.startsWith("https://"))
         return ((network?.openConnection(URL(url)) ?: URL(url).openConnection()) as java.net.HttpURLConnection).apply { connectTimeout=10000; readTimeout=15000; instanceFollowRedirects=true }
     }
-    fun check(manual: Boolean = false) {
+    fun check(manual: Boolean = false, mode:String="system") {
+        if(mode !in listOf("system","wifi","mobile","dual"))return
         if (busy) return
         busy=true
         event("checking")
         executor.execute {
             try {
-                val j=readMetadata()
+                val j=readMetadata(mode)
                 val installedInfo=activity.packageManager.getPackageInfo(activity.packageName,0)
                 val current=installedInfo.longVersionCode
                 val code=j.getLong("versionCode")
@@ -97,9 +146,9 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                 require(hash.matches(Regex("[a-fA-F0-9]{64}")) && size in 1..500000000)
                 ui {
                     offer=j
-                    event("offer",JSONObject().put("current",installedInfo.versionName).put("version",version).put("size",size).put("notes",j.optString("notes","正式版本更新")))
+                    event("offer",JSONObject().put("current",installedInfo.versionName).put("version",version).put("size",size).put("notes",j.optString("notes","正式版本更新")).put("route",j.optString("discoveryRoute")))
                 }
-            } catch(e: Exception) { ui { busy=false; event("error",JSONObject().put("manual",manual).put("message","检查更新失败："+(e.message ?: "网络异常"))) } }
+            } catch(e: Exception) { ui { busy=false; event("error",JSONObject().put("manual",manual).put("discovery",true).put("message","检查更新失败："+(e.message ?: "网络异常"))) } }
         }
     }
     private fun dualDownload(url:String,part:File,size:Long):Boolean {
