@@ -21,6 +21,7 @@ class MainActivity : Activity() {
     inner class UpdateBridge {
         @JavascriptInterface fun check() { runOnUiThread { updater.check(true) } }
         @JavascriptInterface fun autoCheck() { runOnUiThread { updater.check(false) } }
+        @JavascriptInterface fun cancel() { runOnUiThread { updater.cancel() } }
         @JavascriptInterface fun accept() { runOnUiThread { updater.accept() } }
         @JavascriptInterface fun dismiss() { runOnUiThread { updater.dismiss() } }
         @JavascriptInterface fun authorize() { runOnUiThread { updater.authorize() } }
