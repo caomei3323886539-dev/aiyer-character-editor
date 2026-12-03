@@ -15,3 +15,15 @@
 /* Astral Motion Alpha 1 */
 #launchTitle .launch-art,#launchTitle .launch-art.scene-visible{transition:opacity 1100ms ease-in-out;will-change:transform,opacity;transform-origin:center center}
 @media(prefers-reduced-motion:reduce){#launchTitle .launch-art,#launchTitle .launch-art.scene-visible{transition:none;will-change:auto}}
+
+/* Astral Motion Alpha 2: independent atmospheric overlay */
+#launchTitle .astral-atmosphere{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+#launchTitle .astral-atmosphere::before{content:'';position:absolute;inset:-20%;background:radial-gradient(ellipse at 25% 15%,var(--fx-color),transparent 42%);opacity:.08;animation:astral-light 13s ease-in-out infinite alternate}
+.astral-fx{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);background:var(--fx-color);border-radius:50%;opacity:0;animation:astral-drift var(--duration) linear var(--delay) infinite}
+.astral-fx.star{box-shadow:0 0 5px var(--fx-color)}
+.astral-fx.dust{filter:blur(.6px)}
+.astral-fx.leaf,.astral-fx.petal{border-radius:75% 15% 75% 15%;width:calc(var(--size)*1.5)}
+@keyframes astral-drift{0%{transform:translate3d(0,30px,0) rotate(0deg);opacity:0}20%{opacity:.42}75%{opacity:.32}100%{transform:translate3d(var(--drift),-65px,0) rotate(140deg);opacity:0}}
+@keyframes astral-light{from{transform:translate3d(-3%,0,0);opacity:.04}to{transform:translate3d(5%,3%,0);opacity:.13}}
+.astral-atmosphere.paused *,.astral-atmosphere.paused::before{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){#launchTitle .astral-atmosphere{display:none}}
