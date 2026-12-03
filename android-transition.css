@@ -3,4 +3,4 @@
 
 .astral-transition-lobby .astral-transition-badge{width:clamp(180px,42vw,480px);height:clamp(100px,29vh,220px);object-fit:contain}.astral-transition-lobby .astral-transition-label{margin-top:4px}
 
-.astral-data-stream[hidden]{display:none!important}.astral-data-stream{position:absolute;inset:0;pointer-events:none;overflow:hidden}.astral-data-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;mix-blend-mode:screen;will-change:opacity;pointer-events:none}
+.astral-data-stream[hidden]{display:none!important}.astral-data-stream{position:absolute;inset:0;pointer-events:none;overflow:hidden}.astral-data-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;mix-blend-mode:normal;will-change:opacity;pointer-events:none}

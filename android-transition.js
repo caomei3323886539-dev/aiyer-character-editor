@@ -5,7 +5,7 @@ const fallback='assets/landscape/astral-title-logo.png';const cache=new Map();
 function preload(src){const i=new Image();i.src=src;const ready=i.decode().then(()=>true,()=>false);return {i,ready}}
 for(const n of new Set(Object.values(names)))cache.set(n,preload('assets/interaction/'+n+'.png'));
 const logo=preload(fallback),art=preload('assets/interaction/curtain.png');
-const frames=Array.from({length:9},(_,i)=>preload('assets/interaction/data-flow-v3/frame-'+String(i+1).padStart(2,'0')+'.png'));
+const frames=Array.from({length:12},(_,i)=>preload('assets/interaction/data-flow-v4/frame-'+String(i+1).padStart(2,'0')+'.png'));
 const framesReady=Promise.all(frames.map(f=>f.ready));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const paint=()=>Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),wait(100)]);
@@ -29,9 +29,9 @@ await done(enter);swap();await paint();await Promise.all([done(bi),done(li)]);aw
 const bo=track(badge,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.08)'}],{duration:420,easing:'ease-in-out'});
 const lo=track(label,[{opacity:1},{opacity:0}],{duration:340,easing:'ease-in-out'});
 const available=frames.every(f=>f.i.complete&&f.i.naturalWidth>0);
-const reveal=track(curtain,[{opacity:1},{opacity:.45,offset:.35},{opacity:0}],{duration:1200,easing:'ease-in-out'});
+const reveal=track(curtain,[{opacity:1},{opacity:.45,offset:.35},{opacity:0}],{duration:1500,easing:'ease-in-out'});
 const effects=[];
-if(available){stream.hidden=false;for(let i=0;i<frames.length;i++){const img=frames[i].i;img.className='astral-data-frame';stream.append(img);const start=i*120;effects.push(track(img,[{opacity:0},{opacity:1,offset:.45},{opacity:0}],{delay:start,duration:240,easing:'linear'}));}}
+if(available){stream.hidden=false;for(let i=0;i<frames.length;i++){const img=frames[i].i;img.className='astral-data-frame';stream.append(img);const step=125;const start=i*step;const keys=i===0?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1,offset:.5},{opacity:0}];effects.push(track(img,keys,{delay:i===0?0:start-step,duration:i===0?step:step*2,easing:'linear'}));}}
 await Promise.all([done(bo),done(lo),done(reveal),...effects.map(done)]);await paint();
 }finally{layer.hidden=true;stream.hidden=true;stream.replaceChildren();document.removeEventListener('visibilitychange',interrupt);tracks.forEach(a=>a.cancel());badge.style.opacity='';label.style.opacity='';swap()}
 }};})();
