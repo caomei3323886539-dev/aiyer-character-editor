@@ -55,12 +55,12 @@ class ResourceDownloader(context:Context) {
                 if(final.exists())require(final.delete())
                 if(part.length()>e.size)require(part.delete())
                 require(dir.usableSpace>=e.size-part.length()+8_000_000){"存储空间不足"}
-                val url=URL("https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/main/resource-updates/$clientCode/$resourceVersion/${e.path}")
+                val urls=ResourceSources.bases.map{URL("$it/$clientCode/$resourceVersion/${e.path}")}
                 var failure:IOException?=null
                 for(attempt in 1..3){
                     checkCancel()
                     try {
-                        if(part.length()!=e.size)transfer(url,part,e.size){progress(done+it,total,e.path)}
+                        if(part.length()!=e.size)transfer(urls[(attempt-1)%urls.size],part,e.size){progress(done+it,total,e.path)}
                         if(part.length()!=e.size||hash(part)!=e.sha256){part.delete();throw IOException("资源完整性校验失败")}
                         checkCancel()
                         if(!part.renameTo(final))throw IOException("资源缓存写入失败")
