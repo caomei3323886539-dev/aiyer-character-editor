@@ -1,0 +1,58 @@
+package com.aiyer.astralarchive
+
+import android.content.Context
+import org.json.JSONObject
+import org.json.JSONArray
+import java.security.MessageDigest
+
+class ResourceDiscovery(private val context: Context) {
+    private val allowed = Regex("assets/(landscape|audio|interaction|terminal)/[A-Za-z0-9_./-]+\\.(png|jpg|jpeg|webp|mp3|ogg|wav|m4a)", RegexOption.IGNORE_CASE)
+    private val hashPattern = Regex("[0-9a-f]{64}")
+    data class Entry(val path:String,val size:Long,val sha256:String)
+    private fun valid(path:String)=allowed.matches(path) && path.split('/').none { it.isEmpty() || it=="." || it==".." }
+    private fun digest(path:String):Entry {
+        val md=MessageDigest.getInstance("SHA-256")
+        var size=0L
+        context.assets.open(path).use { input ->
+            val buf=ByteArray(65536)
+            while(true){val n=input.read(buf);if(n<0)break;md.update(buf,0,n);size+=n}
+        }
+        return Entry(path,size,md.digest().joinToString(""){"%02x".format(it.toInt() and 255)})
+    }
+    private fun walk(path:String,out:MutableMap<String,Entry>) {
+        val children=context.assets.list(path) ?: return
+        if(children.isEmpty()){if(valid(path))out[path]=digest(path);return}
+        for(child in children)walk("$path/$child",out)
+    }
+    fun local():Map<String,Entry> {
+        val out=linkedMapOf<String,Entry>()
+        for(dir in listOf("landscape","audio","interaction","terminal"))walk("assets/$dir",out)
+        return out
+    }
+    // Preview only: remote manifests are not trusted for installation.
+    fun compare(raw:String):JSONObject {
+        require(raw.length<=2_000_000){"资源清单过大"}
+        val manifest=JSONObject(raw)
+        require(manifest.getInt("schema")==1){"不支持的资源清单格式"}
+        val code=context.packageManager.getPackageInfo(context.packageName,0).longVersionCode
+        require(manifest.getLong("clientVersionCode")==code){"资源清单与客户端版本不兼容"}
+        val files=manifest.getJSONArray("files")
+        require(files.length() in 1..10000){"资源数量无效"}
+        val remote=linkedMapOf<String,Entry>()
+        for(i in 0 until files.length()){
+            val item=files.getJSONObject(i)
+            val path=item.getString("path");val size=item.getLong("size");val sha=item.getString("sha256")
+            require(valid(path)&&size in 1..100_000_000&&hashPattern.matches(sha)&&!remote.containsKey(path)){"资源记录无效"}
+            remote[path]=Entry(path,size,sha)
+        }
+        val local=local()
+        val changed=JSONArray();val removed=JSONArray();var bytes=0L;var unchanged=0
+        for((path,entry) in remote){
+            if(local[path]==entry){unchanged++;continue}
+            bytes+=entry.size
+            changed.put(JSONObject().put("path",path).put("size",entry.size).put("sha256",entry.sha256).put("type",if(local.containsKey(path))"changed" else "new"))
+        }
+        for(path in local.keys-remote.keys)removed.put(path)
+        return JSONObject().put("clientVersionCode",code).put("unchanged",unchanged).put("downloadBytes",bytes).put("changed",changed).put("removed",removed).put("previewOnly",true)
+    }
+}
