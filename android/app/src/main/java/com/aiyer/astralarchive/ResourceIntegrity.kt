@@ -1,0 +1,92 @@
+package com.aiyer.astralarchive
+
+import android.content.Context
+import android.util.AtomicFile
+import android.util.Base64
+import java.io.File
+import java.security.KeyFactory
+import java.security.MessageDigest
+import java.security.Signature
+import java.security.spec.X509EncodedKeySpec
+import org.json.JSONObject
+
+class ResourceIntegrity(private val context:Context) {
+    private val code=context.packageManager.getPackageInfo(context.packageName,0).longVersionCode
+    private val root=File(context.filesDir,"astral-media/$code")
+    private val pointer=AtomicFile(File(root,"active.json"))
+    private val pattern=Regex("assets/(landscape|audio|interaction|terminal)/[A-Za-z0-9_./-]+\\.(png|jpg|jpeg|webp|mp3|ogg|wav|m4a)",RegexOption.IGNORE_CASE)
+    private val sha=Regex("[0-9a-f]{64}")
+    private fun valid(path:String)=pattern.matches(path)&&path.split('/').none{it.isEmpty()||it=="."||it==".."}
+    private fun verify(raw:ByteArray,sig:ByteArray):JSONObject {
+        require(raw.size in 1..2_000_000&&sig.size in 1..1024)
+        // Trust anchor must be embedded in the signed APK, never downloaded.
+        val key=context.assets.open("resource-signing-public.der").use{it.readBytes()}
+        val publicKey=KeyFactory.getInstance("RSA").generatePublic(X509EncodedKeySpec(key))
+        require(Signature.getInstance("SHA256withRSA").run{initVerify(publicKey);update(raw);verify(sig)}){"资源清单签名无效"}
+        val j=JSONObject(String(raw,Charsets.UTF_8))
+        require(j.getInt("schema")==1&&j.getLong("clientVersionCode")==code&&j.getLong("resourceVersion")>0)
+        return j
+    }
+    private fun entries(j:JSONObject):Map<String,ResourceDiscovery.Entry>{
+        val a=j.getJSONArray("files");require(a.length() in 1..10000)
+        val out=linkedMapOf<String,ResourceDiscovery.Entry>()
+        for(i in 0 until a.length()){
+            val f=a.getJSONObject(i);val p=f.getString("path");val n=f.getLong("size");val h=f.getString("sha256")
+            require(valid(p)&&n in 1..100_000_000&&sha.matches(h)&&!out.containsKey(p))
+            out[p]=ResourceDiscovery.Entry(p,n,h)
+        }
+        require(out.values.sumOf{it.size}<=250_000_000)
+        return out
+    }
+    private fun matches(file:File,e:ResourceDiscovery.Entry):Boolean {
+        if(!file.isFile||file.length()!=e.size)return false
+        val md=MessageDigest.getInstance("SHA-256")
+        file.inputStream().use{input->val b=ByteArray(65536);while(true){val n=input.read(b);if(n<0)break;md.update(b,0,n)}}
+        return md.digest().joinToString(""){"%02x".format(it.toInt() and 255)}==e.sha256
+    }
+    private fun readPointer():JSONObject?=try{JSONObject(String(pointer.readFully(),Charsets.UTF_8))}catch(e:Exception){null}
+    private fun writePointer(j:JSONObject){
+        require(root.isDirectory||root.mkdirs())
+        val stream=pointer.startWrite()
+        try{stream.write(j.toString().toByteArray(Charsets.UTF_8));pointer.finishWrite(stream)}catch(e:Exception){pointer.failWrite(stream);throw e}
+    }
+    // Worker thread only. Staged objects are addressed by digest, never by remote path.
+    @Synchronized fun activate(raw:ByteArray,sig:ByteArray,staged:Map<String,File>){
+        val j=verify(raw,sig);val version=j.getLong("resourceVersion")
+        val old=readPointer()
+        require(version>(old?.optLong("highest",0)?:0)){"拒绝旧资源版本"}
+        val manifest=entries(j)
+        val local=ResourceDiscovery(context).local()
+        val changed=manifest.filter{(p,e)->local[p]!=e}
+        val dir=File(root,"v$version")
+        require(!dir.exists()||dir.deleteRecursively());require(dir.mkdirs())
+        try{
+            for((_,e) in changed){
+                val source=staged[e.sha256]?:error("缺少资源")
+                require(matches(source,e)){"资源校验失败"}
+                val dest=File(dir,e.sha256)
+                if(!dest.exists()){source.copyTo(dest);require(matches(dest,e))}
+            }
+            File(dir,"manifest.json").writeBytes(raw);File(dir,"manifest.sig").writeBytes(sig)
+            writePointer(JSONObject().put("active",version).put("previous",old?.optLong("active",0)?:0).put("highest",version))
+        }catch(e:Exception){dir.deleteRecursively();throw e}
+    }
+    // Snapshot is checked once before use; missing/corrupt files fall back to APK.
+    fun snapshot():Map<String,File>{
+        return try{
+            val v=readPointer()?.optLong("active",0)?:0
+            if(v<=0)return emptyMap()
+            val dir=File(root,"v$v")
+            val j=verify(File(dir,"manifest.json").readBytes(),File(dir,"manifest.sig").readBytes())
+            require(j.getLong("resourceVersion")==v)
+            val local=ResourceDiscovery(context).local()
+            val out=linkedMapOf<String,File>()
+            for((p,e) in entries(j))if(local[p]!=e){val f=File(dir,e.sha256);require(matches(f,e));out[p]=f}
+            out
+        }catch(e:Exception){emptyMap()}
+    }
+    @Synchronized fun rollback(){
+        val old=readPointer()?:return
+        writePointer(JSONObject().put("active",old.optLong("previous",0)).put("previous",0).put("highest",old.optLong("highest",0)))
+    }
+}
