@@ -94,10 +94,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish approved OTA release
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && steps.apk_version.outputs.version == '0.9.15'))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && steps.apk_version.outputs.version == '0.9.16'))
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: ${{ inputs.notes || 'Astral Badge Diagnostics：新增角标诊断、手动红点测试、更新广播记录及通知设置入口。' }}
+          NOTES: ${{ inputs.notes || 'Astral Update Loading：复用标题加载条实时显示OTA下载、缓存进度、速度及校验状态。' }}
           VERSION: ${{ steps.apk_version.outputs.version }}
         shell: bash
         run: |
