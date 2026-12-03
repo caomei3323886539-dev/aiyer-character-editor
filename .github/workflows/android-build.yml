@@ -94,10 +94,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish approved OTA release
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && steps.apk_version.outputs.version == '0.9.12'))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && steps.apk_version.outputs.version == '0.9.13'))
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: ${{ inputs.notes || 'Astral Network Discovery：独立Wi-Fi与移动数据版本探测、Release/API并行检测、超时优化及中文网络诊断。' }}
+          NOTES: ${{ inputs.notes || 'Astral Network Discovery Test：仅递增版本号，用于验证 v0.9.12 无VPN版本检测及OTA下载。' }}
           VERSION: ${{ steps.apk_version.outputs.version }}
         shell: bash
         run: |
