@@ -21,24 +21,6 @@ import androidx.core.content.FileProvider
 class AstralUpdate(private val activity: Activity, private val emit: (JSONObject) -> Unit) {
     private val executor = Executors.newSingleThreadExecutor()
     private val base = "https://github.com/caomei3323886539-dev/aiyer-character-editor/releases/latest/download/update.json"
-    private val mirror = BuildConfig.OTA_MIRROR.trimEnd('/')
-    private val metadataSources get() = listOfNotNull(mirror.takeIf{it.startsWith("https://")}?.let{"$it/update.json"}, "https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/main/ota/update.json",base)
-    private fun readMetadata():JSONObject {
-        val errors=mutableListOf<String>()
-        val valid=mutableListOf<JSONObject>()
-        for(source in metadataSources){
-            try {
-                val c=connection(source).apply{connectTimeout=4000;readTimeout=5000;useCaches=false}
-                val j=try { JSONObject(c.inputStream.bufferedReader().use{it.readText()}) } finally{c.disconnect()}
-                val v=j.getString("versionName")
-                require(v.matches(Regex("[0-9]+\\.[0-9]+\\.[0-9]+")))
-                require(j.getString("url")=="https://github.com/caomei3323886539-dev/aiyer-character-editor/releases/download/android-v$v/AstralArchive.apk")
-                require(j.getLong("versionCode")>0 && j.getLong("size") in 1..500000000 && j.getString("sha256").matches(Regex("[a-fA-F0-9]{64}")))
-                valid.add(j)
-            }catch(e:Exception){errors.add(URL(source).host+":"+e.javaClass.simpleName)}
-        }
-        return valid.maxByOrNull{it.getLong("versionCode")} ?: throw java.io.IOException(errors.joinToString("；"))
-    }
     private var busy = false
     @Volatile private var cancelled = false
     @Volatile private var downloading = false
@@ -48,7 +30,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
     private var offer: JSONObject? = null
     private fun event(state:String, data:JSONObject=JSONObject()) { emit(data.put("state",state)) }
     fun dismiss() { if(offer!=null){offer=null;busy=false}; pending=null; event("idle") }
-    fun accept(mode:String) { if(mode !in listOf("wifi","mobile","smart"))return; val j=offer ?: return; offer=null; download(j.getString("url"),j.getString("sha256"),j.getLong("size"),j.getLong("versionCode"),mode,j.getString("versionName")) }
+    fun accept(mode:String) { if(mode !in listOf("wifi","mobile","smart"))return; val j=offer ?: return; offer=null; download(j.getString("url"),j.getString("sha256"),j.getLong("size"),j.getLong("versionCode"),mode) }
     private val cm get() = activity.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     private fun candidates(mode:String):List<Network> = cm.allNetworks.filter { n ->
         val c=cm.getNetworkCapabilities(n) ?: return@filter false
@@ -77,7 +59,8 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
         event("checking")
         executor.execute {
             try {
-                val j=readMetadata()
+                val c=connection(base)
+                val j=try { JSONObject(c.inputStream.bufferedReader().use { it.readText() }) } finally { c.disconnect() }
                 val installedInfo=activity.packageManager.getPackageInfo(activity.packageName,0)
                 val current=installedInfo.longVersionCode
                 val code=j.getLong("versionCode")
@@ -93,10 +76,10 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                     offer=j
                     event("offer",JSONObject().put("current",installedInfo.versionName).put("version",version).put("size",size).put("notes",j.optString("notes","正式版本更新")))
                 }
-            } catch(e: Exception) { ui { busy=false; event("error",JSONObject().put("manual",manual).put("message","检查更新失败："+(e.message ?: "网络异常"))) } }
+            } catch(e: Exception) { ui { busy=false; event("error",JSONObject().put("manual",manual).put("message","检查更新失败，请稍后重试")) } }
         }
     }
-    private fun download(url:String,hash:String,size:Long,code:Long,mode:String,version:String) {
+    private fun download(url:String,hash:String,size:Long,code:Long,mode:String) {
         cancelled=false
         downloading=true
         event("connecting",JSONObject().put("size",size))
@@ -106,7 +89,6 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
             val part=File(dir,"$code-${hash.lowercase()}.part")
             val mobile=if(mode!="wifi") requestMobile() else null
             var previous:Network?=null
-            val sources=listOfNotNull(mirror.takeIf{it.startsWith("https://")}?.let{"$it/android-v$version/AstralArchive.apk"},url)
             try {
                 if(part.length()>size) part.delete()
                 var attempt=0
@@ -120,13 +102,13 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                         repeat(50){if(cancelled)throw java.io.InterruptedIOException("cancelled");if(networks.isEmpty()){Thread.sleep(200);networks=candidates(mode)}}
                     }
                     val network=networks.firstOrNull{it!=previous} ?: networks.firstOrNull()
-                    if(network==null){if(attempt>=maxOf(3,sources.size*3))throw java.io.IOException("没有符合所选策略的可用网络");continue}
+                    if(network==null){if(attempt>=3)throw java.io.IOException("没有符合所选策略的可用网络");continue}
                     previous=network
                     val route=label(network)
                     ui { event("connecting",JSONObject().put("size",size).put("bytes",offset).put("attempt",attempt).put("network",route)) }
                     var conn:java.net.HttpURLConnection?=null
                     try {
-                        val c=connection(sources[(attempt-1)%sources.size],network)
+                        val c=connection(url,network)
                         conn=c;active=c
                         c.setRequestProperty("Accept-Encoding","identity")
                         if(offset>0) c.setRequestProperty("Range","bytes=$offset-")
