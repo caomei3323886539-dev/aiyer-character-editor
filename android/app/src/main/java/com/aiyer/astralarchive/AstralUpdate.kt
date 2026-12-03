@@ -104,54 +104,79 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
     }
     private fun dualDownload(url:String,part:File,size:Long):Boolean {
         if(part.length()!=0L || size<2) return false
-        if(cm.activeNetwork?.let{cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}==true)return false
-        var wifi=candidates("wifi").firstOrNull()
-        var cell=candidates("mobile").firstOrNull()
-        repeat(30){if(cancelled)return false;if(wifi==null || cell==null){Thread.sleep(200);wifi=candidates("wifi").firstOrNull();cell=candidates("mobile").firstOrNull()}}
-        val w=wifi ?: return false
-        val m=cell ?: return false
-        val pool=Executors.newFixedThreadPool(2)
-        val failed=java.util.concurrent.atomic.AtomicBoolean(false)
-        val bytes=java.util.concurrent.atomic.AtomicLong(0)
-        val started=SystemClock.elapsedRealtime()
-        val files=listOf(File(part.path+".wifi"),File(part.path+".cell"))
-        val split=size/2
-        fun segment(n:Network,mode:String,start:Long,end:Long,file:File):Boolean {
-            var conn:java.net.HttpURLConnection?=null
-            try {
-                val c=connection(url,n);conn=c;parallelConnections.add(c)
-                c.setRequestProperty("Accept-Encoding","identity")
-                c.setRequestProperty("Range","bytes=$start-$end")
-                if(c.responseCode!=206 || c.getHeaderField("Content-Range")!="bytes $start-$end/$size")throw java.io.IOException("Range unsupported")
-                var count=0L
-                var last=0L
-                c.inputStream.use{input->file.outputStream().use{out->
-                    val buf=ByteArray(65536)
-                    while(true){
-                        if(cancelled || failed.get())throw java.io.InterruptedIOException()
-                        val now=SystemClock.elapsedRealtime()
-                        if(now-last>=500 && n !in candidates(mode))throw java.io.IOException("Network lost")
-                        val read=input.read(buf)
-                        if(read<0)break
-                        if(count+read>end-start+1)throw java.io.IOException("Range overflow")
-                        out.write(buf,0,read);count+=read
-                        val total=bytes.addAndGet(read.toLong())
-                        if(now-last>=500){last=now;ui{if(!cancelled && !failed.get())event("download",JSONObject().put("bytes",total).put("size",size).put("percent",(total*100/size).toInt()).put("speed",total*1000.0/maxOf(1L,now-started)/1000000.0).put("network","Wi-Fi + 移动数据"))}}
-                    }
-                }}
-                if(count!=end-start+1)throw java.io.EOFException()
-                return true
-            }catch(e:Exception){failed.set(true);return false}finally{conn?.let{parallelConnections.remove(it);it.disconnect()}}
+        fun vpnActive()=cm.activeNetwork?.let{cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}==true
+        if(vpnActive())return false
+        val chunk=2L*1024*1024
+        val count=((size+chunk-1)/chunk).toInt()
+        val dir=File(part.path+".chunks").apply{mkdirs()}
+        fun piece(i:Int)=File(dir,i.toString())
+        fun length(i:Int)=minOf(chunk,size-i*chunk)
+        val queue=java.util.concurrent.ConcurrentLinkedQueue<Int>()
+        var cached=0L
+        for(i in 0 until count){
+            val f=piece(i)
+            if(f.length()>length(i))f.delete()
+            cached+=f.length()
+            if(f.length()!=length(i))queue.add(i)
         }
-        try {
-            val a=pool.submit<Boolean>{segment(w,"wifi",0,split-1,files[0])}
-            val b=pool.submit<Boolean>{segment(m,"mobile",split,size-1,files[1])}
-            val okA=a.get()
-            val okB=b.get()
-            if(!okA || !okB || cancelled)return false
-            part.outputStream().use{out->files.forEach{f->f.inputStream().use{it.copyTo(out)}}}
-            return part.length()==size
-        }finally{pool.shutdownNow();files.forEach{it.delete()}}
+        val bytes=java.util.concurrent.atomic.AtomicLong(cached)
+        val started=SystemClock.elapsedRealtime()
+        val initial=cached
+        val pool=Executors.newFixedThreadPool(2)
+        fun worker(mode:String) {
+            var failures=0
+            while(!cancelled && !vpnActive() && failures<3){
+                val n=candidates(mode).firstOrNull()
+                if(n==null){failures++;Thread.sleep(500);continue}
+                val i=queue.poll() ?: return
+                val f=piece(i)
+                var conn:java.net.HttpURLConnection?=null
+                try{
+                    val offset=f.length()
+                    val from=i*chunk+offset
+                    val to=i*chunk+length(i)-1
+                    val c=connection(url,n);conn=c;parallelConnections.add(c)
+                    c.setRequestProperty("Accept-Encoding","identity")
+                    c.setRequestProperty("Range","bytes=$from-$to")
+                    if(c.responseCode!=206 || c.getHeaderField("Content-Range")!="bytes $from-$to/$size")throw java.io.IOException("Range unsupported")
+                    var last=0L
+                    c.inputStream.use{input->java.io.FileOutputStream(f,true).use{out->
+                        val buf=ByteArray(65536)
+                        while(true){
+                            if(cancelled || vpnActive())throw java.io.InterruptedIOException()
+                            val now=SystemClock.elapsedRealtime()
+                            if(now-last>=500 && n !in candidates(mode))throw java.io.IOException("Network lost")
+                            val read=input.read(buf)
+                            if(read<0)break
+                            if(f.length()+read>length(i))throw java.io.IOException("Range overflow")
+                            out.write(buf,0,read)
+                            val total=bytes.addAndGet(read.toLong())
+                            if(now-last>=500){last=now;ui{if(!cancelled)event("download",JSONObject().put("bytes",bytes.get()).put("size",size).put("percent",(bytes.get()*100/size).toInt()).put("speed",(total-initial)*1000.0/maxOf(1L,now-started)/1000000.0).put("network","Adaptive · "+label(n)))}}
+                        }
+                    }}
+                    if(f.length()!=length(i))throw java.io.EOFException()
+                    failures=0
+                }catch(e:Exception){failures++;if(f.length()!=length(i))queue.add(i)}
+                finally{conn?.let{parallelConnections.remove(it);it.disconnect()}}
+            }
+        }
+        try{
+            val a=pool.submit{worker("wifi")}
+            val b=pool.submit{worker("mobile")}
+            a.get();b.get()
+            if(cancelled)return false
+            // Preserve contiguous verified-length prefix for sequential fallback.
+            part.outputStream().use{out->
+                for(i in 0 until count){
+                    val f=piece(i)
+                    if(!f.exists())break
+                    f.inputStream().use{it.copyTo(out)}
+                    if(f.length()!=length(i))break
+                }
+            }
+            if(part.length()==size){dir.deleteRecursively();return true}
+            return false
+        }finally{pool.shutdownNow()}
     }
     private fun download(url:String,hash:String,size:Long,code:Long,mode:String) {
         cancelled=false
@@ -222,7 +247,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                         } }
                         if(part.length()!=size) throw java.io.EOFException("Incomplete APK")
                     } catch(e:Exception) {
-                        if(cancelled || attempt>=3 || e !is java.io.IOException) throw e
+                        if(cancelled || attempt>=4 || e !is java.io.IOException) throw e
                         ui { event("retrying",JSONObject().put("attempt",attempt+1).put("bytes",part.length()).put("size",size)) }
                         repeat(attempt*10){if(cancelled)throw java.io.InterruptedIOException("cancelled");Thread.sleep(100)}
                     } finally { active=null;conn?.disconnect() }
@@ -231,7 +256,8 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                 ui { event("verify") }
                 val digest=MessageDigest.getInstance("SHA-256")
                 part.inputStream().use { input -> val buffer=ByteArray(65536);while(true){if(cancelled)throw java.io.InterruptedIOException("cancelled");val n=input.read(buffer);if(n<0)break;digest.update(buffer,0,n)} }
-                if(part.length()!=size || !digest.digest().joinToString(""){"%02x".format(it.toInt() and 255)}.equals(hash,true)){part.delete();error("SHA-256 mismatch")}
+                if(part.length()!=size || !digest.digest().joinToString(""){"%02x".format(it.toInt() and 255)}.equals(hash,true)){part.delete();File(part.path+".chunks").deleteRecursively();error("SHA-256 mismatch")}
+                File(part.path+".chunks").deleteRecursively()
                 file.delete()
                 require(part.renameTo(file))
                 val pm=activity.packageManager
