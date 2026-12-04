@@ -260,13 +260,15 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
         event("connecting",JSONObject().put("size",size))
         executor.execute {
             val dir=File(activity.cacheDir,"updates").apply{mkdirs()}
-            val file=File(dir,"AstralArchive.apk")
+            val file=File(dir,"AstralArchive-$code-${hash.lowercase()}.apk")
             val part=File(dir,"$code-${hash.lowercase()}.part")
             val mobile=if(mode!="wifi" && mode!="system") requestMobile() else null
             var previous:Network?=null
             try {
                 if(part.length()>size) part.delete()
-                dir.listFiles()?.filter{it.name!=part.name && it.name!=part.name+".chunks" && it.name!="AstralArchive.apk"}?.forEach{it.deleteRecursively()}
+                dir.listFiles()?.filter{it.name!=part.name && it.name!=part.name+".chunks" && it.name!=file.name && (it.name.endsWith(".part") || it.name.endsWith(".part.chunks") || it.name.startsWith("AstralArchive") && it.name.endsWith(".apk"))}?.forEach{it.deleteRecursively()}
+                if(file.length()==size && !part.exists())file.renameTo(part)
+                require(dir.usableSpace >= size-part.length()+1048576L){"存储空间不足，请清理缓存后重试"}
                 if(mode=="dual" && !dualDownload(url,part,size) && !cancelled) ui{event("retrying",JSONObject().put("attempt",1).put("bytes",part.length()).put("size",size))}
                 var attempt=0
                 while(part.length()<size) {
@@ -276,7 +278,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                     var networks=candidates(mode)
                     if(networks.isEmpty()){
                         ui { event("waitingNetwork",JSONObject().put("bytes",offset).put("size",size).put("mode",mode)) }
-                        repeat(50){if(cancelled)throw java.io.InterruptedIOException("cancelled");if(networks.isEmpty()){Thread.sleep(200);networks=candidates(mode)}}
+                        repeat(100){if(cancelled)throw java.io.InterruptedIOException("cancelled");if(networks.isEmpty()){Thread.sleep(200);networks=candidates(mode)}}
                     }
                     val network=networks.firstOrNull{it!=previous} ?: networks.firstOrNull()
                     if(network==null){if(attempt>=4)throw java.io.IOException("没有可用网络");continue}
@@ -295,7 +297,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                         if(cancelled) throw java.io.InterruptedIOException("cancelled")
                         val append=response==206 && offset>0
                         if(append) {
-                            val range=c.getHeaderField("Content-Range") ?: error("Missing Content-Range")
+                            val range=c.getHeaderField("Content-Range") ?: throw java.io.IOException("Missing Content-Range")
                             if(range!="bytes $offset-${size-1}/$size")throw java.io.IOException("Invalid Content-Range")
                         } else if(response!=200) throw java.io.IOException("HTTP $response")
                         var count=if(append) offset else 0L
@@ -324,8 +326,10 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                         } }
                         if(part.length()!=size) throw java.io.EOFException("Incomplete APK")
                     } catch(e:Exception) {
-                        if(cancelled || attempt>=4 || e !is java.io.IOException) throw e
+                        if(cancelled)throw e
                         if(part.length()==size)break
+                        if(attempt>=4 || e !is java.io.IOException) throw e
+                        conn?.disconnect();active=null
                         ui { event("retrying",JSONObject().put("attempt",attempt+1).put("bytes",part.length()).put("size",size)) }
                         repeat(minOf(80,10 shl (attempt-1))){if(cancelled)throw java.io.InterruptedIOException("cancelled");Thread.sleep(100)}
                     } finally { active=null;conn?.disconnect() }
