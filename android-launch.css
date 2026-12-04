@@ -72,3 +72,8 @@
 /* Never expose legacy title controls during lobby transition. */
 #launchEnter[hidden],#launchTitle[data-phase=entering] #launchEnter,#launchTitle[data-phase=entering] #astralTitleTools{display:none!important;animation:none!important}
 #astralLoading.ota-loading .astral-load-row[hidden]{display:none!important}
+
+/* v0.11.3: align corner branding with title tools; preserve raster aspect ratio. */
+#launchTitle .launch-copy{left:max(0px,calc(max(3%,env(safe-area-inset-left,0px)) - 5vw));top:calc(env(safe-area-inset-top,0px) + 4px);max-width:34vw}
+#launchTitle .launch-logo{width:min(31vw,56dvh);max-height:25dvh;height:auto;object-fit:contain;object-position:left top}
+#launchVersion{font-family:'Nunito','Arial Rounded MT Bold','Quicksand','Roboto',sans-serif;font-weight:800;font-size:clamp(11px,2.9dvh,16px);letter-spacing:.025em;font-variant-numeric:tabular-nums}
