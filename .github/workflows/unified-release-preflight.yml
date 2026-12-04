@@ -1,0 +1,48 @@
+name: Unified release preflight
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/app/build.gradle.kts'
+      - '.github/workflows/unified-release-preflight.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate update UI and version
+        run: |
+          node --check android-update.js
+          python3 -m py_compile android/tools/publish_config.py android/tools/publish_resources.py android/tools/deploy_resources.py
+          grep -Fx 'val astralVersion = "0.15.0"' android/app/build.gradle.kts
+          grep -Fx 'val astralBuildCode = 94' android/app/build.gradle.kts
+      - name: Verify same-commit candidate checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import os,json,subprocess,time
+          required={"Android APK","Announcement configuration regression","Independent resource regression"}
+          sha=os.environ["GITHUB_SHA"]
+          repo=os.environ["GITHUB_REPOSITORY"]
+          deadline=time.monotonic()+2400
+          while True:
+              runs=json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/runs?head_sha={sha}&per_page=100"]))["workflow_runs"]
+              latest={}
+              for r in sorted(runs,key=lambda r:r["id"],reverse=True):
+                  latest.setdefault(r["name"],r)
+              for name in sorted(required):
+                  r=latest.get(name)
+                  print(name, r["status"] if r else "missing", r["conclusion"] if r else "",flush=True)
+                  if r and r["status"]=="completed" and r["conclusion"]!="success":
+                      raise SystemExit("Candidate check failed: "+name)
+              if all(name in latest and latest[name]["conclusion"]=="success" for name in required):
+                  break
+              if time.monotonic()>deadline: raise SystemExit("Required candidate checks missing or incomplete")
+              time.sleep(30)
+          PY
