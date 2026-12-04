@@ -1,14 +1,18 @@
 package com.aiyer.astralarchive
 
-import android.test.AndroidTestCase
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Test
+import org.junit.Assert.*
+import org.junit.runner.RunWith
 import android.content.ContextWrapper
-import android.content.res.AssetManager
 import java.io.File
 import java.security.MessageDigest
 
-@Suppress("DEPRECATION")
-class ResourceContinuityTest : AndroidTestCase() {
-    fun testHistoricalDigestReuseAndCorruption() {
+@RunWith(AndroidJUnit4::class)
+class ResourceContinuityTest {
+    @Test fun testHistoricalDigestReuseAndCorruption() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val sandbox = File(context.cacheDir, "continuity-test-" + java.util.UUID.randomUUID())
         assertTrue(sandbox.mkdirs())
         try {
@@ -32,6 +36,7 @@ class ResourceContinuityTest : AndroidTestCase() {
             val linked = File(sandbox, "linked")
             materialize.invoke(integrity, source, linked, entry, true)
             assertTrue(linked.readBytes().contentEquals(bytes))
+            assertEquals(android.system.Os.stat(source.path).st_ino, android.system.Os.stat(linked.path).st_ino)
             val copied = File(sandbox, "copied")
             materialize.invoke(integrity, source, copied, entry, false)
             assertTrue(copied.readBytes().contentEquals(bytes))
