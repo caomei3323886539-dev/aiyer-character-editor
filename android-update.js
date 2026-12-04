@@ -55,7 +55,7 @@ const style=document.createElement('style');style.textContent=`
 #astralUpdate footer{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px 24px 16px}
 #astralUpdate button{min-height:44px;min-width:120px;border:1px solid #9ac4e5;border-radius:6px;background:#fff;color:#285b85;font:inherit;font-weight:bold;padding:8px 20px}
 #astralUpdate button.primary{background:#398ed0;color:white;border-color:#398ed0}
-#astralUpdate progress{width:100%;height:8px;accent-color:#4aa7e6}
+/* Progress appearance is shared in android-launch.css. */
 #astralUpdateCheck{position:absolute;right:3%;bottom:15%;z-index:8;background:#edf8ffe8;color:#285b85;border:1px solid #9ac4e5;border-radius:6px;padding:8px 16px;min-height:44px;font:inherit}
 #astralLoading.ota-loading{z-index:12;pointer-events:auto;background:linear-gradient(90deg,#102e49c9,#102e4977);padding:10px 14px;border-radius:8px}
 #astralLoading.ota-loading small{white-space:pre-wrap}
