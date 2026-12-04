@@ -42,11 +42,16 @@ def main():
     files = j["files"]
     if not 0 < len(files) <= 10000:
         raise ValueError("Invalid file count")
+    def supported(path):
+        suffix = pathlib.Path(path).suffix.lower()
+        return suffix in (".png", ".jpg", ".jpeg", ".webp") or (
+            a.code >= 90 and path.startswith("assets/audio/") and suffix in (".mp3", ".ogg", ".wav", ".m4a")
+        )
     seen = set()
     total = 0
     for f in files:
         path = f["path"]
-        if path in seen or not MEDIA.fullmatch(path) or any(x in ("",".","..") for x in path.split("/")) or pathlib.Path(path).suffix.lower() not in (".png",".jpg",".jpeg",".webp"):
+        if path in seen or not MEDIA.fullmatch(path) or any(x in ("",".","..") for x in path.split("/")) or not supported(path):
             raise ValueError("Invalid resource path")
         seen.add(path)
         target = version / path
