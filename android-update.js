@@ -64,7 +64,7 @@ const style=document.createElement('style');style.textContent=`
 @keyframes otaSweep{from{left:0}to{left:75%}}
  
 /* Title final polish: one visual language, stable touch targets and compact landscape layout. */
-#launchTitle[data-phase=ready] #launchEnter:not([hidden]){left:50%;right:auto;bottom:max(7%,env(safe-area-inset-bottom));margin:0;min-width:0;width:clamp(160px,36vw,360px);padding:6px 10px;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#launchTitle[data-phase=ready] #launchEnter:not([hidden]){left:50%;right:auto;bottom:max(7%,env(safe-area-inset-bottom));margin:0;min-width:0;width:clamp(280px,52vw,560px);padding:6px 10px;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #launchTitle[data-phase=ready] #launchEnter:focus-visible{animation:none;opacity:1;outline:2px solid #8ddaff}
 #launchTitle[data-phase=ready] #launchEnter:active{animation:none;opacity:1;background:linear-gradient(90deg,transparent,#d4efff 25%,#d4efff 75%,transparent)}
 #astralTitleTools button,#astralTitlePanel button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -79,10 +79,10 @@ const style=document.createElement('style');style.textContent=`
 @media(max-height:360px){#astralTitlePanel[data-kind=news] header{padding:2px 12px}#astralTitlePanel[data-kind=news] .title-news-body{height:calc(88dvh - 48px)}#astralTitlePanel .title-news-tabs button{padding:4px 6px}}
 @media(max-width:600px){#astralTitlePanel[data-kind=news]{width:94vw}#astralTitlePanel .title-news-columns{grid-template-columns:minmax(0,43fr) minmax(0,57fr)}}
 @media(prefers-reduced-motion:reduce){#astralTitlePanel[open],#launchTitle[data-phase=ready] #launchEnter:not([hidden]){animation:none;opacity:1}}
-/* Title controls: slanted ice-white buttons with a shallow blue base. */
-#launchTitle[data-phase=ready] #launchEnter:not([hidden]){font-size:clamp(13px,3.2dvh,18px);min-height:44px;background-size:100% 30px;background-repeat:no-repeat;background-position:center}
-#launchTitle[data-phase=ready] #launchEnter::before{top:7px}
-#launchTitle[data-phase=ready] #launchEnter::after{bottom:7px}
+/* Title controls: slim entry strip and slanted ice-white buttons. */
+#launchTitle[data-phase=ready] #launchEnter:not([hidden]){font-size:clamp(13px,3.0dvh,18px);min-height:44px;background-size:100% 18px;background-repeat:no-repeat;background-position:center}
+#launchTitle[data-phase=ready] #launchEnter::before{top:13px}
+#launchTitle[data-phase=ready] #launchEnter::after{bottom:13px}
 #astralTitleTools{gap:5px}
 #astralTitleTools button[data-panel]{width:80px;height:44px;min-height:44px;box-sizing:border-box;padding:4px 6px;display:flex;align-items:center;justify-content:center;font-size:clamp(12px,3.4dvh,15px);font-weight:700;letter-spacing:.14em;white-space:nowrap;border:0;background:transparent;box-shadow:none;isolation:isolate;overflow:visible;color:#23475e}
 #astralTitleTools button[data-panel]::before{content:'';position:absolute;inset:6px 3px;z-index:-1;border:1px solid #faffff;border-radius:5px;transform:skewX(-12deg);background:linear-gradient(180deg,#fbfdff 0%,#edf5fc 84%,#dcebf5 84%,#dcebf5 100%);box-shadow:0 2px 0 #f8fcff,0 4px 7px #19334c33;pointer-events:none}
@@ -90,6 +90,8 @@ const style=document.createElement('style');style.textContent=`
 #astralTitleTools button[data-panel]:active{background:transparent;box-shadow:none}
 #astralTitleTools button[data-panel]:active::before{background:linear-gradient(180deg,#e8f7ff 0%,#d4edff 84%,#b5d9f2 84%);box-shadow:0 1px 0 #f8fcff,0 0 12px #8ddaff;transform:translateY(1px) skewX(-12deg)}
 #astralTitleTools .title-news-dot{right:5px;top:6px;width:6px;height:6px}
+#launchTitle[data-phase=ready] #launchEnter:active:not([hidden]){background-size:100% 18px;background-repeat:no-repeat;background-position:center}
+@media(max-width:600px){#launchTitle[data-phase=ready] #launchEnter:not([hidden]){width:min(52vw,calc(100vw - 190px));min-width:0}}
 `;document.head.append(style);
 const d=document.createElement('dialog');d.id='astralUpdate';d.innerHTML='<header><b>✦ 星界更新</b><small>ASTRAL UPDATE</small></header><section><h2></h2><p class="version"></p><p class="notes"></p><progress max="100" value="0" hidden></progress><p class="detail"></p></section><footer></footer>';document.body.append(d);
 const q=s=>d.querySelector(s),footer=q('footer');let state='idle',ready=false,checking=false,auto=false,resourceAuto=false;const enter=()=>document.getElementById('launchEnter');const lock=v=>{if(enter()&&document.getElementById('launchTitle')?.dataset.phase==='ready')enter().disabled=v};const close=()=>{if(d.open)d.close();clearLoading();lock(false)};function button(label,fn,primary=false){if(ota)return;const b=document.createElement('button');b.textContent=label;if(primary)b.className='primary';b.onclick=fn;footer.append(b)}
