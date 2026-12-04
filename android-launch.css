@@ -10,7 +10,7 @@
 /* v0.3.3: compact corner branding, stationary illustration crossfade. */
 #launchTitle .launch-copy{top:calc(env(safe-area-inset-top,0px) + 6px);left:calc(env(safe-area-inset-left,0px) + 8px);max-width:29vw}#launchTitle .launch-logo{width:min(27vw,49dvh);max-height:22dvh;object-position:left top}#launchTitle .launch-copy small{margin-top:2px;font-size:clamp(9px,2.2dvh,12px)}#launchTitle .launch-copy h1{font-size:clamp(18px,6dvh,40px)}#launchTitle .launch-copy p{font-size:clamp(9px,2.4dvh,14px);margin:3px 0}#launchTitle .launch-art,#launchTitle .launch-art.scene-visible{transform:none;object-fit:cover;object-position:center;transition:opacity 700ms ease-in-out} @media(prefers-reduced-motion:reduce){#launchTitle .launch-art,#launchTitle .launch-art.scene-visible{transition:none}}
 
-#titleMusic{position:absolute;z-index:4;right:max(3%,env(safe-area-inset-right));top:max(3%,env(safe-area-inset-top));background:transparent;color:white;border:0;box-shadow:none;text-shadow:0 2px 6px #132c50;font-size:clamp(12px,3dvh,18px);padding:8px;min-height:44px}
+#launchVersion{position:absolute;z-index:4;right:max(3%,calc(env(safe-area-inset-right,0px) + 8px));top:max(3%,calc(env(safe-area-inset-top,0px) + 6px));color:white;font-size:clamp(10px,2.7dvh,15px);font-weight:500;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #132c50,0 0 6px #132c5080;pointer-events:none}#launchTitle[data-phase="brand"] #launchVersion{visibility:hidden}
 
 /* Astral Motion Alpha 1 */
 #launchTitle .launch-art,#launchTitle .launch-art.scene-visible{transition:opacity var(--astral-scene-transition,800ms) ease-in-out;will-change:transform,opacity;transform-origin:center center}
@@ -30,7 +30,7 @@
 
 /* Astral Prelude v0.8.0 */
 #launchTitle .launch-art,#launchTitle .launch-art.scene-visible{transition:none}
-#launchTitle[data-phase="brand"] .launch-copy,#launchTitle[data-phase="brand"] #launchEnter,#launchTitle[data-phase="brand"] #titleMusic,#launchTitle[data-phase="brand"] #launchRegion,#launchTitle[data-phase="loading"] #launchEnter,#launchTitle[data-phase="loading"] #titleMusic,#launchTitle[data-phase="loading"] #launchRegion{visibility:hidden}
+#launchTitle[data-phase="brand"] .launch-copy,#launchTitle[data-phase="brand"] #launchEnter,#launchTitle[data-phase="brand"] #launchRegion,#launchTitle[data-phase="loading"] #launchEnter,#launchTitle[data-phase="loading"] #launchRegion{visibility:hidden}
 #astralBrand{position:absolute;inset:0;z-index:10;background:#000;display:grid;place-items:center}
 #astralBrand img{width:36vw;max-height:70dvh;object-fit:contain;animation:astralBrandIn 4000ms ease-out both}
 @keyframes astralBrandIn{from{opacity:0}to{opacity:1}}
