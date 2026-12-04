@@ -21,6 +21,7 @@ on:
       - 'assets/**'
 permissions:
   contents: write
+  actions: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -135,6 +136,8 @@ jobs:
           APK=android/app/build/outputs/apk/release/app-release.apk
           CODE=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | sed -n "s/^package:.*versionCode='\([^']*\)'.*/\1/p")
           test -n "$CODE"
+          # Require a completed preflight for the exact source commit before publishing.
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/unified-release-preflight.yml/runs?head_sha=$GITHUB_SHA&status=completed&per_page=100" --jq '.workflow_runs | sort_by(.id) | last | .conclusion' | grep -Fx success
           mkdir -p ota
           cp "$APK" ota/AstralArchive.apk
           export CODE
