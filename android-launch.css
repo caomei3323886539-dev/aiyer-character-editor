@@ -32,7 +32,7 @@
 #launchTitle .launch-art,#launchTitle .launch-art.scene-visible{transition:none}
 #launchTitle[data-phase="brand"] .launch-copy,#launchTitle[data-phase="brand"] #launchEnter,#launchTitle[data-phase="brand"] #launchRegion,#launchTitle[data-phase="loading"] #launchEnter,#launchTitle[data-phase="loading"] #launchRegion{visibility:hidden}
 #astralBrand{position:absolute;inset:0;z-index:10;background:#000;display:grid;place-items:center}
-#astralBrand img{width:36vw;max-height:70dvh;object-fit:contain;animation:astralBrandIn 1200ms ease-out both}
+#astralBrand img{width:36vw;max-height:70dvh;object-fit:contain;animation:astralBrandIn 3500ms ease-out both}
 @keyframes astralBrandIn{from{opacity:0}to{opacity:1}}
 #astralLoading{position:absolute;z-index:5;left:max(8%,env(safe-area-inset-left));right:max(8%,env(safe-area-inset-right));bottom:max(6%,env(safe-area-inset-bottom));color:#fff;text-shadow:0 1px 5px #183650;pointer-events:none}
 #astralLoading strong,#astralLoading small{display:block;text-align:left}
@@ -83,3 +83,5 @@
 .astral-load-fill{border-radius:999px;overflow:hidden}
 #astralLoading.ota-loading{background:none!important;box-shadow:none;border-radius:0;padding:0}
 #astralLoading.ota-loading strong,#astralLoading.ota-loading small,#astralLoading.ota-loading .astral-load-row span{text-shadow:0 1px 3px #102e49,0 0 6px #102e49}
+
+#launchVersion{top:max(9%,calc(env(safe-area-inset-top,0px) + 18px));transform:translateY(-50%)}
