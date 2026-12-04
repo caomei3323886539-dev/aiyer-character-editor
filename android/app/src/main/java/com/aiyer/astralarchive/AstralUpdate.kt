@@ -348,6 +348,57 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
             } catch(e:Exception){file.delete();ui{downloading=false;busy=false;if(cancelled)event("idle") else event("error",JSONObject().put("manual",true).put("message","下载或校验失败，已保留可续传进度："+(e.message ?: "连接异常")))}} finally { if(mobile!=null)try{cm.unregisterNetworkCallback(mobile)}catch(_:Exception){} }
         }
     }
+    fun importApk(uri:Uri) {
+        if(busy || downloading || pending!=null){android.widget.Toast.makeText(activity,"请先完成当前更新",android.widget.Toast.LENGTH_SHORT).show();return}
+        busy=true
+        cancelled=false
+        event("verify")
+        executor.execute {
+            val file=File(activity.cacheDir,"updates/offline-import.apk")
+            try {
+                file.parentFile?.mkdirs()
+                activity.contentResolver.openInputStream(uri).let { input ->
+                    requireNotNull(input){"无法读取安装包"}
+                    input.use { src -> file.outputStream().use { dst ->
+                        val buffer=ByteArray(65536)
+                        var total=0L
+                        while(true){val n=src.read(buffer);if(n<0)break;total+=n;require(total<=500000000L){"安装包过大"};dst.write(buffer,0,n)}
+                        require(total>0){"空安装包"}
+                    } }
+                }
+                val pm=activity.packageManager
+                val flags=PackageManager.GET_SIGNING_CERTIFICATES
+                val installed=pm.getPackageInfo(activity.packageName,flags)
+                val apk=pm.getPackageArchiveInfo(file.absolutePath,flags) ?: error("无效APK")
+                require(apk.packageName==activity.packageName){"应用包名不一致"}
+                require(apk.longVersionCode>installed.longVersionCode){"安装包不是更高版本"}
+                fun signatures(info:android.content.pm.PackageInfo)=info.signingInfo?.apkContentsSigners?.map{it.toCharsString()}?.toSet()?.takeIf{it.isNotEmpty()} ?: error("签名缺失")
+                require(signatures(apk)==signatures(installed)){"安装包签名不一致"}
+                ui { busy=false;offer=null;pending=file;event("install");install() }
+            }catch(e:Exception){file.delete();ui{busy=false;event("error",JSONObject().put("manual",true).put("message","离线安装包校验失败："+(e.message?:"无法读取")))}}
+        }
+    }
+    fun shareApk() {
+        if(busy || downloading || pending!=null){android.widget.Toast.makeText(activity,"请先完成当前更新",android.widget.Toast.LENGTH_SHORT).show();return}
+        busy=true
+        executor.execute {
+            try {
+                val info=activity.applicationInfo
+                require(info.splitSourceDirs.isNullOrEmpty()){"当前客户端为拆分安装包，无法分享单一APK"}
+                val dir=File(activity.cacheDir,"offline-share").apply{mkdirs()}
+                val version=activity.packageManager.getPackageInfo(activity.packageName,0).versionName
+                val file=File(dir,"AstralArchive-"+version+".apk")
+                File(info.sourceDir).copyTo(file,overwrite=true)
+                ui {
+                    busy=false
+                    try {
+                        val uri=FileProvider.getUriForFile(activity,activity.packageName+".updates",file)
+                        activity.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type="application/vnd.android.package-archive";putExtra(Intent.EXTRA_STREAM,uri);clipData=ClipData.newRawUri(file.name,uri);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},"分享星界档案安装包"))
+                    }catch(e:Exception){android.widget.Toast.makeText(activity,"无法分享安装包",android.widget.Toast.LENGTH_LONG).show()}
+                }
+            }catch(e:Exception){ui{busy=false;android.widget.Toast.makeText(activity,e.message?:"提取安装包失败",android.widget.Toast.LENGTH_LONG).show()}}
+        }
+    }
     fun authorize() { if(pending!=null) try { activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+activity.packageName))) } catch(e:Exception) { pending=null;event("error",JSONObject().put("manual",true).put("message","无法打开安装授权设置")) } }
     fun resume() { if(pending!=null && activity.packageManager.canRequestPackageInstalls()) install() }
     private fun install() {
