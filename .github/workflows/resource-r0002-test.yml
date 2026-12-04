@@ -1,0 +1,69 @@
+name: R0002 resource acceptance
+on:
+  push:
+    paths:
+      - '.github/workflows/resource-r0002-test.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 47234295676
+          name: AstralArchive-Android-v0.10.0-signed
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Create lossless single-image test candidate
+        run: |
+          python3 - <<'PY'
+          import pathlib, zipfile, struct, zlib
+          apk, = pathlib.Path('candidate').rglob('*.apk')
+          target = 'assets/assets/landscape/title-sadel.png'
+          with zipfile.ZipFile(apk) as src, zipfile.ZipFile('test-resources.zip','w',zipfile.ZIP_DEFLATED) as dst:
+              assert target in src.namelist()
+              for name in src.namelist():
+                  if not name.startswith('assets/assets/') or name.endswith('/'):
+                      continue
+                  data = src.read(name)
+                  if name == target:
+                      assert data.startswith(b'\x89PNG\r\n\x1a\n') and data[-8:-4] == b'IEND'
+                      chunk = b'tEXt' + b'AstralResource\x00R0002'
+                      data = data[:-12] + struct.pack('>I',len(chunk)-4) + chunk + struct.pack('>I',zlib.crc32(chunk)) + data[-12:]
+                  dst.writestr(name,data)
+          PY
+      - name: Sign and verify exactly one changed resource
+        env:
+          RESOURCE_PRIVATE_KEY: ${{ secrets.ASTRAL_RESOURCE_PRIVATE_KEY }}
+        run: |
+          set -eu
+          umask 077
+          DIR=$(mktemp -d)
+          trap 'rm -rf "$DIR"' EXIT
+          printf '%s\n' "$RESOURCE_PRIVATE_KEY" > "$DIR/key"
+          unset RESOURCE_PRIVATE_KEY
+          base64 -d android/app/src/main/assets/resource-signing-public.b64 > "$DIR/pub"
+          python3 android/tools/publish_resources.py test-resources.zip 0.10.0 70 2 "$DIR/key" "$DIR/pub" staged
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          old=json.loads(Path('resource-updates/70/manifest.json').read_text())
+          new=json.loads(Path('staged/resource-updates/70/manifest.json').read_text())
+          assert old['resourceVersion']==1 and new['resourceVersion']==2
+          a={f['path']:f for f in old['files']}
+          b={f['path']:f for f in new['files']}
+          assert a.keys()==b.keys()
+          assert [p for p in a if a[p]!=b[p]]==['assets/landscape/title-sadel.png']
+          PY
+      - name: Publish signed resource generation
+        run: |
+          set -eu
+          test ! -e resource-updates/70/2
+          cp -r staged/resource-updates/70/. resource-updates/70/
+          git add resource-updates/70
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish signed R0002 lossless image test'
+          git push origin HEAD:main
