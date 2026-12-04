@@ -13,6 +13,11 @@ import java.security.spec.X509EncodedKeySpec
 
 internal class AnnouncementConfig(private val context:Context) {
     private val cache=AtomicFile(File(context.filesDir,"astral-announcements.json"))
+    private val versionFloor=context.getSharedPreferences("astral-announcement-version",Context.MODE_PRIVATE)
+    private fun floor()=versionFloor.getInt("highest",0)
+    private fun remember(version:Int){
+        if(version>floor())check(versionFloor.edit().putInt("highest",version).commit())
+    }
     private val busy=java.util.concurrent.atomic.AtomicBoolean(false)
     private val limits=mapOf("id" to 64,"category" to 16,"date" to 10,"title" to 120,"summary" to 300,"content" to 4000)
     private fun verify(raw:ByteArray,sig:ByteArray):JSONObject {
@@ -46,12 +51,14 @@ internal class AnnouncementConfig(private val context:Context) {
     }
     @Synchronized fun cached():JSONObject?=try{
         val envelope=JSONObject(String(cache.readFully(),Charsets.UTF_8))
-        verify(Base64.decode(envelope.getString("raw"),Base64.DEFAULT),Base64.decode(envelope.getString("sig"),Base64.DEFAULT))
+        verify(Base64.decode(envelope.getString("raw"),Base64.DEFAULT),Base64.decode(envelope.getString("sig"),Base64.DEFAULT)).also{require(it.getInt("configVersion")>=floor());remember(it.getInt("configVersion"))}
     }catch(e:Exception){null}
     @Synchronized private fun store(raw:ByteArray,sig:ByteArray):JSONObject {
         val j=verify(raw,sig)
         val old=cached()
         if(old!=null && old.getInt("configVersion")>=j.getInt("configVersion"))return old
+        require(j.getInt("configVersion")>=floor())
+        remember(j.getInt("configVersion"))
         val envelope=JSONObject().put("raw",Base64.encodeToString(raw,Base64.NO_WRAP)).put("sig",Base64.encodeToString(sig,Base64.NO_WRAP))
         val out=cache.startWrite()
         try{out.write(envelope.toString().toByteArray(Charsets.UTF_8));cache.finishWrite(out)}
