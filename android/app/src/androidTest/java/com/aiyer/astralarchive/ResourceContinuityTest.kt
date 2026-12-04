@@ -36,7 +36,18 @@ class ResourceContinuityTest {
             val linked = File(sandbox, "linked")
             materialize.invoke(integrity, source, linked, entry, true)
             assertTrue(linked.readBytes().contentEquals(bytes))
-            assertEquals(android.system.Os.stat(source.path).st_ino, android.system.Os.stat(linked.path).st_ino)
+            val probe = File(sandbox, "link-probe")
+            val supportsLink = try {
+                android.system.Os.link(source.absolutePath, probe.absolutePath)
+                true
+            } catch (ex: android.system.ErrnoException) {
+                android.util.Log.i("ResourceContinuityTest", "Hard link unavailable: errno=" + ex.errno)
+                false
+            }
+            val sameInode = android.system.Os.stat(source.path).st_ino == android.system.Os.stat(linked.path).st_ino
+            assertEquals("Materialization must follow filesystem capability", supportsLink, sameInode)
+            if (!supportsLink) assertTrue(linked.readBytes().contentEquals(bytes))
+            probe.delete()
             val copied = File(sandbox, "copied")
             materialize.invoke(integrity, source, copied, entry, false)
             assertTrue(copied.readBytes().contentEquals(bytes))
