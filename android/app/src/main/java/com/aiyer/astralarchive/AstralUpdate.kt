@@ -61,7 +61,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                         val j=if(!api)readJson(base,n) else {
                             val release=readJson("$repo/releases/latest",n)
                             val tag=release.getString("tag_name")
-                            require(tag.matches(Regex("android-v[0-9]+\\\\.[0-9]+\\\\.[0-9]+")))
+                            require(tag.matches(Regex("android-v[0-9]+\\.[0-9]+\\.[0-9]+")))
                             readJson("https://github.com/caomei3323886539-dev/aiyer-character-editor/releases/download/$tag/update.json",n)
                         }
                         validate(j).put("discoveryRoute",route)
@@ -128,7 +128,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
     }
     fun check(manual: Boolean = false, mode:String="system") {
         if(mode !in listOf("system","wifi","mobile","dual"))return
-        if (busy) return
+        if (busy || pending!=null) return
         busy=true
         event("checking")
         executor.execute {
@@ -296,7 +296,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                         val append=response==206 && offset>0
                         if(append) {
                             val range=c.getHeaderField("Content-Range") ?: error("Missing Content-Range")
-                            require(range.matches(Regex("bytes $offset-[0-9]+/$size")))
+                            if(range!="bytes $offset-${size-1}/$size")throw java.io.IOException("Invalid Content-Range")
                         } else if(response!=200) throw java.io.IOException("HTTP $response")
                         var count=if(append) offset else 0L
                         val initial=count
@@ -311,7 +311,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                                 if(tick-lastNetworkCheck>=1000){lastNetworkCheck=tick;if(!vpn && network !in candidates(mode))throw java.io.IOException("网络已切换或不再符合流量策略")}
                                 val n=input.read(buffer)
                                 if(n<0)break
-                                require(count+n<=size)
+                                if(count+n>size)throw java.io.IOException("APK exceeds expected size")
                                 out.write(buffer,0,n);count+=n
                                 val now=SystemClock.elapsedRealtime()
                                 if(now-lastUi>=250 || count==size){
@@ -325,8 +325,9 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                         if(part.length()!=size) throw java.io.EOFException("Incomplete APK")
                     } catch(e:Exception) {
                         if(cancelled || attempt>=4 || e !is java.io.IOException) throw e
+                        if(part.length()==size)break
                         ui { event("retrying",JSONObject().put("attempt",attempt+1).put("bytes",part.length()).put("size",size)) }
-                        repeat(attempt*10){if(cancelled)throw java.io.InterruptedIOException("cancelled");Thread.sleep(100)}
+                        repeat(minOf(80,10 shl (attempt-1))){if(cancelled)throw java.io.InterruptedIOException("cancelled");Thread.sleep(100)}
                     } finally { active=null;conn?.disconnect() }
                 }
                 if(cancelled)throw java.io.InterruptedIOException("cancelled")
@@ -342,10 +343,10 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                 val installed=pm.getPackageInfo(activity.packageName,flags)
                 val apk=pm.getPackageArchiveInfo(file.absolutePath,flags) ?: error("APK")
                 require(apk.packageName==activity.packageName && apk.longVersionCode==code && code>installed.longVersionCode)
-                fun signatures(info:android.content.pm.PackageInfo)=info.signingInfo?.apkContentsSigners?.map{it.toCharsString()}?.toSet() ?: error("signature")
+                fun signatures(info:android.content.pm.PackageInfo)=info.signingInfo?.apkContentsSigners?.map{it.toCharsString()}?.toSet()?.takeIf{it.isNotEmpty()} ?: error("signature")
                 require(signatures(apk)==signatures(installed))
                 ui { downloading=false;busy=false;if(cancelled){event("idle")}else{pending=file;event("install");install()} }
-            } catch(e:Exception){file.delete();ui{downloading=false;busy=false;if(cancelled)event("idle") else event("error",JSONObject().put("manual",true).put("message","下载或校验失败，已保留可续传进度："+(e.message ?: "连接异常")))}} finally { if(mobile!=null)try{cm.unregisterNetworkCallback(mobile)}catch(_:Exception){} }
+            } catch(e:Exception){file.delete();val retained=part.length();ui{downloading=false;busy=false;if(cancelled)event("idle") else event("error",JSONObject().put("manual",true).put("message","下载或校验失败："+(e.message ?: "连接异常")+(if(retained>0) "；已保留 ${retained/1024} KB 下载进度" else "；无可续传缓存")))}} finally { if(mobile!=null)try{cm.unregisterNetworkCallback(mobile)}catch(_:Exception){} }
         }
     }
     fun importApk(uri:Uri) {
