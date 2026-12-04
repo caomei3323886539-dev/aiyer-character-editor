@@ -60,8 +60,7 @@ const style=document.createElement('style');style.textContent=`
 #astralLoading.ota-loading{z-index:12;pointer-events:auto;background:linear-gradient(90deg,#102e49c9,#102e4977);padding:10px 14px;border-radius:8px}
 #astralLoading.ota-loading small{white-space:pre-wrap}
 #astralLoading.ota-loading button{float:right;min-height:36px;padding:5px 12px;font-size:12px;color:#285b85;text-shadow:none}
-#astralLoading.ota-loading .indeterminate .astral-load-fill{width:25%!important;animation:otaSweep 1.4s ease-in-out infinite alternate}
-@keyframes otaSweep{from{left:0}to{left:75%}}
+
  
 /* Title final polish: one visual language, stable touch targets and compact landscape layout. */
 #launchTitle[data-phase=ready] #launchEnter:not([hidden]){left:50%;right:auto;bottom:max(7%,env(safe-area-inset-bottom));margin:0;min-width:0;width:clamp(280px,52vw,560px);padding:6px 10px;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -102,7 +101,7 @@ function titleLoading(title,detail,progress){
  if(d.open)d.close();
  if(!ota){ota=document.createElement('div');ota.id='astralLoading';ota.className='ota-loading';ota.innerHTML='<button type="button">取消下载</button><strong></strong><small></small><div class="astral-load-row"><div class="astral-load-track" role="progressbar" aria-label="更新下载进度" aria-valuemin="0" aria-valuemax="100"><div class="astral-load-fill"></div></div><span></span></div>';root.append(ota);ota.querySelector('button').onclick=()=>bridge.cancel();for(const id of ['launchEnter','astralUpdateCheck','astralResourceCheck','astralTitleTools']){const el=document.getElementById(id);if(el){hiddenControls.push([el,el.hidden]);el.hidden=true}}const badge=root.querySelector('[data-badge-diagnostics]');if(badge){hiddenControls.push([badge,badge.hidden]);badge.hidden=true}}
  ota.querySelector('strong').textContent=title;ota.querySelector('small').textContent=detail;
- const track=ota.querySelector('.astral-load-track'),p=progress===null?null:Math.max(0,Math.min(100,Number(progress)||0));track.classList.toggle('indeterminate',p===null);if(p===null)track.removeAttribute('aria-valuenow');else track.setAttribute('aria-valuenow',String(p));ota.querySelector('.astral-load-fill').style.width=(p??0)+'%';ota.querySelector('.astral-load-row span').textContent=p===null?'…':p+'%';ota.querySelector('button').hidden=!['waitingNetwork','connecting','retrying','download'].includes(state);lock(true);return true
+ const track=ota.querySelector('.astral-load-track'),p=progress===null?null:Math.max(0,Math.min(100,Number(progress)||0));ota.querySelector('.astral-load-row').hidden=p===null;track.classList.remove('indeterminate');if(p===null)track.removeAttribute('aria-valuenow');else track.setAttribute('aria-valuenow',String(p));ota.querySelector('.astral-load-fill').style.width=(p??0)+'%';ota.querySelector('.astral-load-row span').textContent=p===null?'…':p+'%';ota.querySelector('button').hidden=!['waitingNetwork','connecting','retrying','download'].includes(state);lock(true);return true
 }
 function show(title,version='',notes='',detail='',progress=null){if(['checking','waitingNetwork','connecting','retrying','cancelling','download','verify','install'].includes(state)&&titleLoading(title,detail,progress))return;clearLoading();q('h2').textContent=title;q('.version').textContent=version;q('.notes').textContent=notes;q('.notes').hidden=!notes;q('.detail').textContent=detail;const bar=q('[data-dialog-progress]'),p=Math.max(0,Math.min(100,Number(progress)||0));bar.hidden=progress===null;bar.setAttribute('aria-valuenow',String(p));bar.querySelector('.astral-load-fill').style.width=p+'%';footer.replaceChildren();if(!d.open)d.showModal();lock(true)}
 const mb=n=>(Number(n||0)/1e6).toFixed(1);
