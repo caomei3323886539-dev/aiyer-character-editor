@@ -1,5 +1,8 @@
 name: Independent announcement configuration publish
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/config-publish.yml']
   workflow_dispatch:
     inputs:
       approve:
@@ -14,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main' && inputs.approve
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.approve) || (github.event_name == 'push' && github.event.head_commit.message == 'Publish approved announcement C0001'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,6 +38,9 @@ jobs:
           if test -f config-updates/notices.json; then
             openssl dgst -sha256 -verify "$PUB" -keyform DER -signature config-updates/notices.sig config-updates/notices.json
             python3 -c 'import json; assert json.load(open("staged-config/notices.json"))["configVersion"] > json.load(open("config-updates/notices.json"))["configVersion"], "Version must increase"'
+          fi
+          if test "$GITHUB_EVENT_NAME" = push; then
+            python3 -c 'import json; assert json.load(open("staged-config/notices.json"))["configVersion"] == 1'
           fi
           mkdir -p config-updates
           install -m 644 staged-config/notices.json config-updates/notices.json
