@@ -13,6 +13,23 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
     @Volatile private var offer:Offer?=null
     private val code=context.packageManager.getPackageInfo(context.packageName,0).longVersionCode
     private fun send(state:String,vararg values:Pair<String,Any>){val j=JSONObject().put("state",state);for((k,v) in values)j.put(k,v);emit(j)}
+    private fun category(path:String):String {
+        val name=path.substringAfterLast('/').lowercase(java.util.Locale.ROOT)
+        return when {
+            !path.startsWith("assets/audio/") -> "image"
+            path.startsWith("assets/audio/sfx/") -> "sfx"
+            name=="everblue.mp3" -> "titleBgm"
+            name=="little_by_little.mp3" -> "lobbyBgm"
+            else -> "otherAudio"
+        }
+    }
+    private fun categories(entries:List<ResourceDiscovery.Entry>):org.json.JSONArray {
+        val result=org.json.JSONArray()
+        for((kind,group) in entries.groupBy{category(it.path)}){
+            result.put(JSONObject().put("kind",kind).put("count",group.size).put("size",group.sumOf{it.size}))
+        }
+        return result
+    }
     private fun read(base:String,name:String,limit:Int):ByteArray{
         val c=URL("$base/$code/$name").openConnection() as HttpsURLConnection
         c.connectTimeout=10000;c.readTimeout=15000;c.instanceFollowRedirects=false;c.useCaches=false
@@ -65,7 +82,7 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
                     integrity.activate(raw,sig,emptyMap())
                     send("resourceComplete","version" to v,"reusedOnly" to true)
                 }
-                else {offer=Offer(raw,sig,v,entries);send("resourceOffer","version" to v,"size" to entries.sumOf{it.size},"count" to entries.size)}
+                else {offer=Offer(raw,sig,v,entries);send("resourceOffer","version" to v,"size" to entries.sumOf{it.size},"count" to entries.size,"categories" to categories(entries))}
             }catch(e:Exception){send("resourceError","message" to (e.message?:e.javaClass.simpleName))}
             finally{busy.set(false)}
         }.start()
@@ -81,7 +98,7 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
                 val start=android.os.SystemClock.elapsedRealtime()
                 send("resourceDownload","bytes" to 0,"size" to o.entries.sumOf{it.size},"speed" to 0,"path" to "")
                 val files=downloader.stage(code,o.version,o.entries){n,total,path->
-                    send("resourceDownload","bytes" to n,"size" to total,"path" to path,"speed" to (n/1000.0/maxOf(1L,android.os.SystemClock.elapsedRealtime()-start)))
+                    send("resourceDownload","bytes" to n,"size" to total,"path" to path,"category" to category(path),"speed" to (n/1000.0/maxOf(1L,android.os.SystemClock.elapsedRealtime()-start)))
                 }
                 send("resourceVerify")
                 integrity.activate(o.raw,o.sig,o.entries.zip(files).associate{it.first.sha256 to it.second})
