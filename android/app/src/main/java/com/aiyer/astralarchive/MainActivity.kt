@@ -45,6 +45,24 @@ class MainActivity : Activity() {
     }
     private val announcementConfig by lazy { AnnouncementConfig(applicationContext) }
     inner class UpdateBridge {
+        @JavascriptInterface fun updateStorage(){
+            Thread{
+                fun bytes(file:java.io.File):Long = if(file.isFile)file.length() else file.listFiles()?.sumOf{bytes(it)}?:0L
+                val code=packageManager.getPackageInfo(packageName,0).longVersionCode
+                val media=java.io.File(filesDir,"astral-media")
+                val pointer=try{org.json.JSONObject(String(android.util.AtomicFile(java.io.File(media,"$code/active.json")).readFully(),Charsets.UTF_8))}catch(e:Exception){null}
+                val data=org.json.JSONObject()
+                    .put("resourceVersion",pointer?.optLong("active",0)?:0L)
+                    .put("previousVersion",pointer?.optLong("previous",0)?:0L)
+                    .put("mediaBytes",bytes(media))
+                    .put("resourceStagingBytes",bytes(java.io.File(cacheDir,"astral-resource-staging")))
+                    .put("apkBytes",bytes(java.io.File(cacheDir,"updates")))
+                    .put("announcementBytes",bytes(java.io.File(filesDir,"astral-announcements.json")))
+                    .put("freeBytes",filesDir.usableSpace)
+                runOnUiThread{if(!isFinishing&&!isDestroyed&&::web.isInitialized)
+                    web.evaluateJavascript("window.AstralUpdateUI?.storageResult("+data.toString()+")",null)}
+            }.start()
+        }
         @JavascriptInterface fun refreshAnnouncements(){
             announcementConfig.refresh{data->
                 if(data!=null)runOnUiThread{
