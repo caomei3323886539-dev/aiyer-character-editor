@@ -1,0 +1,30 @@
+name: Resource trust check
+on:
+  push:
+    paths:
+      - '.github/workflows/resource-trust-check.yml'
+      - 'android/app/src/main/assets/resource-signing-public.b64'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify configured signing key
+        env:
+          RESOURCE_PRIVATE_KEY: ${{ secrets.ASTRAL_RESOURCE_PRIVATE_KEY }}
+        run: |
+          set -eu
+          umask 077
+          test -n "$RESOURCE_PRIVATE_KEY" || { echo 'Missing resource signing secret'; exit 1; }
+          DIR=$(mktemp -d)
+          trap 'rm -rf "$DIR"' EXIT
+          printf '%s\n' "$RESOURCE_PRIVATE_KEY" > "$DIR/key.pem"
+          unset RESOURCE_PRIVATE_KEY
+          base64 -d android/app/src/main/assets/resource-signing-public.b64 > "$DIR/pinned.der"
+          openssl pkey -in "$DIR/key.pem" -pubout -outform DER -out "$DIR/derived.der"
+          cmp "$DIR/pinned.der" "$DIR/derived.der"
+          echo 'Resource signing key matches pinned public key'
