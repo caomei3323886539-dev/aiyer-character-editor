@@ -20,7 +20,7 @@ class ResourceIntegrity(private val context:Context) {
     private fun verify(raw:ByteArray,sig:ByteArray):JSONObject {
         require(raw.size in 1..2_000_000&&sig.size in 1..1024)
         // Trust anchor must be embedded in the signed APK, never downloaded.
-        val key=context.assets.open("resource-signing-public.der").use{it.readBytes()}
+        val key=Base64.decode(context.assets.open("resource-signing-public.b64").use{it.readBytes()},Base64.DEFAULT)
         val publicKey=KeyFactory.getInstance("RSA").generatePublic(X509EncodedKeySpec(key))
         require(Signature.getInstance("SHA256withRSA").run{initVerify(publicKey);update(raw);verify(sig)}){"资源清单签名无效"}
         val j=JSONObject(String(raw,Charsets.UTF_8))
