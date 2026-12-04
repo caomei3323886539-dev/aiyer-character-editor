@@ -102,9 +102,9 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
     private var offer: JSONObject? = null
     private fun event(state:String, data:JSONObject=JSONObject()) { emit(data.put("state",state)) }
     fun dismiss() { if(offer!=null){offer=null;busy=false}; pending=null; event("idle") }
-    fun accept(mode:String) { if(mode !in listOf("wifi","mobile","smart","dual"))return; val j=offer ?: return; offer=null; download(j.getString("url"),j.getString("sha256"),j.getLong("size"),j.getLong("versionCode"),mode) }
+    fun accept(mode:String) { if(mode !in listOf("wifi","mobile","smart","dual","system"))return; val j=offer ?: return; offer=null; download(j.getString("url"),j.getString("sha256"),j.getLong("size"),j.getLong("versionCode"),mode) }
     private val cm get() = activity.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-    private fun candidates(mode:String):List<Network> = cm.allNetworks.filter { n ->
+    private fun candidates(mode:String):List<Network> = (if(mode=="system") listOfNotNull(cm.activeNetwork) else cm.allNetworks.toList()).filter { n ->
         val c=cm.getNetworkCapabilities(n) ?: return@filter false
         c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
         c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) &&
@@ -261,7 +261,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
             val dir=File(activity.cacheDir,"updates").apply{mkdirs()}
             val file=File(dir,"AstralArchive.apk")
             val part=File(dir,"$code-${hash.lowercase()}.part")
-            val mobile=if(mode!="wifi") requestMobile() else null
+            val mobile=if(mode!="wifi" && mode!="system") requestMobile() else null
             var previous:Network?=null
             try {
                 if(part.length()>size) part.delete()
@@ -278,15 +278,15 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                         repeat(50){if(cancelled)throw java.io.InterruptedIOException("cancelled");if(networks.isEmpty()){Thread.sleep(200);networks=candidates(mode)}}
                     }
                     val network=networks.firstOrNull{it!=previous} ?: networks.firstOrNull()
-                    if(network==null){if(attempt>=4)throw java.io.IOException("没有符合所选策略的可用网络");continue}
+                    if(network==null){if(attempt>=4)throw java.io.IOException("没有可用网络");continue}
                     previous=network
                     val route=if(cm.activeNetwork?.let{cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}==true) "VPN / 系统网络" else label(network)
                     ui { event("connecting",JSONObject().put("size",size).put("bytes",offset).put("attempt",attempt).put("network",route)) }
                     var conn:java.net.HttpURLConnection?=null
                     try {
                         val vpn=cm.activeNetwork?.let{cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}==true
-                        if(vpn && mode!="smart" && mode!="dual") throw java.io.IOException("VPN开启时请使用智能模式，或关闭VPN后选择指定网络")
-                        val c=connection(url,if(vpn) null else network)
+                        if(vpn && mode!="smart" && mode!="dual" && mode!="system") throw java.io.IOException("VPN开启时请使用智能模式，或关闭VPN后选择指定网络")
+                        val c=connection(url,if(vpn || mode=="system") null else network)
                         conn=c;active=c
                         c.setRequestProperty("Accept-Encoding","identity")
                         if(offset>0) c.setRequestProperty("Range","bytes=$offset-")
