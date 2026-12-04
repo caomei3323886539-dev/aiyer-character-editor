@@ -21,15 +21,20 @@ def main():
     a = p.parse_args()
     if a.client_code <= 0 or a.resource_version <= 0:
         p.error("Versions must be positive")
+    image_ext = (".png", ".jpg", ".jpeg", ".webp")
+    audio_ext = (".mp3", ".ogg", ".wav", ".m4a")
+    def supported(path):
+        suffix = pathlib.Path(path).suffix.lower()
+        return suffix in image_ext or (a.client_code >= 90 and path.startswith("assets/audio/") and suffix in audio_ext)
     if a.source:
         root = pathlib.Path(a.apk).resolve()
         files = []
-        for folder in ("landscape", "interaction", "terminal"):
-            for f in sorted((root / "assets" / folder).glob("*")):
+        for folder in ("landscape", "interaction", "terminal", "audio"):
+            for f in sorted((root / "assets" / folder).rglob("*") if folder == "audio" else (root / "assets" / folder).glob("*")):
                 path = f.relative_to(root).as_posix()
                 if not f.is_file() or f.is_symlink() or not f.resolve().is_relative_to(root) or not MEDIA.fullmatch(path):
                     continue
-                if f.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
+                if not supported(path) or path == "assets/audio/sfx/Astral_V7_Comparison.wav":
                     continue
                 if f.name.startswith("file_000") or f.name == "astral-nav-v021-redrawn.png":
                     continue
@@ -38,8 +43,7 @@ def main():
         j = dict(schema=1, clientVersion=a.client_version, clientVersionCode=a.client_code, files=sorted(files, key=lambda f: f["path"]))
     else:
         j = inventory(a.apk, a.client_version, a.client_code)
-    # Images only until Android audio range serving is implemented.
-    j["files"] = [f for f in j["files"] if pathlib.Path(f["path"]).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")]
+    j["files"] = [f for f in j["files"] if supported(f["path"])]
     if not j["files"] or len(j["files"]) > 10000 or any(not 0 < f["size"] <= 100_000_000 for f in j["files"]) or sum(f["size"] for f in j["files"]) > 250_000_000:
         raise ValueError("Resource limits exceeded")
     j["resourceVersion"] = a.resource_version
