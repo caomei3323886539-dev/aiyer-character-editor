@@ -43,7 +43,8 @@ class ResourceIntegrity(private val context:Context) {
         val all=entries(j)
         if(v<=(readPointer()?.optLong("highest",0)?:0))return v to emptyList()
         val local=ResourceDiscovery(context).local()
-        return v to all.values.filter{local[it.path]!=it}
+        val active=readPointer()?.optLong("active",0)?:0
+        return v to all.values.filter{local[it.path]!=it && !matches(File(root,"v$active/${it.sha256}"),it)}
     }
     fun isNew(version:Long)=version>(readPointer()?.optLong("highest",0)?:0)
     private fun matches(file:File,e:ResourceDiscovery.Entry):Boolean {
@@ -70,10 +71,10 @@ class ResourceIntegrity(private val context:Context) {
         require(!dir.exists()||dir.deleteRecursively());require(dir.mkdirs())
         try{
             for((_,e) in changed){
-                val source=staged[e.sha256]?:error("缺少资源")
+                val source=staged[e.sha256]?:File(root,"v${old?.optLong("active",0)?:0}/${e.sha256}")
                 require(matches(source,e)){"资源校验失败"}
                 val dest=File(dir,e.sha256)
-                if(!dest.exists()){source.copyTo(dest);require(matches(dest,e))}
+                if(!dest.exists()){source.inputStream().use{input->java.io.FileOutputStream(dest).use{output->input.copyTo(output);output.fd.sync()}};require(matches(dest,e))}
             }
             File(dir,"manifest.json").writeBytes(raw);File(dir,"manifest.sig").writeBytes(sig)
             writePointer(JSONObject().put("active",version).put("previous",old?.optLong("active",0)?:0).put("highest",version))
