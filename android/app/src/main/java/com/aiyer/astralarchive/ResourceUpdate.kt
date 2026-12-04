@@ -59,6 +59,12 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
                 val selected=best?:throw (last?:IllegalStateException("无可用资源线路"))
                 val (raw,sig,v,entries)=selected
                 if(!integrity.isNew(v))send("resourceCurrent")
+                else if(entries.isEmpty()){
+                    // No resource payload is required. Activation revalidates all reused bytes.
+                    send("resourceVerify")
+                    integrity.activate(raw,sig,emptyMap())
+                    send("resourceComplete","version" to v,"reusedOnly" to true)
+                }
                 else {offer=Offer(raw,sig,v,entries);send("resourceOffer","version" to v,"size" to entries.sumOf{it.size},"count" to entries.size)}
             }catch(e:Exception){send("resourceError","message" to (e.message?:e.javaClass.simpleName))}
             finally{busy.set(false)}
