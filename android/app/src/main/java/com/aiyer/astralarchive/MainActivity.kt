@@ -76,7 +76,10 @@ class MainActivity : Activity() {
             }.start()
         }
         @JavascriptInterface fun refreshAnnouncements(){
-            announcementConfig.refresh{data->
+            announcementConfig.refresh(status={status->runOnUiThread{
+                if(!isFinishing&&!isDestroyed&&::web.isInitialized)
+                    web.evaluateJavascript("window.AstralUpdateUI?.announcementStatus("+org.json.JSONObject.quote(status)+")",null)
+            }}){data->
                 if(data!=null)runOnUiThread{
                     if(!isFinishing&&!isDestroyed&&::web.isInitialized)
                         web.evaluateJavascript("window.AstralUpdateUI?.announcementConfig(JSON.parse("+org.json.JSONObject.quote(data.toString())+"))",null)
