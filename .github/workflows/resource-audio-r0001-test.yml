@@ -1,0 +1,68 @@
+name: R0001 audio resource acceptance
+on:
+  push:
+    paths:
+      - '.github/workflows/resource-audio-r0001-test.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 47322825898
+          name: AstralArchive-Android-v0.14.4-signed
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Create single audio metadata change
+        run: |
+          python3 - <<'PY'
+          import pathlib, zipfile
+          apk, = pathlib.Path('candidate').rglob('*.apk')
+          with zipfile.ZipFile(apk) as src, zipfile.ZipFile('test-resources.zip','w',zipfile.ZIP_DEFLATED) as dst:
+              target, = [n for n in src.namelist() if n.startswith('assets/assets/audio/') and n.rsplit('/',1)[-1].lower() == 'everblue.mp3']
+              for name in src.namelist():
+                  if not name.startswith('assets/assets/') or name.endswith('/'):
+                      continue
+                  data = src.read(name)
+                  if name == target:
+                      # Add or replace the trailing ID3v1 metadata tag, preserving audio frames.
+                      tag = b'TAG' + b'Everblue'.ljust(30,b'\0') + b' '.ljust(30,b'\0') + b'R0001'.ljust(30,b'\0') + b'2026' + b'Astral audio acceptance'.ljust(30,b'\0') + b'\xff'
+                      assert len(tag) == 128
+                      data = (data[:-128] if data[-128:-125] == b'TAG' else data) + tag
+                  dst.writestr(name,data)
+          PY
+      - name: Sign and validate exactly one changed audio
+        env:
+          RESOURCE_PRIVATE_KEY: ${{ secrets.ASTRAL_RESOURCE_PRIVATE_KEY }}
+        run: |
+          set -eu
+          umask 077
+          DIR=$(mktemp -d)
+          trap 'rm -rf "$DIR"' EXIT
+          printf '%s\n' "$RESOURCE_PRIVATE_KEY" > "$DIR/key"
+          unset RESOURCE_PRIVATE_KEY
+          base64 -d android/app/src/main/assets/resource-signing-public.b64 > "$DIR/pub"
+          APK=$(find candidate -name '*.apk' -print -quit)
+          python3 android/tools/publish_resources.py "$APK" 0.14.4 90 1 "$DIR/key" "$DIR/pub" baseline
+          python3 android/tools/publish_resources.py test-resources.zip 0.14.4 90 1 "$DIR/key" "$DIR/pub" staged
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          a,b = [{f['path']:f for f in json.loads(Path(p).read_text())['files']} for p in ['baseline/resource-updates/90/manifest.json','staged/resource-updates/90/manifest.json']]
+          assert a.keys()==b.keys()
+          changed=[p for p in a if a[p]!=b[p]]
+          assert len(changed)==1 and changed[0].startswith('assets/audio/') and changed[0].rsplit('/',1)[-1].lower()=='everblue.mp3'
+          print('Changed resource:',b[changed[0]])
+          PY
+          python3 android/tools/deploy_resources.py staged/resource-updates . 90 1 "$DIR/pub"
+      - name: Publish signed R0001
+        run: |
+          set -eu
+          git add resource-updates/90
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish signed R0001 audio acceptance resource'
+          git push origin HEAD:main
