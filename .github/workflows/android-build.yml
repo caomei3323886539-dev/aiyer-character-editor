@@ -124,10 +124,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish approved OTA release
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.event.head_commit.message == 'Publish approved Android v0.12.0 OTA' && steps.apk_version.outputs.version == '0.12.0'))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.event.head_commit.message == 'Publish approved Android v0.13.0 OTA' && steps.apk_version.outputs.version == '0.13.0'))
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: ${{ inputs.notes || '新增本地APK离线更新及当前安装包分享，校验包名、签名和版本；统一系统网络下载并增加流量提醒。' }}
+          NOTES: ${{ inputs.notes || '优化网络检测、断点续传、安装包缓存及独立资源复用；增加APK体积审计，保留高清原画与本地档案。' }}
           VERSION: ${{ steps.apk_version.outputs.version }}
         shell: bash
         run: |
