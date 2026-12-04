@@ -105,10 +105,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish approved OTA release
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.event.head_commit.message == 'Publish approved Android v0.11.0 OTA' && steps.apk_version.outputs.version == '0.11.0'))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.event.head_commit.message == 'Publish approved Android v0.11.1 OTA' && steps.apk_version.outputs.version == '0.11.1'))
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: ${{ inputs.notes || 'Astral Crystal Progress：启动加载、资源更新和APK下载统一使用冰蓝晶体PNG原画进度条，动态裁切及星辉端点联动；标题音乐设置收纳至大厅，版本号移至右上角。' }}
+          NOTES: ${{ inputs.notes || '标题采用四段式版本标识0.11.1.78，构建编号与VersionCode统一，不补零；保留三段式OTA兼容。' }}
           VERSION: ${{ steps.apk_version.outputs.version }}
         shell: bash
         run: |
