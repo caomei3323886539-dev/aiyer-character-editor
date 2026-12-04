@@ -45,6 +45,18 @@ class MainActivity : Activity() {
     }
     private val announcementConfig by lazy { AnnouncementConfig(applicationContext) }
     inner class UpdateBridge {
+        @JavascriptInterface fun clearUpdatePreviewCache(){
+            runOnUiThread{
+                if(!isFinishing&&!isDestroyed)android.app.AlertDialog.Builder(this@MainActivity)
+                    .setTitle("清理网页临时缓存")
+                    .setMessage("仅清理 WebView 内存缓存。人物档案、公告、资源版本及断点下载文件均保留。")
+                    .setNegativeButton("取消",null)
+                    .setPositiveButton("清理"){_,_->
+                        if(::web.isInitialized)web.clearCache(false)
+                        android.widget.Toast.makeText(this@MainActivity,"已请求清理内存缓存",android.widget.Toast.LENGTH_SHORT).show()
+                    }.show()
+            }
+        }
         @JavascriptInterface fun updateStorage(){
             Thread{
                 fun bytes(file:java.io.File):Long = if(file.isFile)file.length() else file.listFiles()?.sumOf{bytes(it)}?:0L
