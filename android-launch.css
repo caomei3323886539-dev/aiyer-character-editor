@@ -59,3 +59,12 @@
 #astralUpdate progress::-webkit-progress-value{background:var(--astral-progress-fill);border-radius:999px;transition:width 160ms linear}
 #astralUpdate progress::-moz-progress-bar{background:var(--astral-progress-fill);border-radius:999px}
 @media(prefers-reduced-motion:reduce){#astralUpdate progress::-webkit-progress-value{transition:none}#astralLoading.ota-loading .indeterminate .astral-load-fill{animation:none!important}}
+
+/* Astral Crystal Progress: original raster artwork, shared by every Android progress surface. */
+:root{--astral-progress-height:8px;--astral-progress-track-art:url("assets/progress/progress-track.png");--astral-progress-fill-art:url("assets/progress/progress-fill.png");--astral-progress-star-art:url("assets/progress/progress-star.png")}
+.astral-load-track,#astralUpdate .astral-load-track{height:var(--astral-progress-height);background:var(--astral-progress-track-art) center/100% 100% no-repeat;border:0;border-radius:0;container-type:inline-size;min-width:0;overflow:visible}
+.astral-load-fill{background:var(--astral-progress-fill-art) left center/100cqw 100% no-repeat;border-radius:0;box-shadow:none}
+.astral-load-fill::after{width:22px;height:22px;background:var(--astral-progress-star-art) center/contain no-repeat;box-shadow:none;border-radius:0;transform:translate(50%,-50%);pointer-events:none}
+.astral-load-track[aria-valuenow="0"] .astral-load-fill::after{visibility:hidden}
+#astralUpdate .astral-load-track{width:100%;margin:12px 0}
+#astralUpdate .astral-load-track[hidden]{display:none!important}
