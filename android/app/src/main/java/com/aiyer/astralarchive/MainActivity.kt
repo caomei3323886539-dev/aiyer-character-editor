@@ -168,9 +168,14 @@ class MainActivity : Activity() {
                 if(uri.scheme=="https"&&uri.host==host&&request.method=="GET"){
                     val p=uri.path?.removePrefix("/assets/")
                     val f=mediaSnapshot[p]
-                    // Images only until media range handling is validated.
-                    val mime=when(p?.substringAfterLast('.')?.lowercase()){ "png"->"image/png";"jpg","jpeg"->"image/jpeg";"webp"->"image/webp";else->null }
-                    if(f!=null&&mime!=null)try{return WebResourceResponse(mime,null,f.inputStream())}catch(_:Exception){}
+                    val mime=when(p?.substringAfterLast('.')?.lowercase()){ "png"->"image/png";"jpg","jpeg"->"image/jpeg";"webp"->"image/webp";"mp3"->"audio/mpeg";"ogg"->"audio/ogg";"wav"->"audio/wav";"m4a"->"audio/mp4";else->null }
+                    if(f!=null&&mime!=null)try{
+                        if(mime.startsWith("audio/")) {
+                            val range=request.requestHeaders.entries.firstOrNull{it.key.equals("Range",ignoreCase=true)}?.value
+                            return AudioResourceResponse.serve(f,mime,range)
+                        }
+                        return WebResourceResponse(mime,null,f.inputStream())
+                    }catch(_:Exception){}
                 }
                 return loader.shouldInterceptRequest(uri)
             }
