@@ -1,9 +1,9 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.9.16"
+val astralVersion = "0.10.0"
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
-    defaultConfig { applicationId = "com.aiyer.astralarchive"; minSdk = 29; targetSdk = 35; versionCode = 69; versionName = astralVersion }
+    defaultConfig { applicationId = "com.aiyer.astralarchive"; minSdk = 29; targetSdk = 35; versionCode = 70; versionName = astralVersion }
     signingConfigs {
         create("stable") {
             storeFile = System.getenv("ASTRAL_KEYSTORE_PATH")?.let { file(it) }
