@@ -10,6 +10,21 @@ import javax.net.ssl.HttpsURLConnection
 
 // Staging only. Never serves downloaded content to WebView.
 class ResourceDownloader(context:Context) {
+    private val connectivity=context.getSystemService(android.net.ConnectivityManager::class.java)
+    private fun capabilities()=connectivity.activeNetwork?.let{connectivity.getNetworkCapabilities(it)}
+    private fun unmetered()=capabilities()?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED)==true
+    private fun allowed(onlyUnmetered:Boolean):Boolean {
+        val c=capabilities()?:return false
+        return c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) && (!onlyUnmetered || c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED))
+    }
+    private fun awaitNetwork(onlyUnmetered:Boolean){
+        val deadline=android.os.SystemClock.elapsedRealtime()+60000L
+        while(!allowed(onlyUnmetered)){
+            checkCancel()
+            if(android.os.SystemClock.elapsedRealtime()>=deadline)throw IOException("网络暂不可用，已保留下载缓存，请恢复网络后重试")
+            Thread.sleep(1000)
+        }
+    }
     private val root=File(context.cacheDir,"astral-resource-staging")
     private val hashPattern=Regex("[0-9a-f]{64}")
     private val pathPattern=Regex("assets/(landscape|audio|interaction|terminal)/[A-Za-z0-9_./-]+\\.(png|jpg|jpeg|webp|mp3|ogg|wav|m4a)",RegexOption.IGNORE_CASE)
@@ -30,6 +45,7 @@ class ResourceDownloader(context:Context) {
     fun stage(clientCode:Long,resourceVersion:Long,entries:List<ResourceDiscovery.Entry>,progress:(Long,Long,String)->Unit):List<File>{
         require(busy.compareAndSet(false,true)){"资源下载正在进行"}
         cancelled=false
+        val onlyUnmetered=unmetered()
         try {
             require(clientCode>0&&resourceVersion>0&&entries.size<=10000)
             require(entries.map{it.path}.distinct().size==entries.size)
@@ -60,7 +76,7 @@ class ResourceDownloader(context:Context) {
                 for(attempt in 1..3){
                     checkCancel()
                     try {
-                        if(part.length()!=e.size)transfer(urls[(attempt-1)%urls.size],part,e.size){progress(done+it,total,e.path)}
+                        if(part.length()!=e.size){awaitNetwork(onlyUnmetered);transfer(urls[(attempt-1)%urls.size],part,e.size,onlyUnmetered){progress(done+it,total,e.path)}}
                         if(part.length()!=e.size||hash(part)!=e.sha256){part.delete();throw IOException("资源完整性校验失败")}
                         checkCancel()
                         if(!part.renameTo(final))throw IOException("资源缓存写入失败")
@@ -73,7 +89,7 @@ class ResourceDownloader(context:Context) {
             return result
         }finally{active=null;busy.set(false)}
     }
-    private fun transfer(url:URL,part:File,size:Long,progress:(Long)->Unit){
+    private fun transfer(url:URL,part:File,size:Long,onlyUnmetered:Boolean,progress:(Long)->Unit){
         var offset=part.length()
         val c=url.openConnection() as HttpsURLConnection
         active=c
@@ -91,7 +107,7 @@ class ResourceDownloader(context:Context) {
                 out.setLength(offset);out.seek(offset)
                 c.inputStream.use{input->
                     val buf=ByteArray(65536);var last=0L
-                    while(true){checkCancel();val n=input.read(buf);if(n<0)break
+                    while(true){checkCancel();if(!allowed(onlyUnmetered)){out.fd.sync();throw IOException("网络已切换，等待允许的网络")};val n=input.read(buf);if(n<0)break
                         if(offset+n>size)throw IOException("资源长度超限")
                         out.write(buf,0,n);offset+=n
                         val now=android.os.SystemClock.elapsedRealtime()
