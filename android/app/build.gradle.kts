@@ -1,5 +1,6 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 val astralVersion = "0.15.0"
+// RC2: unified update status cards and publication preflight gate.
 val astralBuildCode = 94
 android {
     namespace = "com.aiyer.astralarchive"
