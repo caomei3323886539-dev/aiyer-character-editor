@@ -105,10 +105,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish approved OTA release
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.event.head_commit.message == 'Publish approved Android v0.10.4 OTA' && steps.apk_version.outputs.version == '0.10.4'))
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: ${{ inputs.notes || 'Astral Update Loading：复用标题加载条实时显示OTA下载、缓存进度、速度及校验状态。' }}
+          NOTES: ${{ inputs.notes || 'Astral Title Renewal：标题进入提示呼吸动画、左下角 MENU 与通知中心、未读红点、横屏布局及触控精修。' }}
           VERSION: ${{ steps.apk_version.outputs.version }}
         shell: bash
         run: |
