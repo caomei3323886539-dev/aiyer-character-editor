@@ -1,0 +1,48 @@
+name: Independent announcement configuration publish
+on:
+  workflow_dispatch:
+    inputs:
+      approve:
+        description: Publish signed announcement configuration
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: independent-config-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.approve
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and sign configuration
+        env:
+          RESOURCE_PRIVATE_KEY: ${{ secrets.ASTRAL_RESOURCE_PRIVATE_KEY }}
+        run: |
+          set -eu
+          test -n "$RESOURCE_PRIVATE_KEY"
+          umask 077
+          KEY=$(mktemp)
+          PUB=$(mktemp)
+          trap 'rm -f "$KEY" "$PUB"' EXIT
+          printf '%s\n' "$RESOURCE_PRIVATE_KEY" > "$KEY"
+          unset RESOURCE_PRIVATE_KEY
+          base64 -d android/app/src/main/assets/resource-signing-public.b64 > "$PUB"
+          python3 android/tools/publish_config.py config-source/notices.json "$KEY" "$PUB" staged-config
+          if test -f config-updates/notices.json; then
+            openssl dgst -sha256 -verify "$PUB" -keyform DER -signature config-updates/notices.sig config-updates/notices.json
+            python3 -c 'import json; assert json.load(open("staged-config/notices.json"))["configVersion"] > json.load(open("config-updates/notices.json"))["configVersion"], "Version must increase"'
+          fi
+          mkdir -p config-updates
+          install -m 644 staged-config/notices.json config-updates/notices.json
+          install -m 644 staged-config/notices.sig config-updates/notices.sig
+      - name: Publish signed configuration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config-updates/notices.json config-updates/notices.sig
+          git commit -m "Publish signed announcement configuration"
+          git push origin HEAD:main
