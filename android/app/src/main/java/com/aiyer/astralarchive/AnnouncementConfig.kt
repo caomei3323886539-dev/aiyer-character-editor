@@ -76,8 +76,9 @@ internal class AnnouncementConfig(private val context:Context) {
         }finally{c.disconnect()}
     }
     private data class Candidate(val raw:ByteArray,val sig:ByteArray,val version:Int)
-    fun refresh(deliver:(JSONObject?)->Unit){
-        if(!busy.compareAndSet(false,true))return
+    fun refresh(status:(String)->Unit={},deliver:(JSONObject?)->Unit){
+        if(!busy.compareAndSet(false,true)){status("checking");return}
+        status("checking")
         Thread{
             try{
                 deliver(cached())
@@ -100,8 +101,8 @@ internal class AnnouncementConfig(private val context:Context) {
                         }
                     }
                 }finally{futures.forEach{it.cancel(true)};pool.shutdownNow()}
-                best?.let{deliver(store(it.raw,it.sig))}
-            }catch(e:Exception){android.util.Log.w("AstralConfig","Announcement refresh failed",e)}
+                if(best!=null){deliver(store(best!!.raw,best!!.sig));status("verified")}else status(if(cached()!=null)"cached" else "offline")
+            }catch(e:Exception){android.util.Log.w("AstralConfig","Announcement refresh failed",e);status(if(cached()!=null)"cached" else "offline")}
             finally{busy.set(false)}
         }.start()
     }
