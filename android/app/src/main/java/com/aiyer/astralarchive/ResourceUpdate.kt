@@ -30,7 +30,7 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
         Thread{
             try{
                 send("resourceChecking")
-                context.assets.open("resource-signing-public.der").close()
+                context.assets.open("resource-signing-public.b64").close()
                 var best:Offer?=null
                 var last:Exception?=null
                 for(base in ResourceSources.bases){
