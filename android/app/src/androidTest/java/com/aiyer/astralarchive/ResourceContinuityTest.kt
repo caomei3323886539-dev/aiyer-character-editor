@@ -11,6 +11,34 @@ import java.security.MessageDigest
 
 @RunWith(AndroidJUnit4::class)
 class ResourceContinuityTest {
+    @Test fun testAudioRangeResponses() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val file = File.createTempFile("audio-range-", ".mp3", context.cacheDir)
+        val bytes = ByteArray(256) { it.toByte() }
+        file.writeBytes(bytes)
+        try {
+            fun verify(range: String?, status: Int, expected: ByteArray, contentRange: String? = null) {
+                val response = AudioResourceResponse.serve(file, "audio/mpeg", range)
+                response.data.use { input ->
+                    assertEquals(status, response.statusCode)
+                    assertEquals("audio/mpeg", response.mimeType)
+                    assertEquals("bytes", response.responseHeaders["Accept-Ranges"])
+                    assertEquals(expected.size.toString(), response.responseHeaders["Content-Length"])
+                    assertEquals(contentRange, response.responseHeaders["Content-Range"])
+                    assertArrayEquals(expected, input.readBytes())
+                }
+            }
+            verify(null, 200, bytes)
+            verify("bytes=10-19", 206, bytes.copyOfRange(10,20), "bytes 10-19/256")
+            verify("bytes=250-", 206, bytes.copyOfRange(250,256), "bytes 250-255/256")
+            verify("bytes=-6", 206, bytes.copyOfRange(250,256), "bytes 250-255/256")
+            verify("bytes=254-999", 206, bytes.copyOfRange(254,256), "bytes 254-255/256")
+            for (range in listOf("bytes=256-", "bytes=20-10", "bytes=-0", "bytes=0-1,4-5", "bytes=999999999999999999999-", "bytes=-")) {
+                verify(range, 416, byteArrayOf(), "bytes */256")
+            }
+        } finally { file.delete() }
+    }
+
     @Test fun testHistoricalDigestReuseAndCorruption() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val sandbox = File(context.cacheDir, "continuity-test-" + java.util.UUID.randomUUID())
@@ -29,7 +57,7 @@ class ResourceContinuityTest {
             val integrity = ResourceIntegrity(isolated)
             val indexMethod = ResourceIntegrity::class.java.getDeclaredMethod("cacheIndex").apply { isAccessible = true }
             val reuseMethod = ResourceIntegrity::class.java.getDeclaredMethod("reusable", ResourceDiscovery.Entry::class.java, Map::class.java).apply { isAccessible = true }
-            val entry = ResourceDiscovery.Entry("assets/landscape/test.png", bytes.size.toLong(), hash)
+            val entry = ResourceDiscovery.Entry("assets/audio/test.mp3", bytes.size.toLong(), hash)
             val index = indexMethod.invoke(integrity)
             assertEquals(source, reuseMethod.invoke(integrity, entry, index))
             val materialize = ResourceIntegrity::class.java.getDeclaredMethod("materialize", File::class.java, File::class.java, ResourceDiscovery.Entry::class.java, Boolean::class.javaPrimitiveType!!).apply { isAccessible = true }
