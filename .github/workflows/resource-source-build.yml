@@ -1,0 +1,46 @@
+name: Independent image resource build
+on:
+  workflow_dispatch:
+    inputs:
+      client_version:
+        description: Compatible installed client version
+        required: true
+        type: string
+      client_code:
+        description: Compatible installed client versionCode
+        required: true
+        type: string
+      resource_version:
+        description: New resource version
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build signed images without APK
+        env:
+          RESOURCE_PRIVATE_KEY: ${{ secrets.ASTRAL_RESOURCE_PRIVATE_KEY }}
+          CLIENT_VERSION: ${{ inputs.client_version }}
+          CLIENT_CODE: ${{ inputs.client_code }}
+          RESOURCE_VERSION: ${{ inputs.resource_version }}
+        run: |
+          set -eu
+          test -n "$RESOURCE_PRIVATE_KEY"
+          umask 077
+          KEY=$(mktemp)
+          PUB=$(mktemp)
+          trap 'rm -f "$KEY" "$PUB"' EXIT
+          printf '%s\n' "$RESOURCE_PRIVATE_KEY" > "$KEY"
+          unset RESOURCE_PRIVATE_KEY
+          base64 -d android/app/src/main/assets/resource-signing-public.b64 > "$PUB"
+          python3 android/tools/publish_resources.py --source . "$CLIENT_VERSION" "$CLIENT_CODE" "$RESOURCE_VERSION" "$KEY" "$PUB" staged
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-signed-resource-staging
+          path: staged/resource-updates/
+          if-no-files-found: error
