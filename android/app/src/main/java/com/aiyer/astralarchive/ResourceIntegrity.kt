@@ -113,23 +113,35 @@ class ResourceIntegrity(private val context:Context) {
                 val dest=File(dir,e.sha256)
                 if(!dest.exists())materialize(source,dest,e,staged[e.sha256]==null)
             }
-            File(dir,"manifest.json").writeBytes(raw);File(dir,"manifest.sig").writeBytes(sig)
+            java.io.FileOutputStream(File(dir,"manifest.json")).use{it.write(raw);it.fd.sync()}
+            java.io.FileOutputStream(File(dir,"manifest.sig")).use{it.write(sig);it.fd.sync()}
             writePointer(JSONObject().put("active",version).put("previous",old?.optLong("active",0)?:0).put("highest",version))
         }catch(e:Exception){dir.deleteRecursively();throw e}
     }
-    // Snapshot is checked once before use; missing/corrupt files fall back to APK.
-    fun snapshot():Map<String,File>{
-        return try{
-            val v=readPointer()?.optLong("active",0)?:0
-            if(v<=0)return emptyMap()
-            val dir=File(root,"v$v")
-            val j=verify(File(dir,"manifest.json").readBytes(),File(dir,"manifest.sig").readBytes())
-            require(j.getLong("resourceVersion")==v)
-            val local=ResourceDiscovery(context).local()
-            val out=linkedMapOf<String,File>()
-            for((p,e) in entries(j))if(local[p]!=e){val f=File(dir,e.sha256);require(matches(f,e));out[p]=f}
-            out
-        }catch(e:Exception){emptyMap()}
+    // Validate a complete generation before exposing any of its objects.
+    private fun verifiedSnapshot(v:Long):Map<String,File>{
+        if(v<=0)return emptyMap()
+        val dir=File(root,"v$v")
+        val j=verify(File(dir,"manifest.json").readBytes(),File(dir,"manifest.sig").readBytes())
+        require(j.getLong("resourceVersion")==v)
+        val local=ResourceDiscovery(context).local()
+        val out=linkedMapOf<String,File>()
+        for((p,e) in entries(j))if(local[p]!=e){val f=File(dir,e.sha256);require(matches(f,e));out[p]=f}
+        return out
+    }
+    @Synchronized fun snapshot():Map<String,File>{
+        val old=readPointer()?:return emptyMap()
+        val active=old.optLong("active",0)
+        try{return verifiedSnapshot(active)}catch(e:Exception){
+            android.util.Log.w("AstralResource","Active resource generation invalid",e)
+        }
+        val previous=old.optLong("previous",0)
+        val recovered=try{verifiedSnapshot(previous)}catch(e:Exception){null}
+        val fallback=if(recovered!=null)previous else 0L
+        try{writePointer(JSONObject().put("active",fallback).put("previous",0).put("highest",maxOf(old.optLong("highest",0),active,previous)))}catch(e:Exception){
+            android.util.Log.w("AstralResource","Recovery pointer write failed",e)
+        }
+        return recovered?:emptyMap()
     }
     @Synchronized fun rollback(){
         val old=readPointer()?:return
