@@ -21,19 +21,32 @@ class MainActivity : Activity() {
     private val resourcePreviewBusy=java.util.concurrent.atomic.AtomicBoolean(false)
     private val resourceUpdater by lazy { ResourceUpdate(applicationContext){data->runOnUiThread{if(!isFinishing&&!isDestroyed&&::web.isInitialized)web.evaluateJavascript("window.AstralUpdateUI?.resourceEvent("+data.toString()+")",null)}} }
     @Volatile private var mediaSnapshot:Map<String,java.io.File> = emptyMap()
+    private var pendingDownload: (() -> Unit)? = null
     private fun confirmDownload(action: () -> Unit) {
         val cm=getSystemService(android.net.ConnectivityManager::class.java)
         val caps=cm.activeNetwork?.let{cm.getNetworkCapabilities(it)}
-        if(caps==null || !caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)){
-            android.app.AlertDialog.Builder(this).setTitle("网络不可用").setMessage("请检查网络连接后重试。").setPositiveButton("确定",null).show()
-            return
+        val internet=caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)==true
+        val wifi=caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)==true
+        val cellular=caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR)==true
+        val unmetered=caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED)==true
+        val vpn=caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN)==true
+        val kind=when {
+            !internet -> "offline"
+            wifi && !cellular && unmetered -> "direct"
+            wifi && !cellular -> "meteredWifi"
+            vpn && !cellular && unmetered -> "direct"
+            !cellular && unmetered -> "direct"
+            else -> "mobile"
         }
-        if(caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) && !cm.isActiveNetworkMetered){action();return}
-        android.app.AlertDialog.Builder(this).setTitle("移动数据使用提醒").setMessage("当前网络并非已确认的不限流量 Wi-Fi。下载更新可能消耗移动数据并产生费用，是否继续？").setNegativeButton("取消",null).setPositiveButton("继续下载"){_,_->action()}.show()
+        pendingDownload=null
+        if(kind=="direct"){action();return}
+        if(kind!="offline")pendingDownload=action
+        if(::web.isInitialized)web.evaluateJavascript("window.AstralUpdateUI?.networkNotice("+org.json.JSONObject.quote(kind)+")",null)
     }
     inner class UpdateBridge {
         @JavascriptInterface fun importApk(){runOnUiThread{try{startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{addCategory(Intent.CATEGORY_OPENABLE);type="*/*"},102)}catch(e:Exception){android.widget.Toast.makeText(this@MainActivity,"无法打开文件选择器",android.widget.Toast.LENGTH_LONG).show()}}}
         @JavascriptInterface fun shareApk(){runOnUiThread{updater.shareApk()}}
+        @JavascriptInterface fun networkDecision(approved:Boolean){runOnUiThread{val action=pendingDownload;pendingDownload=null;if(approved)action?.invoke()}}
         @JavascriptInterface fun resourceCheck(){resourceUpdater.check()}
         @JavascriptInterface fun resourceAccept(){runOnUiThread{confirmDownload{resourceUpdater.accept()}}}
         @JavascriptInterface fun resourceDismiss(){resourceUpdater.dismiss()}
