@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'android/app/build.gradle.kts'
       - 'android/tools/publish_config.py'
       - 'config-source/**'
       - '.github/workflows/config-regression.yml'
