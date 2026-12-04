@@ -86,6 +86,37 @@ class ResourceContinuityTest {
         } finally { sandbox.deleteRecursively() }
     }
 
+    @Test fun testAutomaticRecoveryPreservesHighestVersion() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val sandbox = File(context.cacheDir, "recovery-test-" + java.util.UUID.randomUUID())
+        assertTrue(sandbox.mkdirs())
+        try {
+            val isolated = object : ContextWrapper(context) {
+                override fun getFilesDir(): File = sandbox
+            }
+            val code = context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode
+            val root = File(sandbox, "astral-media/$code")
+            assertTrue(root.mkdirs())
+            val pointer = File(root, "active.json")
+            pointer.writeText(org.json.JSONObject().put("active", 5).put("previous", 4).put("highest", 7).toString())
+            for (v in listOf(4, 5)) {
+                val dir = File(root, "v$v")
+                assertTrue(dir.mkdirs())
+                File(dir, "manifest.json").writeText("{}")
+                File(dir, "manifest.sig").writeBytes(ByteArray(384))
+            }
+            val integrity = ResourceIntegrity(isolated)
+            assertTrue(integrity.snapshot().isEmpty())
+            val recovered = org.json.JSONObject(pointer.readText())
+            assertEquals(0L, recovered.getLong("active"))
+            assertEquals(0L, recovered.getLong("previous"))
+            assertEquals(7L, recovered.getLong("highest"))
+            assertFalse(integrity.isNew(7))
+            assertTrue(integrity.isNew(8))
+            assertTrue(ResourceIntegrity(isolated).snapshot().isEmpty())
+        } finally { sandbox.deleteRecursively() }
+    }
+
     @Test fun testRejectInvalidSignatureAndPreserveRollbackFloor() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val sandbox = File(context.cacheDir, "continuity-test-" + java.util.UUID.randomUUID())
