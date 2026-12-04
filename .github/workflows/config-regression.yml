@@ -1,0 +1,50 @@
+name: Announcement configuration regression
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/tools/publish_config.py'
+      - 'config-source/**'
+      - '.github/workflows/config-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate signing and rejection cases
+        run: |
+          set -eu
+          D=$(mktemp -d)
+          trap 'rm -rf "$D"' EXIT
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$D/key.pem"
+          openssl pkey -in "$D/key.pem" -pubout -outform DER -out "$D/pub.der"
+          python3 android/tools/publish_config.py config-source/notices.json "$D/key.pem" "$D/pub.der" "$D/signed"
+          python3 - "$D" <<'PY'
+          import sys,json,copy,subprocess
+          from pathlib import Path
+          sys.path.insert(0,"android/tools")
+          from publish_config import validate,verify
+          d=Path(sys.argv[1])
+          raw=(d/"signed/notices.json").read_bytes()
+          base=json.loads(raw)
+          assert validate(raw)==base["configVersion"]
+          cases=[]
+          for key,value in [("schema",2),("configVersion",0),("configVersion",True),("script","alert(1)")]:
+              x=copy.deepcopy(base);x[key]=value;cases.append(x)
+          for key,value in [("category","invalid"),("date","2026.02.30"),("content","x"*4001),("id","../bad")]:
+              x=copy.deepcopy(base);x["notices"][0][key]=value;cases.append(x)
+          x=copy.deepcopy(base);x["notices"].append(x["notices"][0]);cases.append(x)
+          for x in cases:
+              try: validate(json.dumps(x).encode())
+              except ValueError: continue
+              raise AssertionError("Invalid configuration accepted")
+          verify(d/"signed/notices.json",d/"signed/notices.sig",d/"pub.der")
+          (d/"tampered.json").write_bytes(raw+b" ")
+          try: verify(d/"tampered.json",d/"signed/notices.sig",d/"pub.der")
+          except subprocess.CalledProcessError: pass
+          else: raise AssertionError("Tampered configuration accepted")
+          print("Configuration regression passed")
+          PY
