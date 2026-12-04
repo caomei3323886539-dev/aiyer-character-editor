@@ -1,6 +1,6 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.11.3"
-val astralBuildCode = 80
+val astralVersion = "0.11.4"
+val astralBuildCode = 81
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
