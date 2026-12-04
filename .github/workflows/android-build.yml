@@ -124,10 +124,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish approved OTA release
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.event.head_commit.message == 'Publish approved Android v0.14.4 OTA' && steps.apk_version.outputs.version == '0.14.4'))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.event.head_commit.message == 'Publish approved Android v0.14.5 OTA' && steps.apk_version.outputs.version == '0.14.5'))
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: ${{ inputs.notes || '新增独立音频资源更新，支持 MP3、OGG、WAV、M4A、音频分类统计、分段读取及跨版本缓存复用；保留原有档案、离线资源与更新机制。' }}
+          NOTES: ${{ inputs.notes || '资源下载期间可继续使用档案，新增非计费网络保护、断点续传等待、下次启动生效及损坏资源自动回退；保留现有档案与离线资源。' }}
           VERSION: ${{ steps.apk_version.outputs.version }}
         shell: bash
         run: |
