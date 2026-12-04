@@ -87,6 +87,25 @@ jobs:
           for name in archive edit combat skills weapon contract gear growth world data curtain; do
             unzip -Z1 "$APK" | grep -Fx "assets/assets/interaction/$name.png"
           done
+      - name: Audit APK compressed size and duplicate assets
+        run: |
+          python3 - <<'PY'
+          import zipfile, hashlib, collections, json, pathlib
+          p=pathlib.Path('android/app/build/outputs/apk/release/app-release.apk')
+          groups=collections.defaultdict(list)
+          with zipfile.ZipFile(p) as z:
+              assets=[i for i in z.infolist() if i.filename.startswith('assets/') and not i.is_dir()]
+              for i in assets:
+                  groups[hashlib.sha256(z.read(i)).hexdigest()].append(i.filename)
+              report=dict(apkBytes=p.stat().st_size,assetCount=len(assets),assetCompressedBytes=sum(i.compress_size for i in assets),largestAssets=[dict(path=i.filename,bytes=i.file_size,compressedBytes=i.compress_size) for i in sorted(assets,key=lambda i:i.compress_size,reverse=True)[:50]],duplicateGroups=[v for v in groups.values() if len(v)>1])
+          pathlib.Path('apk-size-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AstralArchive-APK-Size-Audit-${{ steps.apk_version.outputs.version }}
+          path: apk-size-audit.json
+          if-no-files-found: error
       - name: Generate packaged resource inventory
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
