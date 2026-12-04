@@ -1,15 +1,17 @@
 """Prepare a signed resource release from a candidate APK; never publishes automatically."""
 import argparse
+import hashlib
 import json
 import pathlib
 import subprocess
 import tempfile
 import zipfile
-from resource_manifest import inventory
+from resource_manifest import inventory, MEDIA
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("apk")
+    p.add_argument("apk", help="APK or source repository root with --source")
+    p.add_argument("--source", action="store_true")
     p.add_argument("client_version")
     p.add_argument("client_code", type=int)
     p.add_argument("resource_version", type=int)
@@ -19,7 +21,23 @@ def main():
     a = p.parse_args()
     if a.client_code <= 0 or a.resource_version <= 0:
         p.error("Versions must be positive")
-    j = inventory(a.apk, a.client_version, a.client_code)
+    if a.source:
+        root = pathlib.Path(a.apk).resolve()
+        files = []
+        for folder in ("landscape", "interaction", "terminal"):
+            for f in sorted((root / "assets" / folder).glob("*")):
+                path = f.relative_to(root).as_posix()
+                if not f.is_file() or f.is_symlink() or not f.resolve().is_relative_to(root) or not MEDIA.fullmatch(path):
+                    continue
+                if f.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
+                    continue
+                if f.name.startswith("file_000") or f.name == "astral-nav-v021-redrawn.png":
+                    continue
+                data = f.read_bytes()
+                files.append(dict(path=path, size=len(data), sha256=hashlib.sha256(data).hexdigest()))
+        j = dict(schema=1, clientVersion=a.client_version, clientVersionCode=a.client_code, files=sorted(files, key=lambda f: f["path"]))
+    else:
+        j = inventory(a.apk, a.client_version, a.client_code)
     # Images only until Android audio range serving is implemented.
     j["files"] = [f for f in j["files"] if pathlib.Path(f["path"]).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")]
     if not j["files"] or len(j["files"]) > 10000 or any(not 0 < f["size"] <= 100_000_000 for f in j["files"]) or sum(f["size"] for f in j["files"]) > 250_000_000:
@@ -41,11 +59,19 @@ def main():
         dest.mkdir(parents=True, exist_ok=True)
         version = dest / str(a.resource_version)
         version.mkdir(exist_ok=False)
-        with zipfile.ZipFile(a.apk) as z:
+        def write_resource(f, data):
+            if len(data) != f["size"] or hashlib.sha256(data).hexdigest() != f["sha256"]:
+                raise ValueError("Resource changed during staging")
+            target = version / f["path"]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        if a.source:
             for f in j["files"]:
-                target = version / f["path"]
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(z.read("assets/" + f["path"]))
+                write_resource(f, (root / f["path"]).read_bytes())
+        else:
+            with zipfile.ZipFile(a.apk) as z:
+                for f in j["files"]:
+                    write_resource(f, z.read("assets/" + f["path"]))
         (dest / "manifest.json").write_bytes(raw)
         (dest / "manifest.sig").write_bytes(s.read_bytes())
     print("Signed staging directory:", dest)
