@@ -2,6 +2,7 @@ name: Independent resource regression
 on:
   push:
     paths:
+      - 'android/app/build.gradle.kts'
       - 'android/tools/**'
       - '.github/workflows/resource-independent-test.yml'
   workflow_dispatch:
