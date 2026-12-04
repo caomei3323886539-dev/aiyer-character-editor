@@ -44,7 +44,7 @@ class ResourceIntegrity(private val context:Context) {
         val all=entries(j)
         if(v<=(readPointer()?.optLong("highest",0)?:0))return v to emptyList()
         val local=ResourceDiscovery(context).local()
-        val candidates=cacheDirectories()
+        val candidates=cacheIndex()
         return v to all.values.filter{local[it.path]!=it && reusable(it,candidates)==null}
     }
     // Only reuse bytes authorized by the current client's verified manifest.
@@ -58,11 +58,30 @@ class ResourceIntegrity(private val context:Context) {
                 ?.sortedByDescending{it.name.drop(1).toLongOrNull()} ?: emptyList()
         }
     }
-    private fun reusable(e:ResourceDiscovery.Entry,dirs:List<File>):File? =
-        dirs.firstNotNullOfOrNull{dir->
-            val f=File(dir,e.sha256)
-            try{if(f.canonicalFile.parentFile==dir.canonicalFile && matches(f,e))f else null}catch(ex:Exception){null}
+    private fun cacheIndex():Map<String,List<File>> {
+        val index=linkedMapOf<String,MutableList<File>>()
+        for(dir in cacheDirectories()) {
+            for(f in dir.listFiles() ?: emptyArray<File>()) {
+                if(sha.matches(f.name) && f.isFile && f.canonicalFile.parentFile==dir.canonicalFile)
+                    index.getOrPut(f.name){mutableListOf()}.add(f)
+            }
         }
+        return index
+    }
+    private fun reusable(e:ResourceDiscovery.Entry,index:Map<String,List<File>>):File? =
+        index[e.sha256]?.firstOrNull{f->try{matches(f,e)}catch(ex:Exception){false}}
+    // Activated digest objects are immutable. Link only verified historical objects;
+    // staged download files may be modified by the downloader and must be copied.
+    private fun materialize(source:File,dest:File,e:ResourceDiscovery.Entry,allowLink:Boolean){
+        if(allowLink){
+            try{android.system.Os.link(source.absolutePath,dest.absolutePath)}
+            catch(ex:android.system.ErrnoException){/* Filesystem may not support hard links. */}
+        }
+        if(!dest.exists()){
+            source.inputStream().use{input->java.io.FileOutputStream(dest).use{output->input.copyTo(output);output.fd.sync()}}
+        }
+        require(matches(dest,e)){"资源校验失败"}
+    }
     fun isNew(version:Long)=version>(readPointer()?.optLong("highest",0)?:0)
     private fun matches(file:File,e:ResourceDiscovery.Entry):Boolean {
         if(!file.isFile||file.length()!=e.size)return false
@@ -84,7 +103,7 @@ class ResourceIntegrity(private val context:Context) {
         val manifest=entries(j)
         val local=ResourceDiscovery(context).local()
         val changed=manifest.filter{(p,e)->local[p]!=e}
-        val candidates=cacheDirectories()
+        val candidates=cacheIndex()
         val dir=File(root,"v$version")
         require(!dir.exists()||dir.deleteRecursively());require(dir.mkdirs())
         try{
@@ -92,7 +111,7 @@ class ResourceIntegrity(private val context:Context) {
                 val source=staged[e.sha256]?:reusable(e,candidates)?:throw IllegalStateException("资源缓存已失效，请重新检查更新")
                 require(matches(source,e)){"资源校验失败"}
                 val dest=File(dir,e.sha256)
-                if(!dest.exists()){source.inputStream().use{input->java.io.FileOutputStream(dest).use{output->input.copyTo(output);output.fd.sync()}};require(matches(dest,e))}
+                if(!dest.exists())materialize(source,dest,e,staged[e.sha256]==null)
             }
             File(dir,"manifest.json").writeBytes(raw);File(dir,"manifest.sig").writeBytes(sig)
             writePointer(JSONObject().put("active",version).put("previous",old?.optLong("active",0)?:0).put("highest",version))
