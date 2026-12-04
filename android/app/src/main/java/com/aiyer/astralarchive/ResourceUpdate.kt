@@ -33,13 +33,29 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
                 context.assets.open("resource-signing-public.b64").close()
                 var best:Offer?=null
                 var last:Exception?=null
-                for(base in ResourceSources.bases){
-                    try{
-                        val raw=read(base,"manifest.json",2000000);val sig=read(base,"manifest.sig",1024)
+                val pool=java.util.concurrent.Executors.newFixedThreadPool(ResourceSources.bases.size)
+                val completion=java.util.concurrent.ExecutorCompletionService<Offer>(pool)
+                val futures=ResourceSources.bases.map{base->
+                    completion.submit(java.util.concurrent.Callable{
+                        val raw=read(base,"manifest.json",2000000)
+                        val sig=read(base,"manifest.sig",1024)
                         val (v,entries)=integrity.plan(raw,sig)
-                        if(best==null||v>best.version)best=Offer(raw,sig,v,entries)
-                    }catch(e:Exception){last=e}
+                        Offer(raw,sig,v,entries)
+                    })
                 }
+                try{
+                    val deadline=android.os.SystemClock.elapsedRealtime()+22000L
+                    repeat(futures.size){
+                        val remaining=deadline-android.os.SystemClock.elapsedRealtime()
+                        if(remaining>0){
+                            val done=completion.poll(remaining,java.util.concurrent.TimeUnit.MILLISECONDS)
+                            if(done!=null)try{
+                                val candidate=done.get()
+                                if(candidate.version>(best?.version?:-1L))best=candidate
+                            }catch(e:Exception){last=e.cause as? Exception?:e}
+                        }
+                    }
+                }finally{futures.forEach{it.cancel(true)};pool.shutdownNow()}
                 val selected=best?:throw (last?:IllegalStateException("无可用资源线路"))
                 val (raw,sig,v,entries)=selected
                 if(!integrity.isNew(v))send("resourceCurrent")
