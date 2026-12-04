@@ -12,7 +12,8 @@ import org.json.JSONObject
 
 class ResourceIntegrity(private val context:Context) {
     private val code=context.packageManager.getPackageInfo(context.packageName,0).longVersionCode
-    private val root=File(context.filesDir,"astral-media/$code")
+    private val mediaRoot=File(context.filesDir,"astral-media")
+    private val root=File(mediaRoot,code.toString())
     private val pointer=AtomicFile(File(root,"active.json"))
     private val pattern=Regex("assets/(landscape|audio|interaction|terminal)/[A-Za-z0-9_./-]+\\.(png|jpg|jpeg|webp|mp3|ogg|wav|m4a)",RegexOption.IGNORE_CASE)
     private val sha=Regex("[0-9a-f]{64}")
@@ -43,9 +44,25 @@ class ResourceIntegrity(private val context:Context) {
         val all=entries(j)
         if(v<=(readPointer()?.optLong("highest",0)?:0))return v to emptyList()
         val local=ResourceDiscovery(context).local()
-        val active=readPointer()?.optLong("active",0)?:0
-        return v to all.values.filter{local[it.path]!=it && !matches(File(root,"v$active/${it.sha256}"),it)}
+        val candidates=cacheDirectories()
+        return v to all.values.filter{local[it.path]!=it && reusable(it,candidates)==null}
     }
+    // Only reuse bytes authorized by the current client's verified manifest.
+    // Never inherit an older client's active pointer or manifest.
+    private fun cacheDirectories():List<File> {
+        val active=readPointer()?.optLong("active",0)?:0
+        val prior=mediaRoot.listFiles()?.filter{it.isDirectory && (it.name.toLongOrNull()?:0L) in 1L until code && it.canonicalFile.parentFile==mediaRoot.canonicalFile}
+            ?.sortedByDescending{it.name.toLongOrNull()} ?: emptyList()
+        return listOf(File(root,"v$active")) + prior.flatMap{client->
+            client.listFiles()?.filter{it.isDirectory && it.name.matches(Regex("v[1-9][0-9]*")) && it.canonicalFile.parentFile==client.canonicalFile}
+                ?.sortedByDescending{it.name.drop(1).toLongOrNull()} ?: emptyList()
+        }
+    }
+    private fun reusable(e:ResourceDiscovery.Entry,dirs:List<File>):File? =
+        dirs.firstNotNullOfOrNull{dir->
+            val f=File(dir,e.sha256)
+            try{if(f.canonicalFile.parentFile==dir.canonicalFile && matches(f,e))f else null}catch(ex:Exception){null}
+        }
     fun isNew(version:Long)=version>(readPointer()?.optLong("highest",0)?:0)
     private fun matches(file:File,e:ResourceDiscovery.Entry):Boolean {
         if(!file.isFile||file.length()!=e.size)return false
@@ -67,11 +84,12 @@ class ResourceIntegrity(private val context:Context) {
         val manifest=entries(j)
         val local=ResourceDiscovery(context).local()
         val changed=manifest.filter{(p,e)->local[p]!=e}
+        val candidates=cacheDirectories()
         val dir=File(root,"v$version")
         require(!dir.exists()||dir.deleteRecursively());require(dir.mkdirs())
         try{
             for((_,e) in changed){
-                val source=staged[e.sha256]?:File(root,"v${old?.optLong("active",0)?:0}/${e.sha256}")
+                val source=staged[e.sha256]?:reusable(e,candidates)?:throw IllegalStateException("资源缓存已失效，请重新检查更新")
                 require(matches(source,e)){"资源校验失败"}
                 val dest=File(dir,e.sha256)
                 if(!dest.exists()){source.inputStream().use{input->java.io.FileOutputStream(dest).use{output->input.copyTo(output);output.fd.sync()}};require(matches(dest,e))}
