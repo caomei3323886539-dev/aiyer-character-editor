@@ -46,4 +46,36 @@ class ResourceContinuityTest {
             assertTrue(copied.readBytes().contentEquals(bytes))
         } finally { sandbox.deleteRecursively() }
     }
+
+    @Test fun testRejectInvalidSignatureAndPreserveRollbackFloor() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val sandbox = File(context.cacheDir, "continuity-test-" + java.util.UUID.randomUUID())
+        assertTrue(sandbox.mkdirs())
+        try {
+            val isolated = object : ContextWrapper(context) {
+                override fun getFilesDir(): File = sandbox
+            }
+            val code = context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode
+            val root = File(sandbox, "astral-media/$code")
+            assertTrue(root.mkdirs())
+            val pointer = File(root, "active.json")
+            val original = org.json.JSONObject().put("active", 3).put("previous", 2).put("highest", 3).toString()
+            pointer.writeText(original)
+            val integrity = ResourceIntegrity(isolated)
+            val raw = org.json.JSONObject().put("schema", 1).put("clientVersionCode", code).put("resourceVersion", 4).put("files", org.json.JSONArray()).toString().toByteArray()
+            val invalid = ByteArray(384)
+            assertTrue(runCatching { integrity.plan(raw, invalid) }.isFailure)
+            assertTrue(runCatching { integrity.activate(raw, invalid, emptyMap()) }.isFailure)
+            assertEquals(original, pointer.readText())
+            assertFalse(File(root, "v4").exists())
+            integrity.rollback()
+            val rolled = org.json.JSONObject(pointer.readText())
+            assertEquals(2L, rolled.getLong("active"))
+            assertEquals(3L, rolled.getLong("highest"))
+            assertFalse(integrity.isNew(3))
+            assertTrue(integrity.isNew(4))
+            // Missing signed snapshot must fall back to packaged assets.
+            assertTrue(integrity.snapshot().isEmpty())
+        } finally { sandbox.deleteRecursively() }
+    }
 }
