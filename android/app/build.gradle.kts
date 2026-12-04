@@ -1,9 +1,10 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.11.0"
+val astralVersion = "0.11.1"
+val astralBuildCode = 78
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
-    defaultConfig { applicationId = "com.aiyer.astralarchive"; minSdk = 29; targetSdk = 35; versionCode = 77; versionName = astralVersion }
+    defaultConfig { applicationId = "com.aiyer.astralarchive"; minSdk = 29; targetSdk = 35; versionCode = astralBuildCode; versionName = astralVersion }
     signingConfigs {
         create("stable") {
             storeFile = System.getenv("ASTRAL_KEYSTORE_PATH")?.let { file(it) }
@@ -37,8 +38,9 @@ val syncWeb by tasks.registering(Sync::class) {
     into(layout.buildDirectory.dir("generated/web"))
     exclude("android-build-version.js")
     inputs.property("astralVersion", astralVersion)
+    inputs.property("astralBuildCode", astralBuildCode)
     doLast {
-        destinationDir.resolve("android-build-version.js").writeText("window.AstralBuildVersion = \"$astralVersion\";\n")
+        destinationDir.resolve("android-build-version.js").writeText("window.AstralBuildVersion = \"$astralVersion\";\nwindow.AstralBuildCode = $astralBuildCode;\n")
     }
 }
 tasks.named("preBuild") { dependsOn(syncWeb) }
