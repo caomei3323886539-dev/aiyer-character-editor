@@ -68,3 +68,7 @@
 .astral-load-track[aria-valuenow="0"] .astral-load-fill::after{visibility:hidden}
 #astralUpdate .astral-load-track{width:100%;margin:12px 0}
 #astralUpdate .astral-load-track[hidden]{display:none!important}
+
+/* Never expose legacy title controls during lobby transition. */
+#launchEnter[hidden],#launchTitle[data-phase=entering] #launchEnter,#launchTitle[data-phase=entering] #astralTitleTools{display:none!important;animation:none!important}
+#astralLoading.ota-loading .astral-load-row[hidden]{display:none!important}
