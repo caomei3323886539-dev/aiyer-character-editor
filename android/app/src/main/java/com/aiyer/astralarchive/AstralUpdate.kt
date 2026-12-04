@@ -109,6 +109,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
         c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
         c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) &&
         when(mode){
+            "system" -> true
             "wifi" -> c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
             "mobile" -> c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
             else -> c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
