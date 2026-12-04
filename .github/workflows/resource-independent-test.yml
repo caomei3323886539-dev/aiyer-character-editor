@@ -1,0 +1,43 @@
+name: Independent resource regression
+on:
+  push:
+    paths:
+      - 'android/tools/**'
+      - '.github/workflows/resource-independent-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exercise independent build and publication in temporary repository
+        run: |
+          set -eu
+          T=$(mktemp -d)
+          trap 'rm -rf "$T"' EXIT
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$T/key.pem"
+          openssl pkey -in "$T/key.pem" -pubout -outform DER -out "$T/pub.der"
+          mkdir -p "$T/repo"
+          python3 android/tools/publish_resources.py --source . 0.14.0 85 1 "$T/key.pem" "$T/pub.der" "$T/stage"
+          python3 android/tools/deploy_resources.py "$T/stage/resource-updates" "$T/repo" 85 1 "$T/pub.der"
+          if python3 android/tools/deploy_resources.py "$T/stage/resource-updates" "$T/repo" 85 1 "$T/pub.der"; then exit 1; fi
+          python3 android/tools/publish_resources.py --source . 0.14.0 85 2 "$T/key.pem" "$T/pub.der" "$T/stage2"
+          FILE=$(find "$T/stage2/resource-updates/85/2" -type f -print -quit)
+          cp "$FILE" "$T/original"
+          printf tampered >> "$FILE"
+          if python3 android/tools/deploy_resources.py "$T/stage2/resource-updates" "$T/repo" 85 2 "$T/pub.der"; then exit 1; fi
+          test ! -e "$T/repo/resource-updates/85/2"
+          cp "$T/original" "$FILE"
+          SIG="$T/stage2/resource-updates/85/manifest.sig"
+          cp "$SIG" "$T/signature"
+          printf tampered > "$SIG"
+          if python3 android/tools/deploy_resources.py "$T/stage2/resource-updates" "$T/repo" 85 2 "$T/pub.der"; then exit 1; fi
+          test ! -e "$T/repo/resource-updates/85/2"
+          cp "$T/signature" "$SIG"
+          python3 android/tools/deploy_resources.py "$T/stage2/resource-updates" "$T/repo" 85 2 "$T/pub.der"
+          test -d "$T/repo/resource-updates/85/1"
+          test -d "$T/repo/resource-updates/85/2"
+          if python3 android/tools/deploy_resources.py "$T/stage/resource-updates" "$T/repo" 85 1 "$T/pub.der"; then exit 1; fi
+          python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["resourceVersion"] == 2' "$T/repo/resource-updates/85/manifest.json"
