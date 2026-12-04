@@ -21,9 +21,19 @@ class MainActivity : Activity() {
     private val resourcePreviewBusy=java.util.concurrent.atomic.AtomicBoolean(false)
     private val resourceUpdater by lazy { ResourceUpdate(applicationContext){data->runOnUiThread{if(!isFinishing&&!isDestroyed&&::web.isInitialized)web.evaluateJavascript("window.AstralUpdateUI?.resourceEvent("+data.toString()+")",null)}} }
     @Volatile private var mediaSnapshot:Map<String,java.io.File> = emptyMap()
+    private fun confirmDownload(action: () -> Unit) {
+        val cm=getSystemService(android.net.ConnectivityManager::class.java)
+        val caps=cm.activeNetwork?.let{cm.getNetworkCapabilities(it)}
+        if(caps==null || !caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)){
+            android.app.AlertDialog.Builder(this).setTitle("网络不可用").setMessage("请检查网络连接后重试。").setPositiveButton("确定",null).show()
+            return
+        }
+        if(caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) && !cm.isActiveNetworkMetered){action();return}
+        android.app.AlertDialog.Builder(this).setTitle("移动数据使用提醒").setMessage("当前网络并非已确认的不限流量 Wi-Fi。下载更新可能消耗移动数据并产生费用，是否继续？").setNegativeButton("取消",null).setPositiveButton("继续下载"){_,_->action()}.show()
+    }
     inner class UpdateBridge {
         @JavascriptInterface fun resourceCheck(){resourceUpdater.check()}
-        @JavascriptInterface fun resourceAccept(){resourceUpdater.accept()}
+        @JavascriptInterface fun resourceAccept(){runOnUiThread{confirmDownload{resourceUpdater.accept()}}}
         @JavascriptInterface fun resourceDismiss(){resourceUpdater.dismiss()}
         @JavascriptInterface fun resourceReload(){Thread{mediaSnapshot=ResourceIntegrity(applicationContext).snapshot();runOnUiThread{if(!isFinishing&&!isDestroyed){web.clearCache(false);web.loadUrl("https://"+host+"/assets/android-landscape.html")}}}.start()}
         @JavascriptInterface fun resourcePreview() {
@@ -42,7 +52,7 @@ class MainActivity : Activity() {
         @JavascriptInterface fun discover(mode:String) { runOnUiThread { updater.check(true,mode) } }
         @JavascriptInterface fun autoCheck() { runOnUiThread { updater.check(false) } }
         @JavascriptInterface fun cancel() { runOnUiThread { updater.cancel() } }
-        @JavascriptInterface fun accept(mode:String) { runOnUiThread { updater.accept(mode) } }
+        @JavascriptInterface fun accept(mode:String) { runOnUiThread { confirmDownload{updater.accept("system")} } }
         @JavascriptInterface fun dismiss() { runOnUiThread { updater.dismiss() } }
         @JavascriptInterface fun authorize() { runOnUiThread { updater.authorize() } }
     }
