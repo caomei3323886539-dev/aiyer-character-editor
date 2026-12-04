@@ -105,10 +105,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish approved OTA release
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.event.head_commit.message == 'Publish approved Android v0.10.4 OTA' && steps.apk_version.outputs.version == '0.10.4'))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.event.head_commit.message == 'Publish approved Android v0.10.5 OTA' && steps.apk_version.outputs.version == '0.10.5'))
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: ${{ inputs.notes || 'Astral Title Renewal：标题进入提示呼吸动画、左下角 MENU 与通知中心、未读红点、横屏布局及触控精修。' }}
+          NOTES: ${{ inputs.notes || 'Astral Title Micro Polish：点击进入呼吸周期延长至3.6秒、提示条收窄至30vw、左下角通知与MENU按钮缩小至72px，保留44px触控高度。' }}
           VERSION: ${{ steps.apk_version.outputs.version }}
         shell: bash
         run: |
