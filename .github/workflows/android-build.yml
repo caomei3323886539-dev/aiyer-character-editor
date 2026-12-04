@@ -124,10 +124,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish approved OTA release
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.event.head_commit.message == 'Publish approved Android v0.14.1 OTA' && steps.apk_version.outputs.version == '0.14.1'))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.event.head_commit.message == 'Publish approved Android v0.14.2 OTA' && steps.apk_version.outputs.version == '0.14.2'))
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: ${{ inputs.notes || '新增跨客户端资源缓存继承、零资源文件下载激活、SHA-256 缓存索引及硬链接与复制兼容机制；保留本地档案和离线使用能力。' }}
+          NOTES: ${{ inputs.notes || '正式整合资源缓存继承与零资源文件下载激活机制，统一 Build 86 和 Build 87 的 OTA 升级路径；保留现有档案及离线使用能力。' }}
           VERSION: ${{ steps.apk_version.outputs.version }}
         shell: bash
         run: |
