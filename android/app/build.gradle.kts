@@ -35,6 +35,18 @@ val syncWeb by tasks.registering(Sync::class) {
             "assets/audio/sfx/Astral_V7_Comparison.wav",
             "assets/interaction/data-flow-v3/**",
             "assets/interaction/data-flow-v4/**") }
+    // Exclude legacy art only when no tracked source mentions its filename.
+    val legacyArt = "a_highly_detailed_anime_style_fantasy_celestial_b.png"
+    val sourceRoot = rootProject.projectDir.parentFile
+    val referenceFiles = fileTree(sourceRoot) {
+        include("**/*.html", "**/*.js", "**/*.css", "**/*.json", "**/*.webmanifest", "**/*.kt", "**/*.java", "**/*.xml", "**/*.svg")
+        exclude(".git/**", "**/build/**", "**/.gradle/**", "node_modules/**", "resource-updates/**")
+    }
+    inputs.files(referenceFiles)
+    exclude { details ->
+        details.path == "assets/landscape/$legacyArt" &&
+            referenceFiles.none { it.readText().contains(legacyArt) }
+    }
     into(layout.buildDirectory.dir("generated/web"))
     exclude("android-build-version.js")
     inputs.property("astralVersion", astralVersion)
