@@ -1,0 +1,56 @@
+name: Publish independent signed resources
+on:
+  workflow_dispatch:
+    inputs:
+      staging_run:
+        description: Successful independent resource build run ID
+        required: true
+        type: string
+      client_code:
+        description: Target installed client code
+        required: true
+        type: string
+      resource_version:
+        description: New resource version
+        required: true
+        type: string
+      approve:
+        description: Approve production resource publication
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: astral-resource-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.approve
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.staging_run }}
+          name: independent-signed-resource-staging
+          github-token: ${{ github.token }}
+          path: staged
+      - name: Validate and publish atomically
+        env:
+          CODE: ${{ inputs.client_code }}
+          VERSION: ${{ inputs.resource_version }}
+        run: |
+          set -eu
+          PUB=$(mktemp)
+          trap 'rm -f "$PUB"' EXIT
+          base64 -d android/app/src/main/assets/resource-signing-public.b64 > "$PUB"
+          python3 android/tools/deploy_resources.py staged . "$CODE" "$VERSION" "$PUB"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- resource-updates/
+          git commit -m "Publish signed resources"
+          git push origin HEAD:main
