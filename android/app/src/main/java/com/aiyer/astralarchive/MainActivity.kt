@@ -43,7 +43,16 @@ class MainActivity : Activity() {
         if(kind!="offline")pendingDownload=action
         if(::web.isInitialized)web.evaluateJavascript("window.AstralUpdateUI?.networkNotice("+org.json.JSONObject.quote(kind)+")",null)
     }
+    private val announcementConfig by lazy { AnnouncementConfig(applicationContext) }
     inner class UpdateBridge {
+        @JavascriptInterface fun refreshAnnouncements(){
+            announcementConfig.refresh{data->
+                if(data!=null)runOnUiThread{
+                    if(!isFinishing&&!isDestroyed&&::web.isInitialized)
+                        web.evaluateJavascript("window.AstralUpdateUI?.announcementConfig(JSON.parse("+org.json.JSONObject.quote(data.toString())+"))",null)
+                }
+            }
+        }
         @JavascriptInterface fun importApk(){runOnUiThread{try{startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{addCategory(Intent.CATEGORY_OPENABLE);type="*/*"},102)}catch(e:Exception){android.widget.Toast.makeText(this@MainActivity,"无法打开文件选择器",android.widget.Toast.LENGTH_LONG).show()}}}
         @JavascriptInterface fun shareApk(){runOnUiThread{updater.shareApk()}}
         @JavascriptInterface fun networkDecision(approved:Boolean){runOnUiThread{val action=pendingDownload;pendingDownload=null;if(approved)action?.invoke()}}
