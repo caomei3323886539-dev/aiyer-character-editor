@@ -46,11 +46,12 @@ jobs:
         run: |
           set -eu
           test -n "$RESOURCE_PRIVATE_KEY" || { echo 'Resource signing secret missing'; exit 1; }
-          PUB=android/app/src/main/assets/resource-signing-public.der
+          PUB=$(mktemp)
+          base64 -d android/app/src/main/assets/resource-signing-public.b64 > "$PUB"
           test -s "$PUB" || { echo 'Pinned resource public key missing'; exit 1; }
           umask 077
           KEY=$(mktemp)
-          trap 'rm -f "$KEY"' EXIT
+          trap 'rm -f "$KEY" "$PUB"' EXIT
           printf '%s\n' "$RESOURCE_PRIVATE_KEY" > "$KEY"
           unset RESOURCE_PRIVATE_KEY
           mapfile -t APKS < <(find candidate -type f -name '*.apk')
