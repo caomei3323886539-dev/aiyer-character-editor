@@ -1,0 +1,90 @@
+name: Approved OTA publication
+on:
+  push:
+    branches: [main]
+    paths: ['android/release-approval.json']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: astral-approved-ota
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event.head_commit.message == 'Publish approved Android OTA'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify explicit approval and immutable candidate
+        id: candidate
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,os,re,subprocess
+          a=json.load(open("android/release-approval.json"))
+          assert set(a)=={"candidate","run","version","code","notes"}
+          sha=a["candidate"]; version=a["version"]; code=a["code"]; run=a["run"]
+          assert re.fullmatch(r"[0-9a-f]{40}",sha)
+          assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+",version)
+          assert type(code) is int and code>0 and type(run) is int and run>0
+          assert isinstance(a["notes"],str) and 0<len(a["notes"])<=4000
+          subprocess.check_call(["git","merge-base","--is-ancestor",sha,"HEAD"])
+          changed=subprocess.check_output(["git","diff","--name-only",sha,"HEAD"],text=True).splitlines()
+          assert all(p=="android/release-approval.json" for p in changed), "Candidate source changed after validation"
+          repo=os.environ["GITHUB_REPOSITORY"]
+          def api(path):
+              return json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/{path}"]))
+          required={"Android APK","Announcement configuration regression","Independent resource regression","Android resource continuity","Archive regression and stable release","V5 combat regression","Unified release preflight"}
+          latest={}
+          for r in sorted(api(f"actions/runs?head_sha={sha}&per_page=100")["workflow_runs"],key=lambda r:r["id"],reverse=True):
+              latest.setdefault(r["name"],r)
+          assert all(n in latest and latest[n]["status"]=="completed" and latest[n]["conclusion"]=="success" for n in required)
+          r=api(f"actions/runs/{run}")
+          assert r["id"]==latest["Android APK"]["id"] and r["head_sha"]==sha and r["conclusion"]=="success" and r["head_branch"]=="main"
+          assert r["path"].split("@")[0]==".github/workflows/android-build.yml"
+          gradle=subprocess.check_output(["git","show",sha+":android/app/build.gradle.kts"],text=True)
+          assert re.search(r'^val astralVersion = "'+re.escape(version)+r'"$',gradle,re.M)
+          assert re.search(r'^val astralBuildCode = '+str(code)+r'$',gradle,re.M)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              for k,v in [("sha",sha),("version",version),("code",code),("run",run)]: f.write(f"{k}={v}\n")
+          PY
+      - name: Download previously validated signed APK
+        env:
+          RUN: ${{ steps.candidate.outputs.run }}
+          VERSION: ${{ steps.candidate.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh run download "$RUN" -n "AstralArchive-Android-v$VERSION-signed" -D ota
+          mv ota/app-release.apk ota/AstralArchive.apk
+      - name: Verify APK and publish immutable release
+        env:
+          VERSION: ${{ steps.candidate.outputs.version }}
+          CODE: ${{ steps.candidate.outputs.code }}
+          CANDIDATE: ${{ steps.candidate.outputs.sha }}
+        run: |
+          set -euo pipefail
+          SDK="$ANDROID_HOME/build-tools/35.0.0"
+          test -x "$SDK/apksigner" || "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
+          "$SDK/apksigner" verify --print-certs ota/AstralArchive.apk
+          "$SDK/aapt" dump badging ota/AstralArchive.apk > ota/badging.txt
+          python3 - <<'PY'
+          import os,json,re,hashlib,pathlib
+          a=json.load(open("android/release-approval.json"))
+          p=pathlib.Path("ota/AstralArchive.apk")
+          b=pathlib.Path("ota/badging.txt").read_text().splitlines()[0]
+          assert "name='com.aiyer.astralarchive'" in b
+          assert f"versionName='{a['version']}'" in b and f"versionCode='{a['code']}'" in b
+          data=dict(versionName=a["version"],versionCode=a["code"],size=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest(),url=f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/android-v{a['version']}/AstralArchive.apk",notes=a["notes"])
+          pathlib.Path("ota/update.json").write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
+          pathlib.Path("ota/notes.txt").write_text(a["notes"],encoding="utf-8")
+          PY
+          if gh release view "android-v$VERSION" >/dev/null 2>&1; then echo "Release already exists"; exit 1; fi
+          gh release download --pattern update.json --dir "$RUNNER_TEMP/previous-ota"
+          python3 -c 'import json,os,sys; assert int(os.environ["CODE"])>json.load(open(sys.argv[1]))["versionCode"]' "$RUNNER_TEMP/previous-ota/update.json"
+          gh release create "android-v$VERSION" ota/AstralArchive.apk ota/update.json --target "$CANDIDATE" --title "Astral Archive Android v$VERSION" --notes-file ota/notes.txt --draft
+          gh release edit "android-v$VERSION" --draft=false --latest
