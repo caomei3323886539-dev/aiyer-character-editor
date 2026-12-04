@@ -5,6 +5,7 @@ android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
     defaultConfig { applicationId = "com.aiyer.astralarchive"; minSdk = 29; targetSdk = 35; versionCode = astralBuildCode; versionName = astralVersion }
+    defaultConfig { testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
     signingConfigs {
         create("stable") {
             storeFile = System.getenv("ASTRAL_KEYSTORE_PATH")?.let { file(it) }
@@ -56,4 +57,4 @@ val syncWeb by tasks.registering(Sync::class) {
     }
 }
 tasks.named("preBuild") { dependsOn(syncWeb) }
-dependencies { implementation("androidx.webkit:webkit:1.12.1"); implementation("androidx.core:core:1.13.1") }
+dependencies { androidTestImplementation("androidx.test:runner:1.6.2"); androidTestImplementation("androidx.test.ext:junit:1.2.1"); implementation("androidx.webkit:webkit:1.12.1"); implementation("androidx.core:core:1.13.1") }
