@@ -48,3 +48,14 @@
 @media(prefers-reduced-motion:reduce){#astralBrand img,.astral-load-fill{animation:none;transition:none}}
 
 #launchTitle[data-phase="brand"]{background:#000}#launchTitle[data-phase="brand"] .launch-art,#launchTitle[data-phase="brand"] .astral-atmosphere,#launchTitle[data-phase="brand"]::after{visibility:hidden}
+
+/* Astral Progress Standard: shared by startup, resource updates and APK OTA. */
+:root{--astral-progress-height:4px;--astral-progress-track:#ffffff80;--astral-progress-fill:linear-gradient(90deg,#e3faff,#8bdcff 65%,#49a8eb);--astral-progress-glow:0 0 5px #72dfff80}
+.astral-load-track,#astralUpdate progress{height:var(--astral-progress-height);border:0;border-radius:999px;background:var(--astral-progress-track);box-sizing:border-box}
+.astral-load-fill{background:var(--astral-progress-fill);border-radius:999px;box-shadow:var(--astral-progress-glow)}
+.astral-load-fill::after{width:4px;height:4px;border-radius:50%;transform:translate(50%,-50%);box-shadow:0 0 5px #8eeaff}
+#astralUpdate progress{appearance:none;-webkit-appearance:none;width:100%;--astral-progress-track:#dcecf7;overflow:hidden}
+#astralUpdate progress::-webkit-progress-bar{background:var(--astral-progress-track);border-radius:999px}
+#astralUpdate progress::-webkit-progress-value{background:var(--astral-progress-fill);border-radius:999px;transition:width 160ms linear}
+#astralUpdate progress::-moz-progress-bar{background:var(--astral-progress-fill);border-radius:999px}
+@media(prefers-reduced-motion:reduce){#astralUpdate progress::-webkit-progress-value{transition:none}#astralLoading.ota-loading .indeterminate .astral-load-fill{animation:none!important}}
