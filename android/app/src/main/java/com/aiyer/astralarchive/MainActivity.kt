@@ -32,6 +32,8 @@ class MainActivity : Activity() {
         android.app.AlertDialog.Builder(this).setTitle("移动数据使用提醒").setMessage("当前网络并非已确认的不限流量 Wi-Fi。下载更新可能消耗移动数据并产生费用，是否继续？").setNegativeButton("取消",null).setPositiveButton("继续下载"){_,_->action()}.show()
     }
     inner class UpdateBridge {
+        @JavascriptInterface fun importApk(){runOnUiThread{try{startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{addCategory(Intent.CATEGORY_OPENABLE);type="*/*"},102)}catch(e:Exception){android.widget.Toast.makeText(this@MainActivity,"无法打开文件选择器",android.widget.Toast.LENGTH_LONG).show()}}}
+        @JavascriptInterface fun shareApk(){runOnUiThread{updater.shareApk()}}
         @JavascriptInterface fun resourceCheck(){resourceUpdater.check()}
         @JavascriptInterface fun resourceAccept(){runOnUiThread{confirmDownload{resourceUpdater.accept()}}}
         @JavascriptInterface fun resourceDismiss(){resourceUpdater.dismiss()}
@@ -185,6 +187,7 @@ class MainActivity : Activity() {
     @Deprecated("Legacy file chooser callback")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 102 && resultCode == RESULT_OK) { data?.data?.let{updater.importApk(it)}; return }
         if (requestCode == 101) { chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data)); chooser = null }
     }
     @Deprecated("Legacy back navigation")
