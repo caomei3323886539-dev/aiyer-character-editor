@@ -1,0 +1,5 @@
+# V5.7 settings simplification
+
+Five categories: basic, display, audio, interaction, data. Existing board settings, portrait layout, fullscreen, native refresh request, title/lobby music, SFX, luminous touch and transition controls remain. Temporary image preview controls removed; persistent portrait editing remains in character archives. Developer performance HUD is opt-in via ?perf=1. Existing stored preferences are not erased.
+
+Data settings provides real client/resource update calls on Android and a route to character JSON import/export. Full archive backup/restore, world attachment export, haptics and graphics quality controls are not yet implemented here. No placeholder controls are exposed. Graphics section is reserved for subsequent actual rendering integration. Rendering resolution refers to artwork, not device resolution or text. AA refers to image sampling, not 3D MSAA. Lighting quality affects dynamic layers only. Existing approved navigation artwork remains until the V5.7 visual resource stage. Version remains an unpublished development candidate until the release gate is completed. 

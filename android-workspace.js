@@ -20,7 +20,8 @@ $('workspace').classList.add('workspace-grid');
 const nextFrame=()=>new Promise(r=>requestAnimationFrame(r));
 const warmImages=['assets/landscape/metatelon-lobby.png','assets/navigation/lobby.png','assets/navigation/character.png'].map(src=>{const img=new Image();img.src=src;img.decode?.().catch(()=>{});return img});
 const warm=()=>{if(!document.hidden)readWorkspaceList()};if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1500});else setTimeout(warm,500);
-const perfEnabled=new URLSearchParams(location.search).get('perf')==='1'||localStorage.getItem('astral_perf')==='1';
+// Developer-only performance diagnostics, not a normal user preference.
+const perfEnabled=new URLSearchParams(location.search).get('perf')==='1';
 let samples=[],lastFrame=0,perfBox=null;
 function measureFrame(t){if(!document.hidden&&lastFrame){const d=t-lastFrame;if(d>0)samples.push(d)}lastFrame=document.hidden?0:t;if(samples.length>=120){const a=samples.splice(0).sort((x,y)=>x-y),mean=a.reduce((x,y)=>x+y,0)/a.length;perfBox.textContent='rAF '+(1000/mean).toFixed(1)+' FPS | avg '+mean.toFixed(1)+'ms | P99 '+a[Math.ceil(a.length*.99)-1].toFixed(1)+'ms | >25ms '+a.filter(x=>x>25).length}requestAnimationFrame(measureFrame)}
 if(perfEnabled){perfBox=document.createElement('output');perfBox.className='perf-hud';document.body.append(perfBox);requestAnimationFrame(measureFrame)}
@@ -38,7 +39,7 @@ if(displayBridge){
  const label=document.createElement('label');label.textContent='刷新率模式 ';
  const select=document.createElement('select');
  for(const [v,t] of [[0,'自适应（系统决定）'],[60,'标准 60Hz'],[90,'高刷新 90Hz'],[120,'极致 120Hz']])select.add(new Option(t,String(v)));
- select.value=String(displayBridge.mode());select.onchange=()=>displayBridge.setMode(Number(select.value));label.className='refresh-setting';select.id='refreshMode';label.htmlFor=select.id;label.append(select);document.querySelector('#generalSettings [data-pane="1"]')?.append(label);window.AstralSelect.enhance(select,'刷新率模式');
+ select.value=String(displayBridge.mode());select.onchange=()=>displayBridge.setMode(Number(select.value));label.className='refresh-setting';select.id='refreshMode';label.htmlFor=select.id;label.append(select);document.getElementById('astralGraphicsSettings')?.append(label);window.AstralSelect.enhance(select,'刷新率模式');
  if(perfEnabled){const nativeBox=document.createElement('output');nativeBox.className='perf-hud';nativeBox.style.top='22px';document.body.append(nativeBox);
  setInterval(()=>{if(document.hidden)return;try{const s=JSON.parse(displayBridge.stats());nativeBox.textContent='原生窗口 '+s.frames+'帧/采样 | avg '+s.avg.toFixed(1)+'ms | max '+s.max.toFixed(1)+'ms | >16.7ms '+s.over16}catch{}},2000);}
 }
