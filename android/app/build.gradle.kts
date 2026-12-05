@@ -1,6 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 val astralVersion = "0.15.5"
-// DC6: natural lobby daylight cycle and lifecycle-aware rendering.
+// OTA candidate 0.15.5.99: U terminal V3, archive editing, lobby topbar and embedded rounded typography.
+// Release gate trigger only: preserve the accepted version, build code and runtime implementation.
 val astralBuildCode = 99
 android {
     namespace = "com.aiyer.astralarchive"
