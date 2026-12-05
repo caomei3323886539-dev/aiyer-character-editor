@@ -17,10 +17,12 @@ layer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidd
 const images=files.map(file=>{const img=new Image();img.alt='';img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none';img.src='assets/landscape/'+file;layer.append(img);return img});
 function ready(img){return img.decode?img.decode():new Promise((resolve,reject)=>{if(img.complete)return img.naturalWidth?resolve():reject();img.onload=resolve;img.onerror=reject})}
 Promise.all(images.map(ready)).then(()=>{
- lobby.prepend(layer);
+ const old=document.getElementById('bg');
+ lobby.insertBefore(layer,old?old.nextSibling:lobby.firstChild);
+ layer.style.zIndex='0';
  function refresh(){const d=new Date(),w=weights(d.getHours()+d.getMinutes()/60+d.getSeconds()/3600);
  // Source-over compositing: normalize each layer against the layers below it.
- let sum=0;images.forEach((img,i)=>{sum+=w[i];img.style.opacity=sum>0?String(w[i]/sum):'0'});
+ let sum=0;images.forEach((img,i)=>{sum+=w[i];const opacity=sum>0?String(w[i]/sum):'0';if(img.style.opacity!==opacity)img.style.opacity=opacity});
  }
  refresh();
  setInterval(()=>{if(!document.hidden&&!lobby.hidden)refresh()},1000);
