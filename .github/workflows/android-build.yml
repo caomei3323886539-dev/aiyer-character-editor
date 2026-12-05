@@ -77,6 +77,7 @@ jobs:
           APK=android/app/build/outputs/apk/release/app-release.apk
           python3 android/tools/verify_world_art.py "$APK"
           unzip -Z1 "$APK" | grep -Fx 'assets/android-lobby-topbar.js'
+          unzip -Z1 "$APK" | grep -Fx 'assets/android-world-rich.js'
           for file in android-world-store.js android-world.js android-world.css; do
             unzip -Z1 "$APK" | grep -Fx "assets/$file"
           done

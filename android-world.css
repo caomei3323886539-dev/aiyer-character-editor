@@ -93,3 +93,19 @@
  .aw-world .aw-sidebar,.aw-world .aw-main{border-width:8px}
  .work.aw-full header strong{font-size:15px;padding-left:14%}
 }
+
+/* V5.2: functional rich text toolbar over the approved PNG skin. */
+.aw-world .aw-rich{min-width:0;display:flex;flex-direction:column;gap:5px}
+.aw-world .aw-rich-label{font-size:13px;font-weight:700;color:#234a7e}
+.aw-world .aw-rich-toolbar{display:flex;align-items:center;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;padding:4px 6px;background:#eaf4ff url('assets/world-v1/toolbar.png') center/100% 100% no-repeat;border-radius:10px;scrollbar-width:thin}
+.aw-world .aw-rich-toolbar button{flex:none;min-width:44px;min-height:44px;padding:4px 9px;background:#f8fbffdb;color:#214d81;border:1px solid #b3d0ec;border-radius:8px;font-size:14px}
+.aw-world .aw-rich-toolbar button[aria-pressed=true]{background:#badfff;color:#15477e;border-color:#73a8dc}
+.aw-world .aw-rich-toolbar .aw-bold{font-weight:700}.aw-world .aw-rich-toolbar .aw-italic{font-style:italic}.aw-world .aw-rich-toolbar .aw-underline{text-decoration:underline}.aw-world .aw-rich-toolbar .aw-strike{text-decoration:line-through}
+.aw-world .aw-rich-body{min-height:180px;max-width:100%;box-sizing:border-box;padding:12px;background:#f8fbffed;border:1px solid #adc9eb;border-radius:10px;outline:none;color:#173e70;font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.aw-world .aw-rich-body:focus{border-color:#76b5f5;box-shadow:0 0 0 1px #76b5f5}
+.aw-world .aw-rich-body p,.aw-world .aw-rich-body div{margin:0;line-height:inherit}
+.aw-world .aw-rich-body ul,.aw-world .aw-rich-body ol{margin:4px 0;padding-inline-start:1.5em}
+.aw-world .aw-rich-body:empty::before{content:'请输入详细记录内容';color:#6985a6;pointer-events:none}
+.aw-world .aw-rich-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.aw-world .aw-rich-hint{color:#52749a;font-size:11px}
+.aw-world .aw-rich-error .aw-rich-hint{color:#a53535}
