@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.15.0"
-// RC2: unified update status cards and publication preflight gate.
-val astralBuildCode = 94
+val astralVersion = "0.15.1"
+// DC6: natural lobby daylight cycle and lifecycle-aware rendering.
+val astralBuildCode = 95
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
