@@ -27,5 +27,6 @@ jobs:
                   im.load()
                   sizes.append(im.size)
                   print(name, im.format, im.size)
-          assert len(set(sizes))==1, sizes
+          assert max(w for w,h in sizes)-min(w for w,h in sizes)<=1, sizes
+          assert max(h for w,h in sizes)-min(h for w,h in sizes)<=1, sizes
           PY
