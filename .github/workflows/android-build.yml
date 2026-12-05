@@ -70,6 +70,14 @@ jobs:
           test -s android/app/build/outputs/apk/release/app-release.apk
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-landscape.html'
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-launch.js'
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          unzip -Z1 "$APK" | grep -Fx 'assets/android-lobby-topbar.js'
+          for art in identity resource-bar switch mail settings; do
+            unzip -Z1 "$APK" | grep -Fx "assets/assets/lobby-topbar/$art.png"
+          done
+          for art in inmana starstone; do
+            unzip -Z1 "$APK" | grep -Fx "assets/assets/currency/$art.png"
+          done
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-launch.css'
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/index.html'
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/assets/landscape/astral-nav-v023.png'
