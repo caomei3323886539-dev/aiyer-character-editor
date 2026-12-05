@@ -1,6 +1,6 @@
 /* Astral Archive global rounded typography, Android shell. */
-@font-face{font-family:"Astral Rounded";src:url("assets/fonts/rounded-regular.ttf") format("truetype");font-style:normal;font-weight:100 500;font-display:swap}
-@font-face{font-family:"Astral Rounded";src:url("assets/fonts/rounded-bold.ttf") format("truetype");font-style:normal;font-weight:600 900;font-display:swap}
+@font-face{font-family:"Astral Rounded";src:url("assets/fonts/rounded-regular.ttf") format("truetype");font-style:normal;font-weight:100 500;font-display:block}
+@font-face{font-family:"Astral Rounded";src:url("assets/fonts/rounded-bold.ttf") format("truetype");font-style:normal;font-weight:600 900;font-display:block}
 html:root,html:root body,html:root body *{font-family:"Astral Rounded",sans-serif!important}
 html:root input,html:root button,html:root textarea,html:root select,html:root option,html:root dialog{font-family:"Astral Rounded",sans-serif!important}
 html:root .at-value{font-variant-numeric:tabular-nums}

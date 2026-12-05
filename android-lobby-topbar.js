@@ -26,6 +26,8 @@ const css=document.createElement('style');css.textContent=`
 #lobby .astral-topbar .at-resource:focus-visible,#lobby .astral-topbar .at-actions button:focus-visible{outline:2px solid #72b4f1;outline-offset:1px}
 #lobby .astral-topbar .at-resource button{background:none}
 
+#lobby .astral-topbar .at-identity{text-shadow:0 1px 2px #10294c;filter:drop-shadow(0 1px 3px rgba(104,170,245,calc(var(--astral-night-weight,0)*.30)))}
+#lobby .astral-topbar .at-resource{filter:drop-shadow(0 1px 2px rgba(12,36,72,calc(.10 + var(--astral-night-weight,0)*.17)))}
 @media(prefers-reduced-motion:reduce){#lobby .astral-topbar .at-actions button.top-art.at-bounce{animation:none}#lobby .astral-topbar .at-actions button.top-art:active{transform:none}}
 `;document.head.append(css);
 function el(tag,parent,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;parent.append(e);return e}

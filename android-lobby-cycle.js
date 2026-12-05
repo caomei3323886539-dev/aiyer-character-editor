@@ -22,6 +22,7 @@ Promise.all(images.map(ready)).then(()=>{
  layer.style.zIndex='0';
  let lastSecond=null;
  function refresh(){if(document.hidden||lobby.hidden)return;const d=new Date(),second=Math.floor(d.getTime()/1000);if(second===lastSecond)return;lastSecond=second;const w=weights(d.getHours()+d.getMinutes()/60+d.getSeconds()/3600);
+ lobby.style.setProperty('--astral-night-weight',w[2].toFixed(3));
  // Source-over compositing: normalize each layer against the layers below it.
  let sum=0;images.forEach((img,i)=>{sum+=w[i];const opacity=sum>0?String(w[i]/sum):'0';if(img.style.opacity!==opacity)img.style.opacity=opacity});
  }
