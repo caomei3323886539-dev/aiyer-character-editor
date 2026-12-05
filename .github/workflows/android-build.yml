@@ -30,6 +30,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify approved world artwork source
         run: python3 android/tools/verify_world_art.py
+      - name: Verify approved settings artwork source
+        run: python3 android/tools/verify_settings_art.py
       - name: Prepare licensed embedded rounded fonts
         run: python3 android/tools/prepare_rounded_fonts.py
       - uses: actions/setup-java@v4
@@ -80,6 +82,7 @@ jobs:
           for element in 火 水 风 雷 冰 草 地 光 暗 空数; do
             unzip -Z1 "$APK" | grep -Fx "assets/assets/elements/$element.webp"
           done
+          unzip -Z1 "$APK" | grep -Fx 'assets/android-graphics.js'
           unzip -Z1 "$APK" | grep -Fx 'assets/android-settings.js'
           unzip -Z1 "$APK" | grep -Fx 'assets/android-settings.css'
           python3 android/tools/verify_settings_art.py "$APK"

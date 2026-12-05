@@ -44,3 +44,17 @@
 #dialog.board-only #generalSettings{padding:6px}
 @media(max-width:540px){#dialog:not(.board-only){grid-template-columns:68px minmax(0,1fr)}#dialog #settingsTabs button{flex-direction:column;height:64px;gap:2px;padding:2px!important}#dialog #settingsTabs img{max-width:100%;width:32px;height:32px}#dialog #settingsTabs .asv-label{font-size:10px}#dialog #portraitAdjust label,#dialog .settings-pane[data-pane="2"] label:has(input[type=range]){grid-template-columns:minmax(0,1fr) 4.1em}#dialog #portraitAdjust label input,#dialog .settings-pane[data-pane="2"] label:has(input[type=range]) input{grid-column:1;grid-row:2}#dialog #portraitAdjust label output,#dialog .settings-pane[data-pane="2"] label:has(input[type=range]) output{grid-column:2;grid-row:2}}
 @media(prefers-reduced-motion:reduce){#dialog button{transition:none}#dialog button:active{transform:none}}
+
+/* Real graphics control: only implemented capabilities have visible options. */
+#dialog .asv-graphics{margin-top:8px}
+#dialog .asv-graphics>h3{display:block;margin:8px 0 4px;padding:4px 8px;border-left:4px solid #66afea;border-bottom:1px solid #c6ddf2;color:#234778;font-size:clamp(13px,3.8dvh,19px)}
+#dialog .asv-quality-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid #dce7f3}
+#dialog .asv-quality-row>strong{flex:0 0 5em;font-size:clamp(12px,3.3dvh,17px)}
+#dialog .asv-quality-options{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:4px;flex:1 1 190px;min-width:0}
+#dialog .asv-quality-options button{min-width:0;white-space:nowrap;padding:4px!important;font-size:clamp(12px,3.3dvh,17px)}
+#dialog .asv-quality-options button[aria-pressed=true]{background:#328bdb;color:#fff;border-color:#328bdb}
+#dialog.asv-art-ready .asv-quality-options button{border-image-source:url('assets/settings-v4/option-normal.png');background:transparent}
+#dialog.asv-art-ready .asv-quality-options button[aria-pressed=true]{border-image-source:url('assets/settings-v4/option-selected.png');background:transparent;color:white}
+#dialog.asv-art-ready .asv-quality-options button:active{border-image-source:url('assets/settings-v4/option-pressed.png');color:#234778}
+#dialog .asv-quality-hint{font-size:12px;color:#54718e;margin:6px 4px}
+@media(max-width:540px){#dialog .asv-quality-options{grid-template-columns:repeat(2,minmax(44px,1fr))}}
