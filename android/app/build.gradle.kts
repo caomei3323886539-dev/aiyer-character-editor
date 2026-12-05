@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.16.1"
-// v0.16.1.101 world header hotfix: preserve original PNG aspect ratio and title safe zone. Explicit approval after all candidate gates.
-val astralBuildCode = 101
+val astralVersion = "0.16.2"
+// v0.16.2.102: full-width world header using original raster end slices and elastic sky. Explicit approval after candidate gates.
+val astralBuildCode = 102
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
