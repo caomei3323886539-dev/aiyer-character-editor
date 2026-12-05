@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.16.0"
-// v0.16.0.100 release candidate: Astral World V5.0–V5.2.8, approved PNG art, rich documents, local attachments and integrity checks. Publish only after same-commit release gates pass.
-val astralBuildCode = 100
+val astralVersion = "0.16.1"
+// v0.16.1.101 world header hotfix: preserve original PNG aspect ratio and title safe zone. Explicit approval after all candidate gates.
+val astralBuildCode = 101
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
