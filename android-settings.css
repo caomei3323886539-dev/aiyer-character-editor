@@ -1,0 +1,46 @@
+/* V5.7.6: scoped 2D original raster skin, no vector substitutes. */
+#dialog:not(.board-only){width:min(94vw,1200px);height:90dvh;grid-template-columns:clamp(106px,21vw,238px) minmax(0,1fr);grid-template-rows:clamp(44px,11dvh,70px) minmax(0,1fr);background:#f5f9ff;border-radius:18px;border:1px solid #b9d4ec;box-shadow:0 8px 30px #193d7440}
+#dialog:not(.board-only)>header{grid-column:1/-1;grid-row:1;min-width:0;gap:8px;padding:0 12px;background:#eaf3ff;border-bottom:1px solid #c0d5eb}
+#dialog>header h2{font-size:clamp(16px,4.8dvh,25px);color:#234778;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dialog #close{flex:none;min-width:44px;width:44px;height:40px;padding:0;box-shadow:none}
+#dialog:not(.board-only) #settingsTabs{grid-row:2;grid-column:1;justify-content:flex-start;gap:5px;padding:8px 6px;background:#e4effc;overflow-y:auto;overscroll-behavior:contain}
+#dialog #settingsTabs button{flex:0 0 auto;min-height:44px;height:clamp(44px,13dvh,66px);display:flex;align-items:center;justify-content:flex-start;padding:3px 7px!important;gap:6px;background:#f8fbff!important;border:1px solid #c6dbee!important;border-radius:10px;box-shadow:none!important}
+#dialog #settingsTabs button[aria-pressed=true]{background:#d4e8ff!important;border-color:#81b4e5!important;color:#1e518f}
+#dialog #settingsTabs img{width:clamp(29px,8dvh,45px);height:clamp(29px,8dvh,45px);max-width:40%;flex:none;object-fit:contain}
+#dialog #settingsTabs .asv-label{font-size:clamp(11px,3.5dvh,17px);font-weight:700;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#dialog #generalSettings{padding:8px clamp(10px,2.2vw,28px);background:#f8fbff;scrollbar-width:thin}
+#dialog .settings-pane>h3,#dialog #boardSettings>h3,#dialog #portraitAdjust>h3{display:block;margin:8px 0 4px;padding:4px 8px;border-left:4px solid #66afea;border-bottom:1px solid #c6ddf2;color:#234778;font-size:clamp(13px,3.8dvh,19px)}
+#dialog .settings-pane label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 4px;line-height:1.25;font-size:clamp(12px,3.3dvh,17px)}
+#dialog #portraitAdjust label,#dialog .settings-pane[data-pane="2"] label:has(input[type=range]){display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr) 4.2em;gap:8px;min-width:0}
+#dialog .settings-pane input[type=range]{min-width:0;width:100%;max-width:none;height:34px;margin:0;accent-color:#329be7;touch-action:pan-y}
+#dialog .settings-pane output{min-width:0;white-space:nowrap;text-align:center;color:#234778;background:#edf5ff;border:1px solid #c7dbee;border-radius:20px;padding:4px 5px;font-variant-numeric:tabular-nums}
+#dialog .settings-pane button:not(.astral-select-trigger){min-height:44px;color:#234778;background:#f4f9ff;border:1px solid #a9c9eb;border-radius:9px;padding:6px 12px;box-shadow:none}
+#dialog #astralCheckUpdate{background:#328bdb;color:#fff}
+#dialog #astralSettingsUpdates{display:flex;flex-wrap:wrap;gap:8px}
+#dialog #astralSettingsUpdates[hidden]{display:none!important}
+#dialog .settings-pane .astral-select-trigger{max-width:100%;flex:1 1 160px;width:auto;min-width:0}
+#dialog #generalSettings .refresh-setting{display:flex;flex-wrap:wrap}
+#dialog button{transition:transform .14s ease,filter .14s ease;touch-action:manipulation}
+#dialog button:active{transform:scale(.97);filter:brightness(.96)}
+#dialog button:focus-visible,#dialog input:focus-visible{outline:2px solid #337ec6;outline-offset:2px}
+#dialog.asv-art-ready:not(.board-only){border:9px solid transparent;border-image:url('assets/settings-v4/panel-frame.png') 18 fill stretch;background:transparent;overflow:hidden}
+#dialog.asv-art-ready>header{background:#eaf3ff url('assets/settings-v4/header-strip.png') center/cover no-repeat}
+#dialog.asv-art-ready:not(.board-only) #settingsTabs{background:#e4effc url('assets/settings-v4/sidebar-strip.png') bottom center/100% auto no-repeat}
+#dialog.asv-art-ready #generalSettings{background:#f8fbffeb}
+#dialog.asv-art-ready #close{font-size:0;background:transparent url('assets/settings-v4/icon-close.png') center/contain no-repeat;border:0}
+#dialog.asv-art-ready #settingsTabs button[aria-pressed=true]{background:#d5eaff!important}
+#dialog.asv-art-ready .settings-pane button:not(.astral-select-trigger){border:7px solid transparent;border-image:url('assets/settings-v4/button-reset.png') 14 fill stretch;background:transparent;padding:0 7px}
+#dialog.asv-art-ready #astralCheckUpdate{border-image-source:url('assets/settings-v4/button-apply.png');color:#fff}
+#dialog.asv-art-ready .settings-pane button:active{border-image-source:url('assets/settings-v4/option-pressed.png')}
+#dialog.asv-art-ready .settings-pane button:disabled{border-image-source:url('assets/settings-v4/option-disabled.png');opacity:.65}
+#dialog.asv-art-ready .settings-pane .astral-select-trigger{border:7px solid transparent!important;border-image:url('assets/settings-v4/option-normal.png') 14 fill stretch!important;background:transparent!important;padding:0 7px!important}
+#dialog.asv-art-ready .settings-pane output{border:6px solid transparent;border-image:url('assets/settings-v4/value-pill.png') 24 fill stretch;background:transparent;padding:0 4px;line-height:1.1}
+#dialog.asv-art-ready .settings-pane input[type=range]{appearance:none;-webkit-appearance:none;background:transparent;border:0;padding:0;box-shadow:none}
+#dialog.asv-art-ready .settings-pane input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:10px;background:url('assets/settings-v4/slider-fill.png') left center/var(--asv-fill,0%) 100% no-repeat,url('assets/settings-v4/slider-track.png') center/100% 100% no-repeat}
+#dialog.asv-art-ready .settings-pane input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:29px;height:29px;margin-top:-9.5px;border:0;background:transparent url('assets/settings-v4/slider-thumb.png') center/contain no-repeat;border-radius:50%;box-shadow:none}
+#dialog.asv-art-ready .settings-pane input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:54px;height:24px;background:transparent url('assets/settings-v4/switch-off.png') center/contain no-repeat;border:0;box-shadow:none}
+#dialog.asv-art-ready .settings-pane input[type=checkbox]:checked{background-image:url('assets/settings-v4/switch-on.png')}
+#dialog.asv-art-ready .settings-pane input[type=checkbox]::after{display:none}
+#dialog.board-only #generalSettings{padding:6px}
+@media(max-width:540px){#dialog:not(.board-only){grid-template-columns:68px minmax(0,1fr)}#dialog #settingsTabs button{flex-direction:column;height:64px;gap:2px;padding:2px!important}#dialog #settingsTabs img{max-width:100%;width:32px;height:32px}#dialog #settingsTabs .asv-label{font-size:10px}#dialog #portraitAdjust label,#dialog .settings-pane[data-pane="2"] label:has(input[type=range]){grid-template-columns:minmax(0,1fr) 4.1em}#dialog #portraitAdjust label input,#dialog .settings-pane[data-pane="2"] label:has(input[type=range]) input{grid-column:1;grid-row:2}#dialog #portraitAdjust label output,#dialog .settings-pane[data-pane="2"] label:has(input[type=range]) output{grid-column:2;grid-row:2}}
+@media(prefers-reduced-motion:reduce){#dialog button{transition:none}#dialog button:active{transform:none}}

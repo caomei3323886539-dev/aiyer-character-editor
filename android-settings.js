@@ -1,0 +1,18 @@
+/* V5.7.6: original PNG skins for live native settings controls. */
+(function(){
+'use strict';
+const root=document.getElementById('dialog');if(!root)return;
+const artRoot='assets/settings-v4/';
+const required=Object.freeze(["audio-normal.png","audio-selected.png","basic-normal.png","basic-selected.png","button-apply.png","button-cancel.png","button-reset.png","data-normal.png","data-selected.png","display-normal.png","display-selected.png","divider.png","header-strip.png","icon-close.png","icon-confirm.png","icon-reset.png","interaction-normal.png","interaction-selected.png","option-disabled.png","option-normal.png","option-pressed.png","option-selected.png","panel-frame.png","select-base.png","sidebar-strip.png","slider-fill.png","slider-thumb.png","slider-track.png","switch-off.png","switch-on.png","value-pill.png"]);
+function rangePercent(min,max,value){const a=Number(min),b=Number(max),v=Number(value);return Number.isFinite(a)&&Number.isFinite(b)&&Number.isFinite(v)&&b>a?Math.max(0,Math.min(100,(v-a)*100/(b-a))):0}
+function sync(){for(const slider of root.querySelectorAll('input[type=range]'))slider.style.setProperty('--asv-fill',rangePercent(slider.min,slider.max,slider.value)+'%')}
+root.addEventListener('input',sync);root.addEventListener('change',sync);
+root.addEventListener('click',()=>queueMicrotask(sync));
+const observer=new MutationObserver(()=>{if(root.open)sync()});observer.observe(root,{attributes:true,attributeFilter:['open']});
+function load(name){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=artRoot+name})}
+Promise.all(required.map(load)).then(()=>{
+ for(const button of root.querySelectorAll('[data-settings-art]')){const n=button.dataset.settingsArt;button.querySelector('.setting-normal').src=artRoot+n+'-normal.png';button.querySelector('.setting-selected').src=artRoot+n+'-selected.png'}
+ root.classList.add('asv-art-ready');sync()
+}).catch(()=>{root.classList.remove('asv-art-ready')});
+window.AstralSettings=Object.freeze({sync,rangePercent});sync();
+})();

@@ -80,6 +80,9 @@ jobs:
           for element in 火 水 风 雷 冰 草 地 光 暗 空数; do
             unzip -Z1 "$APK" | grep -Fx "assets/assets/elements/$element.webp"
           done
+          unzip -Z1 "$APK" | grep -Fx 'assets/android-settings.js'
+          unzip -Z1 "$APK" | grep -Fx 'assets/android-settings.css'
+          python3 android/tools/verify_settings_art.py "$APK"
           unzip -Z1 "$APK" | grep -Fx 'assets/android-world-rich.js'
           unzip -Z1 "$APK" | grep -Fx 'assets/android-world-images.js'
           for file in android-world-store.js android-world.js android-world.css; do
