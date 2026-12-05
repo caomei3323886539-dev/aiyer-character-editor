@@ -1,0 +1,31 @@
+name: Lobby cycle regression
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android-lobby-cycle.js'
+      - 'android/tools/lobby-cycle-test.cjs'
+      - 'assets/landscape/hall_bg_*.png'
+      - 'android/app/build.gradle.kts'
+      - '.github/workflows/lobby-cycle-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node android/tools/lobby-cycle-test.cjs
+      - run: |
+          python3 -m pip install Pillow
+          python3 - <<'PY'
+          from PIL import Image
+          sizes=[]
+          for name in ('day','sunset','night'):
+              with Image.open('assets/landscape/hall_bg_'+name+'.png') as im:
+                  im.load()
+                  sizes.append(im.size)
+                  print(name, im.format, im.size)
+          assert len(set(sizes))==1, sizes
+          PY
