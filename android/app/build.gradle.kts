@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.15.1"
+val astralVersion = "0.15.2"
 // DC6: natural lobby daylight cycle and lifecycle-aware rendering.
-val astralBuildCode = 95
+val astralBuildCode = 96
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
