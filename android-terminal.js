@@ -9,7 +9,9 @@ style.textContent=`
 #terminal.terminal-v3[hidden]{display:none!important}
 body.terminal-active #nav{visibility:hidden!important;pointer-events:none!important}
 #terminal.terminal-v3 .u-background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;pointer-events:none}
-#terminal.terminal-v3 .u-person{position:absolute;left:3%;bottom:7%;width:34%;height:76%;object-fit:contain;object-position:center bottom;pointer-events:none;z-index:1}
+/* Close-up composition: preserve the original full-body artwork and crop at the viewport. */
+#terminal.terminal-v3 .u-portrait-viewport{position:absolute;left:0;top:0;bottom:0;width:46%;overflow:hidden;pointer-events:none;z-index:1}
+#terminal.terminal-v3 .u-person{position:absolute;left:46%;top:6.5dvh;bottom:auto;width:auto!important;height:220dvh!important;max-width:none!important;max-height:none!important;object-fit:contain;transform:translateX(-50%);pointer-events:none;display:block}
 #terminal.terminal-v3 .u-header{position:absolute;left:max(1.7%,env(safe-area-inset-left));top:max(3.5%,env(safe-area-inset-top));height:7%;display:flex;align-items:center;gap:.65em;z-index:3;color:#183e81;font-size:clamp(13px,3.4dvh,28px);font-weight:800;background:#f4f9ffeb;border-radius:999px;padding-right:1.2em;box-shadow:0 1px 3px #397bc331}
 #terminal.terminal-v3 button{appearance:none;-webkit-appearance:none;box-sizing:border-box;border:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer;touch-action:manipulation;margin:0!important;padding:0!important;min-width:0!important;min-height:0!important;-webkit-tap-highlight-color:transparent;transition:filter 140ms ease,transform 140ms ease}
 #terminal.terminal-v3 button:active{transform:scale(.975);filter:brightness(1.1)}
@@ -24,7 +26,7 @@ body.terminal-active #nav{visibility:hidden!important;pointer-events:none!import
 #terminal.terminal-v3 #terminalCards button.is-fallback{border-radius:10px!important;background:#e4f0ff!important}
 #terminal.terminal-v3 #terminalCards button .u-label{position:absolute!important;left:5%!important;right:5%!important;bottom:7%!important;margin:0!important;white-space:nowrap;font-size:clamp(11px,3.2dvh,24px)!important;font-weight:800;color:#183e81;text-shadow:0 0 3px white,0 0 7px white;display:none!important}
 #terminal.terminal-v3 #terminalCards button.is-fallback .u-label{display:block!important}
-@media(orientation:portrait){#terminal.terminal-v3 .u-person{left:0;width:40%;height:50%;bottom:5%}#terminal.terminal-v3 #terminalCards{right:3%;width:60vw;top:55%;gap:1dvh 1vw}#terminal.terminal-v3 .u-header{height:5%;font-size:clamp(12px,2.4dvh,22px)}}
+@media(orientation:portrait){#terminal.terminal-v3 .u-portrait-viewport{width:40%}#terminal.terminal-v3 .u-person{left:50%;top:12dvh;height:190dvh!important}#terminal.terminal-v3 #terminalCards{right:3%;width:60vw;top:55%;gap:1dvh 1vw}#terminal.terminal-v3 .u-header{height:5%;font-size:clamp(12px,2.4dvh,22px)}}
 @media(prefers-reduced-motion:reduce){#terminal.terminal-v3 button{transition:none!important}}
 `;
 document.head.append(style);
@@ -35,7 +37,7 @@ function image(src,fallback,cls){
  im.src=src;return im;
 }
 t.append(image(base+'u-workspace.png','assets/landscape/hall_bg_day.png','u-background'));
-t.append(image(legacy+'u-portrait.png',null,'u-person'));
+const portraitViewport=document.createElement('div');portraitViewport.className='u-portrait-viewport';portraitViewport.append(image(legacy+'u-portrait.png',null,'u-person'));t.append(portraitViewport);
 const header=document.createElement('div');header.className='u-header';
 const back=document.createElement('button');back.id='terminalBack';back.type='button';back.className='u-back';back.setAttribute('aria-label','返回');
 back.append(image(base+'back.png',legacy+'back.png'));const heading=document.createElement('strong');heading.textContent='U终端';header.append(back,heading);t.append(header);
