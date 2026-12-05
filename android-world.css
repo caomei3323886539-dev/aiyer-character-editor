@@ -125,3 +125,13 @@
 .aw-world .aw-rich-body font[size="5"]{font-size:24px}
 .aw-world .aw-rich-body font[size="6"]{font-size:32px}
 .aw-world .aw-rich-body font[size="7"]{font-size:48px}
+
+/* V5.2.4–5 local inline image attachments. */
+.aw-world .aw-rich input[type=file][hidden],.aw-world .aw-image-tools[hidden]{display:none!important}
+.aw-world .aw-rich-body img.aw-document-image{display:inline-block;float:none!important;max-width:100%!important;max-height:none!important;height:auto;object-fit:contain;vertical-align:middle;margin:5px 0;border-radius:5px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.aw-world .aw-rich-body img.aw-image-selected{outline:2px solid #3279bd;outline-offset:2px}
+.aw-world .aw-rich-body img.aw-image-missing{min-width:100px;min-height:44px;background:#e6edf7;border:1px dashed #7796bd;color:#345b86}
+.aw-world .aw-image-tools{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:5px 8px;border:1px solid #b6d1eb;background:#e5f1ff;border-radius:9px}
+.aw-world .aw-image-tools span{font-size:12px;color:#234a7e}
+.aw-world .aw-image-tools button{min-width:44px;min-height:44px;background:#f8fbff;color:#214d81;border:1px solid #b3d0ec;padding:4px 10px}
+.aw-world .aw-rich-toolbar button:disabled{opacity:.55}

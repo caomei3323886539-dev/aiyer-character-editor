@@ -10,6 +10,9 @@ const richBlocks=new Set(['p','div','ul','ol','li','h1','h2','h3']);
 const fontSizes=Object.freeze([12,14,16,18,24,32,48]);
 const colors=Object.freeze(['#173e70','#172033','#3279bd','#168176','#7854b0','#b36b20','#b33849','#64748b']);
 const alignments=Object.freeze(['left','center','right','justify']);
+const imageWidths=Object.freeze([25,50,75,100]),imageLimit=64;
+const imageId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+function imageRefs(nodes){const ids=new Set();function visit(n){if(n.t==='image')ids.add(n.id);else if(Array.isArray(n.c))n.c.forEach(visit)};(nodes||[]).forEach(visit);return [...ids]}
 function richStyle(style,t){
  if(!style||typeof style!=='object'||Array.isArray(style)||Object.keys(style).some(k=>!['size','color','align'].includes(k)))throw Error('正文排版属性无效');
  const out={};
@@ -20,12 +23,13 @@ function richStyle(style,t){
 }
 function validateRich(value){
  if(!Array.isArray(value))throw Error('富文本结构无效');
- let count=0,chars=0;
+ let count=0,chars=0,images=0;
  function walk(nodes,depth){
   if(depth>40||!Array.isArray(nodes))throw Error('富文本层级无效');
   return nodes.map(n=>{
    if(++count>20000||!n||typeof n!=='object'||Array.isArray(n))throw Error('富文本节点无效或过多');
    if(n.t==='text'){if(typeof n.v!=='string'||Object.keys(n).some(k=>!['t','v'].includes(k)))throw Error('富文本字符无效');chars+=n.v.length;if(chars>limits.body)throw Error('正文超过长度上限');return {t:'text',v:n.v}}
+   if(n.t==='image'){if(++images>imageLimit||typeof n.id!=='string'||!imageId.test(n.id)||!imageWidths.includes(n.width)||typeof n.alt!=='string'||n.alt.length>120||Object.keys(n).some(k=>!['t','id','width','alt'].includes(k)))throw Error('图片引用或数量无效');return {t:'image',id:n.id,width:n.width,alt:n.alt}}
    if(!richTags.has(n.t)||Object.keys(n).some(k=>!['t','c','a'].includes(k)))throw Error('不支持的富文本格式');
    if(n.t==='br'){if(n.a!==undefined||(n.c!==undefined&&(!Array.isArray(n.c)||n.c.length)))throw Error('换行节点无效');return {t:'br',c:[]}}
    const result={t:n.t,c:walk(n.c,depth+1)};if(Object.prototype.hasOwnProperty.call(n,'a')){const a=richStyle(n.a,n.t);if(Object.keys(a).length)result.a=a}return result
@@ -36,7 +40,7 @@ function validateRich(value){
 function plainRich(nodes){
  let out='';
  function line(){if(out&&!out.endsWith('\n'))out+='\n'}
- function visit(n){if(n.t==='text'){out+=n.v;return}if(n.t==='br'){out+='\n';return}const block=richBlocks.has(n.t);if(block)line();for(const child of n.c)visit(child);if(block)line()}
+ function visit(n){if(n.t==='text'){out+=n.v;return}if(n.t==='br'){out+='\n';return}if(n.t==='image'){out+='[图片'+(n.alt?'：'+n.alt:'')+']';return}const block=richBlocks.has(n.t);if(block)line();for(const child of n.c)visit(child);if(block)line()}
  for(const n of nodes)visit(n);return out.trim()
 }
 function validateRecord(r){
@@ -56,5 +60,5 @@ function commit(storage,expected,records){const current=open(storage);if(current
 function save(storage,expected,record){const current=open(storage);if(current.revision!==expected)throw Error('记录已在其他页面更新，请重新进入世界记录');const next=validateRecord(record),old=current.records.find(r=>r.id===next.id);if(old)next.createdAt=old.createdAt;const rows=old?current.records.map(r=>r.id===next.id?next:r):[...current.records,next];return commit(storage,expected,rows)}
 function remove(storage,expected,id){const current=open(storage);if(!current.records.some(r=>r.id===id))throw Error('记录不存在');return commit(storage,expected,current.records.filter(r=>r.id!==id))}
 function search(records,category,q){const needle=String(q||'').trim().toLocaleLowerCase();return records.filter(r=>(!category||r.category===category)&&(!needle||[r.number,r.title,r.summary,r.body,r.tags].some(s=>s.toLocaleLowerCase().includes(needle)))).sort((a,b)=>b.updatedAt-a.updatedAt||a.id.localeCompare(b.id))}
-return Object.freeze({KEY,SCHEMA,categories,limits:Object.freeze(limits),open,save,remove,search,decode,validateRich,plainRich,fontSizes,colors,alignments});
+return Object.freeze({KEY,SCHEMA,categories,limits:Object.freeze(limits),open,save,remove,search,decode,validateRich,plainRich,fontSizes,colors,alignments,imageWidths,imageLimit,imageRefs});
 });
