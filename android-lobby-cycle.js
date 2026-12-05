@@ -20,14 +20,18 @@ Promise.all(images.map(ready)).then(()=>{
  const old=document.getElementById('bg');
  lobby.insertBefore(layer,old?old.nextSibling:lobby.firstChild);
  layer.style.zIndex='0';
- function refresh(){const d=new Date(),w=weights(d.getHours()+d.getMinutes()/60+d.getSeconds()/3600);
+ let lastSecond=null;
+ function refresh(){if(document.hidden||lobby.hidden)return;const d=new Date(),second=Math.floor(d.getTime()/1000);if(second===lastSecond)return;lastSecond=second;const w=weights(d.getHours()+d.getMinutes()/60+d.getSeconds()/3600);
  // Source-over compositing: normalize each layer against the layers below it.
  let sum=0;images.forEach((img,i)=>{sum+=w[i];const opacity=sum>0?String(w[i]/sum):'0';if(img.style.opacity!==opacity)img.style.opacity=opacity});
  }
  refresh();
- setInterval(()=>{if(!document.hidden&&!lobby.hidden)refresh()},1000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
- window.addEventListener('pageshow',refresh);
- new MutationObserver(()=>{if(!lobby.hidden)refresh()}).observe(lobby,{attributes:true,attributeFilter:['hidden']});
+ let timer=null;
+ function sync(){if(timer!==null){clearTimeout(timer);timer=null}if(document.hidden||lobby.hidden)return;refresh();timer=setTimeout(sync,1000-Date.now()%1000);}
+ document.addEventListener('visibilitychange',sync);
+ window.addEventListener('pageshow',sync);
+ window.addEventListener('pagehide',()=>{if(timer!==null)clearTimeout(timer);timer=null});
+ new MutationObserver(sync).observe(lobby,{attributes:true,attributeFilter:['hidden']});
+ sync();
 }).catch(()=>{console.warn('Astral lobby cycle: original background retained; keyframes unavailable')});
 })();
