@@ -26,7 +26,7 @@ jobs:
                   assert im.getchannel('A').getextrema()[0]==0
                   print(name,im.size)
           html=Path('android-landscape.html').read_text()
-          for marker in ['astral-navigation-v096','astral-nav-independent-icons','nav-icon-ready','astral-navigation-v098-independent','11dvh','astral-nav-rail-v096.png','astral-nav-elastic-feedback','transform:scale(.90)','u-edit-label','height:310%','grid-column:7','aria-current']:
+          for marker in ['astral-navigation-v096','astral-nav-independent-icons','nav-icon-ready','astral-navigation-v098-independent','11dvh','astral-nav-rail-v096.png','astral-nav-elastic-feedback','transform:scale(.90)','u-edit-label','height:330%','left:-39.42%;right:-39.42%;background-size:contain','grid-column:7','aria-current']:
               assert marker in html, marker
           assert 'astralNavRebound' not in html
           assert 'nav-rebound' not in html
