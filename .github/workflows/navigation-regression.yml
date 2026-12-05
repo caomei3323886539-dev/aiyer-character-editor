@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'android-landscape.html'
+      - 'assets/navigation/*.png'
       - 'assets/landscape/astral-nav-*.png'
       - '.github/workflows/navigation-regression.yml'
   workflow_dispatch:
@@ -25,7 +26,14 @@ jobs:
                   assert im.getchannel('A').getextrema()[0]==0
                   print(name,im.size)
           html=Path('android-landscape.html').read_text()
-          for marker in ['astral-navigation-v096','astral-nav-icon-extract','icons-extracted','astral-nav-rail-v096.png','astral-nav-selected-v096.png','aria-current']:
+          for marker in ['astral-navigation-v096','astral-nav-independent-icons','nav-icon-ready','astral-navigation-v098-independent','11dvh','astral-nav-rail-v096.png','astral-nav-selected-v096.png','aria-current']:
               assert marker in html, marker
+          assert 'astral-nav-v023.png' not in html
+          assert 'astral-nav-icon-extract' not in html
+          for key in ['lobby','archive','growth','skills','weapon','contract','world']:
+              p=Path('assets/navigation')/(key+'.png')
+              if p.exists():
+                  with Image.open(p) as im:
+                      assert im.mode=='RGBA' and im.getchannel('A').getextrema()[0]==0, key
           print('Navigation asset and integration checks passed')
           PY
