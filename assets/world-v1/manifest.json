@@ -27,5 +27,32 @@
     "decor-star.png",
     "decor-quill.png"
   ],
-  "panelSlice": 25
+  "panelSlice": 25,
+  "blobs": {
+    "world-library-bg.png": "3835bad9518c97d7b41970a2e45a3668958a576e",
+    "title-banner.png": "cd6f7d7944357e8930273100919eac8a180928f9",
+    "panel-sidebar.png": "a1f9ee4f334cb3f4594ea2499ba0db1a277344ef",
+    "panel-editor.png": "a1f9ee4f334cb3f4594ea2499ba0db1a277344ef",
+    "category-all.png": "46debfa8a9dc62daf2f4082bd17462358cfc2f0a",
+    "category-astral.png": "36d111d8642d4fc28fcccfd9977a93b02ce106fe",
+    "category-geography.png": "e72b4c1cccdf0bfbfdcdbeaa9d86254627e2779b",
+    "category-race.png": "89c95aae7251c2e16616f7de0c386759109764bd",
+    "category-history.png": "d541fe4cedf28c4e8f0a23f5cda91138cc0794ba",
+    "category-organization.png": "69d980a74d4bdd98c6ed8e134d684f7ccfa86904",
+    "category-phenomenon.png": "9a990fdd6ded3130f2f106a8c196efd11d0968c1",
+    "category-item.png": "92ca360431e10cf20579befa5ab463cb255e5d78",
+    "category-other.png": "f98b124005383d3db4fbb5e34e416c53d7917d7f",
+    "category-normal.png": "c8c9adb9d50b78b459c2a4a064cb4138a009e80e",
+    "category-selected.png": "4700907396ccb8370745f2927a27c48995da3a3b",
+    "search-field.png": "6e261219c013b212e012aedb47aff045474b3e9a",
+    "input-field.png": "1e61fa251c3f07cb9de215522f64ae645494ba59",
+    "button-new.png": "b7fb03105ab9bcd80fd7d2c507e73f90df24e06e",
+    "button-save.png": "b24d0378e2a487a3a9659707002e6a5d4e903127",
+    "button-cancel.png": "8a800ddc9352aa5771993933556d6ea786c880bc",
+    "button-delete.png": "53d3c5136bc364f7dc9aba75687fe7b248891de5",
+    "button-back.png": "2af05430b5ba7c97a44b5093796fe98bc960cdde",
+    "toolbar.png": "317a8126115b279f0ebc90aa2a736c0867496e3a",
+    "decor-star.png": "abd8ab24a07a411f93f161a8443678a9a017482f",
+    "decor-quill.png": "b01176eac4e182b565e8009c75871aa796e75daa"
+  }
 }

@@ -27,3 +27,5 @@ Upload the 25 individual PNGs at this directory level, not a ZIP or a nested fol
 - toolbar.png
 - decor-star.png
 - decor-quill.png
+
+V5.1.6: all 25 uploaded PNGs are mandatory. The manifest records the approved Git blob SHA of every asset; the Android build checks source and APK byte identity. Sidebar and editor panel files intentionally share the same artwork. Star and quill decorations are now displayed; toolbar is reserved for V5.2.
