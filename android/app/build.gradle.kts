@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.16.2"
-// v0.16.2.102: full-width world header using original raster end slices and elastic sky. Explicit approval after candidate gates.
-val astralBuildCode = 102
+val astralVersion = "0.16.3"
+// v0.16.3.103: restore native general/companion element selection using existing ten element artworks. Explicit approval after candidate gates.
+val astralBuildCode = 103
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
