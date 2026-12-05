@@ -1,6 +1,6 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 val astralVersion = "0.16.0"
-// V5.0 Astral World: independent local world records. Candidate only; explicit OTA approval required.
+// v0.16.0.100 release candidate: Astral World V5.0–V5.2.8, approved PNG art, rich documents, local attachments and integrity checks. Publish only after same-commit release gates pass.
 val astralBuildCode = 100
 android {
     namespace = "com.aiyer.astralarchive"
