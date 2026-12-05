@@ -22,3 +22,36 @@
 .aw-world .aw-error{color:#8c4141}
 .aw-world .aw-empty{padding:16px 8px;color:#42678d}
 @media(orientation:portrait){.workspace-grid.aw-world,#workspace.aw-world{grid-template-columns:1fr;grid-template-rows:minmax(100px,30%) minmax(0,1fr)}.aw-world .aw-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.aw-world .aw-fields{grid-template-columns:1fr}}
+
+/* V5.1.5: approved PNG art, dynamic content only. Art failures leave V5.0 accessible. */
+.work.aw-full{background:#dcecfb url('assets/world-v1/world-library-bg.png') center/cover no-repeat}
+.work.aw-full header{background:transparent;gap:8px;padding:6px clamp(8px,1.3vw,18px)}
+.work.aw-full header strong{flex:1;min-width:0;display:flex;align-items:center;min-height:46px;padding:8px 12% 8px 9%;background:#e4f3ff url('assets/world-v1/title-banner.png') center/100% 100% no-repeat;border-radius:24px;color:#123d78;font-size:clamp(15px,3.8dvh,26px);text-shadow:0 1px 1px #fff}
+.work.aw-full header button{min-width:48px;min-height:44px;max-width:70px;overflow:hidden;font-size:0;background:#f5faff;border:1px solid #a8c9ed;border-radius:16px}
+.work.aw-full.aw-art-back header button{background:transparent url('assets/world-v1/button-back.png') center/contain no-repeat;border:0;box-shadow:none}
+.work.aw-full:not(.aw-art-back) header button::after{content:'←';font-size:24px;color:#3479bd}
+.workspace-grid.aw-world,#workspace.aw-world{grid-template-columns:minmax(160px,26%) minmax(0,1fr);gap:8px;padding:6px 12px 10px}
+.aw-world .aw-sidebar,.aw-world .aw-main{position:relative;background:#f2f8fff5;border:10px solid #d8e9fb;border-radius:16px;padding:8px;box-shadow:0 2px 8px #214c7226}
+.aw-world.aw-art-panels .aw-sidebar{border-image:url('assets/world-v1/panel-sidebar.png') 25 fill stretch;background:none}
+.aw-world.aw-art-panels .aw-main{border-image:url('assets/world-v1/panel-editor.png') 25 fill stretch;background:none}
+.aw-world .aw-sidebar h2{font-size:clamp(14px,3.3dvh,21px);color:#1d5088}
+.aw-world .aw-filter button,.aw-world .aw-list button{display:flex;align-items:center;gap:6px;padding:5px 8px;min-height:44px;background:#edf5ff url('assets/world-v1/category-normal.png') center/100% 100% no-repeat;border:1px solid #d4e5f6;color:#244e82;box-shadow:none}
+.aw-world .aw-filter button[aria-current=true],.aw-world .aw-list button[aria-current=true]{background:#b6ddff url('assets/world-v1/category-selected.png') center/100% 100% no-repeat;border-color:#82b4e1;color:#123c71;padding-left:18px}
+.aw-world .aw-category-icon{width:30px;height:30px;object-fit:contain;flex:none;pointer-events:none}
+.aw-world .aw-category-name{flex:1;min-width:0;font-weight:700;line-height:1.25;font-size:clamp(12px,3dvh,17px)}
+.aw-world .aw-count{flex:none;font-size:12px;background:#edf6ff;color:#2c5d91;border:1px solid #9dc1e7;border-radius:10px;padding:1px 6px;font-variant-numeric:tabular-nums}
+.aw-world .aw-toolbar{min-height:44px;padding:4px 6px;background:linear-gradient(90deg,#d9ebff,#f5f9ff);border-radius:12px}
+.aw-world .aw-primary{background:#3279bd url('assets/world-v1/button-save.png') center/100% 100% no-repeat;color:white;border:0;min-width:74px;padding:5px 15px}
+.aw-world .aw-new{background-image:url('assets/world-v1/button-new.png');width:100%}
+.aw-world .aw-cancel{background:#f2f7ff url('assets/world-v1/button-cancel.png') center/100% 100% no-repeat;border:1px solid #c1d6ed;color:#274c7b;min-width:68px}
+.aw-world .aw-delete{background:#fff0f0 url('assets/world-v1/button-delete.png') center/100% 100% no-repeat;border:1px solid #e6b8b8;color:#a53535;min-width:68px}
+.aw-world input:not([type=search]),.aw-world textarea,.aw-world select{background-color:#f8fbff;border-color:#adc9eb}
+.aw-world input:not([type=search]){background-image:url('assets/world-v1/input-field.png');background-size:100% 100%}
+.aw-world input[type=search]{background:#f8fbff url('assets/world-v1/search-field.png') center/100% 100% no-repeat;padding-left:clamp(32px,4.5vw,46px);font-size:12px}
+.aw-world input:focus,.aw-world textarea:focus{outline:2px solid #76b5f5;outline-offset:0}
+.aw-world button,.work.aw-full header button{touch-action:manipulation;transition:transform 180ms cubic-bezier(.2,.8,.2,1),filter 160ms ease}
+.aw-world button:active,.work.aw-full header button:active{transform:scale(.94);filter:brightness(1.05)}
+.aw-world .aw-meta{margin-top:10px;padding:8px 10px;background:#dcecff;border-radius:8px;color:#40638c;font-size:12px;overflow-wrap:anywhere}
+.aw-world .aw-counter{text-align:right;color:#52749a;font-size:11px;font-weight:400}
+@media(orientation:portrait){.workspace-grid.aw-world,#workspace.aw-world{grid-template-columns:1fr;grid-template-rows:minmax(120px,35%) minmax(0,1fr)}.work.aw-full header strong{font-size:15px;padding-left:13%}.aw-world .aw-category-icon{width:24px;height:24px}.aw-world .aw-sidebar,.aw-world .aw-main{border-width:7px;padding:5px}}
+@media(prefers-reduced-motion:reduce){.aw-world button,.work.aw-full header button{transition:none}.aw-world button:active,.work.aw-full header button:active{transform:none}}

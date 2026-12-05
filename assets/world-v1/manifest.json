@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "files": [
+    "world-library-bg.png",
+    "title-banner.png",
+    "panel-sidebar.png",
+    "panel-editor.png",
+    "category-all.png",
+    "category-astral.png",
+    "category-geography.png",
+    "category-race.png",
+    "category-history.png",
+    "category-organization.png",
+    "category-phenomenon.png",
+    "category-item.png",
+    "category-other.png",
+    "category-normal.png",
+    "category-selected.png",
+    "search-field.png",
+    "input-field.png",
+    "button-new.png",
+    "button-save.png",
+    "button-cancel.png",
+    "button-delete.png",
+    "button-back.png",
+    "toolbar.png",
+    "decor-star.png",
+    "decor-quill.png"
+  ],
+  "panelSlice": 25
+}
