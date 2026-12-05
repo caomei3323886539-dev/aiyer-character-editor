@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const t=$('terminal'),base='assets/terminal-v3/',legacy='assets/terminal-v2/';
-let active=false,fromTerminal=false,busy=false,poll=0;
+let active=false,fromTerminal=false,busy=false;
 const style=document.createElement('style');
 style.textContent=`
 #terminal.terminal-v3{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;transform:none!important;opacity:1!important;z-index:90!important;display:block;overflow:hidden;isolation:isolate;border:0!important;border-radius:0!important;background:#d7eaff!important;transition:none!important}
@@ -40,6 +40,23 @@ const header=document.createElement('div');header.className='u-header';
 const back=document.createElement('button');back.id='terminalBack';back.type='button';back.className='u-back';back.setAttribute('aria-label','返回');
 back.append(image(base+'back.png',legacy+'back.png'));const heading=document.createElement('strong');heading.textContent='U终端';header.append(back,heading);t.append(header);
 const cards=document.createElement('div');cards.id='terminalCards';t.append(cards);document.body.append(t);
+const picker=document.createElement('input');picker.type='file';picker.accept='.json,application/json';picker.hidden=true;t.append(picker);
+function enter(section){fromTerminal=true;hide();openWorkspace(section)}
+picker.addEventListener('change',()=>{const f=picker.files[0];picker.value='';if(!f||!active||busy)return;if(f.size>20*1024*1024){alert('档案文件不得超过 20 MB');return}window.AstralCharacterEditor.queueImport(f);enter('角色编辑')});
+const exportDialog=document.createElement('dialog');exportDialog.setAttribute('aria-label','选择导出档案');exportDialog.style.cssText='width:min(520px,85vw);max-height:80dvh;padding:18px;border:1px solid #9abbe9;border-radius:16px;background:#f5faff;color:#183e81;box-shadow:0 10px 40px #244a8240';document.body.append(exportDialog);
+function exportArchive(){
+ const data=window.AstralArchiveStore.read(),list=data.list;
+ exportDialog.replaceChildren();
+ const heading=document.createElement('h2');heading.textContent='导出角色档案';exportDialog.append(heading);
+ const select=document.createElement('select');select.setAttribute('aria-label','选择角色');select.style.cssText='display:block;width:100%;margin:10px 0;padding:8px';
+ const names=c=>String((c.characterType==='companion'?c.companionProfile472?.name||c.name:c.name)||'未命名角色');
+ list.forEach((c,i)=>select.add(new Option(names(c),String(i))));
+ const selected=list.findIndex(c=>c.id===data.active);if(selected>=0)select.value=String(selected);
+ const hint=document.createElement('p');hint.textContent=list.length?'导出已保存的单角色完整 JSON 档案。':'暂无已保存档案。';exportDialog.append(hint,select);
+ const download=document.createElement('button');download.type='button';download.textContent='导出 JSON';download.disabled=!list.length;
+ download.onclick=()=>{const c=list[Number(select.value)];if(!c)return;const url=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=names(c).replace(/[\\/:*?"<>|]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);exportDialog.close()};
+ const cancel=document.createElement('button');cancel.type='button';cancel.textContent='返回';cancel.onclick=()=>exportDialog.close();exportDialog.append(download,cancel);exportDialog.showModal();
+}
 const modules=[['角色编辑','character-edit','角色编辑'],['世界记录','world-record','世界记录'],['数据管理','data-management','数据管理'],['导入','archive-import','角色编辑'],['导出','archive-export','角色编辑']];
 for(const [title,art,section] of modules){
  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',title);
@@ -47,15 +64,13 @@ for(const [title,art,section] of modules){
  im.addEventListener('error',()=>{b.classList.add('is-fallback');im.src=legacy+art+'.png'},{once:true});
  im.src=base+art+'.png';
  const label=document.createElement('span');label.className='u-label';label.textContent=title;label.setAttribute('aria-hidden','true');b.append(im,label);
- b.onclick=()=>{if(busy)return;fromTerminal=true;hide();openWorkspace(section);
-  if(title==='导入'||title==='导出'){let tries=0;clearInterval(poll);poll=setInterval(()=>{const root=$('workspace');const target=root&&[...root.querySelectorAll('button')].find(x=>x.textContent.trim()===title+' JSON');if(target||++tries>40){clearInterval(poll);poll=0;if(target)target.focus()}},100)}
- };
+ b.onclick=()=>{if(busy)return;if(title==='导入'){picker.click();return}if(title==='导出'){exportArchive();return}enter(section)};
  cards.append(b);
 }
 function show(){active=true;t.hidden=false;document.body.classList.add('terminal-active')}
-function hide(){active=false;t.hidden=true;document.body.classList.remove('terminal-active');clearInterval(poll);poll=0}
+function hide(){active=false;t.hidden=true;document.body.classList.remove('terminal-active');if(exportDialog.open)exportDialog.close()}
 async function toggle(open){if(busy)return;busy=true;try{const change=open?show:hide;if(window.AstralTransition)await window.AstralTransition.run(open?'U终端':null,change);else change()}finally{busy=false}}
 $('terminalOpen').onclick=()=>toggle(true);back.onclick=()=>toggle(false);
-window.AstralTerminal={beforeLobby(){if(fromTerminal){fromTerminal=false;show();return true}return false},beforeWorkspace(){if(active)hide()},back(){if(!active)return false;toggle(false);return true}};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.AstralTerminal.back())e.preventDefault()});
+window.AstralTerminal={beforeLobby(){if(fromTerminal){fromTerminal=false;show();return true}return false},beforeWorkspace(){if(active)hide()},back(){if(exportDialog.open){exportDialog.close();return true}if(!active)return false;toggle(false);return true}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!exportDialog.open&&window.AstralTerminal.back())e.preventDefault()});
 })();
