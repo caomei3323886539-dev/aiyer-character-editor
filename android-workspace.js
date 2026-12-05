@@ -28,7 +28,7 @@ if(perfEnabled){perfBox=document.createElement('output');perfBox.className='perf
 async function navigate(section,push=true){
 if(transitioning){pending={section,push};return}
 if(section===currentSection)return;if((currentSection==='角色档案'||currentSection==='角色编辑')&&!window.AstralCharacterEditor.canLeave())return;
-transitioning=true;setNav(section||'星辉大厅');
+window.AstralSelect?.close();transitioning=true;setNav(section||'星辉大厅');
 try{const change=()=>{const old=currentSection?$('work'):$('lobby');if(section){if(currentSection)swapWorkspace();renderWorkspace(section,push)}else{if(push&&history.state?.workspace)history.pushState(null,'',location.pathname+location.search);showLobby()}const next=section?$('work'):$('lobby');if(old!==next)old.hidden=true;currentSection=section};if(window.AstralTransition)await window.AstralTransition.run(section,change);else change()}finally{transitioning=false;if(pending){const p=pending;pending=null;navigate(p.section,p.push)}}
 }
 function openWorkspace(section,push=true){window.AstralTerminal?.beforeWorkspace();if(section===currentSection&&!push){renderWorkspace(section,false);return}navigate(section,push)}
@@ -39,7 +39,7 @@ if(displayBridge){
  const label=document.createElement('label');label.textContent='刷新率模式 ';
  const select=document.createElement('select');
  for(const [v,t] of [[0,'自适应（系统决定）'],[60,'标准 60Hz'],[90,'高刷新 90Hz'],[120,'极致 120Hz']])select.add(new Option(t,String(v)));
- select.value=String(displayBridge.mode());select.onchange=()=>displayBridge.setMode(Number(select.value));label.className='refresh-setting';select.id='refreshMode';label.htmlFor=select.id;label.append(select);document.querySelector('#generalSettings [data-pane="1"]')?.append(label);
+ select.value=String(displayBridge.mode());select.onchange=()=>displayBridge.setMode(Number(select.value));label.className='refresh-setting';select.id='refreshMode';label.htmlFor=select.id;label.append(select);document.querySelector('#generalSettings [data-pane="1"]')?.append(label);window.AstralSelect.enhance(select,'刷新率模式');
  if(perfEnabled){const nativeBox=document.createElement('output');nativeBox.className='perf-hud';nativeBox.style.top='22px';document.body.append(nativeBox);
  setInterval(()=>{if(document.hidden)return;try{const s=JSON.parse(displayBridge.stats());nativeBox.textContent='原生窗口 '+s.frames+'帧/采样 | avg '+s.avg.toFixed(1)+'ms | max '+s.max.toFixed(1)+'ms | >16.7ms '+s.over16}catch{}},2000);}
 }

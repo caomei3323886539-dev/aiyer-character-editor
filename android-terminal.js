@@ -60,7 +60,7 @@ function exportArchive(){
  const names=c=>String((c.characterType==='companion'?c.companionProfile472?.name||c.name:c.name)||'未命名角色');
  list.forEach((c,i)=>select.add(new Option(names(c),String(i))));
  const selected=list.findIndex(c=>c.id===data.active);if(selected>=0)select.value=String(selected);
- const hint=document.createElement('p');hint.textContent=list.length?'导出已保存的单角色完整 JSON 档案。':'暂无已保存档案。';exportDialog.append(hint,select);
+ const hint=document.createElement('p');hint.textContent=list.length?'导出已保存的单角色完整 JSON 档案。':'暂无已保存档案。';exportDialog.append(hint,select);window.AstralSelect.enhance(select,'导出角色');
  const download=document.createElement('button');download.type='button';download.textContent='导出 JSON';download.disabled=!list.length;
  download.onclick=()=>{const c=list[Number(select.value)];if(!c)return;const url=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=names(c).replace(/[\\/:*?"<>|]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);exportDialog.close()};
  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='返回';cancel.onclick=()=>exportDialog.close();exportDialog.append(download,cancel);exportDialog.showModal();
@@ -93,7 +93,7 @@ for(const [title,art,section] of modules){
  cards.append(b);
 }
 function show(){for(const b of cards.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=true;t.hidden=false;document.body.classList.add('terminal-active')}
-function hide(){for(const b of cards.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=false;t.hidden=true;document.body.classList.remove('terminal-active');if(exportDialog.open)exportDialog.close()}
+function hide(){window.AstralSelect?.close();for(const b of cards.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=false;t.hidden=true;document.body.classList.remove('terminal-active');if(exportDialog.open)exportDialog.close()}
 async function toggle(open){if(busy)return;busy=true;try{const change=open?show:hide;if(window.AstralTransition)await window.AstralTransition.run(open?'U终端':null,change);else change()}finally{busy=false}}
 $('terminalOpen').onclick=()=>toggle(true);back.onclick=()=>toggle(false);
 window.AstralTerminal={beforeLobby(){if(fromTerminal){fromTerminal=false;show();return true}return false},beforeWorkspace(){if(active)hide()},back(){if(exportDialog.open){exportDialog.close();return true}if(!active)return false;toggle(false);return true}};
