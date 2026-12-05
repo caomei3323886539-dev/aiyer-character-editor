@@ -50,7 +50,7 @@ back.append(image(base+'back.png',legacy+'back.png'));const heading=document.cre
 const cards=document.createElement('div');cards.id='terminalCards';t.append(cards);document.body.append(t);
 const picker=document.createElement('input');picker.type='file';picker.accept='.json,application/json';picker.hidden=true;t.append(picker);
 function enter(section){fromTerminal=true;hide();openWorkspace(section)}
-picker.addEventListener('change',()=>{const f=picker.files[0];picker.value='';if(!f||!active||busy)return;if(f.size>20*1024*1024){alert('档案文件不得超过 20 MB');return}window.AstralCharacterEditor.queueImport(f);enter('角色编辑')});
+picker.addEventListener('change',()=>{const f=picker.files[0];picker.value='';if(!f||!active||busy)return;if(f.size>20*1024*1024){window.AstralMessage.notice('档案文件不得超过 20 MB',{title:'导入失败'});return}window.AstralCharacterEditor.queueImport(f);enter('角色编辑')});
 const exportDialog=document.createElement('dialog');exportDialog.setAttribute('aria-label','选择导出档案');exportDialog.style.cssText='width:min(520px,85vw);max-height:80dvh;padding:18px;border:1px solid #9abbe9;border-radius:16px;background:#f5faff;color:#183e81;box-shadow:0 10px 40px #244a8240';document.body.append(exportDialog);
 function exportArchive(){
  const data=window.AstralArchiveStore.read(),list=data.list;

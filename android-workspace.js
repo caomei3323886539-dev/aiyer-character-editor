@@ -27,9 +27,8 @@ if(perfEnabled){perfBox=document.createElement('output');perfBox.className='perf
 
 async function navigate(section,push=true){
 if(transitioning){pending={section,push};return}
-if(section===currentSection)return;if((currentSection==='角色档案'||currentSection==='角色编辑')&&!window.AstralCharacterEditor.canLeave())return;
-window.AstralSelect?.close();transitioning=true;setNav(section||'星辉大厅');
-try{const change=()=>{const old=currentSection?$('work'):$('lobby');if(section){if(currentSection)swapWorkspace();renderWorkspace(section,push)}else{if(push&&history.state?.workspace)history.pushState(null,'',location.pathname+location.search);showLobby()}const next=section?$('work'):$('lobby');if(old!==next)old.hidden=true;currentSection=section};if(window.AstralTransition)await window.AstralTransition.run(section,change);else change()}finally{transitioning=false;if(pending){const p=pending;pending=null;navigate(p.section,p.push)}}
+if(section===currentSection)return;transitioning=true;
+try{if((currentSection==='角色档案'||currentSection==='角色编辑')&&!await window.AstralCharacterEditor.canLeave()){if(!push)history.replaceState({workspace:currentSection},'','#'+encodeURIComponent(currentSection));return}window.AstralSelect?.close();setNav(section||'星辉大厅');const change=()=>{const old=currentSection?$('work'):$('lobby');if(section){if(currentSection)swapWorkspace();renderWorkspace(section,push)}else{if(push&&history.state?.workspace)history.pushState(null,'',location.pathname+location.search);showLobby()}const next=section?$('work'):$('lobby');if(old!==next)old.hidden=true;currentSection=section};if(window.AstralTransition)await window.AstralTransition.run(section,change);else change()}finally{transitioning=false;if(pending){const p=pending;pending=null;navigate(p.section,p.push)}}
 }
 function openWorkspace(section,push=true){window.AstralTerminal?.beforeWorkspace();if(section===currentSection&&!push){renderWorkspace(section,false);return}navigate(section,push)}
 window.addEventListener('popstate',e=>navigate(e.state?.workspace||null,false));$('back').onclick=returnLobby;setNav('星辉大厅');
