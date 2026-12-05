@@ -1,8 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.15.5"
-// OTA candidate 0.15.5.99: U terminal V3, archive editing, lobby topbar and embedded rounded typography.
-// Release gate trigger only: preserve the accepted version, build code and runtime implementation.
-val astralBuildCode = 99
+val astralVersion = "0.16.0"
+// V5.0 Astral World: independent local world records. Candidate only; explicit OTA approval required.
+val astralBuildCode = 100
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35

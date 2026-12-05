@@ -1,0 +1,24 @@
+/* V5.0: independent world workbench, inherited Astral Rounded typography. */
+.work.aw-full{padding-bottom:0!important}
+.work.aw-full header{flex-shrink:0}
+.workspace-grid.aw-world,#workspace.aw-world{grid-template-columns:minmax(150px,26%) minmax(0,1fr);gap:clamp(6px,1.2vw,14px);padding:clamp(6px,1.2vw,14px);min-height:0}
+.aw-world .aw-sidebar,.aw-world .aw-main{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.aw-world .aw-sidebar{display:flex;flex-direction:column;gap:6px;padding:8px}
+.aw-world .aw-sidebar h2,.aw-world .aw-main h2{font-size:clamp(16px,3.8dvh,24px);margin:0 0 6px}
+.aw-world .aw-filter,.aw-world .aw-list{display:grid;gap:4px}
+.aw-world button{min-height:44px;border-radius:8px}
+.aw-world .aw-filter button,.aw-world .aw-list button{margin:0;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.aw-world button[aria-current=true]{background:#d9edff;color:#154779;border-color:#7faedb}
+.aw-world .aw-primary{background:#3279bd;color:#fff;border:1px solid #286aa9}
+.aw-world .aw-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.aw-world .aw-toolbar h2{flex:1;margin:0}
+.aw-world label{display:flex;flex-direction:column;gap:4px;min-width:0;color:#234a7e;font-size:13px;font-weight:700}
+.aw-world input,.aw-world textarea,.aw-world select{width:100%;box-sizing:border-box;min-height:44px;padding:8px;border:1px solid #a7c9ed;border-radius:8px;background:#f8fbff;color:#173e70;font-size:14px;line-height:1.5}
+.aw-world textarea{resize:vertical;min-height:88px}
+.aw-world .aw-body{min-height:180px}
+.aw-world .aw-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.aw-world .aw-wide{grid-column:1/-1}
+.aw-world .aw-status{margin:6px 0;color:#42678d;overflow-wrap:anywhere;font-size:12px}
+.aw-world .aw-error{color:#8c4141}
+.aw-world .aw-empty{padding:16px 8px;color:#42678d}
+@media(orientation:portrait){.workspace-grid.aw-world,#workspace.aw-world{grid-template-columns:1fr;grid-template-rows:minmax(100px,30%) minmax(0,1fr)}.aw-world .aw-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.aw-world .aw-fields{grid-template-columns:1fr}}

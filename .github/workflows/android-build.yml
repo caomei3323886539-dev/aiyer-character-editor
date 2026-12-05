@@ -74,6 +74,9 @@ jobs:
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-launch.js'
           APK=android/app/build/outputs/apk/release/app-release.apk
           unzip -Z1 "$APK" | grep -Fx 'assets/android-lobby-topbar.js'
+          for file in android-world-store.js android-world.js android-world.css; do
+            unzip -Z1 "$APK" | grep -Fx "assets/$file"
+          done
           unzip -Z1 "$APK" | grep -Fx 'assets/android-fonts.css'
           for font in rounded-regular.ttf rounded-bold.ttf OFL-License.txt; do
             unzip -Z1 "$APK" | grep -Fx "assets/assets/fonts/$font"
