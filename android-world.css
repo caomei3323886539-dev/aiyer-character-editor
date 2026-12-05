@@ -156,3 +156,7 @@
 .aw-focus-mode .aw-rich{flex:1;min-height:0}
 .aw-focus-mode .aw-rich-toolbar,.aw-focus-mode .aw-rich-foot,.aw-focus-mode .aw-document-tools,.aw-focus-mode .aw-image-tools{flex-shrink:0}
 .aw-focus-mode .aw-rich-body{flex:1;min-height:100px;overflow:auto;overscroll-behavior:contain}
+
+/* V5.2.8: bounded document history and explicit disabled actions. */
+.aw-world .aw-rich-toolbar button:disabled{opacity:.42;cursor:default;transform:none;filter:none}
+.aw-focus-mode .aw-rich-body{scrollbar-gutter:stable}

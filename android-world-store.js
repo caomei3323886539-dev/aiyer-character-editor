@@ -46,6 +46,20 @@ function plainRich(nodes){
  function visit(n){if(n.t==='text'){out+=n.v;return}if(n.t==='br'){out+='\n';return}if(n.t==='image'){out+='[图片'+(n.alt?'：'+n.alt:'')+']';return}const block=richBlocks.has(n.t);if(block)line();for(const child of n.c)visit(child);if(block)line()}
  for(const n of nodes)visit(n);return out.trim()
 }
+// Bounded snapshot history stores structured nodes only, never image binary data.
+function createHistory(initial,{maxEntries=30,maxChars=4000000}={}){
+ const encode=nodes=>JSON.stringify(validateRich(nodes));
+ let entries=[encode(initial)],cursor=0,total=entries[0].length;
+ function push(nodes){
+  const raw=encode(nodes);if(raw===entries[cursor])return false;
+  for(const x of entries.splice(cursor+1))total-=x.length;
+  entries.push(raw);total+=raw.length;cursor=entries.length-1;
+  while(entries.length>1&&(entries.length>maxEntries||total>maxChars)){total-=entries.shift().length;cursor--}
+  return true
+ }
+ function current(){return JSON.parse(entries[cursor])}
+ return Object.freeze({push,current,undo(){if(cursor===0)return null;cursor--;return current()},redo(){if(cursor===entries.length-1)return null;cursor++;return current()},canUndo:()=>cursor>0,canRedo:()=>cursor<entries.length-1})
+}
 function validateRecord(r){
  if(!r||typeof r!=='object'||typeof r.id!=='string'||!r.id||r.id.length>100||!categories.includes(r.category))throw Error('记录结构无效');
  const out={id:r.id,category:r.category};for(const k of Object.keys(limits))out[k]=clean(r[k],k);
@@ -63,5 +77,5 @@ function commit(storage,expected,records){const current=open(storage);if(current
 function save(storage,expected,record){const current=open(storage);if(current.revision!==expected)throw Error('记录已在其他页面更新，请重新进入世界记录');const next=validateRecord(record),old=current.records.find(r=>r.id===next.id);if(old)next.createdAt=old.createdAt;const rows=old?current.records.map(r=>r.id===next.id?next:r):[...current.records,next];return commit(storage,expected,rows)}
 function remove(storage,expected,id){const current=open(storage);if(!current.records.some(r=>r.id===id))throw Error('记录不存在');return commit(storage,expected,current.records.filter(r=>r.id!==id))}
 function search(records,category,q){const needle=String(q||'').trim().toLocaleLowerCase();return records.filter(r=>(!category||r.category===category)&&(!needle||[r.number,r.title,r.summary,r.body,r.tags].some(s=>s.toLocaleLowerCase().includes(needle)))).sort((a,b)=>b.updatedAt-a.updatedAt||a.id.localeCompare(b.id))}
-return Object.freeze({KEY,SCHEMA,categories,limits:Object.freeze(limits),open,save,remove,search,decode,validateRich,plainRich,fontSizes,colors,alignments,imageWidths,imageLimit,imageRefs,safeLink});
+return Object.freeze({KEY,SCHEMA,categories,limits:Object.freeze(limits),open,save,remove,search,decode,validateRich,plainRich,fontSizes,colors,alignments,imageWidths,imageLimit,imageRefs,safeLink,createHistory,validateRecord});
 });
