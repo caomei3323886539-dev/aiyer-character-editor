@@ -31,12 +31,12 @@
 #nav.artnav button.nav-icon-ready::after{content:"";background-image:var(--nav-icon);background-size:contain;background-position:center;mix-blend-mode:normal}
 #nav.artnav button:not(.nav-icon-ready){align-items:center;padding:0!important}
 </style><style id="astral-navigation-v098-icon-only">
-#nav.artnav{grid-template-columns:repeat(6,minmax(0,1fr))}
+#nav.artnav{grid-template-columns:repeat(5,minmax(0,12%)) minmax(0,1fr) minmax(0,14%);padding-inline:3% 1.5%}
 #nav.artnav button{font-size:0!important;color:transparent!important;padding:0!important}
-#nav.artnav button.nav-icon-ready::after{top:-65%;height:170%;left:8%;right:8%;background-position:center bottom}
+#nav.artnav button.nav-icon-ready::after{top:-35%;height:140%;left:8%;right:8%;background-position:center bottom}
 /* Enlarged U terminal icon, without changing the eleven-percent navigation rail. */
 /* Floating U phone: visibly rises above the rail while preserving the 11dvh navigation footprint. */
-#nav.artnav #terminalOpen{position:relative;overflow:visible;z-index:3}
+#nav.artnav #terminalOpen{position:relative;overflow:visible;z-index:3;grid-column:7}
 #nav.artnav #terminalOpen.nav-icon-ready::after{top:-175%;height:280%;left:-34%;right:-34%;background-size:contain;background-position:center bottom;pointer-events:auto;filter:drop-shadow(0 3px 4px rgba(34,94,158,.22))}
 </style><style id="astral-nav-elastic-feedback">
 #nav.artnav button::before{background:none!important;content:none!important}
