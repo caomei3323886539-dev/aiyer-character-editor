@@ -109,3 +109,10 @@
 .aw-world .aw-rich-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .aw-world .aw-rich-hint{color:#52749a;font-size:11px}
 .aw-world .aw-rich-error .aw-rich-hint{color:#a53535}
+
+/* V5.2.3: document typography, never override the embedded rounded family. */
+.aw-world .aw-rich-toolbar .astral-select-trigger{min-width:76px;max-width:130px;flex:0 0 auto;width:auto;white-space:nowrap}
+.aw-world .aw-rich-toolbar select:not([hidden]){min-width:86px;width:auto;flex:none}
+.aw-world .aw-rich-body h1,.aw-world .aw-rich-body h2,.aw-world .aw-rich-body h3{line-height:1.4;margin:.4em 0 .2em;font-weight:700;color:inherit}
+.aw-world .aw-rich-body h1{font-size:1.65em}.aw-world .aw-rich-body h2{font-size:1.35em}.aw-world .aw-rich-body h3{font-size:1.15em}
+.aw-world .aw-rich-body [style]{max-width:100%;overflow-wrap:anywhere}
