@@ -20,6 +20,12 @@ body.terminal-active #nav{visibility:hidden!important;pointer-events:none!import
 #terminal.terminal-v3 .u-back img{display:block;width:100%;height:100%;object-fit:contain}
 #terminal.terminal-v3 #terminalCards{position:absolute!important;right:max(3.6%,env(safe-area-inset-right));top:48.7%;left:auto!important;bottom:auto!important;width:min(56vw,105dvh);height:auto!important;transform:translateY(-50%);display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:1.8dvh 1vw;align-items:start;justify-items:stretch;min-height:0;overflow:visible!important;padding:0!important;z-index:2}
 #terminal.terminal-v3 #terminalCards button{position:relative!important;display:block!important;flex:none!important;width:100%!important;height:auto!important;aspect-ratio:2.53/1!important;overflow:hidden!important;border-radius:0!important;animation:none!important;text-align:left;isolation:isolate}
+/* Elastic touch response only on the five menu cards. */
+#terminal.terminal-v3 #terminalCards button{transform-origin:center;transition:transform 85ms cubic-bezier(.2,.8,.2,1),filter 85ms ease}
+#terminal.terminal-v3 #terminalCards button.u-pressed,#terminal.terminal-v3 #terminalCards button:active{transform:scale(.93);filter:brightness(1.09)}
+#terminal.terminal-v3 #terminalCards button.u-rebound{animation:uCardRebound 210ms cubic-bezier(.2,.7,.25,1) both!important}
+@keyframes uCardRebound{0%{transform:scale(.93);filter:brightness(1.09)}57%{transform:scale(1.025);filter:brightness(1.04)}100%{transform:scale(1);filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){#terminal.terminal-v3 #terminalCards button.u-rebound{animation:none!important}#terminal.terminal-v3 #terminalCards button.u-pressed,#terminal.terminal-v3 #terminalCards button:active{transform:none;filter:brightness(1.08)}}
 #terminal.terminal-v3 #terminalCards button:first-child{grid-column:1/-1;aspect-ratio:949/206!important}
 #terminal.terminal-v3 #terminalCards button img{position:absolute!important;inset:0!important;display:block;width:100%!important;height:100%!important;object-fit:contain!important;pointer-events:none}
 #terminal.terminal-v3 #terminalCards button.is-fallback img{object-fit:cover!important}
@@ -59,6 +65,14 @@ function exportArchive(){
  download.onclick=()=>{const c=list[Number(select.value)];if(!c)return;const url=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=names(c).replace(/[\\/:*?"<>|]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);exportDialog.close()};
  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='返回';cancel.onclick=()=>exportDialog.close();exportDialog.append(download,cancel);exportDialog.showModal();
 }
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function releaseCard(b){if(!b.classList.contains('u-pressed'))return;b.classList.remove('u-pressed');b.classList.add('u-rebound')}
+function bindCardFeedback(b){
+ b.addEventListener('pointerdown',e=>{if(busy||!e.isPrimary||e.button!==0)return;b.classList.remove('u-rebound');b.classList.add('u-pressed')});
+ b.addEventListener('pointerup',()=>releaseCard(b));
+ for(const ev of ['pointercancel','pointerleave','lostpointercapture','blur'])b.addEventListener(ev,()=>{b.classList.remove('u-pressed','u-rebound')});
+ b.addEventListener('animationend',e=>{if(e.animationName==='uCardRebound')b.classList.remove('u-rebound')});
+}
 const modules=[['角色编辑','character-edit','角色编辑'],['世界记录','world-record','世界记录'],['数据管理','data-management','数据管理'],['导入','archive-import','角色编辑'],['导出','archive-export','角色编辑']];
 for(const [title,art,section] of modules){
  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',title);
@@ -66,11 +80,20 @@ for(const [title,art,section] of modules){
  im.addEventListener('error',()=>{b.classList.add('is-fallback');im.src=legacy+art+'.png'},{once:true});
  im.src=base+art+'.png';
  const label=document.createElement('span');label.className='u-label';label.textContent=title;label.setAttribute('aria-hidden','true');b.append(im,label);
- b.onclick=()=>{if(busy)return;if(title==='导入'){picker.click();return}if(title==='导出'){exportArchive();return}enter(section)};
+ bindCardFeedback(b);
+ b.onclick=()=>{if(busy||!active)return;
+  b.classList.remove('u-pressed');b.classList.add('u-rebound');
+  // Keep the file picker in the original user activation; never defer it.
+  if(title==='导入'){picker.click();return}
+  if(title==='导出'){exportArchive();return}
+  if(reducedMotion.matches){enter(section);return}
+  busy=true;
+  setTimeout(()=>{busy=false;if(active&&!document.hidden)enter(section)},180);
+ };
  cards.append(b);
 }
-function show(){active=true;t.hidden=false;document.body.classList.add('terminal-active')}
-function hide(){active=false;t.hidden=true;document.body.classList.remove('terminal-active');if(exportDialog.open)exportDialog.close()}
+function show(){for(const b of cards.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=true;t.hidden=false;document.body.classList.add('terminal-active')}
+function hide(){for(const b of cards.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=false;t.hidden=true;document.body.classList.remove('terminal-active');if(exportDialog.open)exportDialog.close()}
 async function toggle(open){if(busy)return;busy=true;try{const change=open?show:hide;if(window.AstralTransition)await window.AstralTransition.run(open?'U终端':null,change);else change()}finally{busy=false}}
 $('terminalOpen').onclick=()=>toggle(true);back.onclick=()=>toggle(false);
 window.AstralTerminal={beforeLobby(){if(fromTerminal){fromTerminal=false;show();return true}return false},beforeWorkspace(){if(active)hide()},back(){if(exportDialog.open){exportDialog.close();return true}if(!active)return false;toggle(false);return true}};
