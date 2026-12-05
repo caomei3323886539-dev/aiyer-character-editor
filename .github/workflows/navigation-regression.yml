@@ -30,7 +30,7 @@ jobs:
               assert marker in html, marker
           assert 'astral-nav-v023.png' not in html
           assert 'astral-nav-icon-extract' not in html
-          for key in ['lobby','archive','growth','skills','weapon','contract','world']:
+          for key in ['lobby','character','backpack','weapon','contract','edit']:
               p=Path('assets/navigation')/(key+'.png')
               if p.exists():
                   with Image.open(p) as im:
