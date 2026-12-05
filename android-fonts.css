@@ -6,3 +6,10 @@ html:root input,html:root button,html:root textarea,html:root select,html:root o
 html:root .at-value{font-variant-numeric:tabular-nums}
 html:root #nav button,html:root .at-name,html:root .at-permission,html:root .at-value,html:root #terminalCards button,html:root .u-header{font-weight:700}
 html:root .at-resource:focus-visible{outline-offset:2px}
+
+/* Rounded typography metrics: avoid tight CJK clipping on compact horizontal screens. */
+html:root .at-value{letter-spacing:0;line-height:1.25}
+html:root .at-name,html:root .at-permission,html:root .at-label{line-height:1.25;letter-spacing:0}
+html:root .ac-editor input,html:root .ac-editor textarea,html:root .ac-editor .ac-rich{line-height:1.5}
+html:root .astral-select-dialog .as-option,html:root .astral-message button{line-height:1.35}
+html:root .astral-message .am-body{line-height:1.6}

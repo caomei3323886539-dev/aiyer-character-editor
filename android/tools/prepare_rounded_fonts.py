@@ -32,16 +32,17 @@ def prepare():
                 raise RuntimeError("Expected one upstream file: " + name)
             return found[0]
         sources = {dest: locate(src) for src, dest in FILES.items()}
-        sources[LICENSE] = locate(LICENSE)
+        # License is preserved verbatim from the pinned upstream repository tag.
+        license_path = OUT / LICENSE
+        if not license_path.is_file() or 'OPEN FONT LICENSE' not in license_path.read_text(encoding='utf-8-sig').upper():
+            raise RuntimeError('Pinned upstream license missing or invalid')
         for dest, src in sources.items():
             if dest.endswith(".ttf") and src.read_bytes()[:4] != b"\x00\x01\x00\x00":
                 raise RuntimeError("Unexpected TTF header: " + src.name)
-        if "OPEN FONT LICENSE" not in sources[LICENSE].read_text(encoding="utf-8-sig").upper():
-            raise RuntimeError("Upstream font license missing")
         OUT.mkdir(parents=True, exist_ok=True)
         for dest, src in sources.items():
             shutil.copyfile(src, OUT / dest)
-        print("Rounded fonts and upstream license prepared")
+        print("Rounded fonts prepared; pinned upstream license retained")
 
 if __name__ == "__main__":
     prepare()
