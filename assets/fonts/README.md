@@ -1,0 +1,2 @@
+# Embedded Android typography
+Resource Han Rounded CN v0.990, upstream CyanoHao/Resource-Han-Rounded, SIL OFL 1.1. The build script downloads the pinned upstream CN archive and stages unmodified Regular and Bold fonts plus its license. No runtime network access is needed after APK installation. Local developers must run python3 android/tools/prepare_rounded_fonts.py with 7-Zip before building. These generated binaries are not committed in this change. Independent web/PWA typography is not migrated yet. Unsupported glyphs may use platform fallback. 

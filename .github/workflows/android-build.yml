@@ -28,6 +28,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare licensed embedded rounded fonts
+        run: python3 android/tools/prepare_rounded_fonts.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -72,6 +74,10 @@ jobs:
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-launch.js'
           APK=android/app/build/outputs/apk/release/app-release.apk
           unzip -Z1 "$APK" | grep -Fx 'assets/android-lobby-topbar.js'
+          unzip -Z1 "$APK" | grep -Fx 'assets/android-fonts.css'
+          for font in rounded-regular.ttf rounded-bold.ttf OFL-License.txt; do
+            unzip -Z1 "$APK" | grep -Fx "assets/assets/fonts/$font"
+          done
           for art in identity resource-bar switch mail settings; do
             unzip -Z1 "$APK" | grep -Fx "assets/assets/lobby-topbar/$art.png"
           done

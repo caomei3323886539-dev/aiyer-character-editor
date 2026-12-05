@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare licensed embedded rounded fonts
+        run: python3 android/tools/prepare_rounded_fonts.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
