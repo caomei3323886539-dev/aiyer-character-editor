@@ -135,3 +135,24 @@
 .aw-world .aw-image-tools span{font-size:12px;color:#234a7e}
 .aw-world .aw-image-tools button{min-width:44px;min-height:44px;background:#f8fbff;color:#214d81;border:1px solid #b3d0ec;padding:4px 10px}
 .aw-world .aw-rich-toolbar button:disabled{opacity:.55}
+
+/* V5.2.6–7: editable document blocks and same-DOM focus mode. */
+.aw-world .aw-rich-body table{border-collapse:collapse;table-layout:fixed;width:100%;margin:10px 0}
+.aw-world .aw-rich-body td,.aw-world .aw-rich-body th{border:1px solid #94badd;min-width:0;padding:6px;vertical-align:top;overflow-wrap:anywhere}
+.aw-world .aw-rich-body th{background:#dcecff;font-weight:700;color:#234d80}
+.aw-world .aw-rich-body blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid #70a6db;background:#e6f1ff;color:#315a84}
+.aw-world .aw-rich-body a{color:#2469ae;text-decoration:underline;cursor:pointer;overflow-wrap:anywhere}
+.aw-world .aw-document-tools[hidden]{display:none!important}
+.aw-world .aw-document-tools{display:flex;flex-direction:column;gap:7px;background:#eaf4ff;border:1px solid #b2d0ec;border-radius:10px;padding:9px}
+.aw-world .aw-document-inputs,.aw-world .aw-document-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.aw-world .aw-document-inputs label{flex:1;min-width:100px}
+.aw-world .aw-document-inputs input[type=checkbox]{width:24px;min-height:24px}
+.aw-world .aw-document-actions button{padding:5px 14px;color:#214d81;background:#f8fbff;border:1px solid #b3d0ec}
+.aw-world .aw-link-address{overflow-wrap:anywhere;min-width:0;color:#234d80}
+.workspace-grid.aw-world.aw-focus-mode,#workspace.aw-world.aw-focus-mode{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.aw-focus-mode .aw-sidebar,.aw-focus-mode .aw-fields>:not(.aw-rich),.aw-focus-mode .aw-meta{display:none!important}
+.aw-focus-mode .aw-main{display:flex;flex-direction:column}
+.aw-focus-mode .aw-fields{display:flex;flex:1;min-height:0}
+.aw-focus-mode .aw-rich{flex:1;min-height:0}
+.aw-focus-mode .aw-rich-toolbar,.aw-focus-mode .aw-rich-foot,.aw-focus-mode .aw-document-tools,.aw-focus-mode .aw-image-tools{flex-shrink:0}
+.aw-focus-mode .aw-rich-body{flex:1;min-height:100px;overflow:auto;overscroll-behavior:contain}

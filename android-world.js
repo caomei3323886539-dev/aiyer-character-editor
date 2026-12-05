@@ -32,5 +32,5 @@ function mount(root){
  renderFilters();renderList();renderMain();
 }
 function unmount(){active?.editor?.destroy();active=null}
-window.AstralWorld=Object.freeze({mount,canLeave,unmount});
+window.AstralWorld=Object.freeze({mount,canLeave,unmount,back:()=>active?.editor?.back()===true});
 })();

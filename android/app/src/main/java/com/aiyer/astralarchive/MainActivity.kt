@@ -142,6 +142,12 @@ class MainActivity : Activity() {
         }
     }
     inner class DeviceBridge {
+        @JavascriptInterface fun openWorldLink(value: String) {
+            if(value.length>2048 || value.any { it.isWhitespace() || it.isISOControl() }) return
+            val uri=try { Uri.parse(value) } catch(e: Exception) { return }
+            if(uri.scheme?.lowercase() !in listOf("http","https") || uri.host.isNullOrBlank() || uri.userInfo!=null) return
+            runOnUiThread { try { startActivity(Intent(Intent.ACTION_VIEW,uri).addCategory(Intent.CATEGORY_BROWSABLE)) } catch(e: Exception) { android.widget.Toast.makeText(this@MainActivity,"无法打开外部链接",android.widget.Toast.LENGTH_SHORT).show() } }
+        }
         @JavascriptInterface fun battery(): Int = (getSystemService(BATTERY_SERVICE) as android.os.BatteryManager).getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
     }
     inner class DisplayBridge {
@@ -251,5 +257,5 @@ class MainActivity : Activity() {
         if (requestCode == 101) { chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data)); chooser = null }
     }
     @Deprecated("Legacy back navigation")
-    override fun onBackPressed() { if (!::web.isInitialized) { super.onBackPressed(); return }; web.evaluateJavascript("window.AstralMessage?.back() === true || window.AstralSelect?.back() === true || window.AstralUpdateUI?.back() === true || window.AstralTerminal?.back() === true") { handled -> if (handled != "true") { if (web.canGoBack()) web.goBack() else finish() } } }
+    override fun onBackPressed() { if (!::web.isInitialized) { super.onBackPressed(); return }; web.evaluateJavascript("window.AstralMessage?.back() === true || window.AstralSelect?.back() === true || window.AstralUpdateUI?.back() === true || window.AstralTerminal?.back() === true || window.AstralWorld?.back() === true") { handled -> if (handled != "true") { if (web.canGoBack()) web.goBack() else finish() } } }
 }

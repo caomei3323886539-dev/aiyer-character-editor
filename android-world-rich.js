@@ -2,9 +2,9 @@
 (function(){
 'use strict';
 const S=window.AstralWorldStore;
-const tags={B:'b',STRONG:'b',I:'i',EM:'i',U:'u',S:'s',STRIKE:'s',DEL:'s',P:'p',DIV:'div',BR:'br',UL:'ul',OL:'ol',LI:'li',SPAN:'span',FONT:'span',H1:'h1',H2:'h2',H3:'h3'};
+const tags={B:'b',STRONG:'b',I:'i',EM:'i',U:'u',S:'s',STRIKE:'s',DEL:'s',P:'p',DIV:'div',BR:'br',UL:'ul',OL:'ol',LI:'li',SPAN:'span',FONT:'span',H1:'h1',H2:'h2',H3:'h3',BLOCKQUOTE:'blockquote',A:'a',TABLE:'table',THEAD:'thead',TBODY:'tbody',TR:'tr',TD:'td',TH:'th'};
 const blocked=new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','IMG','VIDEO','AUDIO','INPUT','BUTTON','FORM','LINK','META','TEMPLATE']);
-const blocks=new Set(['p','div','ul','ol','li','h1','h2','h3']);
+const blocks=new Set(['p','div','ul','ol','li','h1','h2','h3','blockquote','table','thead','tbody','tr','td','th']);
 function normalizedColor(value){
  const text=String(value||'').trim().toLowerCase();if(S.colors.includes(text))return text;
  const match=text.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/);
@@ -34,7 +34,7 @@ function readNodes(root){
    if(node.nodeType!==1)continue;
    if(node.tagName==='IMG'&&node.dataset?.worldImage){result.push({t:'image',id:node.dataset.worldImage,width:Number(node.dataset.worldWidth),alt:node.getAttribute('alt')||''});continue}
    if(blocked.has(node.tagName))continue;
-   const t=tags[node.tagName],children=t==='br'?[]:walk(node,depth+1);
+   let t=tags[node.tagName];const children=t==='br'?[]:walk(node,depth+1);const href=t==='a'?S.safeLink(node.getAttribute('href')||node.dataset?.worldHref):'';if(t==='a'&&!href)t='span';
    if(t==='br'){result.push({t,c:[]});continue}
    const style=node.style||{};let inline=children;
    const weight=style.fontWeight;if(t!=='b'&&(weight==='bold'||Number(weight)>=600))inline=[{t:'b',c:inline}];
@@ -43,14 +43,14 @@ function readNodes(root){
    if(t!=='u'&&decoration.includes('underline'))inline=[{t:'u',c:inline}];
    if(t!=='s'&&decoration.includes('line-through'))inline=[{t:'s',c:inline}];
    const a=nodeStyle(node,t||'span');
-   if(t&&t!=='span'||Object.keys(a).length){const n={t:t||'span',c:inline};if(Object.keys(a).length)n.a=a;result.push(n)}else result.push(...inline)
+   if(t&&t!=='span'||Object.keys(a).length){const n={t:t||'span',c:inline};if(t==='a')n.href=href;if(Object.keys(a).length)n.a=a;result.push(n)}else result.push(...inline)
   }return result
  }
  const nodes=walk(root,0),a=nodeStyle(root,'div');return S.validateRich(Object.keys(a).length?[{t:'div',c:nodes,a}]:nodes)
 }
 function imageNode(n,images){const img=document.createElement('img');img.className='aw-document-image';img.dataset.worldImage=n.id;img.dataset.worldWidth=String(n.width);img.alt=n.alt;img.style.width=n.width+'%';img.contentEditable='false';img.draggable=false;img.decoding='async';if(images)images.urlFor(n.id).then(url=>{if(url)img.src=url}).catch(()=>{img.classList.add('aw-image-missing');img.title='本地图片附件缺失，原记录已保留'});return img}
 function renderNodes(parent,nodes,images){
- for(const n of nodes){if(n.t==='image'){parent.append(imageNode(n,images));continue}if(n.t==='text'){parent.append(document.createTextNode(n.v));continue}const e=document.createElement(n.t);if(n.a){if(n.a.size!==undefined)e.style.fontSize=n.a.size+'px';if(n.a.color)e.style.color=n.a.color;if(n.a.align)e.style.textAlign=n.a.align}renderNodes(e,n.c,images);parent.append(e)}
+ for(const n of nodes){if(n.t==='image'){parent.append(imageNode(n,images));continue}if(n.t==='text'){parent.append(document.createTextNode(n.v));continue}const e=document.createElement(n.t);if(n.t==='a'){e.dataset.worldHref=n.href;e.setAttribute('role','link');e.tabIndex=0;e.title=n.href}if(n.a){if(n.a.size!==undefined)e.style.fontSize=n.a.size+'px';if(n.a.color)e.style.color=n.a.color;if(n.a.align)e.style.textAlign=n.a.align}renderNodes(e,n.c,images);parent.append(e)}
 }
 function append(parent,tag,text,cls){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;parent.append(e);return e}
 function mount(parent,record,onChange){
@@ -60,7 +60,7 @@ function mount(parent,record,onChange){
  const images=window.AstralWorldImages.session();
  if(record.bodyRich!==undefined)renderNodes(ed,S.validateRich(record.bodyRich),images);else ed.textContent=record.body;
  const foot=append(box,'div',null,'aw-rich-foot'),hint=append(foot,'span','选中文字后应用格式','aw-rich-hint'),counter=append(foot,'span','','aw-counter');
- let range=null,changed=false,disposed=false,composing=false,imageBusy=false,selectedImage=null;
+ let range=null,changed=false,disposed=false,composing=false,imageBusy=false,selectedImage=null,selectedLink=null,selectedTable=null,fullscreen=false;
  const commandButtons=[];
  function remember(){const sel=window.getSelection();if(sel?.rangeCount){const r=sel.getRangeAt(0);if(ed.contains(r.commonAncestorContainer))range=r.cloneRange()}}
  function restore(){ed.focus({preventScroll:true});const sel=window.getSelection();if(!sel)return false;if(range&&ed.contains(range.commonAncestorContainer)){sel.removeAllRanges();sel.addRange(range)}else if(!sel.rangeCount||!ed.contains(sel.getRangeAt(0).commonAncestorContainer)){const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r)}return true}
@@ -100,6 +100,33 @@ function mount(parent,record,onChange){
   b.onclick=()=>execute(cmd);
   commandButtons.push([b,cmd])
  }
+ // Document controls are real editor actions; no external content is loaded in the WebView.
+ const docTools=append(box,'div',null,'aw-document-tools');docTools.hidden=true;
+ const modeTitle=append(docTools,'strong','');
+ const inputs=append(docTools,'div',null,'aw-document-inputs');
+ const controls=append(docTools,'div',null,'aw-document-actions');
+ function closeTools(){docTools.hidden=true;inputs.replaceChildren();controls.replaceChildren()}
+ function panel(title){closeTools();modeTitle.textContent=title;docTools.hidden=false;imageButton(controls,'取消',closeTools)}
+ function field(label,type,value){const l=append(inputs,'label',label),x=append(l,'input');x.type=type;x.value=String(value);return x}
+ function currentRange(){if(!restore())throw Error('无法定位正文位置');const sel=window.getSelection();if(!sel?.rangeCount)throw Error('无法定位正文位置');const r=sel.getRangeAt(0);if(!ed.contains(r.commonAncestorContainer))throw Error('请先定位正文');return r}
+ function afterBlock(el,r){let top=r.endContainer;while(top!==ed&&top.parentNode!==ed)top=top.parentNode;if(top===ed){const next=ed.childNodes[r.endOffset]||null;ed.insertBefore(el,next)}else top.after(el);const tail=document.createElement('p');tail.append(document.createElement('br'));el.after(tail);const sel=window.getSelection(),next=document.createRange();next.setStart(tail,0);next.collapse(true);sel.removeAllRanges();sel.addRange(next);range=next.cloneRange()}
+ function tablePanel(){if(imageBusy||composing)return;remember();panel('插入表格');const rows=field('行数（1–12）','number',3),cols=field('列数（1–8）','number',3);rows.min=cols.min='1';rows.max='12';cols.max='8';rows.step=cols.step='1';const header=append(inputs,'label','首行为标题行');const check=append(header,'input');check.type='checkbox';check.checked=true;
+  imageButton(controls,'插入',()=>{try{const nr=Number(rows.value),nc=Number(cols.value);if(!Number.isInteger(nr)||nr<1||nr>12||!Number.isInteger(nc)||nc<1||nc>8)throw Error('请输入有效行列数');const r=currentRange();const table=document.createElement('table'),body=document.createElement('tbody');table.append(body);for(let i=0;i<nr;i++){const tr=document.createElement('tr');body.append(tr);for(let j=0;j<nc;j++){const cell=document.createElement(i===0&&check.checked?'th':'td');cell.append(document.createElement('br'));tr.append(cell)}}afterBlock(table,r);closeTools();modified()}catch(e){window.AstralMessage.notify(e.message,'error')}})
+ }
+ function linkPanel(){if(imageBusy||composing)return;remember();panel('插入超链接');const url=field('HTTP / HTTPS 地址','url','');const text=field('显示文字（未选择正文时使用）','text','');url.maxLength=2048;text.maxLength=300;
+  imageButton(controls,'插入',()=>{try{const href=S.safeLink(url.value.trim());if(!href)throw Error('请输入有效的 HTTP/HTTPS 地址');const r=currentRange();if(r.collapsed){const a=document.createElement('a');a.dataset.worldHref=href;a.setAttribute('role','link');a.tabIndex=0;a.title=href;a.textContent=text.value.trim()||href;r.insertNode(a);r.setStartAfter(a);r.collapse(true);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r)}else{if(!document.execCommand('createLink',false,href))throw Error('当前选区无法插入链接');for(const a of ed.querySelectorAll('a[href]')){const safe=S.safeLink(a.getAttribute('href'));if(safe){a.dataset.worldHref=safe;a.title=safe;a.setAttribute('role','link');a.tabIndex=0}a.removeAttribute('href')}}closeTools();modified()}catch(e){window.AstralMessage.notify(e.message,'error')}})
+ }
+ function showLink(a){selectedLink=a;const href=S.safeLink(a.dataset.worldHref||a.getAttribute('href'));if(!href)return;panel('超链接');append(inputs,'p',href,'aw-link-address');imageButton(controls,'打开链接',async()=>{if(!await window.AstralMessage.confirm('将在外部浏览器打开：\n'+href,{title:'打开链接',ok:'打开'}))return;if(disposed)return;if(window.AstralDevice?.openWorldLink)window.AstralDevice.openWorldLink(href);else window.open(href,'_blank','noopener,noreferrer')});imageButton(controls,'取消链接',()=>{if(!ed.contains(a))return;a.replaceWith(...a.childNodes);selectedLink=null;closeTools();modified()})}
+ ed.addEventListener('click',e=>{const a=e.target.closest?.('a');if(a&&ed.contains(a)){e.preventDefault();showLink(a);return}selectedTable=e.target.closest?.('table')||null});
+ ed.addEventListener('auxclick',e=>{if(e.target.closest?.('a'))e.preventDefault()});
+ ed.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('a[data-world-href]')){e.preventDefault();showLink(e.target)}});
+ imageButton(toolbar,'表格',tablePanel);
+ imageButton(toolbar,'移除表格',async()=>{const t=selectedTable;if(!t||!ed.contains(t)){window.AstralMessage.notify('请先点击表格中的单元格');return}if(!await window.AstralMessage.confirm('移除整张表格及其中内容？',{title:'移除表格',ok:'移除'}))return;if(disposed||!ed.contains(t))return;t.remove();selectedTable=null;modified()});
+ imageButton(toolbar,'超链接',linkPanel);
+ imageButton(toolbar,'引用',()=>execute('formatBlock','blockquote'));
+ const full=imageButton(toolbar,'全屏编辑',()=>toggleFull(!fullscreen));
+ function toggleFull(value){if(disposed||imageBusy||composing)return false;fullscreen=!!value;box.closest('.aw-world')?.classList.toggle('aw-focus-mode',fullscreen);full.textContent=fullscreen?'退出全屏':'全屏编辑';full.setAttribute('aria-pressed',String(fullscreen));return true}
+ function back(){if(!docTools.hidden){closeTools();return true}if(fullscreen){toggleFull(false);return true}return false}
  function picker(title,options,cmd){
   const select=append(toolbar,'select');select.setAttribute('aria-label',title);select.add(new Option(title,''));
   for(const [value,label] of options)select.add(new Option(label,String(value)));
@@ -111,7 +138,7 @@ function mount(parent,record,onChange){
  picker('颜色',S.colors.map((hex,i)=>[hex,['星界深蓝','墨黑','冰蓝','青绿','紫色','琥珀','绯红','灰蓝'][i]]),'foreColor');
  picker('段落',['p','h1','h2','h3'].map((v,i)=>[v,['正文','一级标题','二级标题','三级标题'][i]]),'formatBlock');
  measure();
- return Object.freeze({snapshot(){if(imageBusy)throw Error('图片尚在读取，请稍后保存');if(composing)throw Error('请先完成当前输入');if(!changed)return {};const bodyRich=readNodes(ed);return {bodyRich,body:S.plainRich(bodyRich)}},persist(nodes){return images.persist(S.imageRefs(nodes))},busy(){return imageBusy},destroy(){disposed=true;document.removeEventListener('selectionchange',selection);range=null;images.destroy()}})
+ return Object.freeze({snapshot(){if(imageBusy)throw Error('图片尚在读取，请稍后保存');if(composing)throw Error('请先完成当前输入');if(!changed)return {};const bodyRich=readNodes(ed);return {bodyRich,body:S.plainRich(bodyRich)}},persist(nodes){return images.persist(S.imageRefs(nodes))},busy(){return imageBusy},back,destroy(){box.closest('.aw-world')?.classList.remove('aw-focus-mode');disposed=true;document.removeEventListener('selectionchange',selection);range=null;images.destroy()}})
 }
 window.AstralWorldRich=Object.freeze({mount,readNodes,renderNodes});
 })();
