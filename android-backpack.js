@@ -3,6 +3,7 @@
   'use strict';
   const base='assets/backpack-v1/';
   const tabs=['全部','材料','消耗品','任务物品'];
+  const tabIcons=['all','material','consumable','quest'];
   const aliases=new Map([['材料','材料'],['material','材料'],['materials','材料'],['消耗品','消耗品'],['consumable','消耗品'],['consumables','消耗品'],['任务道具','任务物品'],['任务物品','任务物品'],['quest','任务物品']]);
   const art={材料:'item-material',消耗品:'item-consumable',任务物品:'item-quest',全部:'item-general'};
   const tones={材料:'blue',消耗品:'violet',任务物品:'teal',全部:'blue'};
@@ -66,7 +67,13 @@
     const filters=node('div','abp-tabs',null,left);filters.setAttribute('aria-label','物品分类');
     const grid=node('div','abp-grid',null,left);grid.setAttribute('aria-label','物品列表');
     const detail=node('section','abp-panel abp-detail',null,body);detail.setAttribute('aria-label','物品详情');
-    const controls=tabs.map(label=>button('abp-tab',label,filters,()=>{tab=label;render(true);}));
+    const controls=tabs.map((label,i)=>{
+      const control=button('abp-tab',null,filters,()=>{tab=label;render(true);});
+      const img=node('img','abp-tab-icon',null,control);
+      img.alt=''; img.draggable=false; img.src=base+'category-'+tabIcons[i]+'.png';
+      node('span','abp-tab-label',label,control);
+      return control;
+    });
     function showDetail(){
       detail.replaceChildren();
       if(!selected){

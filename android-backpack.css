@@ -20,8 +20,11 @@
 .abp-panel::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;border:clamp(9px,2.1dvh,21px) solid transparent;border-image:url('assets/backpack-v1/panel.png') 36 fill stretch}
 .abp-left{display:grid;grid-template-rows:auto minmax(0,1fr);padding:1.6dvh 1.25vw var(--gap);gap:1.6dvh}
 .abp-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7vw;padding:0 .3vw}
-.abp-stage .abp-tab{min-height:clamp(28px,6.1dvh,58px);font-weight:800;white-space:nowrap;background-image:url('assets/backpack-v1/tab.png');color:#153c8a}
-.abp-stage .abp-tab[aria-pressed=true]{background-image:url('assets/backpack-v1/tab-active.png');color:#fff}
+/* 56 px endcaps are sliced separately so the rounded ends do not stretch. */
+.abp-stage .abp-tab{--pill-h:clamp(30px,6.25dvh,60px);--pill-cap:clamp(15px,3.125dvh,30px);display:flex;align-items:center;justify-content:center;gap:.31em;min-height:var(--pill-h);min-width:0;border-inline:var(--pill-cap) solid transparent;border-image:url('assets/backpack-v1/category-pill.png') 0 56 fill stretch;border-radius:99px;font-weight:850;white-space:nowrap;color:#172f54}
+.abp-stage .abp-tab[aria-pressed=true]{border-image-source:url('assets/backpack-v1/category-pill-selected.png')}
+.abp-tab-icon{display:block;width:1.07em;height:1.07em;flex:none;object-fit:contain;pointer-events:none}
+.abp-tab-label{flex:none}
 .abp-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:max(54px,21dvh);align-content:start;gap:var(--gap);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:3px}
 .abp-stage .abp-cell{position:relative;isolation:isolate;min-width:0;overflow:hidden;background:center / 100% 100% no-repeat url('assets/backpack-v1/slot-blue.png')}
 .abp-stage .abp-violet{background-image:url('assets/backpack-v1/slot-violet.png')}
@@ -44,3 +47,5 @@
 .abp-empty h2{font-size:1.25em}
 .abp-empty-art{width:min(10vw,18dvh);opacity:.67}
 @media (max-width:600px){.abp-body{grid-template-columns:1.66fr 1fr}.abp-tabs{gap:3px}.abp-grid{gap:4px}.abp-stage .abp-tab{font-size:.88em}.abp-cell-caption{font-size:.62em}}
+
+@media (max-width:480px){.abp-stage .abp-tab{gap:.17em;font-size:.78em}.abp-tab-icon{width:.93em;height:.93em}}

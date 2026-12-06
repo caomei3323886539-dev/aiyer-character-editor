@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "assets": [
     {
       "file": "back.png",
@@ -7,6 +7,48 @@
       "height": 152,
       "alpha": true,
       "sha256": "c1a0968e1a45ca74f42f460724cc660d44521eb9f974ba293d0c0d6c2e3f6ab4"
+    },
+    {
+      "file": "category-all.png",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "sha256": "bb1a1c4d60a765ac5efecbac07311178e9271fc774d9edad84dffcb128b0f45d"
+    },
+    {
+      "file": "category-consumable.png",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "sha256": "bb4adc49119744daaf400934ba5ef79494a7f098935d895d8cada5540fd3d669"
+    },
+    {
+      "file": "category-material.png",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "sha256": "b6ee340d624fb6c1f70f52349f58975b66b123d5847ae56179c6d98c0a0b7694"
+    },
+    {
+      "file": "category-pill-selected.png",
+      "width": 360,
+      "height": 112,
+      "alpha": true,
+      "sha256": "609f1c55d1742c2c8fca21f7667cbdd0fd691387c2e56a9fd8390022967cd0fa"
+    },
+    {
+      "file": "category-pill.png",
+      "width": 360,
+      "height": 112,
+      "alpha": true,
+      "sha256": "053b1b4f8f683ff01b3cd1e34e09ccc0065a42e1101e133b72227d91240b818f"
+    },
+    {
+      "file": "category-quest.png",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "sha256": "5e3c2967ebcce15ddd2e22002898fd6fa1466cb312f18d5714a1f5b5ebcef483"
     },
     {
       "file": "item-consumable.png",
