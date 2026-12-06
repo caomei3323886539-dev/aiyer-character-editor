@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "style": "Astral Resource Center V1.0",
+  "source": "Raster extraction and reconstruction from prior concept artwork; enlarged from source crops, not native 256/512/1024 artwork",
+  "files": [
+    {
+      "name": "button-apply.png",
+      "width": 512,
+      "height": 128,
+      "alpha": true,
+      "sha256": "9b884c5ae94d665232e8d93900a6103585a68be43899644c2724aa1a97d45f14",
+      "size": 7628
+    },
+    {
+      "name": "button-danger.png",
+      "width": 512,
+      "height": 128,
+      "alpha": true,
+      "sha256": "75624a86fa10d9c96ff8a855c46d48d15df8d4bae62ef6e688217d918291c45a",
+      "size": 6183
+    },
+    {
+      "name": "button-primary.png",
+      "width": 512,
+      "height": 128,
+      "alpha": true,
+      "sha256": "675279d3b3506a35170e4d1919060351ddaa7aed7802a34f36df89f20182c21b",
+      "size": 7501
+    },
+    {
+      "name": "button-secondary.png",
+      "width": 512,
+      "height": 128,
+      "alpha": true,
+      "sha256": "a29b6139fc3030edd11889af189e5130d66b6113077d69f8ae5841e352a440a7",
+      "size": 5876
+    },
+    {
+      "name": "header-strip.png",
+      "width": 1024,
+      "height": 128,
+      "alpha": true,
+      "sha256": "275a159b21b531e8d817bfdb22c21df21614c85a1c062bf8051d0e7337c0d51e",
+      "size": 58443
+    },
+    {
+      "name": "icon-art.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "ea2b6d95935ca42fd2b83de229e64fe57fd873de56924ac680af15eb442cabaf",
+      "size": 32220
+    },
+    {
+      "name": "icon-audio.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "1a49d6a139ed1c60b59e5840e1c06cdcb26e62dbbc3ccabb32cf1ba6ce9e19d5",
+      "size": 32620
+    },
+    {
+      "name": "icon-back.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "30436f7f9512ed4f9020e3cb93db17491476b1c60e2de57c2b460c5054650ea5",
+      "size": 15143
+    },
+    {
+      "name": "icon-close.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "ca1f47a6c7f07e1a465c68714d2a7f20e99939498e9d13683ce5573f6c9b3ff6",
+      "size": 52322
+    },
+    {
+      "name": "icon-config.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "055eb367c26df6d982e9f67f30ee9fd778f21074aff8aa8eaab15ac80e8618b7",
+      "size": 46997
+    },
+    {
+      "name": "icon-data.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "8b4c5bfa5e9d04fbebb072f02e06b48e5946b8db5a240f12b411690dae1f22d9",
+      "size": 45195
+    },
+    {
+      "name": "icon-element.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "c6403ca3a5d8c301b42e06e6c7c7aedf928c1867fd796ccc6a851e6c3afaffc9",
+      "size": 56533
+    },
+    {
+      "name": "icon-motion.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "80b7896b0cc5372eaa971af2da6808b6b48fdaaec7dfec37f5e391598442499c",
+      "size": 55117
+    },
+    {
+      "name": "icon-ui.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "3ec78ccf2ae02ac347d10a5f9fac60cd50f7300d06f14bdbfd2880d07a256081",
+      "size": 30613
+    },
+    {
+      "name": "icon-world.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "6c6bc24babd72af51c15cd223cc9a29694745510b4ca020e44628dc20e89072d",
+      "size": 56468
+    },
+    {
+      "name": "module-card.png",
+      "width": 512,
+      "height": 320,
+      "alpha": true,
+      "sha256": "4256ad324130c8d6389afedb6a886aa53ece84dca548cb835fa4c1ee2d91c0a6",
+      "size": 72572
+    },
+    {
+      "name": "panel-main.png",
+      "width": 1024,
+      "height": 640,
+      "alpha": true,
+      "sha256": "a99e653bd7df5fe9aab8181a72fe165d2d59f7c2ed46e1dd551627ef539e30e3",
+      "size": 154506
+    },
+    {
+      "name": "progress-fill.png",
+      "width": 1024,
+      "height": 64,
+      "alpha": true,
+      "sha256": "b648c53629fde1eb10437baea6f62bef2a2f9beda851eee9d21f9b6dd3504f7e",
+      "size": 6138
+    },
+    {
+      "name": "progress-track.png",
+      "width": 1024,
+      "height": 64,
+      "alpha": true,
+      "sha256": "56fd7eca42c3bf44f94d1337c2419ab08682377de0e38e30ab23b00666fe486a",
+      "size": 4218
+    },
+    {
+      "name": "state-active.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "60d07ae5959c19f5254eb2edf21940095fc172d40771b9f2d1607b0c0f19110f",
+      "size": 41452
+    },
+    {
+      "name": "state-complete.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "607ec73a5d6e1edf85bbc3d3d572fc31db0b452aabfdc70f1bb5efe78556ca00",
+      "size": 48353
+    },
+    {
+      "name": "state-downloading.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "915f116ae9cbb22a678f54e45bd496117f7bca55060b3e188994c144e56e5a81",
+      "size": 43359
+    },
+    {
+      "name": "state-error.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "6433addbe2c090a9e71bb08e2cccdbe3e9c64751d4e64daa35b7ac00928c6c4a",
+      "size": 34945
+    },
+    {
+      "name": "state-recovering.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "47402e8cb725d576c0e270ab3dec9a8fd6f62ea0c1031cb916a4469584e36e78",
+      "size": 41233
+    },
+    {
+      "name": "state-waiting.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "b71ffc6a74063e7a91c29ad24e203b8cd2e1e2e09c3ff4c029994b85758a01ee",
+      "size": 33731
+    }
+  ]
+}
