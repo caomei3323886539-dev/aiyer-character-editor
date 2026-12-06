@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.17.1"
-// v0.17.1.105: Astral Hexa V5.8.0–5 final candidate. Explicit OTA approval after same-commit gates.
-val astralBuildCode = 105
+val astralVersion = "0.17.2"
+// v0.17.2.106: Astral Loading V5.9 candidate. Explicit OTA approval after same-commit gates.
+val astralBuildCode = 106
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35

@@ -60,5 +60,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)release();e
 window.addEventListener('pageshow',()=>{pageActive=true;sync()});
 window.addEventListener('pagehide',()=>{pageActive=false;release()});
 new MutationObserver(()=>{if(lobby.hidden)release();else sync()}).observe(lobby,{attributes:true,attributeFilter:['hidden']});
+window.AstralLobbyCycle=Object.freeze({isReady:()=>visible()&&(canvas.style.display==='block'||!!fallback?.some(img=>img.style.visibility==='visible'&&img.complete&&img.naturalWidth>0))});
 sync();
 })();

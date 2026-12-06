@@ -9,8 +9,11 @@ function legacyEntry(section){const n=navigationBadges[section||'星辉大厅'];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const paint=()=>Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),wait(100)]);
 let skipCurrent=false,stopLegacy=null;
-async function render(section,change){
+async function render(section,change,destination){
 if(skipCurrent||!enabled||reduced.matches||document.hidden){change();return}
+const mode=window.AstralLoading?.mode(section,destination)??(section==='U终端'?'hexa':'direct');
+if(mode==='loading'){const loading=window.AstralLoading?.play(change);if(loading)await loading;else change();return}
+if(mode==='direct'){change();return}
 if(!window.AstralHexaArt?.isReady())await Promise.race([window.AstralHexaArt?.ready()||Promise.resolve(null),wait(180)]);
 if(skipCurrent||!enabled||reduced.matches||document.hidden){change();return}
 const hexa=window.AstralHexaMotion?.play(change);if(hexa){await hexa;return}if(!layer.animate){change();return}
@@ -42,12 +45,12 @@ await done(reveal);await paint();
 }
 // Keep the same public run contract for all callers, with an independent global lock.
 let running=false,queued=null;
-async function run(section,change){
+async function run(section,change,destination){
  if(typeof change!=='function')throw new TypeError('Missing page transition callback');
- if(running){return new Promise((resolve,reject)=>{if(queued)queued.resolve(false);queued={section,change,resolve,reject}})}
+ if(running){return new Promise((resolve,reject)=>{if(queued)queued.resolve(false);queued={section,change,destination,resolve,reject}})}
  running=true;skipCurrent=false;
- try{await render(section,change);return true}
- finally{running=false;if(queued){const q=queued;queued=null;run(q.section,q.change).then(q.resolve,q.reject)}}
+ try{await render(section,change,destination);return true}
+ finally{running=false;if(queued){const q=queued;queued=null;run(q.section,q.change,q.destination).then(q.resolve,q.reject)}}
 }
-window.AstralTransition=Object.freeze({run,isBusy:()=>running,back:()=>{if(!running)return false;skipCurrent=true;if(!window.AstralHexaMotion?.finish())stopLegacy?.();return true}});
+window.AstralTransition=Object.freeze({run,isBusy:()=>running,back:()=>{if(!running)return false;skipCurrent=true;if(!window.AstralLoading?.finish()&&!window.AstralHexaMotion?.finish())stopLegacy?.();return true}});
 })();

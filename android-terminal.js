@@ -96,6 +96,6 @@ function show(){for(const b of cards.querySelectorAll('button'))b.classList.remo
 function hide(){window.AstralSelect?.close();for(const b of cards.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=false;t.hidden=true;document.body.classList.remove('terminal-active');if(exportDialog.open)exportDialog.close()}
 async function toggle(open){if(busy||window.AstralTransition?.isBusy()||open===active)return;busy=true;try{const change=open?show:hide;if(window.AstralTransition)await window.AstralTransition.run(open?'U终端':null,change);else change()}finally{busy=false}}
 $('terminalOpen').onclick=()=>toggle(true);back.onclick=()=>toggle(false);
-window.AstralTerminal={beforeLobby(){if(fromTerminal){fromTerminal=false;show();return true}return false},beforeWorkspace(){if(active){fromTerminal=true;hide()}},back(){if(exportDialog.open){exportDialog.close();return true}if(window.AstralTransition?.isBusy())return true;if(!active)return false;toggle(false);return true}};
+window.AstralTerminal={returnsToTerminal:()=>fromTerminal,beforeLobby(){if(fromTerminal){fromTerminal=false;show();return true}return false},beforeWorkspace(){if(active){fromTerminal=true;hide()}},back(){if(exportDialog.open){exportDialog.close();return true}if(window.AstralTransition?.isBusy())return true;if(!active)return false;toggle(false);return true}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!exportDialog.open&&window.AstralTerminal.back())e.preventDefault()});
 })();
