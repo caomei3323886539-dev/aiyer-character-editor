@@ -1,0 +1,2 @@
+# RC1-C6 raster integration
+User-uploaded 25 PNGs and manifest wired into resource center UI. CI verifies exact names, SHA256, byte size and RGBA IHDR dimensions. Manifest is build-time verification metadata, not remotely replaceable. Register resource-center-v1 and weapon-roster-v1. Main observed 0.17.5.121, provisional gate 122; no version reservation. UI integration is not visual acceptance. No main merge, signed APK or OTA release. Audio prefetch remains separate from activation.

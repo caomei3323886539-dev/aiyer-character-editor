@@ -16,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node --check android-update.js
+      - run: python3 android/tools/test_resource_center_art.py
       - run: node --check android-character-schema.js
       - run: python3 android/tools/test_resource_data.py
       - run: python3 android/tools/test_resource_policy.py

@@ -1,8 +1,8 @@
 package com.aiyer.astralarchive
 /** Non-executable bitmap/audio only. Never trust remote paths. */
 object ResourcePolicy {
-    const val MIN_ENGINE_CODE = 120L
-    val directories = setOf("astral-crystal","audio","backpack-v1","character-roster-v1","character","character-selector-v1","currency","elements","icons","interaction","landscape","loading-v1","lobby-topbar","mailbox-v1","navigation","progress","settings","settings-v3","settings-v4","skill-icons","terminal","terminal-v2","terminal-v3","transition-hd","transition-v1","transition-v6","world-v1")
+    const val MIN_ENGINE_CODE = 122L
+    val directories = setOf("astral-crystal","audio","resource-center-v1","weapon-roster-v1","backpack-v1","character-roster-v1","character","character-selector-v1","currency","elements","icons","interaction","landscape","loading-v1","lobby-topbar","mailbox-v1","navigation","progress","settings","settings-v3","settings-v4","skill-icons","terminal","terminal-v2","terminal-v3","transition-hd","transition-v1","transition-v6","world-v1")
     private val legacy = setOf("landscape","audio","interaction","terminal")
     const val DATA_PATH="assets/astral-race-talents.json"
     private val elementPaths=setOf("火","水","风","雷","冰","草","地","光","暗","空数").map{"assets/elements/$it.webp"}.toSet()
