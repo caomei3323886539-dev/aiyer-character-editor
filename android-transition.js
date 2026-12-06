@@ -15,6 +15,8 @@ const mode=window.AstralLoading?.mode(section,destination)??(section==='U终端'
 if(mode==='loading'){const loading=window.AstralLoading?.play(change);if(loading)await loading;else change();return}
 if(mode==='direct'){change();return}
 if(mode==='hexa'){
+ if(!window.AstralHexaV6?.isReady())await Promise.race([window.AstralHexaV6?.ready()||Promise.resolve(null),wait(240)]);
+ if(skipCurrent||!enabled||reduced.matches||document.hidden){change();return}
  const v6=window.AstralHexaV6?.isReady()?window.AstralHexaV6.play(change):null;
  if(v6){await v6;return}
  if(!window.AstralHexaArt?.isReady())await Promise.race([window.AstralHexaArt?.ready()||Promise.resolve(null),wait(180)]);

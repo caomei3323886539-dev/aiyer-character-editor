@@ -8,37 +8,42 @@
       "width": 1280,
       "height": 1108,
       "alpha": true,
-      "sha256": "8adce3de475d9d7c4d40d323ea376303a7fc75cb77f5f125be1fef6e86d16185"
+      "sha256": "64744ccf21d80791571bfc2729d506c223f3ba7b144da0fbbeb7e2d7ffbd4bf3"
     },
     {
       "name": "hex-core.png",
       "width": 1024,
       "height": 886,
-      "alpha": true
+      "alpha": true,
+      "sha256": "f4161e6a28fa23a8cb4467e7dd4f9e3aa39332c583054d62791b20937f749ddd"
     },
     {
       "name": "ring-segments.png",
       "width": 2048,
       "height": 2048,
-      "alpha": true
+      "alpha": true,
+      "sha256": "4159c291976d7299e1e665f8953a21209f2caf2f8c923671765b9991ed3a0b5e"
     },
     {
       "name": "side-mark.png",
       "width": 768,
       "height": 144,
-      "alpha": true
+      "alpha": true,
+      "sha256": "73f17da8ab22515fa7e380679fb737c3aa9b66cbd377b9bf7af3e618e6788076"
     },
     {
       "name": "light-band.png",
       "width": 1536,
       "height": 1536,
-      "alpha": true
+      "alpha": true,
+      "sha256": "a5b61adeac3db8d2aa0c02e441ac9168cfb7bd46483f5baccafb572e1d75d0e2"
     },
     {
       "name": "background.png",
       "width": 3072,
       "height": 1416,
-      "alpha": false
+      "alpha": false,
+      "sha256": "825689a70f4208391bfe22b53156544aa2ed44c320d5115558ceaf13e3fecd40"
     }
   ]
 }

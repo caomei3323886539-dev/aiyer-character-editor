@@ -10,6 +10,9 @@ const FILES=Object.freeze([
 const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)},ramp=(t,a,b)=>ease((t-a)/(b-a));
 // Layout in viewport-height units. Flat-top hexagons, six neighbors of the center.
 const OFFSETS=Object.freeze([[0,-.275],[.238,-.1375],[.238,.1375],[0,.275],[-.238,.1375],[-.238,-.1375]].map(Object.freeze));
+// Cap the physical sampling size to the native source rather than the upsampled canvas.
+const NATIVE_LIMITS=Object.freeze({panel:1232,core:1008,ring:1119,mark:768,band:1254});
+function physicalLimit(native,dpr){return native/Math.max(1,dpr||1)}
 function frameAt(ms){
  const t=Math.max(0,Math.min(DURATION,ms)),appear=ramp(t,0,400),spread=ramp(t,400,800),decorate=ramp(t,800,1200),scatter=ramp(t,1200,2000);
  const background=ramp(t,220,1150)*(1-ramp(t,1200,1840));
@@ -35,7 +38,7 @@ function createLoader(readManifest,load){
   }catch{return null}finally{pending=null}})();return pending
  }});
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={DURATION,SWAP,WATCHDOG,FILES,OFFSETS,frameAt,validManifest,createLoader};return}
+if(typeof module!=='undefined'&&module.exports){module.exports={DURATION,SWAP,WATCHDOG,FILES,OFFSETS,NATIVE_LIMITS,physicalLimit,frameAt,validManifest,createLoader};return}
 function load(src){return new Promise((resolve,reject)=>{const img=new Image();img.decoding='async';let done=false;const stop=(ok)=>{if(done)return;done=true;clearTimeout(timer);img.onload=img.onerror=null;ok?resolve(img):reject(Error(src))};const timer=setTimeout(()=>stop(false),4000);img.onerror=()=>stop(false);img.onload=()=>{if(img.decode)img.decode().then(()=>stop(true),()=>stop(false));else stop(true)};img.src=src})}
 const loader=createLoader(async()=>{const r=await fetch(BASE+'manifest.json',{cache:'no-cache'});if(!r.ok)throw Error('V6 manifest unavailable');return r.json()},load);
 let active=null;
@@ -49,6 +52,7 @@ function play(change){
  const panels=OFFSETS.map(()=>sprite('hex-panel.png','v6-panel'));
  const core=sprite('hex-core.png','v6-core');
  const marks=[sprite('side-mark.png','v6-mark'),sprite('side-mark.png','v6-mark')];
+ for(const [els,key] of [[panels,'panel'],[[core],'core'],[[ring],'ring'],[marks,'mark'],[bands,'band']])for(const el of els)el.style.maxWidth=physicalLimit(NATIVE_LIMITS[key],window.devicePixelRatio)+'px';
  function place(el,f,mirror=false){
   el.style.transform='translate3d('+f.x*100+'dvh,'+f.y*100+'dvh,0) translate(-50%,-50%) rotate('+(f.rotation||0)+'deg) scale('+(mirror?-f.scale:f.scale)+','+f.scale+')';
   el.style.opacity=String(f.opacity)
@@ -62,7 +66,8 @@ function play(change){
   active=()=>finish();
   function paint(now){if(ended)return;try{if(start===null)start=now;let t=now-start,f=frameAt(t);
     // Keep the old page behind a fully opaque frame before the one-time navigation swap.
-    if(!changed&&f.swap&&(!covered||f.background<1)){start=now-SWAP;t=SWAP;f=frameAt(t)}
+    if(!changed&&f.swap&&!covered){start=now-SWAP;t=SWAP;f=frameAt(t)}
+    else if(!changed&&f.swap&&covered){start=now-SWAP;t=SWAP;f=frameAt(t)}
     bg.style.opacity=String(f.background);place(core,f.core);place(ring,f.ring);
     panels.forEach((el,i)=>place(el,f.panels[i]));marks.forEach((el,i)=>place(el,f.marks[i],i===1));bands.forEach((el,i)=>place(el,f.bands[i]));
     if(f.swap&&covered)swap();covered=f.background===1;
