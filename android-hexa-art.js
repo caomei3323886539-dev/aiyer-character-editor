@@ -3,23 +3,24 @@
 'use strict';
 const BASE='assets/transition-v1/',NAMES=Object.freeze(["background.webp","hex-cyan.png","hex-ice-blue.png","hex-lavender.png","hex-pink.png","hex-white.png","ring-diffuse.png","ring-main.png","star-large.png","star-medium.png","star-small.png","u-glow.png","u-main.png","u-soft.png"]);
 function coverSize(w,h,iw=1536,ih=708){if(![w,h,iw,ih].every(n=>Number.isFinite(n)&&n>0))return null;const scale=Math.max(w/iw,h/ih);return {width:iw*scale,height:ih*scale,left:(w-iw*scale)/2,top:(h-ih*scale)/2}}
-function createLoader(load){
+const ACTIVE_NAMES=Object.freeze(NAMES.filter(n=>n==='background.webp'||n.startsWith('hex-')||n.startsWith('star-')));
+function createLoader(load,names=NAMES){
  let cache=null,pending=null;
  function ready(){
   if(cache)return Promise.resolve(cache);
   if(pending)return pending;
-  pending=Promise.all(NAMES.map(async name=>[name,await load(BASE+name)])).then(entries=>{if(entries.some(([,img])=>!img))throw Error('Missing transition artwork');cache=Object.freeze(Object.fromEntries(entries));return cache}).catch(()=>null).finally(()=>{pending=null});
+  pending=Promise.all(names.map(async name=>[name,await load(BASE+name)])).then(entries=>{if(entries.some(([,img])=>!img))throw Error('Missing transition artwork');cache=Object.freeze(Object.fromEntries(entries));return cache}).catch(()=>null).finally(()=>{pending=null});
   return pending
  }
  return Object.freeze({ready,get:()=>cache})
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={NAMES,coverSize,createLoader};return}
+if(typeof module!=='undefined'&&module.exports){module.exports={NAMES,ACTIVE_NAMES,coverSize,createLoader};return}
 function load(src){return new Promise((resolve,reject)=>{const img=new Image();img.decoding='async';let settled=false;
  const finish=(ok)=>{if(settled)return;settled=true;clearTimeout(timer);img.onload=null;img.onerror=null;ok?resolve(img):reject(Error(src))};
  const timer=setTimeout(()=>finish(false),5000);
  img.onerror=()=>finish(false);img.onload=()=>{if(typeof img.decode==='function')img.decode().then(()=>finish(img.naturalWidth>0),()=>finish(false));else finish(img.naturalWidth>0)};img.src=src
 })}
-const loader=createLoader(load);
+const loader=createLoader(load,ACTIVE_NAMES);
 function createStage(){
  const art=loader.get();if(!art)return null;
  const stage=document.createElement('div');stage.className='astral-hexa-stage';stage.hidden=true;stage.setAttribute('aria-hidden','true');

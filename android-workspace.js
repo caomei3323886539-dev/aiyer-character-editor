@@ -23,7 +23,7 @@ const warm=()=>{if(!document.hidden)readWorkspaceList()};if(window.requestIdleCa
 // Developer-only performance diagnostics, not a normal user preference.
 const perfEnabled=new URLSearchParams(location.search).get('perf')==='1';
 let samples=[],lastFrame=0,perfBox=null;
-function measureFrame(t){if(!document.hidden&&lastFrame){const d=t-lastFrame;if(d>0)samples.push(d)}lastFrame=document.hidden?0:t;if(samples.length>=120){const a=samples.splice(0).sort((x,y)=>x-y),mean=a.reduce((x,y)=>x+y,0)/a.length;perfBox.textContent='rAF '+(1000/mean).toFixed(1)+' FPS | avg '+mean.toFixed(1)+'ms | P99 '+a[Math.ceil(a.length*.99)-1].toFixed(1)+'ms | >25ms '+a.filter(x=>x>25).length}requestAnimationFrame(measureFrame)}
+function measureFrame(t){if(!document.hidden&&lastFrame){const d=t-lastFrame;if(d>0)samples.push(d)}lastFrame=document.hidden?0:t;if(samples.length>=120){const a=samples.splice(0).sort((x,y)=>x-y),mean=a.reduce((x,y)=>x+y,0)/a.length;perfBox.textContent='rAF '+(1000/mean).toFixed(1)+' FPS | avg '+mean.toFixed(1)+'ms | P99 '+a[Math.ceil(a.length*.99)-1].toFixed(1)+'ms | >25ms '+a.filter(x=>x>25).length;const hexa=window.AstralHexaMotion?.lastStats();if(hexa?.samples)perfBox.textContent+=' | Hexa '+hexa.rafHz.toFixed(1)+'Hz rAF / P95 '+hexa.p95Ms.toFixed(1)+'ms / '+hexa.reason}requestAnimationFrame(measureFrame)}
 if(perfEnabled){perfBox=document.createElement('output');perfBox.className='perf-hud';document.body.append(perfBox);requestAnimationFrame(measureFrame)}
 
 async function navigate(section,push=true){

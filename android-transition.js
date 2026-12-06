@@ -3,25 +3,27 @@ const layer=document.createElement('div');layer.className='astral-transition';la
 const names={'角色档案':'archive','角色编辑':'edit','战斗能力':'combat','技能天赋':'skills','武器系统':'weapon','契约物':'contract','魔装系统':'gear','魔装总览':'gear','角色养成':'growth','世界记录':'world','数据管理':'data'};
 const navigationBadges={'星辉大厅':'lobby','主页大厅':'lobby','角色':'character','背包':'backpack','武器系统':'weapon','武器':'weapon','契约物':'contract'};
 const fallback='assets/landscape/astral-title-logo.png';const cache=new Map();
-function preload(src){const i=new Image();i.src=src;const ready=i.decode().then(()=>true,()=>false);return {i,ready}}
-for(const n of new Set(Object.values(names)))cache.set(n,preload('assets/interaction/'+n+'.png'));
-const navCache=new Map();for(const n of new Set(Object.values(navigationBadges)))navCache.set(n,preload('assets/navigation/'+n+'.png'));
-const logo=preload(fallback),art=preload('assets/interaction/curtain.png');
+function preload(src){const i=new Image();let ready;if(typeof i.decode==='function'){i.src=src;ready=i.decode().then(()=>true,()=>false)}else ready=new Promise(resolve=>{i.onload=()=>resolve(true);i.onerror=()=>resolve(false);i.src=src});return {i,ready}}
+function cached(src){if(!cache.has(src))cache.set(src,preload(src));return cache.get(src)}
+function legacyEntry(section){const n=navigationBadges[section||'星辉大厅'];return cached(n?'assets/navigation/'+n+'.png':names[section]?'assets/interaction/'+names[section]+'.png':fallback)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const paint=()=>Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),wait(100)]);
+let skipCurrent=false,stopLegacy=null;
 async function render(section,change){
-if(!enabled||reduced.matches||document.hidden){change();return}
+if(skipCurrent||!enabled||reduced.matches||document.hidden){change();return}
 if(!window.AstralHexaArt?.isReady())await Promise.race([window.AstralHexaArt?.ready()||Promise.resolve(null),wait(180)]);
-if(!enabled||reduced.matches||document.hidden){change();return}
+if(skipCurrent||!enabled||reduced.matches||document.hidden){change();return}
 const hexa=window.AstralHexaMotion?.play(change);if(hexa){await hexa;return}if(!layer.animate){change();return}
-const entry=navCache.get(navigationBadges[section||'星辉大厅'])||cache.get(names[section])||logo;
+const entry=legacyEntry(section),art=cached('assets/interaction/curtain.png');
 await Promise.race([Promise.all([entry.ready,art.ready]),wait(150)]);
+if(skipCurrent||!enabled||reduced.matches||document.hidden){change();return}
 badge.src=entry.i.complete&&entry.i.naturalWidth?entry.i.src:fallback;label.textContent=({'星辉大厅':'主页大厅','武器系统':'武器'})[section||'星辉大厅']||section;layer.classList.toggle('astral-transition-lobby',!section);
 const tracks=[];let changed=false,interrupted=false;
 const swap=()=>{if(!changed){changed=true;change()}};
 function track(el,frames,opts){const a=el.animate(frames,{fill:'both',...opts});tracks.push(a);return a}
 const done=a=>a.finished.catch(()=>{});
-const interrupt=()=>{if(document.hidden){interrupted=true;tracks.forEach(a=>{try{a.finish()}catch{}})}};
+const stop=()=>{interrupted=true;tracks.forEach(a=>{try{a.cancel()}catch{}})};stopLegacy=stop;
+const interrupt=()=>{if(document.hidden)stop()};const watchdog=setTimeout(stop,3400);
 try{
 badge.style.opacity='0';label.style.opacity='0';layer.hidden=false;
 document.addEventListener('visibilitychange',interrupt);
@@ -36,16 +38,16 @@ const w=layer.clientWidth,h=layer.clientHeight;
 const diamond=r=>{const x=w/2,y=h/2;return 'polygon(evenodd, 0px 0px, '+w+'px 0px, '+w+'px '+h+'px, 0px '+h+'px, 0px 0px, '+x+'px '+(y-r)+'px, '+(x+r)+'px '+y+'px, '+x+'px '+(y+r)+'px, '+(x-r)+'px '+y+'px, '+x+'px '+(y-r)+'px, 0px 0px)'};
 const reveal=track(curtain,[{clipPath:diamond(0)},{clipPath:diamond((w+h)/2+4)}],{duration:1080,easing:'cubic-bezier(.35,0,.25,1)'});
 await done(reveal);await paint();
-}finally{layer.hidden=true;document.removeEventListener('visibilitychange',interrupt);tracks.forEach(a=>a.cancel());badge.style.opacity='';label.style.opacity='';swap()}
+}finally{clearTimeout(watchdog);stopLegacy=null;layer.hidden=true;document.removeEventListener('visibilitychange',interrupt);tracks.forEach(a=>a.cancel());badge.style.opacity='';label.style.opacity='';swap()}
 }
 // Keep the same public run contract for all callers, with an independent global lock.
 let running=false,queued=null;
 async function run(section,change){
  if(typeof change!=='function')throw new TypeError('Missing page transition callback');
  if(running){return new Promise((resolve,reject)=>{if(queued)queued.resolve(false);queued={section,change,resolve,reject}})}
- running=true;
+ running=true;skipCurrent=false;
  try{await render(section,change);return true}
  finally{running=false;if(queued){const q=queued;queued=null;run(q.section,q.change).then(q.resolve,q.reject)}}
 }
-window.AstralTransition=Object.freeze({run,isBusy:()=>running,back:()=>{if(!running)return false;window.AstralHexaMotion?.finish();return true}});
+window.AstralTransition=Object.freeze({run,isBusy:()=>running,back:()=>{if(!running)return false;skipCurrent=true;if(!window.AstralHexaMotion?.finish())stopLegacy?.();return true}});
 })();

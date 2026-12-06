@@ -24,8 +24,13 @@ function frameAt(t){
  const stars=STARS.map(([,x,y,size,delay])=>({x,y,size,scale:.7+.45*ramp(t,230+delay,520+delay),opacity:ramp(t,230+delay,400+delay)*(1-ramp(t,680+delay,990+delay))*.85}));
  return {dim,background,hex,stars,swap:t>=SWAP,done:t>=DURATION}
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={DURATION,SWAP,frameAt,HEX,STARS};return}
-let busy=false,activeFinish=null;
+function summarize(intervals,elapsed,reason){
+ const a=intervals.filter(n=>Number.isFinite(n)&&n>0).sort((x,y)=>x-y),mean=a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
+ return {samples:a.length,elapsedMs:Math.max(0,elapsed),reason,rafHz:mean?1000/mean:0,meanMs:mean,p95Ms:a.length?a[Math.ceil(a.length*.95)-1]:0,maxMs:a.length?a[a.length-1]:0,over16_7:a.filter(n=>n>16.7).length,over33_3:a.filter(n=>n>33.3).length}
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={DURATION,SWAP,frameAt,HEX,STARS,summarize};return}
+let busy=false,activeFinish=null,lastReport=null;
+const diagnostic=new URLSearchParams(location.search).get('perf')==='1';
 function play(change){
  if(busy||!window.AstralHexaArt?.isReady()||document.hidden)return null;
  let scene;try{scene=window.AstralHexaArt.createStage();if(!scene)return null}catch{return null}
@@ -35,16 +40,27 @@ function play(change){
  sprites.forEach((el,i)=>{const size=[...HEX,...STARS][i][3];el.style.left='0';el.style.top='0';el.style.width=(size*100)+'vmax';el.style.height=(size*100)+'vmax'});
  busy=true;
  return new Promise((resolve,reject)=>{
-  let raf=0,watchdog=0,finished=false,changed=false,start=null;
+  let raf=0,watchdog=0,finished=false,changed=false,start=null,lastFrame=null,covered=false;const intervals=[];const began=performance.now();
   function swap(){if(changed)return;changed=true;change()}
-  function finish(error){if(finished)return;finished=true;cancelAnimationFrame(raf);clearTimeout(watchdog);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pagehide);try{swap()}catch(e){error=e}finally{stage.remove();busy=false;activeFinish=null}if(error)reject(error);else resolve(true)}
-  activeFinish=()=>finish();
-  function visibility(){if(document.hidden)finish()}
-  function pagehide(){finish()}
+  function finish(error,reason='complete'){if(finished)return;finished=true;cancelAnimationFrame(raf);clearTimeout(watchdog);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pagehide);try{swap()}catch(e){error=e}finally{stage.remove();busy=false;activeFinish=null}if(diagnostic)lastReport=Object.freeze(summarize(intervals,performance.now()-began,error?'error':reason));if(error)reject(error);else resolve(true)}
+  activeFinish=()=>finish(null,'back');
+  function visibility(){if(document.hidden)finish(null,'hidden')}
+  function pagehide(){finish(null,'pagehide')}
   function place(el,f){el.style.transform='translate3d('+(f.x*100)+'vw,'+(f.y*100)+'dvh,0) translate(-50%,-50%) scale('+f.scale+')';el.style.opacity=String(f.opacity)}
-  function paint(now){if(finished)return;try{if(start===null)start=now;const f=frameAt(now-start);dim.style.opacity=String(f.dim);background.style.opacity=String(f.background);[...f.hex,...f.stars].forEach((s,i)=>place(sprites[i],s));if(f.swap)swap();if(f.done)finish();else raf=requestAnimationFrame(paint)}catch(e){finish(e)}}
-  try{document.body.append(stage);stage.hidden=false;document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',pagehide,{once:true});watchdog=setTimeout(()=>finish(),2800);raf=requestAnimationFrame(paint)}catch(e){finish(e)}
+  function paint(now){if(finished)return;try{
+   if(start===null)start=now;
+   if(diagnostic&&lastFrame!==null&&intervals.length<600)intervals.push(now-lastFrame);lastFrame=now;
+   let elapsed=now-start,f=frameAt(elapsed);
+   // Restore an opaque cover frame when a stalled callback skips the swap interval.
+   if(!changed&&f.swap&&(!covered||f.background<1)){start=now-SWAP;elapsed=SWAP;f=frameAt(elapsed)}
+   dim.style.opacity=String(f.dim);background.style.opacity=String(f.background);
+   for(let i=0;i<f.hex.length;i++)place(sprites[i],f.hex[i]);for(let i=0;i<f.stars.length;i++)place(sprites[f.hex.length+i],f.stars[i]);
+   if(f.swap&&covered)swap();
+   covered=f.background===1;
+   if(f.done&&changed)finish();else raf=requestAnimationFrame(paint)
+  }catch(e){finish(e)}}
+  try{document.body.append(stage);stage.hidden=false;document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',pagehide,{once:true});watchdog=setTimeout(()=>finish(null,'watchdog'),2800);raf=requestAnimationFrame(paint)}catch(e){finish(e)}
  })
 }
-window.AstralHexaMotion=Object.freeze({play,finish(){if(!activeFinish)return false;activeFinish();return true}});
+window.AstralHexaMotion=Object.freeze({play,lastStats:()=>lastReport,finish(){if(!activeFinish)return false;activeFinish();return true}});
 })();
