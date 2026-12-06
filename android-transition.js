@@ -15,6 +15,8 @@ const mode=window.AstralLoading?.mode(section,destination)??(section==='U终端'
 if(mode==='loading'){const loading=window.AstralLoading?.play(change);if(loading)await loading;else change();return}
 if(mode==='direct'){change();return}
 if(mode==='hexa'){
+ const v6=window.AstralHexaV6?.isReady()?window.AstralHexaV6.play(change):null;
+ if(v6){await v6;return}
  if(!window.AstralHexaArt?.isReady())await Promise.race([window.AstralHexaArt?.ready()||Promise.resolve(null),wait(180)]);
  if(skipCurrent||!enabled||reduced.matches||document.hidden){change();return}
  const hexa=window.AstralHexaMotion?.play(change);if(hexa){await hexa;return}
@@ -55,5 +57,5 @@ async function run(section,change,destination){
  try{await render(section,change,destination);return true}
  finally{running=false;if(queued){const q=queued;queued=null;run(q.section,q.change,q.destination).then(q.resolve,q.reject)}}
 }
-window.AstralTransition=Object.freeze({run,isBusy:()=>running,back:()=>{if(!running)return false;skipCurrent=true;if(!window.AstralLoading?.finish()&&!window.AstralHexaMotion?.finish())stopLegacy?.();return true}});
+window.AstralTransition=Object.freeze({run,isBusy:()=>running,back:()=>{if(!running)return false;skipCurrent=true;if(!window.AstralLoading?.finish()&&!window.AstralHexaV6?.finish()&&!window.AstralHexaMotion?.finish())stopLegacy?.();return true}});
 })();

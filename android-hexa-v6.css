@@ -1,0 +1,8 @@
+/* Six independent approved raster layers, no CSS/SVG-generated artwork. */
+.astral-hexa-v6-stage{position:fixed;inset:0;overflow:hidden;isolation:isolate;contain:layout paint;z-index:2147483646;pointer-events:auto;touch-action:none}
+.astral-hexa-v6-sprite{position:absolute;left:50%;top:50%;object-fit:contain;opacity:0;pointer-events:none;transform-origin:center;will-change:transform,opacity;image-rendering:auto;filter:none}
+.astral-hexa-v6-sprite.v6-background{inset:0;width:100%;height:100%;object-fit:cover;will-change:opacity}
+.v6-panel,.v6-core{width:30.5dvh;height:auto}
+.v6-ring{width:95dvh;height:auto}
+.v6-mark{width:min(32vw,40dvh);height:auto}
+.v6-band{width:34dvh;height:auto}

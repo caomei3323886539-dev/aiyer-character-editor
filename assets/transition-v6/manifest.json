@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "style": "Astral Hexa V6.0",
+  "enabled": false,
+  "files": [
+    {
+      "name": "hex-panel.png",
+      "width": 1280,
+      "height": 1108,
+      "alpha": true,
+      "sha256": "8adce3de475d9d7c4d40d323ea376303a7fc75cb77f5f125be1fef6e86d16185"
+    },
+    {
+      "name": "hex-core.png",
+      "width": 1024,
+      "height": 886,
+      "alpha": true
+    },
+    {
+      "name": "ring-segments.png",
+      "width": 2048,
+      "height": 2048,
+      "alpha": true
+    },
+    {
+      "name": "side-mark.png",
+      "width": 768,
+      "height": 144,
+      "alpha": true
+    },
+    {
+      "name": "light-band.png",
+      "width": 1536,
+      "height": 1536,
+      "alpha": true
+    },
+    {
+      "name": "background.png",
+      "width": 3072,
+      "height": 1416,
+      "alpha": false
+    }
+  ]
+}
