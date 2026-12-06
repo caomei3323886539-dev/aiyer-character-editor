@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.17.4"
-// v0.17.4.109: activate confirmed six-layer Astral Hexa V6. Candidate only.
-val astralBuildCode = 109
+val astralVersion = "0.17.5"
+// v0.17.5.110: character selector V2 art and layout. Candidate only.
+val astralBuildCode = 110
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
