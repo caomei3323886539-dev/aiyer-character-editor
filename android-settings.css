@@ -61,3 +61,9 @@
 
 #dialog .asv-quality-options{grid-template-columns:repeat(var(--asv-columns,4),minmax(44px,1fr))}
 @media(max-width:540px){#dialog .asv-quality-options{grid-template-columns:repeat(2,minmax(44px,1fr))}}
+
+/* V5.7.10: compact preset status and reset action, immediate application. */
+#dialog .asv-preset-status{display:inline-block;margin-inline-start:8px;color:#235e9d;font-weight:700}
+#dialog .asv-graphics-actions{display:flex;justify-content:flex-end;padding:10px 4px}
+#dialog .asv-graphics-reset{min-height:44px;min-width:110px}
+#dialog #generalSettings .refresh-setting{padding-inline:4px}

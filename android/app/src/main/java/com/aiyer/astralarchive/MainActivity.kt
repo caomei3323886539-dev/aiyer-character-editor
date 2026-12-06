@@ -130,12 +130,16 @@ class MainActivity : Activity() {
         }
     }
     @Suppress("DEPRECATION")
+    @Volatile private var availableRefreshRates: List<Int> = emptyList()
     private fun applyRefresh() {
         val target = prefs.getInt("hz", 0)
         val display = window.decorView.display ?: return
         val current = display.mode
         val modes = display.supportedModes.filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
-        val selected = if (target == 0) null else modes.minByOrNull { kotlin.math.abs(it.refreshRate - target) }
+        val rates = listOf(60,90,120).filter { rate -> modes.any { kotlin.math.abs(it.refreshRate - rate) <= 1f } }
+        availableRefreshRates = rates
+        val selected = if (target in rates) modes.filter { kotlin.math.abs(it.refreshRate - target) <= 1f }.minByOrNull { kotlin.math.abs(it.refreshRate - target) } else null
+        if (target != 0 && selected == null) prefs.edit().putInt("hz",0).apply()
         window.attributes = window.attributes.apply {
             preferredDisplayModeId = selected?.modeId ?: 0
             preferredRefreshRate = selected?.refreshRate ?: 0f
@@ -152,8 +156,9 @@ class MainActivity : Activity() {
     }
     inner class DisplayBridge {
         @JavascriptInterface fun mode(): Int = prefs.getInt("hz", 0)
+        @JavascriptInterface fun supportedRates(): String = org.json.JSONArray(availableRefreshRates).toString()
         @JavascriptInterface fun setMode(hz: Int) {
-            if (hz !in listOf(0,60,90,120)) return
+            if (hz != 0 && hz !in availableRefreshRates) return
             prefs.edit().putInt("hz",hz).apply()
             runOnUiThread { applyRefresh() }
         }

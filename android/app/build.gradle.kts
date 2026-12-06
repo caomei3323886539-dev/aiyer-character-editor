@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.16.3"
-// v0.16.3.103: restore native general/companion element selection using existing ten element artworks. Explicit approval after candidate gates.
-val astralBuildCode = 103
+val astralVersion = "0.17.0"
+// v0.17.0.104: Astral Settings V5.7.0–10 final candidate. Explicit OTA approval after same-commit gates.
+val astralBuildCode = 104
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
