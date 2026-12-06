@@ -17,6 +17,7 @@ jobs:
       - run: python3 android/tools/test_resource_policy.py
       - run: python3 android/tools/test_resource_groups.py
       - run: python3 android/tools/test_resource_modules.py
+      - run: python3 android/tools/test_resource_release_chain.py
       - run: python3 android/tools/test_publish_resources.py
       - name: Check Kotlin and Python policy directory parity
         run: |

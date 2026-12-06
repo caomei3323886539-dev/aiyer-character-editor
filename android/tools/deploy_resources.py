@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 from resource_policy import supported, MIN_ENGINE_CODE
 from resource_modules import index, validate
+from resource_history import read_previous, predecessor
 from resource_groups import validate_groups
 
 def main():
@@ -63,10 +64,10 @@ def main():
         raise ValueError("Unexpected staged files")
     if a.code >= MIN_ENGINE_CODE:
         validate(j)
-        previous = json.loads((dest / "manifest.json").read_bytes()) if (dest / "manifest.json").exists() else None
-        if previous:
-            validate(previous)
-        if j["modules"] != index(files, previous["modules"] if previous else None):
+        previous = read_previous(dest / "manifest.json",a.public_key,a.code)
+        if "predecessor" not in j or j["predecessor"] != predecessor(previous):
+            raise ValueError("Stale or incorrect signed predecessor; rebuild staging")
+        if j["modules"] != index(files, previous[0]["modules"] if previous else None):
             raise ValueError("Module version counters do not match published predecessor")
     validate_groups(files,a.code,lambda p:(version/p).read_bytes())
     out = dest / str(a.version)

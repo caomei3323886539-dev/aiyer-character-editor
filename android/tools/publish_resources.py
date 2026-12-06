@@ -10,6 +10,7 @@ from resource_manifest import inventory
 from resource_policy import supported, MIN_ENGINE_CODE
 from resource_groups import validate_groups
 from resource_modules import index, validate
+from resource_history import read_previous, predecessor, difference
 
 def main():
     p = argparse.ArgumentParser()
@@ -51,12 +52,13 @@ def main():
             validate_groups(j["files"],a.client_code,lambda p:z.read("assets/"+p))
     j["resourceVersion"] = a.resource_version
     if a.client_code >= MIN_ENGINE_CODE:
-        previous = json.loads(a.previous.read_bytes()) if a.previous else None
-        if previous:
-            validate(previous)
-            if previous["clientVersionCode"] != a.client_code or previous["resourceVersion"] >= a.resource_version:
-                raise ValueError("Invalid previous release")
-        j["modules"] = index(j["files"], previous["modules"] if previous else None)
+        history = a.previous or pathlib.Path("resource-updates") / str(a.client_code) / "manifest.json"
+        previous = read_previous(history,a.public_key,a.client_code)
+        if previous and previous[0]["resourceVersion"] >= a.resource_version:
+            raise ValueError("Invalid previous release")
+        j["predecessor"] = predecessor(previous)
+        j["modules"] = index(j["files"], previous[0]["modules"] if previous else None)
+        print("Release difference:",json.dumps(difference(j["files"],previous),ensure_ascii=False))
         validate(j)
     raw = json.dumps(j, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     if len(raw) > 2_000_000:
