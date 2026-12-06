@@ -11,12 +11,15 @@ const paint=()=>Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAn
 let skipCurrent=false,stopLegacy=null;
 async function render(section,change,destination){
 if(skipCurrent||!enabled||reduced.matches||document.hidden){change();return}
-const mode=window.AstralLoading?.mode(section,destination)??(section==='U终端'?'hexa':'direct');
+const mode=window.AstralLoading?.mode(section,destination)??(section==='U终端'?'hexa':section==null?'direct':navigationBadges[section]?'badge':'direct');
 if(mode==='loading'){const loading=window.AstralLoading?.play(change);if(loading)await loading;else change();return}
 if(mode==='direct'){change();return}
-if(!window.AstralHexaArt?.isReady())await Promise.race([window.AstralHexaArt?.ready()||Promise.resolve(null),wait(180)]);
-if(skipCurrent||!enabled||reduced.matches||document.hidden){change();return}
-const hexa=window.AstralHexaMotion?.play(change);if(hexa){await hexa;return}if(!layer.animate){change();return}
+if(mode==='hexa'){
+ if(!window.AstralHexaArt?.isReady())await Promise.race([window.AstralHexaArt?.ready()||Promise.resolve(null),wait(180)]);
+ if(skipCurrent||!enabled||reduced.matches||document.hidden){change();return}
+ const hexa=window.AstralHexaMotion?.play(change);if(hexa){await hexa;return}
+}
+if(!layer.animate){change();return}
 const entry=legacyEntry(section),art=cached('assets/interaction/curtain.png');
 await Promise.race([Promise.all([entry.ready,art.ready]),wait(150)]);
 if(skipCurrent||!enabled||reduced.matches||document.hidden){change();return}

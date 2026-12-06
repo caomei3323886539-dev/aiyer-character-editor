@@ -3,7 +3,8 @@
 'use strict';
 const MIN=480,MAX=2100,COMPLETE=140,HOLD=130,WATCHDOG=2750;
 const NAMES=Object.freeze(['u-avatar','loading-label','progress-track','progress-fill']);
-function mode(section,destination){return section==='U终端'?'hexa':section==null&&destination!=='terminal'?'loading':'direct'}
+const BADGES=Object.freeze(['角色','背包','武器系统','武器','契约物']);
+function mode(section,destination){return section==='U终端'?'hexa':section==null&&destination!=='terminal'?'loading':BADGES.includes(section)?'badge':'direct'}
 function target(changed,background,portrait){return changed ? .32+(background ? .30 : 0)+(portrait ? .30 : 0) : .12}
 function easeOut(v){v=Math.max(0,Math.min(1,v));return 1-Math.pow(1-v,3)}
 function completeProgress(from,elapsed){return from+(1-from)*easeOut(elapsed/COMPLETE)}

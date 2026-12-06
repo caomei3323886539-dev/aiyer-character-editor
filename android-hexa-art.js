@@ -20,7 +20,12 @@ function load(src){return new Promise((resolve,reject)=>{const img=new Image();i
  const timer=setTimeout(()=>finish(false),5000);
  img.onerror=()=>finish(false);img.onload=()=>{if(typeof img.decode==='function')img.decode().then(()=>finish(img.naturalWidth>0),()=>finish(false));else finish(img.naturalWidth>0)};img.src=src
 })}
-const loader=createLoader(load,ACTIVE_NAMES);
+// Android release builds include derived high-resolution raster copies. Browser and older
+// local builds use the immutable originals if the derived copy is not available.
+const hdBase='assets/transition-hd/';
+const preferHD=!!window.AstralDisplay;
+const loadPreferred=src=>preferHD?load(hdBase+src.slice(BASE.length)).catch(()=>load(src)):load(src);
+const loader=createLoader(loadPreferred,ACTIVE_NAMES);
 function createStage(){
  const art=loader.get();if(!art)return null;
  const stage=document.createElement('div');stage.className='astral-hexa-stage';stage.hidden=true;stage.setAttribute('aria-hidden','true');

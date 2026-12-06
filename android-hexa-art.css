@@ -10,3 +10,6 @@
 .astral-hexa-background{opacity:0;will-change:opacity}
 .astral-hexa-dim{position:absolute;inset:0;background:#132c4c;opacity:0;pointer-events:none;will-change:opacity}
 .astral-hexa-sprite{will-change:transform,opacity}
+
+/* Full-size raster layers are allocated before animation; transforms only shrink them. */
+.astral-hexa-background,.astral-hexa-sprite{image-rendering:auto;filter:none}

@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.17.2"
-// v0.17.2.107: Astral Loading V5.9.1 refinement candidate; synchronized approved PNG checksums. Explicit OTA approval after same-commit gates.
-val astralBuildCode = 107
+val astralVersion = "0.17.3"
+// v0.17.3.108: restore system badges; sharpen U Hexa raster presentation. Candidate only.
+val astralBuildCode = 108
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
