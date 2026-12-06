@@ -8,6 +8,7 @@ import tempfile
 import zipfile
 from resource_manifest import inventory
 from resource_policy import supported, MIN_ENGINE_CODE
+from resource_groups import validate_groups
 
 def main():
     p = argparse.ArgumentParser()
@@ -41,6 +42,11 @@ def main():
     j["files"] = [f for f in j["files"] if supported(f["path"],a.client_code)]
     if not j["files"] or len(j["files"]) > 10000 or any(not 0 < f["size"] <= 100_000_000 for f in j["files"]) or sum(f["size"] for f in j["files"]) > 250_000_000:
         raise ValueError("Resource limits exceeded")
+    if a.source:
+        validate_groups(j["files"],a.client_code,lambda p:(root/p).read_bytes())
+    else:
+        with zipfile.ZipFile(a.apk) as z:
+            validate_groups(j["files"],a.client_code,lambda p:z.read("assets/"+p))
     j["resourceVersion"] = a.resource_version
     raw = json.dumps(j, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     if len(raw) > 2_000_000:

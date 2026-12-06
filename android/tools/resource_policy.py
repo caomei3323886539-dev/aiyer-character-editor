@@ -61,4 +61,6 @@ def supported(path, code):
     ext=name.rsplit(".",1)[-1].lower()
     if code>=MIN_ENGINE_CODE and (name.startswith("file_000") or name=="astral-nav-v021-redrawn.png" or path=="assets/audio/sfx/Astral_V7_Comparison.wav" or path.startswith(("assets/interaction/data-flow-v3/","assets/interaction/data-flow-v4/"))):
         return False
+    if code>=MIN_ENGINE_CODE and path=="assets/transition-v6/manifest.json":
+        return True
     return ext in IMAGE or (code>=90 and folder=="audio" and ext in AUDIO)

@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 from resource_policy import supported
+from resource_groups import validate_groups
 
 def main():
     p = argparse.ArgumentParser()
@@ -59,6 +60,7 @@ def main():
     actual = {f.relative_to(version).as_posix() for f in version.rglob("*") if f.is_file()}
     if actual != seen:
         raise ValueError("Unexpected staged files")
+    validate_groups(files,a.code,lambda p:(version/p).read_bytes())
     out = dest / str(a.version)
     out.mkdir(parents=True, exist_ok=False)
     for path in sorted(seen):

@@ -36,6 +36,7 @@ class ResourceIntegrity(private val context:Context) {
             out[p]=ResourceDiscovery.Entry(p,n,h)
         }
         require(out.values.sumOf{it.size}<=250_000_000)
+        ResourceGroups.validateIndex(out,code)
         return out
     }
     fun plan(raw:ByteArray,sig:ByteArray):Pair<Long,List<ResourceDiscovery.Entry>> {
@@ -44,7 +45,7 @@ class ResourceIntegrity(private val context:Context) {
         if(v<=(readPointer()?.optLong("highest",0)?:0))return v to emptyList()
         val local=ResourceDiscovery(context).local()
         val candidates=cacheIndex()
-        return v to all.values.filter{local[it.path]!=it && reusable(it,candidates)==null}
+        return v to ResourceGroups.uniqueDownloads(all.values.filter{local[it.path]!=it && reusable(it,candidates)==null})
     }
     // Only reuse bytes authorized by the current client's verified manifest.
     // Never inherit an older client's active pointer or manifest.
@@ -112,6 +113,7 @@ class ResourceIntegrity(private val context:Context) {
                 val dest=File(dir,e.sha256)
                 if(!dest.exists())materialize(source,dest,e,staged[e.sha256]==null)
             }
+            ResourceGroups.validatePayload(manifest,code){p->if(p in changed)File(dir,manifest.getValue(p).sha256).inputStream() else context.assets.open(p)}
             java.io.FileOutputStream(File(dir,"manifest.json")).use{it.write(raw);it.fd.sync()}
             java.io.FileOutputStream(File(dir,"manifest.sig")).use{it.write(sig);it.fd.sync()}
             writePointer(JSONObject().put("active",version).put("previous",old?.optLong("active",0)?:0).put("highest",version))
@@ -125,7 +127,9 @@ class ResourceIntegrity(private val context:Context) {
         require(j.getLong("resourceVersion")==v)
         val local=ResourceDiscovery(context).local()
         val out=linkedMapOf<String,File>()
-        for((p,e) in entries(j))if(local[p]!=e){val f=File(dir,e.sha256);require(matches(f,e));out[p]=f}
+        val manifest=entries(j)
+        for((p,e) in manifest)if(local[p]!=e){val f=File(dir,e.sha256);require(matches(f,e));out[p]=f}
+        ResourceGroups.validatePayload(manifest,code){p->out[p]?.inputStream()?:context.assets.open(p)}
         return out
     }
     @Synchronized fun snapshot():Map<String,File>{

@@ -14,7 +14,7 @@ class PolicyTest(unittest.TestCase):
         self.assertTrue(supported("assets/audio/test.mp3",90))
         self.assertTrue(supported("assets/1.webp",112))
     def test_rejections(self):
-        for path in ("assets/../test.png","assets/navigation/../test.png","assets/navigation//test.png","assets/navigation/%2e%2e/test.png","assets/navigation/test.js","assets/navigation/test.svg","assets/transition-v6/manifest.json","assets/fonts/test.ttf","assets/user/test.png","assets/navigation/png","assets/interaction/data-flow-v3/test.png","assets/landscape/file_000x.png","assets/navigation/test.mp3"):
+        for path in ("assets/../test.png","assets/navigation/../test.png","assets/navigation//test.png","assets/navigation/%2e%2e/test.png","assets/navigation/test.js","assets/navigation/test.svg","assets/transition-v6/other.json","assets/fonts/test.ttf","assets/user/test.png","assets/navigation/png","assets/interaction/data-flow-v3/test.png","assets/landscape/file_000x.png","assets/navigation/test.mp3"):
             self.assertFalse(supported(path,112),path)
     def test_inventory(self):
         with tempfile.TemporaryDirectory() as t:

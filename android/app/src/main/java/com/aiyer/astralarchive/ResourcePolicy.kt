@@ -19,6 +19,7 @@ object ResourcePolicy {
         val name=parts.last()
         if(!name.contains('.'))return false
         if(code>=MIN_ENGINE_CODE&&(name.startsWith("file_000")||name=="astral-nav-v021-redrawn.png"||path=="assets/audio/sfx/Astral_V7_Comparison.wav"||path.startsWith("assets/interaction/data-flow-v3/")||path.startsWith("assets/interaction/data-flow-v4/")))return false
+        if(code>=MIN_ENGINE_CODE&&path=="assets/transition-v6/manifest.json")return true
         val ext=name.substringAfterLast('.').lowercase(java.util.Locale.ROOT)
         return ext in image || (code>=90&&folder=="audio"&&ext in audio)
     }
