@@ -1,7 +1,7 @@
 package com.aiyer.astralarchive
 /** Non-executable bitmap/audio only. Never trust remote paths. */
 object ResourcePolicy {
-    const val MIN_ENGINE_CODE = 112L
+    const val MIN_ENGINE_CODE = 114L
     val directories = setOf("astral-crystal","audio","character","character-selector-v1","currency","elements","icons","interaction","landscape","loading-v1","lobby-topbar","mailbox-v1","navigation","progress","settings","settings-v3","settings-v4","skill-icons","terminal","terminal-v2","terminal-v3","transition-hd","transition-v1","transition-v6","world-v1")
     private val legacy = setOf("landscape","audio","interaction","terminal")
     private val rootImages = setOf("1.webp","2.webp","3.webp","4.webp")
