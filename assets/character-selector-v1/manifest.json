@@ -60,6 +60,21 @@
       "name": "selection-badge.png",
       "width": 256,
       "height": 256
+    },
+    {
+      "name": "search-field.png",
+      "width": 1536,
+      "height": 176
+    },
+    {
+      "name": "filter-panel.png",
+      "width": 1280,
+      "height": 640
+    },
+    {
+      "name": "option-selected.png",
+      "width": 512,
+      "height": 160
     }
   ]
 }
