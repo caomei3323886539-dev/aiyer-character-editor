@@ -10,7 +10,7 @@ class Modules(unittest.TestCase):
         self.assertEqual(second["ui"],first["ui"])
         self.assertEqual(index(list(reversed(a))),first)
         self.assertEqual(index([],second)["audio"]["version"],3)
-        j=dict(clientVersionCode=114,resourceVersion=2,files=b,modules=second)
+        j=dict(clientVersionCode=118,resourceVersion=2,files=b,modules=second)
         validate(j)
         j["modules"]["audio"]["sha256"]="0"*64
         with self.assertRaises(ValueError):validate(j)

@@ -56,8 +56,9 @@ class ResourceDownloader(context:Context) {
             val dir=File(root,"$clientCode-$resourceVersion")
             root.listFiles()?.filter{it!=dir}?.forEach{require(it.deleteRecursively())}
             require(dir.isDirectory||dir.mkdirs())
-            val keep=entries.flatMap{listOf(it.sha256,it.sha256+".part")}.toSet()
-            dir.listFiles()?.filter{it.name !in keep}?.forEach{require(it.deleteRecursively())}
+            // Keep verified and partial objects for the same signed generation across subset requests.
+            // The downloader never serves staging files; activation revalidates every digest.
+            require(dir.listFiles()?.all{it.isFile&&it.name.matches(Regex("[0-9a-f]{64}(\\.part)?"))}!=false)
             var done=0L
             val result=mutableListOf<File>()
             for(e in entries){

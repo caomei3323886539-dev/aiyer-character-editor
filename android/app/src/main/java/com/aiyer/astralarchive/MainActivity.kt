@@ -92,6 +92,7 @@ class MainActivity : Activity() {
         @JavascriptInterface fun networkDecision(approved:Boolean){runOnUiThread{val action=pendingDownload;pendingDownload=null;if(approved)action?.invoke()}}
         @JavascriptInterface fun resourceCheck(){resourceUpdater.check()}
         @JavascriptInterface fun resourceAccept(){runOnUiThread{confirmDownload{resourceUpdater.accept()}}}
+        @JavascriptInterface fun resourceAcceptAudio(){runOnUiThread{confirmDownload{resourceUpdater.accept(true)}}}
         @JavascriptInterface fun resourceCancel(){resourceUpdater.cancel()}
         @JavascriptInterface fun resourceDismiss(){resourceUpdater.dismiss()}
         @JavascriptInterface fun resourceReload(){Thread{mediaSnapshot=ResourceIntegrity(applicationContext).snapshot();runOnUiThread{if(!isFinishing&&!isDestroyed){web.clearCache(false);web.loadUrl("https://"+host+"/assets/android-landscape.html")}}}.start()}
