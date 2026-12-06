@@ -1,0 +1,157 @@
+/* Read-only weapon pages. The archive remains the only source of weapon records. */
+(() => {
+  'use strict';
+  const section='武器系统';
+  const elements=['火','水','风','雷','冰','草','地','光','暗','空数'];
+  const assets='assets/character-roster-v1/';
+  const fallback='assets/navigation/weapon.png';
+  const collator=new Intl.Collator('zh-CN',{numeric:true});
+  const scalar=v=>typeof v==='string'||typeof v==='number'?String(v).trim():'';
+  const first=(...v)=>v.map(scalar).find(Boolean)||'';
+  const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  const validArt=v=>typeof v==='string'&&/^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(v);
+  const elementIcon=e=>elements.includes(e)?'assets/elements/'+encodeURIComponent(e)+'.webp':'';
+  function records(list){
+    const result=[];
+    (Array.isArray(list)?list:[]).forEach((c,index)=>{
+      if(!obj(c))return;
+      const e=c.equipment||{},cp=c.characterType==='companion'?c.companionProfile472||{}:{};
+      const owner=first(cp.name,c.name)||'未命名角色';
+      function add(raw,slot,kind,legacy={}){
+        const w=obj(raw)?raw:{};
+        const artwork=[w.artwork,w.image].find(validArt)||'';
+        const name=first(w.name,legacy.name), attack=first(w.attack,w.baseAttack);
+        const damage=first(w.elementDamage), inherent=first(w.inherentEffect,w.effect,legacy.effect), resonance=first(w.resonanceEffect);
+        const progress=scalar(legacy.progress);
+        const levelStr=(Number(progress)>0?progress:'')||first(w.level);
+        const level=levelStr!==''&&/^\d+$/.test(levelStr)&&Number.isSafeInteger(Number(levelStr))?Number(levelStr):null;
+        if(![name,attack,damage,inherent,resonance,artwork,scalar(w.inherentName),scalar(w.resonanceName)].some(Boolean))return;
+        result.push({id:JSON.stringify([index,scalar(c.id),kind,slot]),name:name||'未命名武器',owner,element:first(w.element,w.elementType).replace(/元素$/,'').replace(/^木$/,'草'),type:first(w.generationWeaponType,w.weaponType,w.type,legacy.type),
+          role:first(w.generationRole,w.role),attack,damage,inherent,inherentName:first(w.inherentName),resonance,resonanceName:first(w.resonanceName),level,artwork});
+      }
+      add(e.exclusive,'专属','exclusive',{name:first(cp.weaponName,c.weaponName),effect:first(cp.weaponEffect,cp.weaponAbility,c.weaponAbility,c.weaponEffect),type:first(cp.weaponType,c.weaponType),progress:e.progression46?.weapon?.level});
+      if(obj(e.slots))for(const [type,items] of Object.entries(e.slots))if(Array.isArray(items))items.forEach((w,i)=>add(w,[type,i],'slot',{type}));
+      if(obj(e.weapons)||Array.isArray(e.weapons))for(const [key,w] of Object.entries(e.weapons))add(w,key,'weapon');
+    });
+    return result;
+  }
+  function visible(items,{element='',type='',desc=true}={}){
+    return items.filter(w=>(!element||w.element===element)&&(!type||w.type===type)).sort((a,b)=>{
+      if(a.level===null&&b.level!==null)return 1;
+      if(a.level!==null&&b.level===null)return -1;
+      return ((a.level??0)-(b.level??0))*(desc?-1:1)||collator.compare(a.name,b.name)||collator.compare(a.owner,b.owner);
+    });
+  }
+  let s=null;
+  function node(tag,cls,label,parent){
+    const el=document.createElement(tag);el.className=cls;
+    if(label!=null)el.textContent=label;
+    parent?.append(el);return el;
+  }
+  function button(cls,label,parent,fn){
+    const el=node('button',cls,label,parent);el.type='button';el.onclick=fn;return el;
+  }
+  function image(parent,cls,src,alt=''){
+    const img=node('img',cls,null,parent);img.alt=alt;img.draggable=false;img.src=src;return img;
+  }
+  function art(w,wrap){
+    const img=image(wrap,'awr-art'+(w.artwork?'':' awr-fallback'),w.artwork||fallback);
+    if(w.artwork)img.onerror=()=>{img.onerror=null;img.classList.add('awr-fallback');img.src=fallback;};
+    return img;
+  }
+  function showCard(w){
+    s.detail=w.id;
+    history.pushState({workspace:section,weaponCard:w.id},'','#'+encodeURIComponent(section)+'/detail');
+    render();s.host.querySelector('.awr-back').focus({preventScroll:true});
+  }
+  function drawFilters(panel){
+    const box=node('div','awr-filterbox',null,panel);
+    const distinct=k=>[...new Set(s.items.map(w=>w[k]).filter(Boolean))].sort(collator.compare);
+    const draw=(key,label,options)=>{
+      const group=node('div','awr-options',null,box);group.setAttribute('role','group');group.setAttribute('aria-label',label);
+      node('strong','',label,group);
+      for(const v of ['',...options]){
+        const el=button('awr-chip',v||'全部',group,()=>{s.filters[key]=v;s.scroll=0;render();});
+        el.setAttribute('aria-pressed',String(s.filters[key]===v));el.dataset.filterKey=key;
+      }
+    };
+    draw('element','元素',distinct('element'));draw('type','武器类型',distinct('type'));
+  }
+  function drawList(stage){
+    const panel=node('section','awr-panel awr-list',null,stage);
+    const toolbar=node('div','awr-toolbar',null,panel);
+    const gear=button('awr-pill awr-gear','魔装',toolbar,s.gear);gear.setAttribute('aria-label','前往魔装系统');
+    const filtered=s.open||s.filters.type||s.filters.element;
+    const filter=button('awr-pill',null,toolbar,()=>{s.open=!s.open;render();});
+    image(filter,'awr-mini',assets+'toolbar-filter-'+(filtered?'active':'default')+'.png');
+    node('span','','筛选',filter);filter.setAttribute('aria-expanded',String(s.open));filter.classList.toggle('awr-active',Boolean(filtered));
+    const sort=button('awr-pill',null,toolbar,()=>{s.filters.desc=!s.filters.desc;s.scroll=0;render();});
+    image(sort,'awr-mini',assets+'toolbar-level.png');
+    node('span','','等级',sort);const arrow=node('span','awr-dir',s.filters.desc?'↓':'↑',sort);arrow.setAttribute('aria-hidden','true');
+    sort.setAttribute('aria-label','等级排序，当前'+(s.filters.desc?'从高到低':'从低到高'));
+    if(s.open)drawFilters(panel);
+    const grid=node('div','awr-grid',null,panel);grid.setAttribute('aria-label','武器列表');
+    const items=visible(s.items,s.filters);
+    if(!items.length)node('p','awr-empty',s.items.length?'没有符合筛选的武器':'暂无武器档案',grid);
+    for(const w of items){
+      const el=button('awr-card',null,grid,()=>showCard(w));
+      el.dataset.weapon=w.id;el.setAttribute('aria-label',w.name+' · '+w.owner);
+      const frame=node('span','awr-frame',null,el);art(w,frame);
+      const src=elementIcon(w.element);
+      if(src)image(frame,'awr-element',src,w.element+'元素').title=w.element+'元素';
+      if(w.level!==null)node('span','awr-level','Lv.'+w.level,frame);
+      node('span','awr-card-name',w.name,el);
+    }
+    grid.scrollTop=s.scroll;grid.onscroll=()=>{if(s&&grid.isConnected)s.scroll=grid.scrollTop;};
+  }
+  function drawDetail(stage,w){
+    const pane=node('section','awr-panel awr-detail',null,stage);
+    const hero=node('div','awr-hero',null,pane);art(w,hero);
+    const info=node('article','awr-info',null,pane);
+    node('h2','',w.name,info);
+    const tags=node('div','awr-tags',null,info);
+    if(w.element){
+      const tag=node('span','awr-tag',null,tags),src=elementIcon(w.element);
+      if(src)image(tag,'awr-mini',src);
+      node('span','',w.element,tag);
+    }
+    for(const label of [w.type,w.role,w.level===null?'':'Lv.'+w.level])if(label)node('span','awr-tag',label,tags);
+    node('p','awr-owner','所属档案：'+w.owner,info);
+    const rows=node('dl','awr-stats',null,info);
+    const damage=w.damage&&/^[+-]?\d+(?:\.\d+)?$/.test(w.damage)?(Number(w.damage)>0&&!w.damage.startsWith('+')?'+':'')+w.damage+'%':w.damage;
+    for(const [label,value] of [['基础攻击',w.attack],[(w.element?w.element+'属性伤害':'元素伤害加成'),damage]]){
+      const row=node('div','awr-stat',null,rows);node('dt','',label,row);node('dd','',value||'未记录',row);
+    }
+    for(const [label,name,body] of [['固有能力',w.inherentName,w.inherent],['共鸣效果',w.resonanceName,w.resonance]]){
+      const box=node('section','awr-effect',null,info);
+      node('h3','',label,box);if(name)node('strong','',name,box);
+      node('p','',body||'未记录',box);
+    }
+  }
+  function render(){
+    if(!s)return;
+    const w=s.items.find(i=>i.id===s.detail);
+    s.host.replaceChildren();
+    const stage=node('section','awr-stage',null,s.host);stage.setAttribute('aria-label',w?'武器详情':'武器');
+    const header=node('header','awr-head',null,stage);
+    const b=button('awr-back',null,header,()=>{if(!back())s.leave();});
+    b.setAttribute('aria-label',w?'返回武器列表':'返回星辉大厅');
+    node('h1','awr-title',w?'武器详情':'武器',header);
+    if(w)drawDetail(stage,w);else drawList(stage);
+  }
+  function sync(next=history.state){
+    if(!s)return;
+    const last=s.detail;s.detail=next?.weaponCard??null;render();
+    if(last&&!s.detail)Array.from(s.host.querySelectorAll('.awr-card')).find(el=>el.dataset.weapon===last)?.focus({preventScroll:true});
+  }
+  function back(){
+    if(!s)return false;
+    if(s.detail){history.back();return true;}
+    if(s.open){s.open=false;render();return true;}
+    return false;
+  }
+  window.AstralWeaponRoster=Object.freeze({
+    mount(host,{read,leave,gear}){host.classList.add('awr-workspace');s={host,leave,gear,items:records(read()),detail:null,scroll:0,open:false,filters:{element:'',type:'',desc:true}};sync();},
+    unmount(){s=null;},sync,back,records,visible,elementIcon
+  });
+})();
