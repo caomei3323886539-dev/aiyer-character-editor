@@ -1,0 +1,6 @@
+/* Hidden until V5.8.3 activates its animation driver. Preserve source aspect ratios. */
+.astral-hexa-stage[hidden]{display:none!important}
+.astral-hexa-stage{position:fixed;inset:0;z-index:2147483646;overflow:hidden;isolation:isolate;pointer-events:auto;touch-action:none;background:#d2e2fa}
+.astral-hexa-background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
+.astral-hexa-overlays{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.astral-hexa-sprite{position:absolute;width:24vmax;height:24vmax;object-fit:contain;transform-origin:center;pointer-events:none;opacity:0;backface-visibility:hidden}

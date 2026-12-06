@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "background": "background.png",
+  "backgroundIncludesU": true,
+  "files": [
+    {
+      "name": "background.png",
+      "sha256": "d6771a327ed0281a04c6f1a8a2a05805507537f33dafafcead169763c9536481",
+      "width": 1536,
+      "height": 708,
+      "alpha": false
+    },
+    {
+      "name": "hex-cyan.png",
+      "sha256": "7ad84748f9021cd6e4048d5a17211fcbd5649ae162611e5e274c96f1099f6315",
+      "width": 256,
+      "height": 256,
+      "alpha": true
+    },
+    {
+      "name": "hex-ice-blue.png",
+      "sha256": "05c191f0f7b411c2250c5ecfa51b5fb1b7da006d35ddb761011b74443978cc6c",
+      "width": 256,
+      "height": 256,
+      "alpha": true
+    },
+    {
+      "name": "hex-lavender.png",
+      "sha256": "69ad749301fe27e626615f124ade03af94626bba8b0d2f5eb8f44d63bb32439a",
+      "width": 256,
+      "height": 256,
+      "alpha": true
+    },
+    {
+      "name": "hex-pink.png",
+      "sha256": "4ca156e583d121d0d7889c2571d7a2dff584fd74edddead2f66af514f956af73",
+      "width": 256,
+      "height": 256,
+      "alpha": true
+    },
+    {
+      "name": "hex-white.png",
+      "sha256": "8347bedd5570d4b5a170d717c4a66704539103c43c6e48b4e686b7e56fee130d",
+      "width": 256,
+      "height": 256,
+      "alpha": true
+    },
+    {
+      "name": "ring-diffuse.png",
+      "sha256": "dbf08053ed39f1a31e1dcd91df982efd74d69ab7c64cfbc8f5451578fdf357c2",
+      "width": 192,
+      "height": 192,
+      "alpha": true
+    },
+    {
+      "name": "ring-main.png",
+      "sha256": "577862427e8bdee102ab5185eb2a7220a26d243009a0416e09654eb30eded598",
+      "width": 192,
+      "height": 192,
+      "alpha": true
+    },
+    {
+      "name": "star-large.png",
+      "sha256": "e369f05b154a77ac9633a9318dc0882cbf26817960d4c36e9675a661f22d1eea",
+      "width": 192,
+      "height": 192,
+      "alpha": true
+    },
+    {
+      "name": "star-medium.png",
+      "sha256": "0e8ca924852b055dde980f1328f21b6220793f982bf54e86a0abb24c5d1ca507",
+      "width": 192,
+      "height": 192,
+      "alpha": true
+    },
+    {
+      "name": "star-small.png",
+      "sha256": "04d2d5aec47badfde4ff5f4489772177d03527d753dc8d23ebea3f747034e580",
+      "width": 192,
+      "height": 192,
+      "alpha": true
+    },
+    {
+      "name": "u-glow.png",
+      "sha256": "ff74caab06de87d1a2aed29ee96c1465578f96583969bbc0bf55bdd2ebc8309e",
+      "width": 192,
+      "height": 192,
+      "alpha": true
+    },
+    {
+      "name": "u-main.png",
+      "sha256": "290e9fccee0b4d9588ce6fc34f669b97dc4c88a497155348844827245d5f2dc6",
+      "width": 192,
+      "height": 192,
+      "alpha": true
+    },
+    {
+      "name": "u-soft.png",
+      "sha256": "0b4c7d04cb257d312acad4f4f7e57181ae209ce645d24c1ee3966b1acf061d8d",
+      "width": 192,
+      "height": 192,
+      "alpha": true
+    }
+  ]
+}
