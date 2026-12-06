@@ -2,6 +2,11 @@
 (function(){
 'use strict';
 const LIMIT=10, KEY='astral_board_candidates_v1', BASE='assets/character-selector-v1/';
+// Share the approved raster states with the separate role roster.
+const FILTER_ART=Object.freeze({
+ default:'assets/character-roster-v1/toolbar-filter-default.png',
+ active:'assets/character-roster-v1/toolbar-filter-active.png'
+});
 const ART=['dialog-panel.png','card-normal.png','card-selected.png','name-plate.png','button-cancel.png','button-confirm.png','toolbar-button.png','search-icon.png','filter-icon.png','sort-icon.png','close-icon.png','selection-badge.png','search-field.png','filter-panel.png','option-selected.png'];
 const text=v=>typeof v==='string'?v.trim():'';
 function record(c){
@@ -25,9 +30,9 @@ function visible(list,{query='',race='',element='',type='',sort='level',desc=tru
  })
 }
 function pick(ids,random,rng=Math.random){return ids.length?(random?ids[Math.min(ids.length-1,Math.max(0,Math.floor(rng()*ids.length)))]:ids[0]):null}
-if(typeof module!=='undefined'&&module.exports){module.exports={LIMIT,ART,record,records,sanitize,toggle,visible,pick};return}
+if(typeof module!=='undefined'&&module.exports){module.exports={LIMIT,ART,FILTER_ART,record,records,sanitize,toggle,visible,pick};return}
 let dialog=null,state=null,bridge=null,ready=false,loading=null;
-function prepare(){if(ready)return Promise.resolve(true);if(loading)return loading;loading=Promise.all(ART.map(n=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(true);i.onerror=()=>resolve(false);i.src=BASE+n}))).then(v=>{ready=v.every(Boolean);return ready}).finally(()=>{loading=null});return loading}
+function prepare(){if(ready)return Promise.resolve(true);if(loading)return loading;for(const src of Object.values(FILTER_ART)){const img=new Image();img.src=src}loading=Promise.all(ART.map(n=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(true);i.onerror=()=>resolve(false);i.src=BASE+n}))).then(v=>{ready=v.every(Boolean);return ready}).finally(()=>{loading=null});return loading}
 function make(tag,parent,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;if(parent)parent.append(e);return e}
 function button(p,cls,label,fn,icon){const b=make('button',p,cls,icon?undefined:label);b.type='button';b.setAttribute('aria-label',label);if(icon){const i=make('img',b);i.src=BASE+icon;i.alt=''}b.onclick=fn;return b}
 function dismiss(){if(!dialog?.open)return false;dialog.close();dialog.remove();dialog=null;state=null;return true}
@@ -56,6 +61,10 @@ function open(api){
  function disclosure(key,label,icon,cls=''){return button(bar,'asc-tool '+cls,label,()=>togglePanel(key),icon)}
  const searchButton=disclosure('search','搜索','search-icon.png','asc-search-toggle');
  const filterButton=disclosure('filter','筛选','filter-icon.png','asc-filter-toggle');
+ const filterIcon=filterButton.querySelector('img');
+ filterIcon.onerror=()=>{if(filterIcon.getAttribute('src')!==BASE+'filter-icon.png')filterIcon.src=BASE+'filter-icon.png'};
+ const syncFilterIcon=expanded=>{const src=FILTER_ART[expanded?'active':'default'];if(filterIcon.getAttribute('src')!==src)filterIcon.src=src};
+ syncFilterIcon(false);
  make('span',filterButton,'asc-tool-label','筛选');const filterCount=make('span',filterButton,'asc-filter-count');
  const sortButton=disclosure('sort','排序字段',null,'asc-sort-field');sortButton.textContent='';const sortLabel=make('span',sortButton,'','等级');make('span',sortButton,'asc-chevron').setAttribute('aria-hidden','true');
  const direction=button(bar,'asc-tool asc-direction','切换排序方向',()=>{state.filters.desc=!state.filters.desc;updateDirection();render(true)},'sort-icon.png');const arrow=make('span',direction,'','↓');
@@ -88,7 +97,7 @@ function open(api){
  sortButton.setAttribute('aria-label','排序字段：等级');
  const panels=[['help',help,helpButton],['search',searchWrap,searchButton],['filter',filters,filterButton],['sort',ordering,sortButton]];
  for(const [key,panel,control] of panels){panel.id='asc-panel-'+key;panel.hidden=true;control.setAttribute('aria-controls',panel.id);control.setAttribute('aria-expanded','false')}
- function togglePanel(name){for(const [key,panel,control] of panels){panel.hidden=key!==name||!panel.hidden;control.setAttribute('aria-expanded',String(!panel.hidden))}options.hidden=panels.every(([,panel])=>panel.hidden);options.scrollTop=0;if(!searchWrap.hidden)search.focus()}
+ function togglePanel(name){for(const [key,panel,control] of panels){panel.hidden=key!==name||!panel.hidden;control.setAttribute('aria-expanded',String(!panel.hidden));if(key==='filter')syncFilterIcon(!panel.hidden)}options.hidden=panels.every(([,panel])=>panel.hidden);options.scrollTop=0;if(!searchWrap.hidden)search.focus()}
  options.hidden=true;
  make('div',dialog,'asc-grid');const foot=make('footer',dialog,'asc-footer');make('span',foot,'asc-status').setAttribute('role','status');button(foot,'asc-cancel','取消',dismiss);button(foot,'asc-confirm','确定',()=>{const latest=records(bridge.list());const ids=sanitize(state.ids,latest);const id=pick(ids,state.random);if(!id){dialog.querySelector('.asc-status').textContent='所选角色已变更，请重新选择';return}try{bridge.choose(id);localStorage.setItem(KEY,JSON.stringify({ids,random:state.random}));dismiss()}catch{dialog.querySelector('.asc-status').textContent='保存失败，请重试'}});
  dialog.showModal();render(true);return true

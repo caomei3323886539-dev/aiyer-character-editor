@@ -65,3 +65,15 @@ test('only the roster filter and favorite toolbar buttons use the four dedicated
  assert.match(js,/favOnly:false/);
  assert.match(css,/\[aria-pressed=true\] \.acr-tool-active/);assert.match(css,/\[aria-expanded=true\] \.acr-tool-active/);
 });
+test('character selector reuses the roster filter artwork rather than shipping copies',()=>{
+ const {FILTER_ART}=require('../android-character-selector.js');
+ assert.deepEqual(FILTER_ART,{
+  default:'assets/character-roster-v1/toolbar-filter-default.png',
+  active:'assets/character-roster-v1/toolbar-filter-active.png'
+ });
+ for(const src of Object.values(FILTER_ART)){
+  const b=read(src);assert.equal(b.readUInt32BE(16),512);assert.equal(b.readUInt32BE(20),512);assert.equal(b[25],6);
+ }
+ const js=read('android-character-selector.js').toString();
+ assert.match(js,/syncFilterIcon\(false\)/);assert.match(js,/if\(key==='filter'\)syncFilterIcon\(!panel.hidden\)/);
+});
