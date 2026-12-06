@@ -9,11 +9,13 @@ import zipfile
 from resource_manifest import inventory
 from resource_policy import supported, MIN_ENGINE_CODE
 from resource_groups import validate_groups
+from resource_modules import index, validate
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("apk", help="APK or source repository root with --source")
     p.add_argument("--source", action="store_true")
+    p.add_argument("--previous", type=pathlib.Path, help="Previous published manifest for the same client")
     p.add_argument("client_version")
     p.add_argument("client_code", type=int)
     p.add_argument("resource_version", type=int)
@@ -48,6 +50,14 @@ def main():
         with zipfile.ZipFile(a.apk) as z:
             validate_groups(j["files"],a.client_code,lambda p:z.read("assets/"+p))
     j["resourceVersion"] = a.resource_version
+    if a.client_code >= MIN_ENGINE_CODE:
+        previous = json.loads(a.previous.read_bytes()) if a.previous else None
+        if previous:
+            validate(previous)
+            if previous["clientVersionCode"] != a.client_code or previous["resourceVersion"] >= a.resource_version:
+                raise ValueError("Invalid previous release")
+        j["modules"] = index(j["files"], previous["modules"] if previous else None)
+        validate(j)
     raw = json.dumps(j, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     if len(raw) > 2_000_000:
         raise ValueError("Manifest too large")

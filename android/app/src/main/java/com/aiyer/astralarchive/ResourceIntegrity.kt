@@ -37,6 +37,7 @@ class ResourceIntegrity(private val context:Context) {
         }
         require(out.values.sumOf{it.size}<=250_000_000)
         ResourceGroups.validateIndex(out,code)
+        ResourceModules.validate(j,out.values,code)
         return out
     }
     fun plan(raw:ByteArray,sig:ByteArray):Pair<Long,List<ResourceDiscovery.Entry>> {

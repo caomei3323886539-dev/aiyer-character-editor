@@ -7,7 +7,8 @@ import re
 import shutil
 import subprocess
 import tempfile
-from resource_policy import supported
+from resource_policy import supported, MIN_ENGINE_CODE
+from resource_modules import index, validate
 from resource_groups import validate_groups
 
 def main():
@@ -60,6 +61,13 @@ def main():
     actual = {f.relative_to(version).as_posix() for f in version.rglob("*") if f.is_file()}
     if actual != seen:
         raise ValueError("Unexpected staged files")
+    if a.code >= MIN_ENGINE_CODE:
+        validate(j)
+        previous = json.loads((dest / "manifest.json").read_bytes()) if (dest / "manifest.json").exists() else None
+        if previous:
+            validate(previous)
+        if j["modules"] != index(files, previous["modules"] if previous else None):
+            raise ValueError("Module version counters do not match published predecessor")
     validate_groups(files,a.code,lambda p:(version/p).read_bytes())
     out = dest / str(a.version)
     out.mkdir(parents=True, exist_ok=False)
