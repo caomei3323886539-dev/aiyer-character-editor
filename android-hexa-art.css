@@ -4,3 +4,9 @@
 .astral-hexa-background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
 .astral-hexa-overlays{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .astral-hexa-sprite{position:absolute;width:24vmax;height:24vmax;object-fit:contain;transform-origin:center;pointer-events:none;opacity:0;backface-visibility:hidden}
+
+/* V5.8.3: expose the running page beneath transparent entering artwork. */
+.astral-hexa-stage{background:transparent;contain:layout paint}
+.astral-hexa-background{opacity:0;will-change:opacity}
+.astral-hexa-dim{position:absolute;inset:0;background:#132c4c;opacity:0;pointer-events:none;will-change:opacity}
+.astral-hexa-sprite{will-change:transform,opacity}

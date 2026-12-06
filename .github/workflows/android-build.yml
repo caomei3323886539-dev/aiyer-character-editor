@@ -93,6 +93,7 @@ jobs:
           python3 android/tools/verify_settings_art.py "$APK"
           unzip -Z1 "$APK" | grep -Fx 'assets/android-hexa-art.js'
           unzip -Z1 "$APK" | grep -Fx 'assets/android-hexa-art.css'
+          unzip -Z1 "$APK" | grep -Fx 'assets/android-hexa-motion.js'
           python3 android/tools/verify_hexa_art.py "$APK"
           unzip -Z1 "$APK" | grep -Fx 'assets/android-world-rich.js'
           unzip -Z1 "$APK" | grep -Fx 'assets/android-world-images.js'

@@ -1,0 +1,48 @@
+/* V5.8.3 continuous PNG transition. No spritesheet playback or baked screenshots. */
+(function(){
+'use strict';
+const DURATION=2000,SWAP=1100;
+const clamp=v=>Math.max(0,Math.min(1,v));
+const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+const ramp=(t,a,b)=>ease((t-a)/(b-a));
+const HEX=Object.freeze([
+ ['hex-ice-blue.png',.12,.18,.53,0],['hex-cyan.png',.42,-.04,.45,45],['hex-cyan.png',.85,.12,.56,85],
+ ['hex-ice-blue.png',.67,.43,.32,105],['hex-white.png',.10,.91,.52,60],['hex-lavender.png',.46,.91,.55,120],['hex-pink.png',.88,.92,.53,155]
+]);
+const STARS=Object.freeze([['star-large.png',.25,.21,.10,0],['star-medium.png',.47,.48,.07,75],['star-small.png',.81,.36,.065,140],['star-medium.png',.29,.78,.07,115]]);
+function frameAt(t){
+ t=Math.max(0,Math.min(DURATION,t));
+ const enter=ramp(t,0,200),cover=ramp(t,630,1050),out=ramp(t,1450,2000);
+ const dim=.46*enter*(1-cover)*(1-out);
+ const background=cover*(1-out);
+ const hex=HEX.map(([,x,y,size,delay])=>{
+  const grow=ramp(t,170+delay,650+delay),fade=ramp(t,720+delay/3,1080);
+  const exit=ramp(t,1450+delay/4,2000),pulse=ramp(t,1440+delay/4,1610+delay/4);
+  if(t<1450)return {x:x+(x-.5)*(.24*(1-grow)),y:y+(y-.5)*(.24*(1-grow)),size,scale:.48+grow*1.30,opacity:ramp(t,170+delay,290+delay)*(1-fade)*.86};
+  return {x:x+(x-.5)*exit*.8,y:y+(y-.5)*exit*.8,size,scale:1.12+exit*.6,opacity:pulse*(1-exit)*.62}
+ });
+ const stars=STARS.map(([,x,y,size,delay])=>({x,y,size,scale:.7+.45*ramp(t,230+delay,520+delay),opacity:ramp(t,230+delay,400+delay)*(1-ramp(t,680+delay,990+delay))*.85}));
+ return {dim,background,hex,stars,swap:t>=SWAP,done:t>=DURATION}
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={DURATION,SWAP,frameAt,HEX,STARS};return}
+let busy=false;
+function play(change){
+ if(busy||!window.AstralHexaArt?.isReady()||document.hidden)return null;
+ let scene;try{scene=window.AstralHexaArt.createStage();if(!scene)return null}catch{return null}
+ const {stage,background}=scene;
+ const dim=document.createElement('div');dim.className='astral-hexa-dim';stage.prepend(dim);
+ const sprites=[...HEX,...STARS].map(([name])=>scene.sprite(name));if(sprites.some(x=>!x))return null;
+ busy=true;
+ return new Promise((resolve,reject)=>{
+  let raf=0,watchdog=0,finished=false,changed=false,start=null;
+  function swap(){if(changed)return;changed=true;change()}
+  function finish(error){if(finished)return;finished=true;cancelAnimationFrame(raf);clearTimeout(watchdog);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pagehide);try{swap()}catch(e){error=e}finally{stage.remove();busy=false}if(error)reject(error);else resolve(true)}
+  function visibility(){if(document.hidden)finish()}
+  function pagehide(){finish()}
+  function place(el,f){el.style.left=(f.x*100)+'%';el.style.top=(f.y*100)+'%';el.style.width=(f.size*100)+'vmax';el.style.height=(f.size*100)+'vmax';el.style.transform='translate3d(-50%,-50%,0) scale('+f.scale+')';el.style.opacity=String(f.opacity)}
+  function paint(now){if(finished)return;try{if(start===null)start=now;const f=frameAt(now-start);dim.style.opacity=String(f.dim);background.style.opacity=String(f.background);[...f.hex,...f.stars].forEach((s,i)=>place(sprites[i],s));if(f.swap)swap();if(f.done)finish();else raf=requestAnimationFrame(paint)}catch(e){finish(e)}}
+  try{document.body.append(stage);stage.hidden=false;document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',pagehide,{once:true});watchdog=setTimeout(()=>finish(),2800);raf=requestAnimationFrame(paint)}catch(e){finish(e)}
+ })
+}
+window.AstralHexaMotion=Object.freeze({play});
+})();

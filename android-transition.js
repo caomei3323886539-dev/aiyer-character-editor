@@ -10,7 +10,8 @@ const logo=preload(fallback),art=preload('assets/interaction/curtain.png');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const paint=()=>Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),wait(100)]);
 window.AstralTransition={async run(section,change){
-if(!enabled||reduced.matches||document.hidden||!layer.animate){change();return}
+if(!enabled||reduced.matches||document.hidden){change();return}
+const hexa=window.AstralHexaMotion?.play(change);if(hexa){await hexa;return}if(!layer.animate){change();return}
 const entry=navCache.get(navigationBadges[section||'星辉大厅'])||cache.get(names[section])||logo;
 await Promise.race([Promise.all([entry.ready,art.ready]),wait(150)]);
 badge.src=entry.i.complete&&entry.i.naturalWidth?entry.i.src:fallback;label.textContent=({'星辉大厅':'主页大厅','武器系统':'武器'})[section||'星辉大厅']||section;layer.classList.toggle('astral-transition-lobby',!section);
