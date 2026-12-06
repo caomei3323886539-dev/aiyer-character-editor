@@ -49,7 +49,7 @@ const back=document.createElement('button');back.id='terminalBack';back.type='bu
 back.append(image(base+'back.png',legacy+'back.png'));const heading=document.createElement('strong');heading.textContent='U终端';header.append(back,heading);t.append(header);
 const cards=document.createElement('div');cards.id='terminalCards';t.append(cards);document.body.append(t);
 const picker=document.createElement('input');picker.type='file';picker.accept='.json,application/json';picker.hidden=true;t.append(picker);
-function enter(section){fromTerminal=true;hide();openWorkspace(section)}
+function enter(section){if(!active)return;return openWorkspace(section,true)}
 picker.addEventListener('change',()=>{const f=picker.files[0];picker.value='';if(!f||!active||busy)return;if(f.size>20*1024*1024){window.AstralMessage.notice('档案文件不得超过 20 MB',{title:'导入失败'});return}window.AstralCharacterEditor.queueImport(f);enter('角色编辑')});
 const exportDialog=document.createElement('dialog');exportDialog.setAttribute('aria-label','选择导出档案');exportDialog.style.cssText='width:min(520px,85vw);max-height:80dvh;padding:18px;border:1px solid #9abbe9;border-radius:16px;background:#f5faff;color:#183e81;box-shadow:0 10px 40px #244a8240';document.body.append(exportDialog);
 function exportArchive(){
@@ -81,7 +81,7 @@ for(const [title,art,section] of modules){
  im.src=base+art+'.png';
  const label=document.createElement('span');label.className='u-label';label.textContent=title;label.setAttribute('aria-hidden','true');b.append(im,label);
  bindCardFeedback(b);
- b.onclick=()=>{if(busy||!active)return;
+ b.onclick=()=>{if(busy||!active||window.AstralTransition?.isBusy())return;
   b.classList.remove('u-pressed');b.classList.add('u-rebound');
   // Keep the file picker in the original user activation; never defer it.
   if(title==='导入'){picker.click();return}
@@ -94,8 +94,8 @@ for(const [title,art,section] of modules){
 }
 function show(){for(const b of cards.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=true;t.hidden=false;document.body.classList.add('terminal-active')}
 function hide(){window.AstralSelect?.close();for(const b of cards.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=false;t.hidden=true;document.body.classList.remove('terminal-active');if(exportDialog.open)exportDialog.close()}
-async function toggle(open){if(busy)return;busy=true;try{const change=open?show:hide;if(window.AstralTransition)await window.AstralTransition.run(open?'U终端':null,change);else change()}finally{busy=false}}
+async function toggle(open){if(busy||window.AstralTransition?.isBusy()||open===active)return;busy=true;try{const change=open?show:hide;if(window.AstralTransition)await window.AstralTransition.run(open?'U终端':null,change);else change()}finally{busy=false}}
 $('terminalOpen').onclick=()=>toggle(true);back.onclick=()=>toggle(false);
-window.AstralTerminal={beforeLobby(){if(fromTerminal){fromTerminal=false;show();return true}return false},beforeWorkspace(){if(active)hide()},back(){if(exportDialog.open){exportDialog.close();return true}if(!active)return false;toggle(false);return true}};
+window.AstralTerminal={beforeLobby(){if(fromTerminal){fromTerminal=false;show();return true}return false},beforeWorkspace(){if(active){fromTerminal=true;hide()}},back(){if(exportDialog.open){exportDialog.close();return true}if(window.AstralTransition?.isBusy())return true;if(!active)return false;toggle(false);return true}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!exportDialog.open&&window.AstralTerminal.back())e.preventDefault()});
 })();

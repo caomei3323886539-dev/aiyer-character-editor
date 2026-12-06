@@ -25,24 +25,26 @@ function frameAt(t){
  return {dim,background,hex,stars,swap:t>=SWAP,done:t>=DURATION}
 }
 if(typeof module!=='undefined'&&module.exports){module.exports={DURATION,SWAP,frameAt,HEX,STARS};return}
-let busy=false;
+let busy=false,activeFinish=null;
 function play(change){
  if(busy||!window.AstralHexaArt?.isReady()||document.hidden)return null;
  let scene;try{scene=window.AstralHexaArt.createStage();if(!scene)return null}catch{return null}
  const {stage,background}=scene;
  const dim=document.createElement('div');dim.className='astral-hexa-dim';stage.prepend(dim);
  const sprites=[...HEX,...STARS].map(([name])=>scene.sprite(name));if(sprites.some(x=>!x))return null;
+ sprites.forEach((el,i)=>{const size=[...HEX,...STARS][i][3];el.style.left='0';el.style.top='0';el.style.width=(size*100)+'vmax';el.style.height=(size*100)+'vmax'});
  busy=true;
  return new Promise((resolve,reject)=>{
   let raf=0,watchdog=0,finished=false,changed=false,start=null;
   function swap(){if(changed)return;changed=true;change()}
-  function finish(error){if(finished)return;finished=true;cancelAnimationFrame(raf);clearTimeout(watchdog);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pagehide);try{swap()}catch(e){error=e}finally{stage.remove();busy=false}if(error)reject(error);else resolve(true)}
+  function finish(error){if(finished)return;finished=true;cancelAnimationFrame(raf);clearTimeout(watchdog);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pagehide);try{swap()}catch(e){error=e}finally{stage.remove();busy=false;activeFinish=null}if(error)reject(error);else resolve(true)}
+  activeFinish=()=>finish();
   function visibility(){if(document.hidden)finish()}
   function pagehide(){finish()}
-  function place(el,f){el.style.left=(f.x*100)+'%';el.style.top=(f.y*100)+'%';el.style.width=(f.size*100)+'vmax';el.style.height=(f.size*100)+'vmax';el.style.transform='translate3d(-50%,-50%,0) scale('+f.scale+')';el.style.opacity=String(f.opacity)}
+  function place(el,f){el.style.transform='translate3d('+(f.x*100)+'vw,'+(f.y*100)+'dvh,0) translate(-50%,-50%) scale('+f.scale+')';el.style.opacity=String(f.opacity)}
   function paint(now){if(finished)return;try{if(start===null)start=now;const f=frameAt(now-start);dim.style.opacity=String(f.dim);background.style.opacity=String(f.background);[...f.hex,...f.stars].forEach((s,i)=>place(sprites[i],s));if(f.swap)swap();if(f.done)finish();else raf=requestAnimationFrame(paint)}catch(e){finish(e)}}
   try{document.body.append(stage);stage.hidden=false;document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',pagehide,{once:true});watchdog=setTimeout(()=>finish(),2800);raf=requestAnimationFrame(paint)}catch(e){finish(e)}
  })
 }
-window.AstralHexaMotion=Object.freeze({play});
+window.AstralHexaMotion=Object.freeze({play,finish(){if(!activeFinish)return false;activeFinish();return true}});
 })();

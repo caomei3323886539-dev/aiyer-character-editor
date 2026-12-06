@@ -28,8 +28,10 @@ function createStage(){
  return {stage,background,overlay,sprite(name){if(name==='background.webp'||!art[name])return null;const img=art[name].cloneNode();img.className='astral-hexa-sprite';img.alt='';img.draggable=false;overlay.append(img);return img}}
 }
 window.AstralHexaArt=Object.freeze({ready:loader.ready,isReady:()=>!!loader.get(),createStage,coverSize});
-// Delay optional artwork loading until the existing launch work finishes.
-function warm(){if(document.hidden)return;loader.ready()}
+// Preload once during idle; retry on return from background or first navigation.
+function warm(){if(document.hidden||loader.get())return;loader.ready()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)warm()});
+window.addEventListener('pageshow',warm);
 if(document.readyState==='complete'){if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:2500});else setTimeout(warm,1500)}
 else window.addEventListener('load',()=>{if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:2500});else setTimeout(warm,1500)},{once:true});
 })();
