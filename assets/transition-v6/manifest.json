@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "style": "Astral Hexa V6.0",
-  "enabled": false,
+  "enabled": true,
   "files": [
     {
       "name": "hex-panel.png",

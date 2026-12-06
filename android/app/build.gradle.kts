@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.17.3"
-// v0.17.3.108: restore system badges; sharpen U Hexa raster presentation. Candidate only.
-val astralBuildCode = 108
+val astralVersion = "0.17.4"
+// v0.17.4.109: activate confirmed six-layer Astral Hexa V6. Candidate only.
+val astralBuildCode = 109
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
