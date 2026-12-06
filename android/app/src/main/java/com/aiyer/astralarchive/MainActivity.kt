@@ -223,7 +223,7 @@ class MainActivity : Activity() {
                 if(uri.scheme=="https"&&uri.host==host&&request.method=="GET"){
                     val p=uri.path?.removePrefix("/assets/")
                     val f=mediaSnapshot[p]
-                    val mime=when(p?.substringAfterLast('.')?.lowercase()){ "json"->if(p==ResourceGroups.CONFIG)"application/json" else null;"png"->"image/png";"jpg","jpeg"->"image/jpeg";"webp"->"image/webp";"mp3"->"audio/mpeg";"ogg"->"audio/ogg";"wav"->"audio/wav";"m4a"->"audio/mp4";else->null }
+                    val mime=when(p?.substringAfterLast('.')?.lowercase()){ "json"->if(p==ResourceGroups.CONFIG||p==ResourcePolicy.DATA_PATH)"application/json" else null;"png"->"image/png";"jpg","jpeg"->"image/jpeg";"webp"->"image/webp";"mp3"->"audio/mpeg";"ogg"->"audio/ogg";"wav"->"audio/wav";"m4a"->"audio/mp4";else->null }
                     if(f!=null&&mime!=null)try{
                         if(mime.startsWith("audio/")) {
                             val range=request.requestHeaders.entries.firstOrNull{it.key.equals("Range",ignoreCase=true)}?.value

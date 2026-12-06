@@ -44,8 +44,12 @@ LEGACY = frozenset(["landscape","audio","interaction","terminal"])
 DIRECTORIES = frozenset(x for values in GROUPS.values() for x in values)
 IMAGE = frozenset(("png","jpg","jpeg","webp"))
 AUDIO = frozenset(("mp3","ogg","wav","m4a"))
+DATA_PATH = "assets/astral-race-talents.json"
+ELEMENT_PATHS = frozenset("assets/elements/"+n+".webp" for n in ("火","水","风","雷","冰","草","地","光","暗","空数"))
 ROOT_IMAGES = frozenset(("1.webp","2.webp","3.webp","4.webp"))
 def supported(path, code):
+    if code>=MIN_ENGINE_CODE and path in ELEMENT_PATHS|{DATA_PATH}:
+        return True
     if not isinstance(path,str) or not re.fullmatch(r"assets/[A-Za-z0-9_./-]+",path):
         return False
     parts=path.split("/")

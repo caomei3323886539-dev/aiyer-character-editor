@@ -1,6 +1,7 @@
 """Strict allowlisted config and complete-group validation before signing/deployment."""
 import json,struct,hashlib
-from resource_policy import MIN_ENGINE_CODE
+from resource_policy import MIN_ENGINE_CODE, DATA_PATH
+from resource_data import validate_data
 BASE="assets/transition-v6/"
 CONFIG=BASE+"manifest.json"
 SPEC={"hex-panel.png":(1280,1108,True),"hex-core.png":(1024,886,True),"ring-segments.png":(2048,2048,True),"side-mark.png":(768,144,True),"light-band.png":(1536,1536,True),"background.png":(3072,1416,False)}
@@ -11,6 +12,8 @@ def validate_groups(files,code,read):
     for f in files:
         if sizes.setdefault(f["sha256"],f["size"])!=f["size"]:
             raise ValueError("Conflicting digest size")
+    if code>=MIN_ENGINE_CODE and DATA_PATH in index:
+        validate_data(read(DATA_PATH))
     group={p for p in index if p.startswith(BASE)}
     if code<MIN_ENGINE_CODE or not group:
         return

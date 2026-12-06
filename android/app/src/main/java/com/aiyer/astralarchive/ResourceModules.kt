@@ -21,7 +21,7 @@ object ResourceModules {
         for(k in groups.keys){
             val rows=entries.filter{category(it.path)==k}.sortedBy{it.path}
             val raw=rows.joinToString(""){it.path+"\t"+it.size+"\t"+it.sha256+"\n"}
-            val hash=MessageDigest.getInstance("SHA-256").digest(raw.toByteArray(Charsets.US_ASCII)).joinToString(""){"%02x".format(it.toInt() and 255)}
+            val hash=MessageDigest.getInstance("SHA-256").digest(raw.toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(it.toInt() and 255)}
             val m=modules.getJSONObject(k)
             require(m.keys().asSequence().toSet()==setOf("sha256","count","size","version"))
             require(m.getString("sha256")==hash&&m.getInt("count")==rows.size&&m.getLong("size")==rows.sumOf{it.size})

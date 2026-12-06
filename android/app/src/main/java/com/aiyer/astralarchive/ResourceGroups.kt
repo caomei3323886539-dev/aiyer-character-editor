@@ -18,6 +18,7 @@ object ResourceGroups {
     fun uniqueDownloads(entries:List<ResourceDiscovery.Entry>)=entries.distinctBy{it.sha256}
     fun validatePayload(entries:Map<String,ResourceDiscovery.Entry>,code:Long,open:(String)->InputStream){
         validateIndex(entries,code)
+        if(code>=ResourcePolicy.MIN_ENGINE_CODE&&ResourcePolicy.DATA_PATH in entries){require(entries.getValue(ResourcePolicy.DATA_PATH).size<=32768);ResourceData.validate(open(ResourcePolicy.DATA_PATH).use{it.readBytes()})}
         if(code<ResourcePolicy.MIN_ENGINE_CODE||CONFIG !in entries)return
         require(entries.getValue(CONFIG).size<=16384)
         val raw=open(CONFIG).use{it.readBytes()}

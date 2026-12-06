@@ -70,7 +70,7 @@ class ResourceDownloader(context:Context) {
                 if(final.exists())require(final.delete())
                 if(part.length()>e.size)require(part.delete())
                 require(dir.usableSpace>=e.size-part.length()+8_000_000){"存储空间不足"}
-                val urls=ResourceSources.bases.map{URL("$it/$clientCode/$resourceVersion/${e.path}")}
+                val urls=ResourceSources.bases.map{URL("$it/$clientCode/$resourceVersion/${e.path.split('/').joinToString("/"){android.net.Uri.encode(it)}}")}
                 var failure:IOException?=null
                 for(attempt in 1..3){
                     checkCancel()

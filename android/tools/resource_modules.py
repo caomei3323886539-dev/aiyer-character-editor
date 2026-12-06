@@ -13,7 +13,7 @@ def fingerprints(files):
     result={}
     for module in MODULES:
         rows=sorted((f for f in files if category(f["path"])==module),key=lambda f:f["path"])
-        raw="".join(f'{f["path"]}\t{f["size"]}\t{f["sha256"]}\n' for f in rows).encode("ascii")
+        raw="".join(f'{f["path"]}\t{f["size"]}\t{f["sha256"]}\n' for f in rows).encode("utf-8")
         result[module]=dict(sha256=hashlib.sha256(raw).hexdigest(),count=len(rows),size=sum(f["size"] for f in rows))
     return result
 def index(files,previous=None):
