@@ -1,0 +1,55 @@
+/* Astral Character Selector V1: local board preferences only; never writes archive records. */
+(function(){
+'use strict';
+const LIMIT=10, KEY='astral_board_candidates_v1', BASE='assets/character-selector-v1/';
+const ART=['dialog-panel.png','card-normal.png','card-selected.png','name-plate.png','button-cancel.png','button-confirm.png','toolbar-button.png','search-icon.png','filter-icon.png','sort-icon.png','close-icon.png','selection-badge.png'];
+const text=v=>typeof v==='string'?v.trim():'';
+function record(c){
+ const cp=c?.characterType==='companion'?c.companionProfile472||{}:{};
+ const portrait=cp.astralPortraitRemoved?'':(cp.portrait||cp.image||cp.avatar||(c?.astralPortraitRemoved?'':c?.portrait)||'');
+ const src=typeof portrait==='string'&&/^(data:image\/(png|jpeg|webp|gif);|https?:\/\/)/i.test(portrait)?portrait:'';
+ const lv=cp.level??c?.level??c?.growth?.level;const level=lv!==''&&lv!=null&&Number.isFinite(Number(lv))&&Number(lv)>0?Number(lv):null;
+ const rare=cp.rarity??c?.rarity;const rarity=rare!==''&&rare!=null&&Number.isInteger(Number(rare))&&Number(rare)>0&&Number(rare)<=5?Number(rare):null;
+ const element=text(cp.element||cp.attribute||cp.elementType||c?.element||c?.elementAttribute||c?.elementType||c?.attribute).replace(/元素$/,'').replace(/^木$/,'草');
+ return {id:String(c?.id??''),name:text(cp.name||c?.name)||'未命名角色',race:text(cp.race||c?.race),element,type:c?.characterType==='companion'?'伴生器':'通用',src,level,rarity};
+}
+function records(list){const seen=new Set();return (Array.isArray(list)?list:[]).map(record).filter(c=>c.id&&c.src&&!seen.has(c.id)&&seen.add(c.id))}
+function sanitize(ids,list){const valid=new Set(list.map(c=>c.id));return [...new Set(Array.isArray(ids)?ids.filter(x=>typeof x==='string'&&valid.has(x)):[])].slice(0,LIMIT)}
+function toggle(ids,id){if(ids.includes(id))return ids.filter(x=>x!==id);return ids.length<LIMIT?[...ids,id]:ids.slice()}
+function visible(list,{query='',race='',element='',type='',sort='level',desc=true}={}){
+ const q=text(query).toLocaleLowerCase();
+ return list.filter(c=>(!q||c.name.toLocaleLowerCase().includes(q))&&(!race||c.race===race)&&(!element||c.element===element)&&(!type||c.type===type)).sort((a,b)=>{
+ if(sort==='level'&&((a.level==null)!==(b.level==null)))return a.level==null?1:-1;
+ const n=sort==='name'?a.name.localeCompare(b.name,'zh-CN'):(a.level??0)-(b.level??0);
+ return (desc?-n:n)||a.name.localeCompare(b.name,'zh-CN')||a.id.localeCompare(b.id)
+ })
+}
+function pick(ids,random,rng=Math.random){return ids.length?(random?ids[Math.min(ids.length-1,Math.max(0,Math.floor(rng()*ids.length)))]:ids[0]):null}
+if(typeof module!=='undefined'&&module.exports){module.exports={LIMIT,ART,record,records,sanitize,toggle,visible,pick};return}
+let dialog=null,state=null,bridge=null,ready=false,loading=null;
+function prepare(){if(ready)return Promise.resolve(true);if(loading)return loading;loading=Promise.all(ART.map(n=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(true);i.onerror=()=>resolve(false);i.src=BASE+n}))).then(v=>{ready=v.every(Boolean);return ready}).finally(()=>{loading=null});return loading}
+function make(tag,parent,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;if(parent)parent.append(e);return e}
+function button(p,cls,label,fn,icon){const b=make('button',p,cls,icon?undefined:label);b.type='button';b.setAttribute('aria-label',label);if(icon){const i=make('img',b);i.src=BASE+icon;i.alt=''}b.onclick=fn;return b}
+function select(p,label,options,fn){const l=make('label',p,'asc-filter');const s=make('select',l);s.setAttribute('aria-label',label);s.add(new Option(label,''));for(const v of options)s.add(new Option(v,v));s.onchange=()=>fn(s.value);return s}
+function dismiss(){if(!dialog?.open)return false;dialog.close();dialog.remove();dialog=null;state=null;return true}
+function render(reset=false){if(!state||!dialog)return;const s=state;const old=dialog.querySelector('.asc-grid');if(reset)old.scrollTop=0;const pos=old.scrollTop;old.replaceChildren();const list=visible(s.list,s.filters);dialog.querySelector('.asc-count').textContent='已选择 '+s.ids.length+'/'+LIMIT;dialog.querySelector('.asc-confirm').disabled=!s.ids.length;dialog.querySelector('.asc-random').textContent='随机 '+(s.random?'ON':'OFF');dialog.querySelector('.asc-random').setAttribute('aria-pressed',String(s.random));
+ if(!list.length)make('p',old,'asc-empty',s.list.length?'没有符合条件的角色':'尚无可用立绘，请先在档案中设置立绘');
+ for(const c of list){const index=s.ids.indexOf(c.id),b=button(old,'asc-card',c.name,()=>{if(!state)return;if(!state.ids.includes(c.id)&&state.ids.length>=LIMIT){dialog.querySelector('.asc-status').textContent='最多选择十名角色';return}state.ids=toggle(state.ids,c.id);dialog.querySelector('.asc-status').textContent='';render()});b.textContent='';b.dataset.id=c.id;b.setAttribute('aria-pressed',String(index>=0));const pic=make('div',b,'asc-avatar');const img=make('img',pic);img.alt='';img.loading='lazy';img.decoding='async';img.src=c.src;img.onerror=()=>{img.hidden=true;pic.classList.add('asc-image-error')};if(c.level!==null)make('span',pic,'asc-level','Lv.'+c.level);if(c.rarity!==null)make('span',pic,'asc-rarity','★'+c.rarity);if(c.element)make('span',pic,'asc-element',c.element);if(index>=0)make('span',b,'asc-badge',String(index+1));make('span',b,'asc-name',c.name)}
+ old.scrollTop=reset?0:pos;
+}
+function open(api){
+ if(!ready||dialog?.open)return false;
+ bridge=api;const list=records(api.list());let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+ const current=String(api.current()||'');let ids=sanitize(saved.ids,list);if(current&&list.some(c=>c.id===current)&&!ids.includes(current))ids=[current];if(!ids.length){const def=list.find(c=>c.name.includes('斯蕾缇娅'));if(def)ids=[def.id]}
+ state={list,ids,random:!!saved.random,filters:{sort:'level',desc:true}};
+ dialog=make('dialog',document.body,'asc-dialog');dialog.id='astralCharacterSelector';dialog.setAttribute('aria-label','切换角色');dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+ const header=make('header',dialog,'asc-header');make('h2',header,'','切换角色');button(header,'asc-icon asc-close','关闭',dismiss,'close-icon.png');
+ const bar=make('div',dialog,'asc-toolbar');make('span',bar,'asc-count');button(bar,'asc-random','随机 OFF',()=>{state.random=!state.random;render()});button(bar,'asc-icon','搜索',()=>{const q=dialog.querySelector('.asc-search');q.hidden=!q.hidden;if(!q.hidden)q.focus()},'search-icon.png');button(bar,'asc-icon','筛选',()=>{const f=dialog.querySelector('.asc-filters');f.hidden=!f.hidden},'filter-icon.png');const sort=make('select',bar,'asc-sort');sort.setAttribute('aria-label','排序字段');sort.add(new Option('等级','level'));sort.add(new Option('名称','name'));sort.onchange=()=>{state.filters.sort=sort.value;render(true)};const dir=button(bar,'asc-icon asc-direction','降序',()=>{state.filters.desc=!state.filters.desc;dir.setAttribute('aria-label',state.filters.desc?'降序':'升序');dir.dataset.desc=String(state.filters.desc);render(true)},'sort-icon.png');dir.dataset.desc='true';
+ const filters=make('div',dialog,'asc-filters');filters.hidden=true;for(const [key,label] of [['race','全部种族'],['element','全部元素'],['type','全部档案类型']])select(filters,label,[...new Set(list.map(c=>c[key]).filter(Boolean))].sort(),v=>{state.filters[key]=v;render(true)});
+ const search=make('input',dialog,'asc-search');search.type='search';search.placeholder='搜索角色名称';search.setAttribute('aria-label','搜索角色名称');search.hidden=true;search.oninput=()=>{state.filters.query=search.value;render(true)};
+ make('div',dialog,'asc-grid');const foot=make('footer',dialog,'asc-footer');make('span',foot,'asc-status').setAttribute('role','status');button(foot,'asc-cancel','取消',dismiss);button(foot,'asc-confirm','确定',()=>{const latest=records(bridge.list());const ids=sanitize(state.ids,latest);const id=pick(ids,state.random);if(!id){dialog.querySelector('.asc-status').textContent='所选角色已变更，请重新选择';return}try{bridge.choose(id);localStorage.setItem(KEY,JSON.stringify({ids,random:state.random}));dismiss()}catch{dialog.querySelector('.asc-status').textContent='保存失败，请重试'}});
+ dialog.showModal();render(true);return true
+}
+window.AstralCharacterSelector=Object.freeze({open,back:dismiss,prepare,isReady:()=>ready,clear(){try{localStorage.removeItem(KEY)}catch{}}});
+prepare();
+})();

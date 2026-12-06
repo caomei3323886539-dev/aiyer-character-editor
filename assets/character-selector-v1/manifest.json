@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "name": "dialog-panel.png",
+      "width": 2048,
+      "height": 1536
+    },
+    {
+      "name": "card-normal.png",
+      "width": 512,
+      "height": 640
+    },
+    {
+      "name": "card-selected.png",
+      "width": 512,
+      "height": 640
+    },
+    {
+      "name": "name-plate.png",
+      "width": 512,
+      "height": 128
+    },
+    {
+      "name": "button-cancel.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "name": "button-confirm.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "name": "toolbar-button.png",
+      "width": 512,
+      "height": 192
+    },
+    {
+      "name": "search-icon.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "name": "filter-icon.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "name": "sort-icon.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "name": "close-icon.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "name": "selection-badge.png",
+      "width": 256,
+      "height": 256
+    }
+  ]
+}
