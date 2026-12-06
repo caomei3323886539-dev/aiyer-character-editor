@@ -20,6 +20,10 @@
 #nav.artnav button[aria-current="page"]::before,#nav.artnav button.pressed::before,#nav.artnav button:active::before{background:none!important}
 #nav.artnav button::after{content:"";position:absolute;left:25%;right:25%;top:4%;height:52%;background-image:var(--nav-icon,none);background-repeat:no-repeat;background-size:contain;background-position:center;pointer-events:none}
 #nav.artnav button:focus-visible{outline:2px solid #4aa8e8!important;outline-offset:-3px}
+</style><style id="astral-element-icon-palette">
+/* Keep the original white wind crest and adjust only its chromatic base.
+   Scope to the shared Android icon; grass, water, and custom portraits are unaffected. */
+img:is([src$="assets/elements/%E9%A3%8E.webp" i],[src$="assets/elements/风.webp"]){filter:hue-rotate(42deg) saturate(.94)}
 </style><style id="astral-navigation-v097-compact">
 #nav.artnav{height:11dvh!important;min-height:0!important;max-height:11dvh!important;aspect-ratio:auto!important;box-sizing:border-box}
 #nav.artnav button{min-height:0!important;height:100%!important;padding:0 0 .5dvh!important}
