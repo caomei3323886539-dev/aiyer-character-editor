@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "name": "header-strip.png",
+      "width": 1536,
+      "height": 208
+    },
+    {
+      "name": "mail-orbit.png",
+      "width": 384,
+      "height": 180
+    },
+    {
+      "name": "mail-unread.png",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "name": "mail-read.png",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "name": "gift-icon.png",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "name": "close-icon.png",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "name": "starstone.png",
+      "width": 256,
+      "height": 192
+    },
+    {
+      "name": "row-normal.png",
+      "width": 1024,
+      "height": 192
+    },
+    {
+      "name": "row-selected.png",
+      "width": 1024,
+      "height": 192
+    },
+    {
+      "name": "tab-selected.png",
+      "width": 512,
+      "height": 128
+    },
+    {
+      "name": "attachment-card.png",
+      "width": 1024,
+      "height": 192
+    },
+    {
+      "name": "button-secondary.png",
+      "width": 512,
+      "height": 144
+    },
+    {
+      "name": "button-primary.png",
+      "width": 512,
+      "height": 144
+    }
+  ]
+}

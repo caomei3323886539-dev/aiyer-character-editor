@@ -1,0 +1,68 @@
+/* Astral Mailbox · 13 independent raster assets; content is rendered as text. */
+#astralMailbox{box-sizing:border-box;inset:0;margin:auto;padding:0;border:1px solid #e6f2fb;border-radius:clamp(10px,2.7dvh,34px);width:87vw;height:79dvh;max-width:none;max-height:none;overflow:hidden;background:#f8fcff;color:#284966;box-shadow:0 8px 26px #19385766}
+#astralMailbox[open]{display:flex;flex-direction:column}
+#astralMailbox::backdrop{background:#19374c69}
+#astralMailbox button{box-sizing:border-box;min-height:0;min-width:0;box-shadow:none;border:0;border-radius:0;background:transparent center/100% 100% no-repeat;padding:0;color:inherit;font:inherit;font-weight:700}
+#astralMailbox button:focus-visible{outline:2px solid #4598ca;outline-offset:-2px}
+#astralMailbox img{display:block;object-fit:contain;pointer-events:none}
+.amb-header{flex:none;height:14dvh;display:flex;position:relative;gap:2.2dvh;align-items:center;padding:0 3.5dvh;background:url('assets/mailbox-v1/header-strip.png') center/100% 100% no-repeat}
+.amb-title-icon{display:grid;place-items:center;flex:none;width:7.8dvh;height:7.8dvh;background:#dcf0fc;border:1px solid #c1dff1;border-radius:2dvh}
+.amb-title-icon img{width:82%;height:82%}
+.amb-title h2{margin:0;font-size:clamp(22px,4.9dvh,52px);line-height:1.08;color:#23496e}
+.amb-title small{font-size:clamp(9px,1.95dvh,22px);color:#527b9b}
+.amb-orbit{position:absolute;right:10dvh;top:1dvh;width:29dvh;height:12dvh}
+#astralMailbox .amb-close{position:absolute;right:2.65dvh;top:2.1dvh;width:clamp(31px,5.9dvh,67px);height:clamp(31px,5.9dvh,67px)}
+.amb-close img{width:100%;height:100%}
+.amb-panes{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:2.05dvh;flex:1;min-height:0;padding:2.1dvh 2.9dvh 3.4dvh}
+.amb-inbox,.amb-reading{box-sizing:border-box;min-height:0;min-width:0;overflow:hidden;border:1px solid #daebf6;border-radius:clamp(7px,2.1dvh,24px);display:flex;flex-direction:column}
+.amb-inbox{padding:1.65dvh 1.8dvh;background:#eef7fe}
+.amb-tabs{flex:none;display:flex;align-items:center;gap:.6dvh;margin-bottom:1.3dvh;min-width:0}
+#astralMailbox .amb-tab{padding:0 1dvh;display:flex;align-items:center;justify-content:center;gap:.55em;white-space:nowrap;height:clamp(25px,4.9dvh,53px);font-size:clamp(10px,2.05dvh,23px);color:#416d8f}
+#astralMailbox .amb-tab[aria-pressed=true]{background-image:url('assets/mailbox-v1/tab-selected.png');color:#245b87}
+.amb-count{display:grid;place-items:center;min-width:1.35em;padding:.05em .13em;background:#deedf8;border-radius:.42em;font-size:.85em}
+.amb-total{margin-left:auto;white-space:nowrap;color:#567b98;font-size:clamp(9px,1.7dvh,19px)}
+.amb-rows{display:flex;flex-direction:column;gap:.95dvh;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#astralMailbox .amb-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1.2dvh;padding:1.15dvh 1.4dvh;flex:none;min-height:clamp(43px,9.5dvh,108px);text-align:left;background-image:url('assets/mailbox-v1/row-normal.png')}
+#astralMailbox .amb-row[aria-pressed=true]{background-image:url('assets/mailbox-v1/row-selected.png')}
+.amb-row-icon{display:grid;place-items:center;position:relative;background:#e6f4fd;border-radius:1dvh;width:4.7dvh;height:4.7dvh}
+.amb-row-icon img{width:92%;height:92%}
+.amb-unread-dot{position:absolute;right:5%;top:6%;width:.9dvh;height:.9dvh;border-radius:50%;background:#4caae3}
+.amb-row-text,.amb-row-meta{display:flex;flex-direction:column;gap:.32dvh;min-width:0}
+.amb-row-text strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,2.3dvh,26px);color:#234866}
+.amb-row small,.amb-row-meta{font-size:clamp(9px,1.75dvh,19px);font-weight:500;color:#577893}
+.amb-row-meta{align-items:flex-end;white-space:nowrap}.amb-row-gift{display:flex;align-items:center;gap:.22em}.amb-row-gift img{width:1.25em;height:1.25em}
+.amb-reading{background:white;padding:0 3.9dvh}
+.amb-detail{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:3.4dvh 0 1.1dvh}
+.amb-detail-heading,.amb-detail-meta{display:flex;align-items:center;gap:1dvh}
+.amb-detail-heading{flex-wrap:wrap;justify-content:space-between}
+.amb-detail-heading h3{margin:0;color:#244766;font-size:clamp(17px,3.8dvh,45px);line-height:1.18;overflow-wrap:anywhere}
+.amb-kind{flex:none;color:#3e6c8f;background:#e9f5fe;border-radius:.6em;padding:.2em .7em;font-size:clamp(9px,1.75dvh,20px);font-weight:700}
+.amb-detail-meta{border-bottom:1px solid #e0edf6;margin-top:1.7dvh;padding-bottom:1.75dvh;color:#3c6485;font-size:clamp(10px,1.95dvh,23px)}
+.amb-sender-icon{display:grid;place-items:center;flex:none;border-radius:.48em;width:1.85em;height:1.7em;background:#d9effd;font-weight:800}
+.amb-detail-meta time{margin-left:auto;color:#66839a;font-size:.85em;white-space:nowrap}
+.amb-letter{padding-top:1.4dvh;color:#3d5b76;font-size:clamp(11px,2.15dvh,25px);line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap}
+.amb-letter p{margin:.65dvh 0 1.05dvh}
+.amb-attachment-title{color:#2f5879;margin:2.8dvh 0 .8dvh;font-size:clamp(11px,2.15dvh,25px)}
+.amb-attachments{display:flex;flex-direction:column;gap:.55dvh}
+.amb-attachment{display:flex;align-items:center;gap:1.6dvh;padding:1dvh 1.7dvh;background:url('assets/mailbox-v1/attachment-card.png') center/100% 100% no-repeat;color:#2c5376;font-size:clamp(11px,2.4dvh,28px)}
+.amb-item-icon{display:grid;place-items:center;flex:none;width:7.3dvh;height:6.4dvh;background:#dceeff;border-radius:1dvh}.amb-item-icon img{width:100%;height:100%}
+.amb-amount{margin-left:auto;color:#316d9b;font-weight:800;white-space:nowrap}
+.amb-footer{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:1.35dvh;border-top:1px solid #e0edf7;padding:1.7dvh 0 2.1dvh}
+.amb-hint{margin-right:auto;color:#66839a;font-size:clamp(9px,1.65dvh,19px)}
+#astralMailbox :is(.amb-primary,.amb-secondary){display:flex;align-items:center;justify-content:center;gap:.32em;height:clamp(30px,5.8dvh,65px);padding:0 1.3dvh;white-space:nowrap;font-size:clamp(11px,2.08dvh,24px)}
+#astralMailbox .amb-primary{background-image:url('assets/mailbox-v1/button-primary.png');color:#1b4b6e}
+#astralMailbox .amb-secondary{background-image:url('assets/mailbox-v1/button-secondary.png')}
+#astralMailbox .amb-primary img{width:1.25em;height:1.25em}
+#astralMailbox button:disabled{opacity:.56;cursor:default}
+.amb-list-empty,.amb-detail-empty{display:flex;height:100%;min-height:50px;align-items:center;justify-content:center;flex-direction:column;gap:1.2dvh;color:#577b99;text-align:center;font-size:clamp(10px,2dvh,24px)}
+.amb-list-empty img{width:8dvh;height:6dvh}.amb-detail-empty img{width:min(40%,29dvh);height:12dvh}
+.astral-mail-top-dot{width:9px;height:9px;position:absolute;right:11%;top:11%;border-radius:50%;background:#5ec2ff;border:1px solid #fff;pointer-events:none}
+.astral-mail-top-dot[hidden]{display:none}
+@media(orientation:portrait){#astralMailbox{width:95vw;height:88dvh}.amb-header{height:9dvh;padding:0 1.4dvh}.amb-title-icon{width:5.5dvh;height:5.5dvh}.amb-orbit{display:none}.amb-panes{grid-template-columns:1fr;grid-template-rows:minmax(0,37%) minmax(0,1fr);gap:1dvh;padding:1dvh}.amb-reading{padding:0 1.5dvh}.amb-detail{padding:1.1dvh 0}.amb-tabs{margin-bottom:.6dvh}}
+@media(orientation:landscape) and (max-height:420px){
+ #astralMailbox .amb-row{min-height:38px}
+ .amb-detail{padding-top:2.5dvh}
+ .amb-detail-meta{margin-top:1.35dvh;padding-bottom:1.35dvh}
+ .amb-letter{padding-top:1dvh}
+ .amb-attachment-title{margin-top:2.1dvh}
+}

@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 val astralVersion = "0.17.5"
-// v0.17.5.112: native-free selector search, filtering and sorting. Candidate only.
-val astralBuildCode = 112
+// v0.17.5.113: local mailbox UI and raster artwork. Candidate only.
+val astralBuildCode = 113
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35

@@ -1,0 +1,82 @@
+/* Local mailbox presentation. No account, inventory, or reward writes. */
+(function(){
+'use strict';
+const BASE='assets/mailbox-v1/',KEY='astral_mailbox_read_v1';
+const LOCAL=Object.freeze([Object.freeze({
+ id:'local/welcome-v1',subject:'欢迎登上美塔忒隆',sender:'舰载系统 U',kind:'系统邮件',
+ paragraphs:Object.freeze([
+  '这里是美塔忒隆的通信终端。打开右上角的邮箱，即可查看本机系统邮件。',
+  '读过的邮件会保存在当前设备上。舰载系统 U 已就位。'
+ ])
+})]);
+const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+function normalize(source){
+ const seen=new Set(),out=[];
+ for(const m of Array.isArray(source)?source.slice(0,250):[]){
+  const id=str(m?.id,120),subject=str(m?.subject,100);if(!id||!subject||seen.has(id))continue;
+  seen.add(id);out.push({id,subject,sender:str(m?.sender,48)||'系统',kind:str(m?.kind,24)||'系统邮件',date:str(m?.date,32),
+   paragraphs:Array.isArray(m?.paragraphs)?m.paragraphs.slice(0,40).map(v=>str(v,2000)).filter(Boolean):[],
+   attachments:(Array.isArray(m?.attachments)?m.attachments:[]).slice(0,12).flatMap(v=>{
+    const label=str(v?.label,50);return label&&Number.isSafeInteger(v?.amount)&&v.amount>0?[{label,amount:v.amount,icon:v.icon==='starstone'?'starstone':'gift-icon'}]:[]
+   })});
+ }
+ return out;
+}
+function parseRead(raw){try{const r=JSON.parse(raw||'[]');return new Set(Array.isArray(r)?r.filter(x=>typeof x==='string'&&x.length<=120).slice(-250):[])}catch{return new Set()}}
+function unread(messages,read){return messages.reduce((n,m)=>n+Number(!read.has(m.id)),0)}
+if(typeof module!=='undefined'&&module.exports){module.exports={normalize,parseRead,unread};return}
+const builtin=normalize(LOCAL);
+let read;
+try{read=parseRead(localStorage.getItem(KEY))}catch{read=new Set()}
+let dialog=null,state=null,ui=null,previousFocus=null;
+function notify(){window.dispatchEvent(new Event('astral-mailbox-change'))}
+function mark(id){if(!id||read.has(id))return;read.add(id);if(read.size>250)read.delete(read.values().next().value);try{localStorage.setItem(KEY,JSON.stringify([...read]))}catch{}notify()}
+function el(tag,parent,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;if(parent)parent.append(node);return node}
+function art(parent,cls,file){const i=el('img',parent,cls);i.src=BASE+file+'.png';i.alt='';i.draggable=false;return i}
+function button(parent,cls,text,fn){const b=el('button',parent,cls,text);b.type='button';if(fn)b.addEventListener('click',fn);return b}
+function dismiss(){if(!dialog?.open)return false;dialog.close();dialog.remove();dialog=null;state=null;ui=null;previousFocus?.focus();previousFocus=null;return true}
+function render(restoreRow=false){
+ if(!state)return;
+ const s=state,m=s.messages.find(x=>x.id===s.selected),count=unread(s.messages,read);
+ const visible=s.mode==='unread'?s.messages.filter(x=>!read.has(x.id)):s.messages;
+ ui.all.setAttribute('aria-pressed',String(s.mode==='all'));ui.unread.setAttribute('aria-pressed',String(s.mode==='unread'));
+ ui.count.textContent=String(count);ui.total.textContent=visible.length+' 封';
+ const oldScroll=ui.rows.scrollTop;ui.rows.replaceChildren();
+ if(!visible.length){const empty=el('div',ui.rows,'amb-list-empty');art(empty,'','mail-read');el('span',empty,'',s.mode==='unread'?'没有未读邮件':'暂无邮件')}
+ for(const row of visible){
+  const b=button(ui.rows,'amb-row',undefined,()=>{s.selected=row.id;mark(row.id);render(true)});
+  b.setAttribute('aria-pressed',String(row.id===s.selected));b.setAttribute('aria-label',row.subject+(read.has(row.id)?'，已读':'，未读'));
+  const tile=el('span',b,'amb-row-icon');art(tile,'',read.has(row.id)?'mail-read':'mail-unread');if(!read.has(row.id))el('i',tile,'amb-unread-dot');
+  const t=el('span',b,'amb-row-text');el('strong',t,'',row.subject);el('small',t,'',row.sender);
+  if(row.date||row.attachments.length){const meta=el('span',b,'amb-row-meta');if(row.date)el('small',meta,'',row.date);if(row.attachments.length){const g=el('span',meta,'amb-row-gift');art(g,'','gift-icon');el('span',g,'','附件')}}
+  if(restoreRow&&row.id===s.selected)b.focus({preventScroll:true});
+ }
+ ui.rows.scrollTop=oldScroll;
+ if(restoreRow&&!visible.some(x=>x.id===s.selected))ui.detail.focus({preventScroll:true});
+ ui.detail.replaceChildren();ui.detail.scrollTop=0;
+ ui.hint.textContent=m?.attachments.length?'领取服务尚未接入':'暂无可领取附件';
+ if(!m){const empty=el('div',ui.detail,'amb-detail-empty');art(empty,'','mail-orbit');el('span',empty,'','选择一封邮件查看正文');return}
+ const heading=el('div',ui.detail,'amb-detail-heading');el('h3',heading,'',m.subject);el('span',heading,'amb-kind',m.kind);
+ const meta=el('div',ui.detail,'amb-detail-meta');el('span',meta,'amb-sender-icon',m.sender.endsWith(' U')?'U':'✉');el('span',meta,'',m.sender);if(m.date)el('time',meta,'',m.date);
+ const body=el('div',ui.detail,'amb-letter');for(const p of m.paragraphs)el('p',body,'',p);
+ if(m.attachments.length){
+  el('h4',ui.detail,'amb-attachment-title','附件');const items=el('div',ui.detail,'amb-attachments');
+  for(const item of m.attachments){const card=el('div',items,'amb-attachment');const tile=el('span',card,'amb-item-icon');art(tile,'',item.icon);el('strong',card,'',item.label);el('span',card,'amb-amount','× '+item.amount.toLocaleString('zh-CN'))}
+ }
+}
+function open(source){
+ if(dialog?.open)return true;
+ previousFocus=document.activeElement;
+ state={messages:source===undefined?builtin:normalize(source),mode:'all',selected:null};ui={};
+ dialog=el('dialog',document.body,'amb-dialog');dialog.id='astralMailbox';dialog.setAttribute('aria-labelledby','ambTitle');dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+ const h=el('header',dialog,'amb-header');const badge=el('span',h,'amb-title-icon');art(badge,'','mail-unread');const l=el('div',h,'amb-title');const title=el('h2',l,'','邮箱');title.id='ambTitle';el('small',l,'','美塔忒隆通信终端');art(h,'amb-orbit','mail-orbit');
+ const close=button(h,'amb-close',undefined,dismiss);close.autofocus=true;close.setAttribute('aria-label','关闭邮箱');art(close,'','close-icon');
+ const panes=el('div',dialog,'amb-panes');const inbox=el('section',panes,'amb-inbox');inbox.setAttribute('aria-label','邮箱列表');const tabs=el('div',inbox,'amb-tabs');
+ function setMode(mode){if(state.mode!==mode){state.mode=mode;state.selected=null;ui.rows.scrollTop=0;render()}}
+ ui.all=button(tabs,'amb-tab','全部邮件',()=>setMode('all'));ui.unread=button(tabs,'amb-tab',undefined,()=>setMode('unread'));el('span',ui.unread,'','未读');ui.count=el('span',ui.unread,'amb-count');ui.total=el('span',tabs,'amb-total');
+ ui.rows=el('div',inbox,'amb-rows');const reading=el('section',panes,'amb-reading');reading.setAttribute('aria-label','邮件正文');ui.detail=el('div',reading,'amb-detail');ui.detail.tabIndex=-1;
+ const foot=el('footer',reading,'amb-footer');ui.hint=el('span',foot,'amb-hint');const all=button(foot,'amb-secondary','全部领取');all.disabled=true;all.setAttribute('aria-describedby','ambClaimStatus');const claim=button(foot,'amb-primary');claim.disabled=true;claim.setAttribute('aria-describedby','ambClaimStatus');art(claim,'','gift-icon');el('span',claim,'','领取附件');ui.hint.id='ambClaimStatus';
+ dialog.showModal();if(state.messages.length){state.selected=state.messages[0].id;mark(state.selected)}render();return true
+}
+window.AstralMailbox=Object.freeze({open,back:dismiss,unreadCount:()=>unread(builtin,read)});
+})();
