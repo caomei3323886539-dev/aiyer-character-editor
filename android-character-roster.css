@@ -100,3 +100,9 @@
 .acr-stage .acr-card:has(.acr-card-art){background-image:url('assets/character-roster-v1/card-frame.png')}
 .acr-portrait{transform:translate(var(--acr-x,0%),var(--acr-y,0%)) scale(var(--acr-zoom,1));transform-origin:center bottom}
 .acr-list-foot{padding:.15em .22em;color:#385d7d}
+/* Unique roster-toolbar icons; the existing card badges and detail favorite remain unchanged. */
+.acr-tool-icon .acr-tool-active,
+.acr-tool-icon[aria-pressed=true] .acr-tool-default,
+.acr-tool-icon[aria-expanded=true] .acr-tool-default{display:none}
+.acr-tool-icon[aria-pressed=true] .acr-tool-active,
+.acr-tool-icon[aria-expanded=true] .acr-tool-active{display:block}

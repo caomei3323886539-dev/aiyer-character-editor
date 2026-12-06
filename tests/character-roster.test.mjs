@@ -32,7 +32,7 @@ test('mana observes the same settlement as Web, including equipped gear and mean
  assert.equal(metric(record({id:'b',characterType:'companion',companionProfile472:{numericDesign840:{stats:{mp:{base:245}}}}}),'mp',context.window.aiyerSettlement350),245);
 });
 test('roster asset manifest verifies PNG format, dimensions, alpha type and exact bytes',()=>{
- const base='assets/character-roster-v1/',m=JSON.parse(read(base+'manifest.json'));assert.equal(m.files.length,34);
+ const base='assets/character-roster-v1/',m=JSON.parse(read(base+'manifest.json'));assert.equal(m.files.length,38);
  for(const f of m.files){
   const b=read(base+f.name);assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   assert.equal(b.readUInt32BE(16),f.width);assert.equal(b.readUInt32BE(20),f.height);
@@ -52,4 +52,16 @@ test('roster corners stay fixed and title and back button share safe-area layout
  assert.match(css,/--acr-head-inset:max\(2vw,var\(--acr-device-inset-left,env\(safe-area-inset-left,0px\)\)\)/);
  assert.match(css,/\.acr-roster-panel::before\{[^}]*border-image:[^}]*48 fill stretch/);
  assert.doesNotMatch(css,/\.acr-roster::before\{[^}]*filter:\s*blur/);
+});
+test('only the roster filter and favorite toolbar buttons use the four dedicated PNGs',()=>{
+ const manifest=JSON.parse(read('assets/character-roster-v1/manifest.json'));
+ assert.deepEqual(manifest.files.filter(f=>f.name.startsWith('toolbar-')).map(f=>[f.name,f.width,f.height,f.alpha]),[
+  ['toolbar-favorite-active.png',512,512,true],['toolbar-favorite-default.png',512,512,true],
+  ['toolbar-filter-active.png',512,512,true],['toolbar-filter-default.png',512,512,true]
+ ]);
+ const js=read('android-character-roster.js').toString(),css=read('android-character-roster.css').toString();
+ assert.match(js,/toolbarPill\(bar,'常用'/);assert.match(js,/toolbarPill\(bar,'筛选'/);assert.match(js,/acr-round acr-detail-fav/);
+ assert.match(js,/showFilters:false/);
+ assert.match(js,/favOnly:false/);
+ assert.match(css,/\[aria-pressed=true\] \.acr-tool-active/);assert.match(css,/\[aria-expanded=true\] \.acr-tool-active/);
 });

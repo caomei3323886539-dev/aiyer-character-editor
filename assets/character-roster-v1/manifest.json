@@ -238,6 +238,34 @@
       "height": 62,
       "alpha": true,
       "sha256": "4d17a9b9cb63357e8b49dcae717bc398ed5117ec5cbe54be9fb9276119184ccc"
+    },
+    {
+      "name": "toolbar-favorite-active.png",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "sha256": "c2ec4079ad5ee5a1950cfbf95aaaf41bbcfee8e11d132be0032010fa8965f08d"
+    },
+    {
+      "name": "toolbar-favorite-default.png",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "sha256": "3cad1e3e5c32e777a020b87b8a6842e9076b20ab7730c5335a394223ba4a8384"
+    },
+    {
+      "name": "toolbar-filter-active.png",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "sha256": "4e3a0213093a274d54d146f412a564e106f4db0f587e2ce6398b726df44e88e2"
+    },
+    {
+      "name": "toolbar-filter-default.png",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "sha256": "bff07bb53a5eb9d1c780eca96158d3a28d2372b901162ed12fd2a6ef1ae73a70"
     }
   ]
 }

@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 val astralVersion = "0.17.5"
-// v0.17.5.115: fix roster safe-area title and raster corners. Candidate only.
-val astralBuildCode = 115
+// v0.17.5.116: dedicated roster toolbar raster icons. Candidate only.
+val astralBuildCode = 116
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35

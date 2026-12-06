@@ -57,6 +57,11 @@ function button(parent,cls,label,handler,key){
  if(key)icon(b,key);b.onclick=handler;return b;
 }
 function pill(p,l,handler,key){const b=button(p,'acr-pill',l,handler,key);make('span',b,'',l);return b}
+function toolbarPill(p,label,handler,key){
+ const b=button(p,'acr-pill acr-tool-icon',label,handler);
+ for(const state of ['default','active'])pic(b,'acr-icon acr-tool-'+state,ROOT+'toolbar-'+key+'-'+state+'.png');
+ make('span',b,'',label);return b;
+}
 function space(p,l,v,k){const row=make('div',p,'acr-stat');if(k)icon(row,k);make('span',row,'',l);make('strong',row,'',v);return row}
 function elem(p,k){if(ELEMENTS.includes(k))pic(p,'acr-element-img','assets/elements/'+encodeURIComponent(k)+'.webp');make('span',p,'',k);return p}
 function caption(p,l,v){if(!text(v))return;make('h4',p,'',l);make('p',p,'',v)}
@@ -86,8 +91,8 @@ function renderList(root){
  const all=make('div',bar,'acr-count');make('strong',all,'','全部角色');const count=make('span',all,'');
  const searchLabel=make('label',bar,'acr-search');icon(searchLabel,'search');
  const search=make('input',searchLabel);search.type='search';search.placeholder='搜索角色';search.setAttribute('aria-label','搜索角色');search.autocomplete='off';search.value=s.filters.query||'';
- const favorite=pill(bar,'常用',()=>{s.filters.favOnly=!s.filters.favOnly;favorite.setAttribute('aria-pressed',String(s.filters.favOnly));cards(true)},'favorite');favorite.setAttribute('aria-pressed',String(s.filters.favOnly));
- const filter=pill(bar,'筛选',()=>{s.showFilters=!s.showFilters;controls.hidden=!s.showFilters;filter.setAttribute('aria-expanded',String(s.showFilters))},'filter');filter.setAttribute('aria-expanded',String(s.showFilters));
+ const favorite=toolbarPill(bar,'常用',()=>{s.filters.favOnly=!s.filters.favOnly;favorite.setAttribute('aria-pressed',String(s.filters.favOnly));cards(true)},'favorite');favorite.setAttribute('aria-pressed',String(s.filters.favOnly));
+ const filter=toolbarPill(bar,'筛选',()=>{s.showFilters=!s.showFilters;controls.hidden=!s.showFilters;filter.setAttribute('aria-expanded',String(s.showFilters))},'filter');filter.setAttribute('aria-expanded',String(s.showFilters));
  const sort=pill(bar,'等级排序',()=>{s.filters.sort=s.filters.sort==='level'?'name':'level';sort.firstElementChild.textContent=s.filters.sort==='level'?'等级':'名称';sort.setAttribute('aria-label',sort.firstElementChild.textContent+'排序');cards(true)});sort.firstElementChild.textContent=s.filters.sort==='level'?'等级':'名称';
  const dir=pill(bar,s.filters.desc?'降序':'升序',()=>{s.filters.desc=!s.filters.desc;dir.lastElementChild.textContent=s.filters.desc?'↓':'↑';dir.setAttribute('aria-label',s.filters.desc?'降序':'升序');cards(true)},'sort');dir.lastElementChild.textContent=s.filters.desc?'↓':'↑';
  const controls=make('div',panel,'acr-filters');controls.hidden=!s.showFilters;
@@ -224,7 +229,7 @@ function back(native=false){
  return false;
 }
 window.AstralCharacterRoster=Object.freeze({
- mount(host,api){host.classList.add('acr-workspace');state={host,api,page:0,filters:{query:'',sort:'level',desc:true},fav:readFavorites(),tab:'detail',activeItem:0};render()},
+ mount(host,api){host.classList.add('acr-workspace');state={host,api,page:0,showFilters:false,filters:{query:'',favOnly:false,sort:'level',desc:true},fav:readFavorites(),tab:'detail',activeItem:0};render()},
  unmount(){state=null},sync,back
 });
 })();
