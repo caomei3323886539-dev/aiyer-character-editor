@@ -4,6 +4,7 @@ on:
     branches: [feature/astral-resource-engine-v1, main]
     paths:
       - 'android/tools/**'
+      - 'android-update.js'
       - 'android/app/src/main/java/com/aiyer/astralarchive/Resource*.kt'
       - '.github/workflows/resource-engine-v1-test.yml'
   workflow_dispatch:
@@ -14,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: node --check android-update.js
       - run: python3 android/tools/test_resource_policy.py
       - run: python3 android/tools/test_resource_groups.py
       - run: python3 android/tools/test_resource_modules.py

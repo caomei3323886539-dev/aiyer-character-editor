@@ -40,6 +40,19 @@ class ResourceIntegrity(private val context:Context) {
         ResourceModules.validate(j,out.values,code)
         return out
     }
+    fun signedModules(raw:ByteArray,sig:ByteArray):JSONObject {
+        val j=verify(raw,sig);entries(j)
+        return j.optJSONObject("modules")?:JSONObject()
+    }
+    @Synchronized fun savedIndex():JSONObject {
+        val v=readPointer()?.optLong("active",0)?:0L
+        if(v<=0)return JSONObject().put("version",0).put("modules",JSONObject())
+        val dir=File(root,"v$v")
+        val j=verify(File(dir,"manifest.json").readBytes(),File(dir,"manifest.sig").readBytes())
+        require(j.getLong("resourceVersion")==v)
+        entries(j)
+        return JSONObject().put("version",v).put("modules",j.optJSONObject("modules")?:JSONObject())
+    }
     fun plan(raw:ByteArray,sig:ByteArray):Pair<Long,List<ResourceDiscovery.Entry>> {
         val j=verify(raw,sig);val v=j.getLong("resourceVersion")
         val all=entries(j)

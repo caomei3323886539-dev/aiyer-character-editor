@@ -14,6 +14,7 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
     private val code=context.packageManager.getPackageInfo(context.packageName,0).longVersionCode
     private fun send(state:String,vararg values:Pair<String,Any>){val j=JSONObject().put("state",state);for((k,v) in values)j.put(k,v);emit(j)}
     private fun category(path:String):String {
+        if(code>=ResourcePolicy.MIN_ENGINE_CODE&&!path.startsWith("assets/audio/"))return ResourceModules.category(path)
         val name=path.substringAfterLast('/').lowercase(java.util.Locale.ROOT)
         return when {
             !path.startsWith("assets/audio/") -> "image"
@@ -82,11 +83,12 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
                     integrity.activate(raw,sig,emptyMap())
                     send("resourceComplete","version" to v,"reusedOnly" to true)
                 }
-                else {offer=Offer(raw,sig,v,entries);send("resourceOffer","version" to v,"size" to entries.sumOf{it.size},"count" to entries.size,"categories" to categories(entries))}
+                else {offer=Offer(raw,sig,v,entries);send("resourceOffer","version" to v,"size" to entries.sumOf{it.size},"count" to entries.size,"categories" to categories(entries),"modules" to integrity.signedModules(raw,sig))}
             }catch(e:Exception){send("resourceError","message" to (e.message?:e.javaClass.simpleName))}
             finally{busy.set(false)}
         }.start()
     }
+    fun cancel(){downloader.cancel()}
     fun dismiss(){if(!busy.get()){offer=null;send("resourceIdle")}}
     fun accept(){
         if(!busy.compareAndSet(false,true))return
@@ -96,9 +98,12 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
         Thread{
             try{
                 val start=android.os.SystemClock.elapsedRealtime()
+                var lastTime=start;var lastBytes=0L;var speed=0.0
                 send("resourceDownload","bytes" to 0,"size" to o.entries.sumOf{it.size},"speed" to 0,"path" to "")
                 val files=downloader.stage(code,o.version,o.entries){n,total,path->
-                    send("resourceDownload","bytes" to n,"size" to total,"path" to path,"category" to category(path),"speed" to (n/1000.0/maxOf(1L,android.os.SystemClock.elapsedRealtime()-start)))
+                    val now=android.os.SystemClock.elapsedRealtime()
+                    if(now-lastTime>=250){speed=if(n>=lastBytes)(n-lastBytes)/1000.0/maxOf(1L,now-lastTime) else 0.0;lastTime=now;lastBytes=n}
+                    send("resourceDownload","bytes" to n,"size" to total,"path" to path,"category" to category(path),"speed" to speed)
                 }
                 send("resourceVerify")
                 integrity.activate(o.raw,o.sig,o.entries.zip(files).associate{it.first.sha256 to it.second})

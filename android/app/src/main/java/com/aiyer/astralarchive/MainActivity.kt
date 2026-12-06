@@ -71,6 +71,7 @@ class MainActivity : Activity() {
                     .put("apkBytes",bytes(java.io.File(cacheDir,"updates")))
                     .put("announcementBytes",bytes(java.io.File(filesDir,"astral-announcements.json")))
                     .put("freeBytes",filesDir.usableSpace)
+                    .put("resourceIndex",try{ResourceIntegrity(applicationContext).savedIndex()}catch(e:Exception){org.json.JSONObject().put("error","资源索引校验失败")})
                 runOnUiThread{if(!isFinishing&&!isDestroyed&&::web.isInitialized)
                     web.evaluateJavascript("window.AstralUpdateUI?.storageResult("+data.toString()+")",null)}
             }.start()
@@ -91,6 +92,7 @@ class MainActivity : Activity() {
         @JavascriptInterface fun networkDecision(approved:Boolean){runOnUiThread{val action=pendingDownload;pendingDownload=null;if(approved)action?.invoke()}}
         @JavascriptInterface fun resourceCheck(){resourceUpdater.check()}
         @JavascriptInterface fun resourceAccept(){runOnUiThread{confirmDownload{resourceUpdater.accept()}}}
+        @JavascriptInterface fun resourceCancel(){resourceUpdater.cancel()}
         @JavascriptInterface fun resourceDismiss(){resourceUpdater.dismiss()}
         @JavascriptInterface fun resourceReload(){Thread{mediaSnapshot=ResourceIntegrity(applicationContext).snapshot();runOnUiThread{if(!isFinishing&&!isDestroyed){web.clearCache(false);web.loadUrl("https://"+host+"/assets/android-landscape.html")}}}.start()}
         @JavascriptInterface fun resourcePreview() {
