@@ -11,14 +11,14 @@ class Chain(unittest.TestCase):
             key=t/"key.pem";pub=t/"public.der"
             subprocess.run(["openssl","genpkey","-algorithm","RSA","-pkeyopt","rsa_keygen_bits:2048","-out",str(key)],check=True,capture_output=True)
             subprocess.run(["openssl","pkey","-in",str(key),"-pubout","-outform","DER","-out",str(pub)],check=True)
-            head=repo/"resource-updates/122/manifest.json"
+            head=repo/"resource-updates/123/manifest.json"
             def stage(n,label,ok=True):
                 out=t/label
-                run=subprocess.run([sys.executable,str(TOOLS/"publish_resources.py"),"--source",str(source),"0.17.6","122",str(n),str(key),str(pub),str(out),"--previous",str(head)],capture_output=True,text=True)
+                run=subprocess.run([sys.executable,str(TOOLS/"publish_resources.py"),"--source",str(source),"0.17.6","123",str(n),str(key),str(pub),str(out),"--previous",str(head)],capture_output=True,text=True)
                 self.assertEqual(run.returncode==0,ok,run.stdout+run.stderr)
                 return out
             def deploy(n,out,ok=True):
-                run=subprocess.run([sys.executable,str(TOOLS/"deploy_resources.py"),str(out/"resource-updates"),str(repo),"122",str(n),str(pub)],capture_output=True,text=True)
+                run=subprocess.run([sys.executable,str(TOOLS/"deploy_resources.py"),str(out/"resource-updates"),str(repo),"123",str(n),str(pub)],capture_output=True,text=True)
                 self.assertEqual(run.returncode==0,ok,run.stdout+run.stderr)
             one=stage(1,"one");deploy(1,one)
             j1=json.loads(head.read_bytes());self.assertIsNone(j1["predecessor"])

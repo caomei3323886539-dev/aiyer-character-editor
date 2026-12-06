@@ -58,6 +58,54 @@ class ResourceContinuityTest {
         }finally{sandbox.deleteRecursively()}
     }
 
+    @Test fun testIndependentAudioActivationAndRecovery(){
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        val sandbox=File(context.cacheDir,"audio-independent-"+java.util.UUID.randomUUID())
+        assertTrue(sandbox.mkdirs())
+        try{
+            val isolated=object:ContextWrapper(context){override fun getFilesDir():File=sandbox}
+            val key=java.security.KeyPairGenerator.getInstance("RSA").apply{initialize(2048)}.generateKeyPair()
+            val code=ResourcePolicy.MIN_ENGINE_CODE
+            val engine=ResourceIntegrity.isolatedTest(isolated,key.public,code)
+            fun hash(b:ByteArray)=MessageDigest.getInstance("SHA-256").digest(b).joinToString(""){"%02x".format(it.toInt() and 255)}
+            val audio="assets/audio/fixture.mp3";val ui="assets/navigation/fixture.png"
+            fun fixture(v:Long):Triple<ByteArray,ByteArray,Map<String,File>>{
+                val payloads=mapOf(audio to "audio-$v".toByteArray(),ui to "ui-$v".toByteArray())
+                val rows=org.json.JSONArray()
+                for((p,b) in payloads)rows.put(org.json.JSONObject().put("path",p).put("size",b.size).put("sha256",hash(b)))
+                val modules=org.json.JSONObject()
+                for(k in listOf("art","ui","motion","audio","element","world","config","data")){
+                    val group=payloads.filterKeys{ResourceModules.category(it)==k}.toSortedMap()
+                    val raw=group.entries.joinToString(""){(p,b)->p+"\t"+b.size+"\t"+hash(b)+"\n"}
+                    modules.put(k,org.json.JSONObject().put("sha256",hash(raw.toByteArray())).put("count",group.size).put("size",group.values.sumOf{it.size}).put("version",if(group.isEmpty())1L else v))
+                }
+                val raw=org.json.JSONObject().put("schema",1).put("clientVersionCode",code).put("resourceVersion",v).put("files",rows).put("modules",modules).toString().toByteArray()
+                val sig=java.security.Signature.getInstance("SHA256withRSA").run{initSign(key.private);update(raw);sign()}
+                val staged=payloads.values.associate{b->hash(b) to File(sandbox,hash(b)).apply{writeBytes(b)}}
+                return Triple(raw,sig,staged)
+            }
+            val (r1,s1,f1)=fixture(1);engine.activate(r1,s1,f1)
+            val (r2,s2,f2)=fixture(2);assertTrue(engine.audioIsNew(r2,s2))
+            val plan=engine.audioPlan(r2,s2);assertEquals(listOf(audio),plan.map{it.path})
+            engine.activateAudio(r2,s2,f2.filterKeys{it==plan[0].sha256})
+            assertEquals("audio-2",engine.snapshot().getValue(audio).readText())
+            assertEquals("ui-1",engine.snapshot().getValue(ui).readText())
+            assertEquals(1L,engine.savedIndex().getLong("version"))
+            assertEquals(2L,engine.savedIndex().getJSONObject("modules").getJSONObject("audio").getLong("version"))
+            assertFalse(engine.audioIsNew(r2,s2))
+            assertTrue(engine.isNew(2))
+            assertEquals(listOf(ui),engine.plan(r2,s2).second.map{it.path})
+            val (r3,s3,f3)=fixture(3);engine.activateAudio(r3,s3,f3)
+            engine.snapshot().getValue(audio).writeText("bad")
+            assertEquals("audio-2",engine.snapshot().getValue(audio).readText())
+            assertEquals("ui-1",engine.snapshot().getValue(ui).readText())
+            assertFalse(engine.audioIsNew(r3,s3))
+            engine.activate(r2,s2,f2)
+            assertEquals("ui-2",engine.snapshot().getValue(ui).readText())
+            assertEquals("audio-2",engine.snapshot().getValue(audio).readText())
+        }finally{sandbox.deleteRecursively()}
+    }
+
     @Test fun testAudioRangeResponses() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val file = File.createTempFile("audio-range-", ".mp3", context.cacheDir)

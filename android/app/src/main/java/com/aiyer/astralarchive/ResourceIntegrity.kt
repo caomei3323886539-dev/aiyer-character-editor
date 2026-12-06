@@ -22,6 +22,7 @@ class ResourceIntegrity private constructor(private val context:Context,private 
     private val mediaRoot=File(context.filesDir,"astral-media")
     private val root=File(mediaRoot,code.toString())
     private val pointer=AtomicFile(File(root,"active.json"))
+    private val audioPointer=AtomicFile(File(root,"audio-active.json"))
     private val sha=Regex("[0-9a-f]{64}")
     private fun valid(path:String)=ResourcePolicy.valid(path,code)
     private fun verify(raw:ByteArray,sig:ByteArray):JSONObject {
@@ -51,14 +52,41 @@ class ResourceIntegrity private constructor(private val context:Context,private 
         val j=verify(raw,sig);entries(j)
         return j.optJSONObject("modules")?:JSONObject()
     }
+    private fun readAudioPointer():JSONObject?=try{JSONObject(String(audioPointer.readFully(),Charsets.UTF_8))}catch(e:Exception){null}
+    private fun writeAudioPointer(j:JSONObject){
+        require(root.isDirectory||root.mkdirs())
+        val stream=audioPointer.startWrite()
+        try{stream.write(j.toString().toByteArray(Charsets.UTF_8));audioPointer.finishWrite(stream)}catch(e:Exception){audioPointer.failWrite(stream);throw e}
+    }
+    private fun audioEntries(j:JSONObject)=entries(j).filterKeys{ResourceAudio.isAudio(it)}
+    private fun audioVersion(j:JSONObject)=j.getJSONObject("modules").getJSONObject("audio").getLong("version")
+    private fun generation(v:Long,audio:Boolean=false):JSONObject{
+        val dir=File(root,(if(audio)"a" else "v")+v)
+        val j=verify(File(dir,"manifest.json").readBytes(),File(dir,"manifest.sig").readBytes())
+        require(j.getLong("resourceVersion")==v);entries(j);return j
+    }
+    private fun globalAudioVersion():Long {
+        val v=readPointer()?.optLong("active",0)?:0L
+        return if(v>0&&code>=ResourcePolicy.MIN_ENGINE_CODE)audioVersion(generation(v)) else 0L
+    }
+    private fun audioFloor():Long=maxOf(readAudioPointer()?.optLong("highest",0)?:0L,globalAudioVersion())
+    fun audioIsNew(raw:ByteArray,sig:ByteArray):Boolean {
+        if(code<ResourcePolicy.MIN_ENGINE_CODE)return false
+        val j=verify(raw,sig);entries(j)
+        return audioVersion(j)>audioFloor()
+    }
+    fun audioPlan(raw:ByteArray,sig:ByteArray):List<ResourceDiscovery.Entry>{
+        if(!audioIsNew(raw,sig))return emptyList()
+        val j=verify(raw,sig);val local=ResourceDiscovery(context).local();val candidates=cacheIndex()
+        return ResourceGroups.uniqueDownloads(audioEntries(j).values.filter{local[it.path]!=it&&reusable(it,candidates)==null})
+    }
     @Synchronized fun savedIndex():JSONObject {
         val v=readPointer()?.optLong("active",0)?:0L
-        if(v<=0)return JSONObject().put("version",0).put("modules",JSONObject())
-        val dir=File(root,"v$v")
-        val j=verify(File(dir,"manifest.json").readBytes(),File(dir,"manifest.sig").readBytes())
-        require(j.getLong("resourceVersion")==v)
-        entries(j)
-        return JSONObject().put("version",v).put("modules",j.optJSONObject("modules")?:JSONObject())
+        val j=if(v>0)generation(v) else JSONObject()
+        val modules=j.optJSONObject("modules")?:JSONObject()
+        val av=readAudioPointer()?.optLong("active",0)?:0L
+        if(av>0&&code>=ResourcePolicy.MIN_ENGINE_CODE){val aj=generation(av,true);if(audioVersion(aj)>globalAudioVersion())modules.put("audio",aj.getJSONObject("modules").getJSONObject("audio"))}
+        return JSONObject().put("version",v).put("audioRelease",av).put("modules",modules)
     }
     fun plan(raw:ByteArray,sig:ByteArray):Pair<Long,List<ResourceDiscovery.Entry>> {
         val j=verify(raw,sig);val v=j.getLong("resourceVersion")
@@ -74,8 +102,10 @@ class ResourceIntegrity private constructor(private val context:Context,private 
         val active=readPointer()?.optLong("active",0)?:0
         val prior=mediaRoot.listFiles()?.filter{it.isDirectory && (it.name.toLongOrNull()?:0L) in 1L until code && it.canonicalFile.parentFile==mediaRoot.canonicalFile}
             ?.sortedByDescending{it.name.toLongOrNull()} ?: emptyList()
-        return listOf(File(root,"v$active")) + prior.flatMap{client->
-            client.listFiles()?.filter{it.isDirectory && it.name.matches(Regex("v[1-9][0-9]*")) && it.canonicalFile.parentFile==client.canonicalFile}
+        val ap=readAudioPointer()
+        val audioDirs=listOf(ap?.optLong("active",0)?:0L,ap?.optLong("previous",0)?:0L).filter{it>0}.distinct().map{File(root,"a$it")}
+        return listOf(File(root,"v$active")) + audioDirs + prior.flatMap{client->
+            client.listFiles()?.filter{it.isDirectory && it.name.matches(Regex("[va][1-9][0-9]*")) && it.canonicalFile.parentFile==client.canonicalFile}
                 ?.sortedByDescending{it.name.drop(1).toLongOrNull()} ?: emptyList()
         }
     }
@@ -140,6 +170,48 @@ class ResourceIntegrity private constructor(private val context:Context,private 
             writePointer(JSONObject().put("active",version).put("previous",old?.optLong("active",0)?:0).put("highest",version))
         }catch(e:Exception){dir.deleteRecursively();throw e}
     }
+    // Audio-only activation uses a complete, independently verified audio subset of the signed manifest.
+    @Synchronized fun activateAudio(raw:ByteArray,sig:ByteArray,staged:Map<String,File>){
+        require(code>=ResourcePolicy.MIN_ENGINE_CODE)
+        val j=verify(raw,sig);val version=j.getLong("resourceVersion");val module=audioVersion(j)
+        require(module>audioFloor()){ "拒绝旧音频版本" }
+        val manifest=audioEntries(j);val local=ResourceDiscovery(context).local();val candidates=cacheIndex()
+        val old=readAudioPointer();val dir=File(root,"a$version")
+        require(!dir.exists()||dir.deleteRecursively());require(dir.mkdirs())
+        try{
+            for((p,e) in manifest)if(local[p]!=e){
+                val source=staged[e.sha256]?:reusable(e,candidates)?:throw IllegalStateException("音频缓存已失效")
+                require(matches(source,e));val dest=File(dir,e.sha256)
+                if(!dest.exists())materialize(source,dest,e,staged[e.sha256]==null)
+            }
+            java.io.FileOutputStream(File(dir,"manifest.json")).use{it.write(raw);it.fd.sync()}
+            java.io.FileOutputStream(File(dir,"manifest.sig")).use{it.write(sig);it.fd.sync()}
+            writeAudioPointer(JSONObject().put("active",version).put("previous",old?.optLong("active",0)?:0L).put("highest",module))
+        }catch(e:Exception){dir.deleteRecursively();throw e}
+    }
+    private fun verifiedAudio(v:Long):Map<String,File>{
+        val j=generation(v,true);val local=ResourceDiscovery(context).local();val dir=File(root,"a$v")
+        val out=linkedMapOf<String,File>()
+        for((p,e) in audioEntries(j))if(local[p]!=e){val f=File(dir,e.sha256);require(matches(f,e));out[p]=f}
+        return out
+    }
+    private fun overlayAudio(base:Map<String,File>):Map<String,File>{
+        if(code<ResourcePolicy.MIN_ENGINE_CODE)return base
+        val old=readAudioPointer()?:return base
+        val global=try{globalAudioVersion()}catch(e:Exception){0L}
+        val active=old.optLong("active",0);val previous=old.optLong("previous",0)
+        for(v in listOf(active,previous).filter{it>0}.distinct()){
+            try{
+                val aj=generation(v,true)
+                if(audioVersion(aj)<=global)return base
+                val audio=verifiedAudio(v)
+                if(v!=active)writeAudioPointer(JSONObject().put("active",v).put("previous",0).put("highest",old.optLong("highest",0)))
+                return base.filterKeys{!ResourceAudio.isAudio(it)}+audio
+            }catch(e:Exception){android.util.Log.w("AstralResource","Audio generation invalid",e)}
+        }
+        try{writeAudioPointer(JSONObject().put("active",0).put("previous",0).put("highest",old.optLong("highest",0)))}catch(e:Exception){android.util.Log.w("AstralResource","Audio recovery pointer failed",e)}
+        return base
+    }
     // Validate a complete generation before exposing any of its objects.
     private fun verifiedSnapshot(v:Long):Map<String,File>{
         if(v<=0)return emptyMap()
@@ -154,9 +226,9 @@ class ResourceIntegrity private constructor(private val context:Context,private 
         return out
     }
     @Synchronized fun snapshot():Map<String,File>{
-        val old=readPointer()?:return emptyMap()
+        val old=readPointer()?:return overlayAudio(emptyMap())
         val active=old.optLong("active",0)
-        try{return verifiedSnapshot(active)}catch(e:Exception){
+        try{return overlayAudio(verifiedSnapshot(active))}catch(e:Exception){
             android.util.Log.w("AstralResource","Active resource generation invalid",e)
         }
         val previous=old.optLong("previous",0)
@@ -165,7 +237,7 @@ class ResourceIntegrity private constructor(private val context:Context,private 
         try{writePointer(JSONObject().put("active",fallback).put("previous",0).put("highest",maxOf(old.optLong("highest",0),active,previous)))}catch(e:Exception){
             android.util.Log.w("AstralResource","Recovery pointer write failed",e)
         }
-        return recovered?:emptyMap()
+        return overlayAudio(recovered?:emptyMap())
     }
     @Synchronized fun rollback(){
         val old=readPointer()?:return

@@ -83,7 +83,7 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
                     integrity.activate(raw,sig,emptyMap())
                     send("resourceComplete","version" to v,"reusedOnly" to true)
                 }
-                else {offer=Offer(raw,sig,v,entries);send("resourceOffer","version" to v,"size" to entries.sumOf{it.size},"count" to entries.size,"categories" to categories(entries),"modules" to integrity.signedModules(raw,sig),"audioBytes" to entries.filter{ResourceAudio.isAudio(it.path)}.sumOf{it.size},"audioCount" to entries.count{ResourceAudio.isAudio(it.path)})}
+                else {val audio=integrity.audioPlan(raw,sig);offer=Offer(raw,sig,v,entries);send("resourceOffer","version" to v,"size" to entries.sumOf{it.size},"count" to entries.size,"categories" to categories(entries),"modules" to integrity.signedModules(raw,sig),"audioBytes" to audio.sumOf{it.size},"audioCount" to audio.size,"audioAvailable" to integrity.audioIsNew(raw,sig))}
             }catch(e:Exception){send("resourceError","message" to (e.message?:e.javaClass.simpleName))}
             finally{busy.set(false)}
         }.start()
@@ -94,12 +94,11 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
         if(!busy.compareAndSet(false,true))return
         val o=offer
         if(o==null){busy.set(false);send("resourceIdle");return}
-        val selected=if(audioOnly)o.entries.filter{ResourceAudio.isAudio(it.path)} else o.entries
-        if(selected.isEmpty()){busy.set(false);return}
-        val partial=selected.size!=o.entries.size
-        if(!partial)offer=null
+        offer=null
         Thread{
             try{
+                val selected=if(audioOnly)integrity.audioPlan(o.raw,o.sig) else integrity.plan(o.raw,o.sig).second
+                if(audioOnly)require(integrity.audioIsNew(o.raw,o.sig)){"音频已是最新版本"}
                 val start=android.os.SystemClock.elapsedRealtime()
                 var lastTime=start;var lastBytes=0L;var speed=0.0
                 send("resourceDownload","bytes" to 0,"size" to selected.sumOf{it.size},"speed" to 0,"path" to "")
@@ -108,10 +107,10 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
                     if(now-lastTime>=250){speed=if(n>=lastBytes)(n-lastBytes)/1000.0/maxOf(1L,now-lastTime) else 0.0;lastTime=now;lastBytes=n}
                     send("resourceDownload","bytes" to n,"size" to total,"path" to path,"category" to category(path),"speed" to speed)
                 }
-                if(partial){send("resourcePrefetched","version" to o.version,"size" to selected.sumOf{it.size});return@Thread}
                 send("resourceVerify")
-                integrity.activate(o.raw,o.sig,selected.zip(files).associate{it.first.sha256 to it.second})
-                send("resourceComplete","version" to o.version)
+                val staged=selected.zip(files).associate{it.first.sha256 to it.second}
+                if(audioOnly){integrity.activateAudio(o.raw,o.sig,staged);send("resourceAudioComplete","version" to o.version,"modules" to integrity.savedIndex().getJSONObject("modules"))}
+                else{integrity.activate(o.raw,o.sig,staged);send("resourceComplete","version" to o.version)}
             }catch(e:Exception){send("resourceError","message" to (e.message?:e.javaClass.simpleName))}
             finally{busy.set(false)}
         }.start()

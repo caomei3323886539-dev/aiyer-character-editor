@@ -1,7 +1,7 @@
 package com.aiyer.astralarchive
 /** Non-executable bitmap/audio only. Never trust remote paths. */
 object ResourcePolicy {
-    const val MIN_ENGINE_CODE = 122L
+    const val MIN_ENGINE_CODE = 123L
     val directories = setOf("astral-crystal","audio","resource-center-v1","weapon-roster-v1","backpack-v1","character-roster-v1","character","character-selector-v1","currency","elements","icons","interaction","landscape","loading-v1","lobby-topbar","mailbox-v1","navigation","progress","settings","settings-v3","settings-v4","skill-icons","terminal","terminal-v2","terminal-v3","transition-hd","transition-v1","transition-v6","world-v1")
     private val legacy = setOf("landscape","audio","interaction","terminal")
     const val DATA_PATH="assets/astral-race-talents.json"
