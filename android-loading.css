@@ -5,5 +5,5 @@
 .astral-loading-u-avatar{left:64.56%;top:0;width:35.44%;height:100%}
 .astral-loading-loading-label{left:2.47%;top:29.91%;width:57.69%;height:35.51%}
 .astral-loading-progress-track{left:0;top:63.55%;width:62.64%;height:30.84%}
-.astral-loading-clip{position:absolute;left:3.85%;top:71.96%;width:57.69%;height:13.08%;border-radius:999px;overflow:hidden;clip-path:inset(0 var(--loading-progress,100%) 0 0);will-change:clip-path}
+.astral-loading-clip{position:absolute;left:3.85%;top:71.96%;width:57.69%;height:13.08%;border-radius:999px;overflow:hidden;clip-path:inset(0 var(--loading-progress,100%) 0 0 round 999px);will-change:clip-path}
 .astral-loading-progress-fill{inset:0;width:100%;height:100%}

@@ -15,7 +15,7 @@ const layer=document.createElement('div');layer.setAttribute('aria-hidden','true
 const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';let ctx;try{ctx=canvas.getContext('2d',{alpha:false})}catch{}
 const old=document.getElementById('bg');lobby.insertBefore(layer,old?old.nextSibling:lobby.firstChild);layer.append(canvas);
 const cache=window.AstralTexture?.createCache(window.AstralTexture.decode);
-let fallback=null,fallbackLoading=null,lastKey='',timer=null,request=0,requestedQuality='',failedQuality='',pageActive=true;
+let fallback=null,fallbackLoading=null,fallbackGeneration=0,lastKey='',timer=null,request=0,requestedQuality='',failedQuality='',pageActive=true;
 const defaults={resolution:100,aa:'high',lighting:'high',texture:'high'};
 function settings(){return window.AstralGraphics?.get()||defaults}
 function visible(){return pageActive&&!document.hidden&&!lobby.hidden&&lobby.clientWidth>0&&lobby.clientHeight>0}
@@ -23,8 +23,9 @@ function ready(img){return img.decode?img.decode():new Promise((resolve,reject)=
 function removeFallback(){for(const img of fallback||[]){img.remove();img.removeAttribute('src')}fallback=null}
 function originalFallback(){
  if(fallback||fallbackLoading)return fallbackLoading||Promise.resolve(fallback);
+ const generation=fallbackGeneration;
  const images=files.map(src=>{const img=new Image();img.alt='';img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;visibility:hidden';img.src=src;return img});
- fallbackLoading=Promise.all(images.map(ready)).then(()=>{if(!pageActive||!visible()||cache?.current()){for(const img of images)img.removeAttribute('src');return null}fallback=images;for(const img of images)layer.insertBefore(img,canvas);return images}).catch(()=>{for(const img of images)img.removeAttribute('src');return null}).finally(()=>{fallbackLoading=null});return fallbackLoading
+ const pending=Promise.all(images.map(ready)).then(()=>{if(generation!==fallbackGeneration||!pageActive||!visible()||cache?.current()){for(const img of images)img.removeAttribute('src');return null}fallback=images;for(const img of images)layer.insertBefore(img,canvas);return images}).catch(()=>{for(const img of images)img.removeAttribute('src');return null}).finally(()=>{if(fallbackLoading===pending)fallbackLoading=null});fallbackLoading=pending;return pending
 }
 function draw(force=false){
  if(!visible())return;
@@ -53,13 +54,13 @@ function ensureTextures(){
  cache.select(files,quality).then(entry=>{if(token!==request||!entry||!visible())return;failedQuality='';removeFallback();lastKey='';draw(true)}).catch(e=>{if(token!==request)return;failedQuality=quality;requestedQuality='';console.warn('Astral texture fallback',e);if(!cache.current())originalFallback().then(()=>draw(true));else draw(true)})
 }
 function sync(){if(timer!==null){clearTimeout(timer);timer=null}if(!visible())return;ensureTextures();draw();timer=setTimeout(sync,1000-Date.now()%1000)}
-function release(){if(timer!==null)clearTimeout(timer);timer=null;request++;requestedQuality='';failedQuality='';cache?.clear();removeFallback();lastKey='';canvas.style.display='none';canvas.width=canvas.height=1}
+function release(){fallbackGeneration++;fallbackLoading=null;if(timer!==null)clearTimeout(timer);timer=null;request++;requestedQuality='';failedQuality='';cache?.clear();removeFallback();lastKey='';canvas.style.display='none';canvas.width=canvas.height=1}
 window.AstralGraphics?.subscribe(()=>{if(settings().texture!==failedQuality)failedQuality='';ensureTextures();draw(true)});
 if(typeof ResizeObserver==='function')new ResizeObserver(sync).observe(lobby);else window.addEventListener('resize',sync);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release();else sync()});
 window.addEventListener('pageshow',()=>{pageActive=true;sync()});
 window.addEventListener('pagehide',()=>{pageActive=false;release()});
 new MutationObserver(()=>{if(lobby.hidden)release();else sync()}).observe(lobby,{attributes:true,attributeFilter:['hidden']});
-window.AstralLobbyCycle=Object.freeze({isReady:()=>visible()&&(canvas.style.display==='block'||!!fallback?.some(img=>img.style.visibility==='visible'&&img.complete&&img.naturalWidth>0))});
+window.AstralLobbyCycle=Object.freeze({isReady:()=>visible()&&(canvas.style.display==='block'||!!fallback?.some(img=>img.style.visibility==='visible'&&Number(img.style.opacity)>0&&img.complete&&img.naturalWidth>0))});
 sync();
 })();
