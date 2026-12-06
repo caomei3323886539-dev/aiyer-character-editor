@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ART = {
     "u-avatar.png": (129, 107, "253bc67771f8e0b1bfb801dea59e0639b8df56aa"),
     "loading-label.png": (210, 38, "7a0d4d62fe942c059f7edb2cb8e6c8bb1fc9bf6e"),
-    "progress-track.png": (228, 33, "c92d66507d003dd427af6daf5dab2a5820b4c73cb"),
+    "progress-track.png": (228, 33, "c92d66507d003dd427af6af5dab2a5820b4c73cb"),
     "progress-fill.png": (210, 14, "22710cb8e8ccd07b2b10404c57c2a30a2040c69a"),
 }
 
