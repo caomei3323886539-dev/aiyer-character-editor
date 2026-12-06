@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "file": "back.png",
+      "width": 152,
+      "height": 152,
+      "alpha": true,
+      "sha256": "c1a0968e1a45ca74f42f460724cc660d44521eb9f974ba293d0c0d6c2e3f6ab4"
+    },
+    {
+      "file": "item-consumable.png",
+      "width": 320,
+      "height": 320,
+      "alpha": true,
+      "sha256": "e8086c8f57e2bf3e559be377fce014bc974de7df2a5316fb7977b42b2b5d5da1"
+    },
+    {
+      "file": "item-general.png",
+      "width": 320,
+      "height": 320,
+      "alpha": true,
+      "sha256": "c250b778d4eeb2ea284360fc05d38907b58511abfacc466ed62932b77f1fb7c2"
+    },
+    {
+      "file": "item-material.png",
+      "width": 320,
+      "height": 320,
+      "alpha": true,
+      "sha256": "7baf1b9ac926e7f12344e75fec2d6de38d220b576a89f8ff78073aa3fc14fb8f"
+    },
+    {
+      "file": "item-quest.png",
+      "width": 320,
+      "height": 320,
+      "alpha": true,
+      "sha256": "68a28fba88a042ff0035463e068e1e5f311a35bb54a2f6fdeed43d88ecb762f4"
+    },
+    {
+      "file": "observatory.png",
+      "width": 1280,
+      "height": 720,
+      "alpha": false,
+      "sha256": "2a2f8a84191ef3ea1940e758954df741309229bdb7559c9e9dd0898ce07380b3"
+    },
+    {
+      "file": "orbit.png",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "sha256": "a7097152642ff1a10977d0844a576f18710a20106f66d3fa3f94ff1016e7a2de"
+    },
+    {
+      "file": "panel-detail.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "0367f89e27a120c0e4901252344f6c790bebbe2083b117fbfa566d492d699b30"
+    },
+    {
+      "file": "panel.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "9204fa0675e644895156beb5bec453f4078dc6701a4ac0c319a9eb3535f403a8"
+    },
+    {
+      "file": "slot-blue.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "c430270375595e5eddeb5b52a3c3ceed1ebd4a49fa673d70d1985f068b04fac8"
+    },
+    {
+      "file": "slot-empty.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "97026323ea23592e5d69bf2ddb99d2d95d08dd1e2a1847d3e73da3bbd6b4605b"
+    },
+    {
+      "file": "slot-selected.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "77734842ab555cbabca2658989de5d6584f8932ae0eddf5485fb8fba21e69be6"
+    },
+    {
+      "file": "slot-teal.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "56b275583254ac1dccbbe326a7c68a9e679886e11346fe64030d2699a76d4d66"
+    },
+    {
+      "file": "slot-violet.png",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "192aca19348519bd2b8c5828fab07609fec3ac295710d21dc0297c36e9fb6ec7"
+    },
+    {
+      "file": "tab-active.png",
+      "width": 360,
+      "height": 96,
+      "alpha": true,
+      "sha256": "05f2893b2e74b742de737da9a7148b2b3a851de4c604209319b29ea7d6280173"
+    },
+    {
+      "file": "tab.png",
+      "width": 360,
+      "height": 96,
+      "alpha": true,
+      "sha256": "6456d39f0b55fcd0839a6d83e7744025b7ef7ef0edab8966e65955e304e0778e"
+    }
+  ]
+}
