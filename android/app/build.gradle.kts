@@ -1,6 +1,6 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 val astralVersion = "0.17.2"
-// v0.17.2.106: Astral Loading V5.9 candidate. Explicit OTA approval after same-commit gates.
+// v0.17.2.106: Astral Loading V5.9 candidate; version regression synchronized. Explicit OTA approval after same-commit gates.
 val astralBuildCode = 106
 android {
     namespace = "com.aiyer.astralarchive"
