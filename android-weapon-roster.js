@@ -80,7 +80,6 @@
   function drawList(stage){
     const panel=node('section','awr-panel awr-list',null,stage);
     const toolbar=node('div','awr-toolbar',null,panel);
-    const gear=button('awr-pill awr-gear','魔装',toolbar,s.gear);gear.setAttribute('aria-label','前往魔装系统');
     const filtered=s.open||s.filters.type||s.filters.element;
     const filter=button('awr-pill',null,toolbar,()=>{s.open=!s.open;render();});
     image(filter,'awr-mini',assets+'toolbar-filter-'+(filtered?'active':'default')+'.png');
@@ -151,7 +150,7 @@
     return false;
   }
   window.AstralWeaponRoster=Object.freeze({
-    mount(host,{read,leave,gear}){host.classList.add('awr-workspace');s={host,leave,gear,items:records(read()),detail:null,scroll:0,open:false,filters:{element:'',type:'',desc:true}};sync();},
+    mount(host,{read,leave}){host.classList.add('awr-workspace');s={host,leave,items:records(read()),detail:null,scroll:0,open:false,filters:{element:'',type:'',desc:true}};sync();},
     unmount(){s=null;},sync,back,records,visible,elementIcon
   });
 })();

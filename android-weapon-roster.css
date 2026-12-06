@@ -14,7 +14,6 @@
 .awr-list{display:flex;flex-direction:column;gap:.7dvh;overflow:hidden;padding:0 .65vw .45dvh}
 .awr-toolbar{display:flex;justify-content:flex-end;align-items:center;gap:.6vw;flex:none}
 .awr-stage :is(.awr-pill,.awr-chip){display:inline-flex;align-items:center;justify-content:center;gap:.35em;min-height:clamp(28px,5.6dvh,54px);padding:.2em .8em;white-space:nowrap;border:1px solid #a1b9d5;border-radius:99px;background:#fff;color:var(--ink);font-weight:800}
-.awr-stage .awr-gear{margin-right:auto;font-size:.91em}
 .awr-stage :is(.awr-pill.awr-active,.awr-chip[aria-pressed=true]){background:#55ddf3;border-color:#13badb}
 .awr-mini{width:1.12em;height:1.12em;object-fit:contain}
 .awr-dir{display:grid;place-items:center;width:1.1em;height:1.1em;color:#175aa6;border-radius:50%;background:#e7f3ff}
