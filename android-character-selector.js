@@ -3,6 +3,7 @@
 'use strict';
 const LIMIT=10, KEY='astral_board_candidates_v1', BASE='assets/character-selector-v1/';
 // Share the approved raster states with the separate role roster.
+const LEVEL_ART='assets/character-roster-v1/toolbar-level.png';
 const FILTER_ART=Object.freeze({
  default:'assets/character-roster-v1/toolbar-filter-default.png',
  active:'assets/character-roster-v1/toolbar-filter-active.png'
@@ -30,7 +31,7 @@ function visible(list,{query='',race='',element='',type='',sort='level',desc=tru
  })
 }
 function pick(ids,random,rng=Math.random){return ids.length?(random?ids[Math.min(ids.length-1,Math.max(0,Math.floor(rng()*ids.length)))]:ids[0]):null}
-if(typeof module!=='undefined'&&module.exports){module.exports={LIMIT,ART,FILTER_ART,record,records,sanitize,toggle,visible,pick};return}
+if(typeof module!=='undefined'&&module.exports){module.exports={LIMIT,ART,FILTER_ART,LEVEL_ART,record,records,sanitize,toggle,visible,pick};return}
 let dialog=null,state=null,bridge=null,ready=false,loading=null;
 function prepare(){if(ready)return Promise.resolve(true);if(loading)return loading;for(const src of Object.values(FILTER_ART)){const img=new Image();img.src=src}loading=Promise.all(ART.map(n=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(true);i.onerror=()=>resolve(false);i.src=BASE+n}))).then(v=>{ready=v.every(Boolean);return ready}).finally(()=>{loading=null});return loading}
 function make(tag,parent,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;if(parent)parent.append(e);return e}
@@ -66,7 +67,7 @@ function open(api){
  const syncFilterIcon=expanded=>{const src=FILTER_ART[expanded?'active':'default'];if(filterIcon.getAttribute('src')!==src)filterIcon.src=src};
  syncFilterIcon(false);
  make('span',filterButton,'asc-tool-label','筛选');const filterCount=make('span',filterButton,'asc-filter-count');
- const sortButton=disclosure('sort','排序字段',null,'asc-sort-field');sortButton.textContent='';const sortLabel=make('span',sortButton,'','等级');make('span',sortButton,'asc-chevron').setAttribute('aria-hidden','true');
+ const sortButton=disclosure('sort','排序字段',null,'asc-sort-field');sortButton.textContent='';const levelIcon=make('img',sortButton,'asc-sort-level');levelIcon.alt='';levelIcon.draggable=false;levelIcon.src=LEVEL_ART;const sortLabel=make('span',sortButton,'','等级');make('span',sortButton,'asc-chevron').setAttribute('aria-hidden','true');
  const direction=button(bar,'asc-tool asc-direction','切换排序方向',()=>{state.filters.desc=!state.filters.desc;updateDirection();render(true)},'sort-icon.png');const arrow=make('span',direction,'','↓');
  function updateDirection(){arrow.textContent=state.filters.desc?'↓':'↑';direction.setAttribute('aria-label',state.filters.desc?'切换为升序':'切换为降序')}
  updateDirection();
@@ -92,7 +93,7 @@ function open(api){
  const ordering=make('section',options,'asc-ordering');ordering.setAttribute('aria-label','排序字段');make('strong',ordering,'asc-panel-title','排序字段');
  const orderChoices=make('div',ordering,'asc-order-choices');const sortButtons=[];
  for(const [value,label] of [['level','等级'],['name','名称']]){
-  const b=button(orderChoices,'asc-choice',label,()=>{state.filters.sort=value;sortLabel.textContent=label;sortButton.setAttribute('aria-label','排序字段：'+label);for(const [key,node] of sortButtons)node.setAttribute('aria-pressed',String(key===value));render(true);togglePanel('sort');sortButton.focus()});b.setAttribute('aria-pressed',String(value===state.filters.sort));sortButtons.push([value,b])
+  const b=button(orderChoices,'asc-choice',label,()=>{state.filters.sort=value;levelIcon.hidden=value!=='level';sortLabel.textContent=label;sortButton.setAttribute('aria-label','排序字段：'+label);for(const [key,node] of sortButtons)node.setAttribute('aria-pressed',String(key===value));render(true);togglePanel('sort');sortButton.focus()});b.setAttribute('aria-pressed',String(value===state.filters.sort));sortButtons.push([value,b])
  }
  sortButton.setAttribute('aria-label','排序字段：等级');
  const panels=[['help',help,helpButton],['search',searchWrap,searchButton],['filter',filters,filterButton],['sort',ordering,sortButton]];

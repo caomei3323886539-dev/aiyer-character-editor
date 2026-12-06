@@ -32,7 +32,7 @@ test('mana observes the same settlement as Web, including equipped gear and mean
  assert.equal(metric(record({id:'b',characterType:'companion',companionProfile472:{numericDesign840:{stats:{mp:{base:245}}}}}),'mp',context.window.aiyerSettlement350),245);
 });
 test('roster asset manifest verifies PNG format, dimensions, alpha type and exact bytes',()=>{
- const base='assets/character-roster-v1/',m=JSON.parse(read(base+'manifest.json'));assert.equal(m.files.length,38);
+ const base='assets/character-roster-v1/',m=JSON.parse(read(base+'manifest.json'));assert.equal(m.files.length,39);
  for(const f of m.files){
   const b=read(base+f.name);assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   assert.equal(b.readUInt32BE(16),f.width);assert.equal(b.readUInt32BE(20),f.height);
@@ -55,7 +55,7 @@ test('roster corners stay fixed and title and back button share safe-area layout
 });
 test('only the roster filter and favorite toolbar buttons use the four dedicated PNGs',()=>{
  const manifest=JSON.parse(read('assets/character-roster-v1/manifest.json'));
- assert.deepEqual(manifest.files.filter(f=>f.name.startsWith('toolbar-')).map(f=>[f.name,f.width,f.height,f.alpha]),[
+ assert.deepEqual(manifest.files.filter(f=>/^toolbar-(filter|favorite)-/.test(f.name)).map(f=>[f.name,f.width,f.height,f.alpha]),[
   ['toolbar-favorite-active.png',512,512,true],['toolbar-favorite-default.png',512,512,true],
   ['toolbar-filter-active.png',512,512,true],['toolbar-filter-default.png',512,512,true]
  ]);
@@ -76,4 +76,12 @@ test('character selector reuses the roster filter artwork rather than shipping c
  }
  const js=read('android-character-selector.js').toString();
  assert.match(js,/syncFilterIcon\(false\)/);assert.match(js,/if\(key==='filter'\)syncFilterIcon\(!panel.hidden\)/);
+});
+test('approved level badge is a shared 512 px RGBA PNG visible only for level sort',()=>{
+ const {LEVEL_ART}=require('../android-character-selector.js');
+ assert.equal(LEVEL_ART,'assets/character-roster-v1/toolbar-level.png');
+ const b=read(LEVEL_ART);assert.equal(b.readUInt32BE(16),512);assert.equal(b.readUInt32BE(20),512);assert.equal(b[25],6);
+ const js=read('android-character-roster.js').toString(),selector=read('android-character-selector.js').toString();
+ assert.match(js,/ROOT\+'toolbar-level.png'/);assert.match(js,/levelIcon.hidden=!isLevel/);
+ assert.match(selector,/levelIcon.src=LEVEL_ART/);assert.match(selector,/levelIcon.hidden=value!=='level'/);
 });

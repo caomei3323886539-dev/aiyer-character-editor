@@ -266,6 +266,13 @@
       "height": 512,
       "alpha": true,
       "sha256": "bff07bb53a5eb9d1c780eca96158d3a28d2372b901162ed12fd2a6ef1ae73a70"
+    },
+    {
+      "name": "toolbar-level.png",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "sha256": "4af677e5f33a18cd336f872862427c816e8b6d58f696d4fac9bf68c29022a201"
     }
   ]
 }

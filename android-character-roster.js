@@ -93,7 +93,12 @@ function renderList(root){
  const search=make('input',searchLabel);search.type='search';search.placeholder='搜索角色';search.setAttribute('aria-label','搜索角色');search.autocomplete='off';search.value=s.filters.query||'';
  const favorite=toolbarPill(bar,'常用',()=>{s.filters.favOnly=!s.filters.favOnly;favorite.setAttribute('aria-pressed',String(s.filters.favOnly));cards(true)},'favorite');favorite.setAttribute('aria-pressed',String(s.filters.favOnly));
  const filter=toolbarPill(bar,'筛选',()=>{s.showFilters=!s.showFilters;controls.hidden=!s.showFilters;filter.setAttribute('aria-expanded',String(s.showFilters))},'filter');filter.setAttribute('aria-expanded',String(s.showFilters));
- const sort=pill(bar,'等级排序',()=>{s.filters.sort=s.filters.sort==='level'?'name':'level';sort.firstElementChild.textContent=s.filters.sort==='level'?'等级':'名称';sort.setAttribute('aria-label',sort.firstElementChild.textContent+'排序');cards(true)});sort.firstElementChild.textContent=s.filters.sort==='level'?'等级':'名称';
+ const sort=pill(bar,'等级排序',()=>{s.filters.sort=s.filters.sort==='level'?'name':'level';syncSort();cards(true)});
+ const sortLabel=sort.firstElementChild;
+ const levelIcon=pic(sort,'acr-icon acr-sort-level',ROOT+'toolbar-level.png');
+ sort.prepend(levelIcon);
+ function syncSort(){const isLevel=s.filters.sort==='level';levelIcon.hidden=!isLevel;sortLabel.textContent=isLevel?'等级':'名称';sort.setAttribute('aria-label',sortLabel.textContent+'排序')}
+ syncSort();
  const dir=pill(bar,s.filters.desc?'降序':'升序',()=>{s.filters.desc=!s.filters.desc;dir.lastElementChild.textContent=s.filters.desc?'↓':'↑';dir.setAttribute('aria-label',s.filters.desc?'降序':'升序');cards(true)},'sort');dir.lastElementChild.textContent=s.filters.desc?'↓':'↑';
  const controls=make('div',panel,'acr-filters');controls.hidden=!s.showFilters;
  for(const [key,label] of [['race','种族'],['element','元素'],['role','定位']]){
