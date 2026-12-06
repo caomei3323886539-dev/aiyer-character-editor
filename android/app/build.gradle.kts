@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 val astralVersion = "0.17.5"
-// v0.17.5.113: local mailbox UI and raster artwork. Candidate only.
-val astralBuildCode = 113
+// v0.17.5.114: character roster and profile. Candidate only.
+val astralBuildCode = 114
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35

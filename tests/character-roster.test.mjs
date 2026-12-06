@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
+import vm from 'node:vm';
+const read=f=>readFileSync(new URL('../'+f,import.meta.url));
+const require=createRequire(import.meta.url);
+const {record,visible,gearInfo,metric,TABS,STATS}=require('../android-character-roster.js');
+test('verified ordered tabs and attributes match the confirmed profile',()=>{
+ assert.deepEqual(TABS.map(x=>x[1]),['详情','技能','天赋','魔装']);
+ assert.deepEqual(STATS.map(x=>x[1]),['生命','魔力','攻击','防御','速度']);
+});
+test('roster includes archived characters without portraits and reads companion identity safely',()=>{
+ const general={id:'g',name:'斯蕾缇娅',affiliation:'神之谷',combat:{level:90},rarity:5,role:'输出'};
+ const comp={id:'c',characterType:'companion',name:'旧名',portrait:'data:image/png;base64,aaa',companionProfile472:{name:'奈尔',astralPortraitRemoved:true,position:'辅助',element:'木'}};
+ const bad={id:'x',portrait:'javascript:alert(1)'};
+ const before=JSON.stringify([general,comp,bad]), rec=[general,comp,bad].map(record);
+ assert.equal(rec[0].region,'神之谷');assert.equal(rec[0].stars,5);assert.equal(rec[1].name,'奈尔');
+ assert.equal(rec[1].src,'');assert.equal(rec[1].element,'草');assert.equal(rec[2].src,'');
+ assert.deepEqual(visible(rec,{query:'神之谷'}).map(x=>x.id),['g']);
+ assert.deepEqual(visible(rec,{favOnly:true},new Set(['c'])).map(x=>x.id),['c']);
+ assert.deepEqual(visible(rec,{sort:'level',desc:false}).map(x=>x.id)[0],'g');
+ assert.equal(JSON.stringify([general,comp,bad]),before);
+});
+test('mana observes the same settlement as Web, including equipped gear and meaningful zero',()=>{
+ const context={window:{aiyerMagicSettlement340:require('../magic-settlement-v340.js')}};
+ vm.runInNewContext(read('character-settlement.js').toString(),context);
+ const c=record({id:'c',combat:{hp:0,mp:320},equipment:{magicGear:{items:{attack:{name:'石',crestAffixes300:[{key:'mp',unit:'',value:30}]},speed:{name:'未装备',equipped:false,crestAffixes300:[{key:'mp',unit:'',value:70}]}}}}});
+ assert.equal(metric(c,'mp',context.window.aiyerSettlement350),'350');assert.equal(metric(c,'hp',context.window.aiyerSettlement350),'0');assert.equal(metric(c,'speed',context.window.aiyerSettlement350),'—');
+ assert.equal(gearInfo(c,'attack').rows.length,1);assert.equal(gearInfo(c,'speed').equipped,false);
+ assert.equal(metric(record({id:'b',characterType:'companion',companionProfile472:{numericDesign840:{stats:{mp:{base:245}}}}}),'mp',context.window.aiyerSettlement350),245);
+});
+test('roster asset manifest verifies PNG format, dimensions, alpha type and exact bytes',()=>{
+ const base='assets/character-roster-v1/',m=JSON.parse(read(base+'manifest.json'));assert.equal(m.files.length,34);
+ for(const f of m.files){
+  const b=read(base+f.name);assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  assert.equal(b.readUInt32BE(16),f.width);assert.equal(b.readUInt32BE(20),f.height);
+  assert.equal(b[25]===6,f.alpha);assert.equal(createHash('sha256').update(b).digest('hex'),f.sha256);
+ }
+});
+test('Android attribute and growth settlement stays identical to the Web source',()=>{
+ const html=read('index.html').toString(),android=read('character-settlement.js').toString();
+ const main=html.match(/<script>\n(window.aiyerSettlement350=Object.freeze\(\{[\s\S]+?\n\}\);)\n<\/script>/)[1];
+ const race=html.match(/<script id="astral881-racial-bonus">\n([\s\S]+?)\n<\/script>/)[1];
+ const growth=html.slice(html.indexOf('function growthGain833('),html.indexOf('function compareProfiles834('));
+ assert.equal(android.slice(android.indexOf('\n')+1),main+'\n'+race+'\n(function(){\n'+growth+'})();\n');
+});
