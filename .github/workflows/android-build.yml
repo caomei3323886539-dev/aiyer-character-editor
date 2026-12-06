@@ -82,6 +82,8 @@ jobs:
           for element in 火 水 风 雷 冰 草 地 光 暗 空数; do
             unzip -Z1 "$APK" | grep -Fx "assets/assets/elements/$element.webp"
           done
+          unzip -Z1 "$APK" | grep -Fx 'assets/android-texture.js'
+          unzip -Z1 "$APK" | grep -Fx 'assets/android-lighting.js'
           unzip -Z1 "$APK" | grep -Fx 'assets/android-raster.js'
           unzip -Z1 "$APK" | grep -Fx 'assets/android-graphics.js'
           unzip -Z1 "$APK" | grep -Fx 'assets/android-settings.js'

@@ -7,7 +7,7 @@ const presets=Object.freeze(Object.fromEntries(levels.map((level,i)=>[level,Obje
 const defaults=presets.high;
 const effects=Object.freeze({low:Object.freeze({ring:false,particles:0,maxActive:4}),medium:Object.freeze({ring:true,particles:1,maxActive:8}),high:Object.freeze({ring:true,particles:3,maxActive:12}),ultra:Object.freeze({ring:true,particles:5,maxActive:16})});
 // Only registered, implemented controls are available to the user.
-const activeFields=Object.freeze(['resolution','aa','effects']);
+const activeFields=Object.freeze(['resolution','aa','lighting','texture','effects']);
 function normalize(input){const out={...defaults};for(const k of Object.keys(fields))if(input&&Object.prototype.hasOwnProperty.call(input,k)&&fields[k].includes(input[k]))out[k]=input[k];return out}
 function load(storage){try{const raw=JSON.parse(storage.getItem(KEY)||'null');return raw?.schema===1?normalize(raw.values):{...defaults}}catch{return {...defaults}}}
 function create(storage){
@@ -42,6 +42,8 @@ function options(key,name,labels,hintText){
 }
 options('resolution','渲染分辨率',['50%','75%','100%'],'控制大厅背景与点击光效内部缓冲区；文字、立绘和界面控件不降分辨率。');
 options('aa','抗锯齿',['关闭','低','高'],'二维原画及光效重采样；不属于三维 MSAA。');
+options('lighting','光影质量',['低','中','高','极高'],'控制大厅环境光、边缘暗影与立绘投影，保留原画昼夜光影。');
+options('texture','纹理质量',['低','中','高','极高'],'控制大厅背景解码纹理尺寸；不修改原画或用户立绘。');
 options('effects','特效质量',['低','中','高','极高'],'调节点击光效复杂度。交互设置中的光效开关仍优先。');
 root.append(group);state.subscribe(update);update()
 })();

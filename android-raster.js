@@ -25,8 +25,8 @@ function paintBackground(canvas,ctx,images,weights,config,width,height,dpr){
  canvas.style.imageRendering=config.aa==='off'?'pixelated':'auto';
  ctx.setTransform(1,0,0,1,0,0);sampling(ctx,config.aa);ctx.clearRect(0,0,w,h);
  let sum=0;
- try{for(let i=0;i<images.length;i++){const weight=weights[i];if(weight<=0)continue;const img=images[i];if(!img.naturalWidth||!img.naturalHeight)throw Error('背景原画尚未就绪');
-  sum+=weight;ctx.globalAlpha=weight/sum;ctx.drawImage(img,...cover(img.naturalWidth,img.naturalHeight,w,h))}return sum>0}
+ try{for(let i=0;i<images.length;i++){const weight=weights[i];if(weight<=0)continue;const img=images[i];const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;if(!iw||!ih)throw Error('背景原画尚未就绪');
+  sum+=weight;ctx.globalAlpha=weight/sum;ctx.drawImage(img,...cover(iw,ih,w,h))}return sum>0}
  finally{ctx.globalAlpha=1}
 }
 const api=Object.freeze({MAX_EDGE,MAX_PIXELS,dimensions,sampling,cover,paintBackground});
