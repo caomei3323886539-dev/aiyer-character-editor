@@ -6,10 +6,10 @@ import org.json.JSONArray
 import java.security.MessageDigest
 
 class ResourceDiscovery(private val context: Context) {
-    private val allowed = Regex("assets/(landscape|audio|interaction|terminal)/[A-Za-z0-9_./-]+\\.(png|jpg|jpeg|webp|mp3|ogg|wav|m4a)", RegexOption.IGNORE_CASE)
+    private val policyCode=context.packageManager.getPackageInfo(context.packageName,0).longVersionCode
     private val hashPattern = Regex("[0-9a-f]{64}")
     data class Entry(val path:String,val size:Long,val sha256:String)
-    private fun valid(path:String)=allowed.matches(path) && path.split('/').none { it.isEmpty() || it=="." || it==".." }
+    private fun valid(path:String)=ResourcePolicy.valid(path,policyCode)
     private fun digest(path:String):Entry {
         val md=MessageDigest.getInstance("SHA-256")
         var size=0L
@@ -26,7 +26,8 @@ class ResourceDiscovery(private val context: Context) {
     }
     fun local():Map<String,Entry> {
         val out=linkedMapOf<String,Entry>()
-        for(dir in listOf("landscape","audio","interaction","terminal"))walk("assets/$dir",out)
+        for(dir in ResourcePolicy.roots(policyCode))walk("assets/$dir",out)
+        if(policyCode>=ResourcePolicy.MIN_ENGINE_CODE)for(name in context.assets.list("assets")?:emptyArray<String>()){val path="assets/$name";if(valid(path))out[path]=digest(path)}
         return out
     }
     fun fetchPreview():JSONObject {

@@ -2,7 +2,7 @@ name: Android resource continuity
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/astral-resource-engine-v1]
     paths:
       - 'android/**'
       - '.github/workflows/resource-continuity-android.yml'

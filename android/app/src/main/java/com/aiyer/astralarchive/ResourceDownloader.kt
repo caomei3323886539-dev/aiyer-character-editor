@@ -27,7 +27,6 @@ class ResourceDownloader(context:Context) {
     }
     private val root=File(context.cacheDir,"astral-resource-staging")
     private val hashPattern=Regex("[0-9a-f]{64}")
-    private val pathPattern=Regex("assets/(landscape|audio|interaction|terminal)/[A-Za-z0-9_./-]+\\.(png|jpg|jpeg|webp|mp3|ogg|wav|m4a)",RegexOption.IGNORE_CASE)
     @Volatile private var cancelled=false
     @Volatile private var active:HttpsURLConnection?=null
     private val busy=java.util.concurrent.atomic.AtomicBoolean(false)
@@ -49,7 +48,7 @@ class ResourceDownloader(context:Context) {
         try {
             require(clientCode>0&&resourceVersion>0&&entries.size<=10000)
             require(entries.map{it.path}.distinct().size==entries.size)
-            for(e in entries)require(pathPattern.matches(e.path)&&e.path.split('/').none{it.isEmpty()||it=="."||it==".."}&&hashPattern.matches(e.sha256)&&e.size in 1..100_000_000)
+            for(e in entries)require(ResourcePolicy.valid(e.path,clientCode)&&hashPattern.matches(e.sha256)&&e.size in 1..100_000_000)
             val total=entries.sumOf{it.size}
             require(total<=250_000_000){"资源包超出容量限制"}
             require(root.isDirectory||root.mkdirs())

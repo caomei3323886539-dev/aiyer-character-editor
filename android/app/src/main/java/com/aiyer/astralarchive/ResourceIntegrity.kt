@@ -15,9 +15,8 @@ class ResourceIntegrity(private val context:Context) {
     private val mediaRoot=File(context.filesDir,"astral-media")
     private val root=File(mediaRoot,code.toString())
     private val pointer=AtomicFile(File(root,"active.json"))
-    private val pattern=Regex("assets/(landscape|audio|interaction|terminal)/[A-Za-z0-9_./-]+\\.(png|jpg|jpeg|webp|mp3|ogg|wav|m4a)",RegexOption.IGNORE_CASE)
     private val sha=Regex("[0-9a-f]{64}")
-    private fun valid(path:String)=pattern.matches(path)&&path.split('/').none{it.isEmpty()||it=="."||it==".."}
+    private fun valid(path:String)=ResourcePolicy.valid(path,code)
     private fun verify(raw:ByteArray,sig:ByteArray):JSONObject {
         require(raw.size in 1..2_000_000&&sig.size in 1..1024)
         // Trust anchor must be embedded in the signed APK, never downloaded.
