@@ -4,7 +4,7 @@ import java.security.MessageDigest
 object ResourceModules {
     private val groups=mapOf(
       "art" to setOf("landscape"),
-      "ui" to setOf("astral-crystal","character","character-selector-v1","currency","icons","lobby-topbar","navigation","progress","settings","settings-v3","settings-v4","terminal","terminal-v2","terminal-v3"),
+      "ui" to setOf("astral-crystal","character","character-selector-v1","currency","icons","lobby-topbar","mailbox-v1","navigation","progress","settings","settings-v3","settings-v4","terminal","terminal-v2","terminal-v3"),
       "motion" to setOf("interaction","loading-v1","transition-v1","transition-v6","transition-hd"),
       "audio" to setOf("audio"),"element" to setOf("elements","skill-icons"),"world" to setOf("world-v1"),
       "config" to emptySet<String>(),"data" to emptySet<String>())

@@ -11,6 +11,53 @@ import java.security.MessageDigest
 
 @RunWith(AndroidJUnit4::class)
 class ResourceContinuityTest {
+    @Test fun testSignedExpandedGenerationAndRecovery() {
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        val sandbox=File(context.cacheDir,"engine-rc-"+java.util.UUID.randomUUID())
+        assertTrue(sandbox.mkdirs())
+        try {
+            val isolated=object:ContextWrapper(context){override fun getFilesDir():File=sandbox}
+            val key=java.security.KeyPairGenerator.getInstance("RSA").apply{initialize(2048)}.generateKeyPair()
+            val code=ResourcePolicy.MIN_ENGINE_CODE
+            val engine=ResourceIntegrity.isolatedTest(isolated,key.public,code)
+            val paths=listOf("assets/mailbox-v1/test-fixture.png","assets/navigation/test-fixture.png")
+            fun hash(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it.toInt() and 255)}
+            fun manifest(version:Long,payload:ByteArray):Pair<ByteArray,ByteArray>{
+                val digest=hash(payload)
+                val entries=org.json.JSONArray()
+                for(p in paths)entries.put(org.json.JSONObject().put("path",p).put("size",payload.size).put("sha256",digest))
+                val modules=org.json.JSONObject()
+                for(k in listOf("art","ui","motion","audio","element","world","config","data")){
+                    val rows=if(k=="ui")paths.sorted() else emptyList()
+                    val raw=rows.joinToString(""){it+"\t"+payload.size+"\t"+digest+"\n"}
+                    modules.put(k,org.json.JSONObject().put("sha256",hash(raw.toByteArray(Charsets.US_ASCII))).put("count",rows.size).put("size",rows.size*payload.size).put("version",if(k=="ui")version else 1))
+                }
+                val raw=org.json.JSONObject().put("schema",1).put("clientVersionCode",code).put("resourceVersion",version).put("files",entries).put("modules",modules).toString().toByteArray()
+                val sig=java.security.Signature.getInstance("SHA256withRSA").run{initSign(key.private);update(raw);sign()}
+                return raw to sig
+            }
+            val first="fixture generation one".toByteArray()
+            val second="fixture generation two".toByteArray()
+            val staged=File(sandbox,"stage")
+            val (raw1,sig1)=manifest(1,first)
+            assertEquals(1,engine.plan(raw1,sig1).second.size)
+            staged.writeBytes(first);engine.activate(raw1,sig1,mapOf(hash(first) to staged))
+            assertEquals(paths.toSet(),engine.snapshot().keys)
+            assertEquals(1L,engine.savedIndex().getLong("version"))
+            val (raw2,sig2)=manifest(2,second)
+            staged.writeBytes(second)
+            engine.activate(raw2,sig2,mapOf(hash(second) to staged))
+            assertEquals(2L,engine.savedIndex().getLong("version"))
+            engine.snapshot().values.first().writeBytes(byteArrayOf(0))
+            val recovered=engine.snapshot()
+            assertEquals(paths.toSet(),recovered.keys)
+            assertTrue(recovered.values.all{it.readBytes().contentEquals(first)})
+            assertFalse(engine.isNew(2))
+            assertTrue(engine.isNew(3))
+            assertEquals(1L,engine.savedIndex().getLong("version"))
+        }finally{sandbox.deleteRecursively()}
+    }
+
     @Test fun testAudioRangeResponses() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val file = File.createTempFile("audio-range-", ".mp3", context.cacheDir)

@@ -1,6 +1,6 @@
 """Resource Engine V1 policy; preserve existing clients' publishing scope."""
 import re
-MIN_ENGINE_CODE = 112
+MIN_ENGINE_CODE = 114
 GROUPS = {
   "art": [
     "landscape"
@@ -12,6 +12,7 @@ GROUPS = {
     "currency",
     "icons",
     "lobby-topbar",
+    "mailbox-v1",
     "navigation",
     "progress",
     "settings",

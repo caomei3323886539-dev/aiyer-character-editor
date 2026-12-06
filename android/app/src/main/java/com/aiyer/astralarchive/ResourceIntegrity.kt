@@ -10,8 +10,15 @@ import java.security.Signature
 import java.security.spec.X509EncodedKeySpec
 import org.json.JSONObject
 
-class ResourceIntegrity(private val context:Context) {
-    private val code=context.packageManager.getPackageInfo(context.packageName,0).longVersionCode
+class ResourceIntegrity private constructor(private val context:Context,private val testTrust:java.security.PublicKey?,private val overrideCode:Long?) {
+    constructor(context:Context):this(context,null,null)
+    companion object {
+        internal fun isolatedTest(context:Context,key:java.security.PublicKey,code:Long):ResourceIntegrity {
+            require((context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0)
+            return ResourceIntegrity(context,key,code)
+        }
+    }
+    private val code=overrideCode?:context.packageManager.getPackageInfo(context.packageName,0).longVersionCode
     private val mediaRoot=File(context.filesDir,"astral-media")
     private val root=File(mediaRoot,code.toString())
     private val pointer=AtomicFile(File(root,"active.json"))
@@ -21,7 +28,7 @@ class ResourceIntegrity(private val context:Context) {
         require(raw.size in 1..2_000_000&&sig.size in 1..1024)
         // Trust anchor must be embedded in the signed APK, never downloaded.
         val key=Base64.decode(context.assets.open("resource-signing-public.b64").use{it.readBytes()},Base64.DEFAULT)
-        val publicKey=KeyFactory.getInstance("RSA").generatePublic(X509EncodedKeySpec(key))
+        val publicKey=testTrust?:KeyFactory.getInstance("RSA").generatePublic(X509EncodedKeySpec(key))
         require(Signature.getInstance("SHA256withRSA").run{initVerify(publicKey);update(raw);verify(sig)}){"资源清单签名无效"}
         val j=JSONObject(String(raw,Charsets.UTF_8))
         require(j.getInt("schema")==1&&j.getLong("clientVersionCode")==code&&j.getLong("resourceVersion")>0)

@@ -1,0 +1,2 @@
+# RC1 preparation
+Main observed at v0.17.5.113 (792cd1a01a41895f039273da9d4892783db1fb70). Raise provisional engine gate to 114; add mailbox-v1 to UI registry. Before merge confirm main code again. Add debug-only isolated RSA trust injection and Android expanded-generation activation/dedup/corruption recovery test, using temporary app-private files. No production trust key changes. No main merge, no version bump, no APK or resource release. Remaining: real device networking and visual QA, safe content consumers, on-demand module activation, final candidate integration.
