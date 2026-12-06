@@ -1,12 +1,14 @@
 """Resource Engine V1 policy; preserve existing clients' publishing scope."""
 import re
-MIN_ENGINE_CODE = 118
+MIN_ENGINE_CODE = 120
 GROUPS = {
   "art": [
     "landscape"
   ],
   "ui": [
     "astral-crystal",
+    "backpack-v1",
+    "character-roster-v1",
     "character",
     "character-selector-v1",
     "currency",

@@ -12,20 +12,20 @@ class Groups(unittest.TestCase):
         entries=[dict(path=p,size=len(v),sha256=hashlib.sha256(v).hexdigest()) for p,v in data.items()]
         return data,entries
     def test_group(self):
-        d,e=self.fixture();validate_groups(e,118,d.__getitem__)
-        with self.assertRaises(ValueError):validate_groups(e[:-1],118,d.__getitem__)
+        d,e=self.fixture();validate_groups(e,120,d.__getitem__)
+        with self.assertRaises(ValueError):validate_groups(e[:-1],120,d.__getitem__)
     def test_tamper(self):
         d,e=self.fixture();j=json.loads(d[CONFIG]);j["files"][0]["sha256"]="0"*64;d[CONFIG]=json.dumps(j).encode()
-        with self.assertRaises(ValueError):validate_groups(e,118,d.__getitem__)
+        with self.assertRaises(ValueError):validate_groups(e,120,d.__getitem__)
     def test_allowlist(self):
-        self.assertTrue(supported(CONFIG,118))
-        self.assertFalse(supported(CONFIG,117))
-        self.assertFalse(supported("assets/transition-v6/other.json",118))
+        self.assertTrue(supported(CONFIG,120))
+        self.assertFalse(supported(CONFIG,119))
+        self.assertFalse(supported("assets/transition-v6/other.json",120))
     def test_real_art(self):
         from pathlib import Path
         root=Path(__file__).resolve().parents[2]
         paths=[CONFIG]+[BASE+n for n in SPEC]
         data={p:(root/p).read_bytes() for p in paths}
         entries=[dict(path=p,size=len(v),sha256=hashlib.sha256(v).hexdigest()) for p,v in data.items()]
-        validate_groups(entries,118,data.__getitem__)
+        validate_groups(entries,120,data.__getitem__)
 if __name__=="__main__":unittest.main()
