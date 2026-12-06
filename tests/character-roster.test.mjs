@@ -46,3 +46,10 @@ test('Android attribute and growth settlement stays identical to the Web source'
  const growth=html.slice(html.indexOf('function growthGain833('),html.indexOf('function compareProfiles834('));
  assert.equal(android.slice(android.indexOf('\n')+1),main+'\n'+race+'\n(function(){\n'+growth+'})();\n');
 });
+test('roster corners stay fixed and title and back button share safe-area layout',()=>{
+ const css=read('android-character-roster.css').toString();
+ assert.match(css,/\.acr-head\{[^}]*padding-left:var\(--acr-head-inset\)[^}]*grid-template-columns:var\(--acr-back-size\)/);
+ assert.match(css,/--acr-head-inset:max\(2vw,var\(--acr-device-inset-left,env\(safe-area-inset-left,0px\)\)\)/);
+ assert.match(css,/\.acr-roster-panel::before\{[^}]*border-image:[^}]*48 fill stretch/);
+ assert.doesNotMatch(css,/\.acr-roster::before\{[^}]*filter:\s*blur/);
+});

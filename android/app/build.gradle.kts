@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 val astralVersion = "0.17.5"
-// v0.17.5.114: character roster and profile. Candidate only.
-val astralBuildCode = 114
+// v0.17.5.115: fix roster safe-area title and raster corners. Candidate only.
+val astralBuildCode = 115
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35

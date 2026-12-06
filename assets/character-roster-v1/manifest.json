@@ -192,10 +192,10 @@
     },
     {
       "name": "roster-panel.png",
-      "width": 640,
-      "height": 268,
+      "width": 192,
+      "height": 192,
       "alpha": true,
-      "sha256": "6b9b1a67c6c6a5a7be9209766c3639720092d26845ae2ee9ef32fa2ac84390f3"
+      "sha256": "63673a875b9a19ba43dd1360474f564d714228181876256a367a4b940c942821"
     },
     {
       "name": "round-button.png",
