@@ -6,7 +6,7 @@ import pathlib
 import re
 import zipfile
 
-MEDIA = re.compile(r"assets/(?:landscape|audio|interaction|terminal)/[A-Za-z0-9_./-]+\.(?:png|jpg|jpeg|webp|mp3|ogg|wav|m4a)$", re.I)
+from resource_policy import supported
 
 def inventory(apk, version, code):
     files = []
@@ -15,7 +15,7 @@ def inventory(apk, version, code):
             if entry.is_dir() or not entry.filename.startswith("assets/"):
                 continue
             path = entry.filename[len("assets/"):]
-            if not MEDIA.fullmatch(path) or any(p in ("", ".", "..") for p in path.split("/")):
+            if not supported(path, code):
                 continue
             data = z.read(entry)
             files.append(dict(path=path, size=len(data), sha256=hashlib.sha256(data).hexdigest()))

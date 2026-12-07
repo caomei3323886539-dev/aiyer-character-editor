@@ -7,7 +7,10 @@ import re
 import shutil
 import subprocess
 import tempfile
-from resource_manifest import MEDIA
+from resource_policy import supported, MIN_ENGINE_CODE
+from resource_modules import index, validate
+from resource_history import read_previous, predecessor
+from resource_groups import validate_groups
 
 def main():
     p = argparse.ArgumentParser()
@@ -42,16 +45,11 @@ def main():
     files = j["files"]
     if not 0 < len(files) <= 10000:
         raise ValueError("Invalid file count")
-    def supported(path):
-        suffix = pathlib.Path(path).suffix.lower()
-        return suffix in (".png", ".jpg", ".jpeg", ".webp") or (
-            a.code >= 90 and path.startswith("assets/audio/") and suffix in (".mp3", ".ogg", ".wav", ".m4a")
-        )
     seen = set()
     total = 0
     for f in files:
         path = f["path"]
-        if path in seen or not MEDIA.fullmatch(path) or any(x in ("",".","..") for x in path.split("/")) or not supported(path):
+        if path in seen or not supported(path,a.code):
             raise ValueError("Invalid resource path")
         seen.add(path)
         target = version / path
@@ -64,6 +62,14 @@ def main():
     actual = {f.relative_to(version).as_posix() for f in version.rglob("*") if f.is_file()}
     if actual != seen:
         raise ValueError("Unexpected staged files")
+    if a.code >= MIN_ENGINE_CODE:
+        validate(j)
+        previous = read_previous(dest / "manifest.json",a.public_key,a.code)
+        if "predecessor" not in j or j["predecessor"] != predecessor(previous):
+            raise ValueError("Stale or incorrect signed predecessor; rebuild staging")
+        if j["modules"] != index(files, previous[0]["modules"] if previous else None):
+            raise ValueError("Module version counters do not match published predecessor")
+    validate_groups(files,a.code,lambda p:(version/p).read_bytes())
     out = dest / str(a.version)
     out.mkdir(parents=True, exist_ok=False)
     for path in sorted(seen):

@@ -1,0 +1,36 @@
+name: Astral Resource Engine V1 policy
+on:
+  push:
+    branches: [feature/astral-resource-engine-v1, main, integration/astral-resource-engine-v1-rc1]
+    paths:
+      - 'android/tools/**'
+      - 'android-update.js'
+      - 'android/app/src/main/java/com/aiyer/astralarchive/Resource*.kt'
+      - '.github/workflows/resource-engine-v1-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check android-update.js
+      - run: python3 android/tools/test_resource_center_art.py
+      - run: node --check android-character-schema.js
+      - run: python3 android/tools/test_resource_data.py
+      - run: python3 android/tools/test_resource_policy.py
+      - run: python3 android/tools/test_resource_groups.py
+      - run: python3 android/tools/test_resource_modules.py
+      - run: python3 android/tools/test_resource_release_chain.py
+      - run: python3 android/tools/test_publish_resources.py
+      - name: Check Kotlin and Python policy directory parity
+        run: |
+          python3 - <<'PY'
+          import sys,re,pathlib
+          sys.path.insert(0,'android/tools')
+          from resource_policy import DIRECTORIES,MIN_ENGINE_CODE
+          s=pathlib.Path('android/app/src/main/java/com/aiyer/astralarchive/ResourcePolicy.kt').read_text()
+          assert set(re.findall(r'"([^"]+)"',re.search(r'val directories = setOf\(([^\n]+)\)',s)[1]))==DIRECTORIES
+          assert f'MIN_ENGINE_CODE = {MIN_ENGINE_CODE}L' in s
+          PY

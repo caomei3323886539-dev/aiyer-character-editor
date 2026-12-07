@@ -38,7 +38,7 @@ jobs:
           printf '%s\n' "$RESOURCE_PRIVATE_KEY" > "$KEY"
           unset RESOURCE_PRIVATE_KEY
           base64 -d android/app/src/main/assets/resource-signing-public.b64 > "$PUB"
-          python3 android/tools/publish_resources.py --source . "$CLIENT_VERSION" "$CLIENT_CODE" "$RESOURCE_VERSION" "$KEY" "$PUB" staged
+          python3 android/tools/publish_resources.py --source . "$CLIENT_VERSION" "$CLIENT_CODE" "$RESOURCE_VERSION" "$KEY" "$PUB" staged --previous "resource-updates/$CLIENT_CODE/manifest.json"
       - uses: actions/upload-artifact@v4
         with:
           name: independent-signed-resource-staging

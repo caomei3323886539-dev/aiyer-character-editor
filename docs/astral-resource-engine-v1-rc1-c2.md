@@ -1,0 +1,2 @@
+# RC1-C2
+Extract existing seven race talent presets verbatim into allowlisted data JSON. Android editor loads validated data and retains built-in fallback; only future explicit preset selections use new content, existing records not migrated. Fix ten actual Chinese element WebP paths omitted by ASCII-only registry, encode URL path segments, use UTF-8 module fingerprints. No arbitrary Unicode paths. No battle calculation changes. No audio on-demand activation or new PNG art in this commit. No main or OTA changes.

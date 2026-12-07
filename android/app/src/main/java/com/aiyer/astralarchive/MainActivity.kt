@@ -71,6 +71,7 @@ class MainActivity : Activity() {
                     .put("apkBytes",bytes(java.io.File(cacheDir,"updates")))
                     .put("announcementBytes",bytes(java.io.File(filesDir,"astral-announcements.json")))
                     .put("freeBytes",filesDir.usableSpace)
+                    .put("resourceIndex",try{ResourceIntegrity(applicationContext).savedIndex()}catch(e:Exception){org.json.JSONObject().put("error","资源索引校验失败")})
                 runOnUiThread{if(!isFinishing&&!isDestroyed&&::web.isInitialized)
                     web.evaluateJavascript("window.AstralUpdateUI?.storageResult("+data.toString()+")",null)}
             }.start()
@@ -91,6 +92,8 @@ class MainActivity : Activity() {
         @JavascriptInterface fun networkDecision(approved:Boolean){runOnUiThread{val action=pendingDownload;pendingDownload=null;if(approved)action?.invoke()}}
         @JavascriptInterface fun resourceCheck(){resourceUpdater.check()}
         @JavascriptInterface fun resourceAccept(){runOnUiThread{confirmDownload{resourceUpdater.accept()}}}
+        @JavascriptInterface fun resourceAcceptAudio(){runOnUiThread{confirmDownload{resourceUpdater.accept(true)}}}
+        @JavascriptInterface fun resourceCancel(){resourceUpdater.cancel()}
         @JavascriptInterface fun resourceDismiss(){resourceUpdater.dismiss()}
         @JavascriptInterface fun resourceReload(){Thread{mediaSnapshot=ResourceIntegrity(applicationContext).snapshot();runOnUiThread{if(!isFinishing&&!isDestroyed){web.clearCache(false);web.loadUrl("https://"+host+"/assets/android-landscape.html")}}}.start()}
         @JavascriptInterface fun resourcePreview() {
@@ -221,7 +224,7 @@ class MainActivity : Activity() {
                 if(uri.scheme=="https"&&uri.host==host&&request.method=="GET"){
                     val p=uri.path?.removePrefix("/assets/")
                     val f=mediaSnapshot[p]
-                    val mime=when(p?.substringAfterLast('.')?.lowercase()){ "png"->"image/png";"jpg","jpeg"->"image/jpeg";"webp"->"image/webp";"mp3"->"audio/mpeg";"ogg"->"audio/ogg";"wav"->"audio/wav";"m4a"->"audio/mp4";else->null }
+                    val mime=when(p?.substringAfterLast('.')?.lowercase()){ "json"->if(p==ResourceGroups.CONFIG||p==ResourcePolicy.DATA_PATH)"application/json" else null;"png"->"image/png";"jpg","jpeg"->"image/jpeg";"webp"->"image/webp";"mp3"->"audio/mpeg";"ogg"->"audio/ogg";"wav"->"audio/wav";"m4a"->"audio/mp4";else->null }
                     if(f!=null&&mime!=null)try{
                         if(mime.startsWith("audio/")) {
                             val range=request.requestHeaders.entries.firstOrNull{it.key.equals("Range",ignoreCase=true)}?.value

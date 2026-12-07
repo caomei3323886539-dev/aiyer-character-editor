@@ -1,0 +1,2 @@
+# RC1-C4 integration preparation
+Main at 8454531e3541e554e8a334eb02b2807c30703d42 (0.17.5.119). Register backpack-v1 and character-roster-v1; provisional minimum code 120. Preserve main roster back handler in engine Activity. No version reservation, merge, APK or production publishing. Formal Resource Center PNGs not yet created. Audio prefetch is not separate activation. Before candidate build recheck main and verify whole source tree integration, including assets and actual consumer behavior.

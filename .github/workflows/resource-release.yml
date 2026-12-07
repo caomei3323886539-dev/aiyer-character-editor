@@ -56,7 +56,7 @@ jobs:
           unset RESOURCE_PRIVATE_KEY
           mapfile -t APKS < <(find candidate -type f -name '*.apk')
           test "${#APKS[@]}" -eq 1
-          python3 android/tools/publish_resources.py "${APKS[0]}" "$CLIENT_VERSION" "$CLIENT_CODE" "$RESOURCE_VERSION" "$KEY" "$PUB" staged
+          python3 android/tools/publish_resources.py "${APKS[0]}" "$CLIENT_VERSION" "$CLIENT_CODE" "$RESOURCE_VERSION" "$KEY" "$PUB" staged --previous "resource-updates/$CLIENT_CODE/manifest.json"
       - uses: actions/upload-artifact@v4
         with:
           name: signed-resource-staging
