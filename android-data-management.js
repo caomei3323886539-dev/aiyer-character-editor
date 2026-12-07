@@ -1,0 +1,161 @@
+/* U Terminal's data view is intentionally read only: no selection writes to the archive store. */
+(() => {
+  'use strict';
+  const ART = 'assets/data-management-v1/';
+  const FILTERS = [['all','全部'],['general','通用档案'],['companion','伴生器档案']];
+  const PAGE_SIZE = 3;
+  const typeOf = record => record.characterType === 'companion' ? 'companion' : 'general';
+  const labelOf = type => type === 'companion' ? '伴生器档案' : '通用档案';
+  const textValue = value => typeof value === 'string' ? value.trim() : '';
+  const nameOf = record => (typeOf(record) === 'companion' && textValue(record.companionProfile472?.name)) || textValue(record.name) || '未命名角色';
+  const number = n => String(n).padStart(2, '0');
+  function add(parent, tag, className, value) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (value != null) element.textContent = value;
+    parent.append(element);
+    return element;
+  }
+  function button(parent, className, text, action, accessibleName) {
+    const result = add(parent, 'button', className, text);
+    result.type = 'button';
+    if (accessibleName) result.setAttribute('aria-label', accessibleName);
+    result.addEventListener('click', action);
+    return result;
+  }
+  function art(parent, path) {
+    const image = add(parent, 'img');
+    image.alt = '';
+    image.draggable = false;
+    image.src = path;
+    return image;
+  }
+  function badge(parent, type) {
+    return add(parent, 'span', 'adm-tag adm-' + type, labelOf(type));
+  }
+
+  function mount(root, {read, leave}) {
+    root.classList.add('adm-workspace');
+    root.replaceChildren();
+    const stage = add(root, 'section', 'adm-stage');
+    stage.setAttribute('aria-label', '数据管理');
+    const header = add(stage, 'header', 'adm-head');
+    button(header, 'adm-back', null, leave, '返回');
+    const heading = add(header, 'div', 'adm-heading');
+    add(heading, 'h1', null, '数据管理');
+    add(heading, 'div', 'adm-overline', 'ASTRAL ARCHIVE / DATA MANAGEMENT');
+    add(header, 'span', 'adm-rule').setAttribute('aria-hidden', 'true');
+    const terminal = add(header, 'span', 'adm-terminal');
+    add(terminal, 'b', null, 'U').setAttribute('aria-hidden', 'true');
+    add(terminal, 'span', null, 'U 终端');
+
+    const columns = add(stage, 'div', 'adm-columns');
+    const listPanel = add(columns, 'section', 'adm-panel adm-list');
+    const listTitle = add(listPanel, 'div', 'adm-title');
+    add(listTitle, 'h2', null, '本地档案');
+    const count = add(listTitle, 'span', 'adm-count');
+    count.setAttribute('aria-live', 'polite');
+    const tabs = add(listPanel, 'div', 'adm-tabs');
+    tabs.setAttribute('role', 'group');
+    tabs.setAttribute('aria-label', '档案类型');
+    const rows = add(listPanel, 'div', 'adm-rows');
+    const listFooter = add(listPanel, 'div', 'adm-list-footer');
+    add(listFooter, 'span', null, '选择档案查看摘要');
+    const pager = add(listFooter, 'div', 'adm-pager');
+    const previous = button(pager, null, '‹', () => showPage(page - 1, 'previous'), '上一页');
+    const position = add(pager, 'span', 'adm-page');
+    const next = button(pager, null, '›', () => showPage(page + 1, 'next'), '下一页');
+
+    const detail = add(columns, 'section', 'adm-panel adm-detail');
+    detail.setAttribute('aria-label', '档案摘要');
+    const visual = add(detail, 'div', 'adm-visual');
+    art(visual, ART + 'archive-core.png');
+    add(visual, 'span', 'adm-art-label', 'LOCAL ARCHIVE');
+    add(visual, 'span', 'adm-art-corner', 'U / DATA');
+    const details = add(detail, 'div', 'adm-details');
+    details.setAttribute('aria-live', 'polite');
+    add(add(stage, 'footer', 'adm-footer'), 'span', 'adm-local', '本地存档');
+
+    let archive, unreadable = false;
+    try { archive = read(); }
+    catch { archive = {list:[], active:''}; unreadable = true; }
+    let filter = 'all', page = 0;
+    let selected = archive.list.find(record => record.id === archive.active) || archive.list[0];
+    const visibleRecords = () => filter === 'all' ? archive.list : archive.list.filter(record => typeOf(record) === filter);
+    if (selected) page = Math.floor(archive.list.indexOf(selected) / PAGE_SIZE);
+    const tabButtons = FILTERS.map(([key, title]) => [key, button(tabs, null, title, () => {
+      filter = key;
+      const visible = visibleRecords();
+      const current = visible.indexOf(selected);
+      selected = current >= 0 ? selected : visible[0];
+      page = current >= 0 ? Math.floor(current / PAGE_SIZE) : 0;
+      render();
+    })]);
+
+    function summary() {
+      details.replaceChildren();
+      add(details, 'div', 'adm-minor', '档案摘要');
+      if (!selected) {
+        add(details, 'h2', null, unreadable ? '无法读取档案' : '暂无档案');
+      } else {
+        const name = add(details, 'div', 'adm-charhead');
+        add(name, 'h2', null, nameOf(selected)).title = nameOf(selected);
+        badge(name, typeOf(selected));
+        const metadata = add(details, 'dl', 'adm-meta');
+        for (const [field, value] of [['档案编号', selected.id || '未记录'], ['存储位置','当前设备']]) {
+          const row = add(metadata, 'div');
+          add(row, 'dt', null, field);
+          add(row, 'dd', field === '档案编号' ? 'adm-id' : null, value).title = value;
+        }
+      }
+      const notice = add(details, 'p', 'adm-notice');
+      add(notice, 'b', null, 'i').setAttribute('aria-hidden', 'true');
+      add(notice, 'span', null, unreadable ? '本地存档未被修改。' : '此页面仅查看档案，不会修改存档。');
+    }
+    function showPage(target, direction) {
+      const visible = visibleRecords();
+      if (target < 0 || target >= Math.ceil(visible.length / PAGE_SIZE)) return;
+      page = target;
+      selected = visible[page * PAGE_SIZE];
+      render();
+      const control = direction === 'next' ? next : previous;
+      if (control.disabled) rows.querySelector('button')?.focus({preventScroll:true});
+    }
+    function render() {
+      const visible = visibleRecords();
+      const pages = Math.ceil(visible.length / PAGE_SIZE);
+      count.replaceChildren();
+      if (!unreadable) {
+        add(count, 'b', null, number(visible.length));
+        add(count, 'span', null, '份档案');
+      }
+      for (const [key, control] of tabButtons) control.setAttribute('aria-pressed', String(key === filter));
+      rows.replaceChildren();
+      const rowButtons = [];
+      for (const record of visible.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)) {
+        const type = typeOf(record), title = nameOf(record);
+        const row = button(rows, 'adm-row', null, () => {
+          selected = record;
+          for (const [candidate, control] of rowButtons) control.setAttribute('aria-pressed', String(candidate === selected));
+          summary();
+        });
+        rowButtons.push([record, row]);
+        row.setAttribute('aria-pressed', String(record === selected));
+        art(add(row,'span','adm-icon adm-' + type), ART + type + '.png');
+        const identity = add(row, 'span', 'adm-identity');
+        add(identity, 'strong', null, title).title = title;
+        add(identity, 'small', 'adm-id', record.id || '未记录').title = record.id;
+        badge(row, type);
+        add(row, 'span', 'adm-chevron', '›').setAttribute('aria-hidden', 'true');
+      }
+      if (!visible.length) add(rows, 'p', 'adm-empty', unreadable ? '无法读取本地档案，请返回后重试。' : (filter === 'all' ? '当前设备还没有已保存的档案。' : '此分类暂无档案。'));
+      previous.hidden = next.hidden = pages < 2;
+      previous.disabled = page === 0;
+      next.disabled = page + 1 >= pages;
+      position.textContent = pages ? number(page + 1) + ' / ' + number(pages) : '';
+      summary();
+    }
+    render();
+  }
+  window.AstralDataManagement = {mount};
+})();
