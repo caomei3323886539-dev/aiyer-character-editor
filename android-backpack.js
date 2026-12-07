@@ -53,7 +53,7 @@
     };
     const stage=node('section','abp-stage',null,root);stage.setAttribute('aria-label','背包');
     const head=node('header','abp-head',null,stage);
-    const back=button('abp-back',null,head,leave);back.setAttribute('aria-label','返回星辉大厅');
+    const back=button('abp-back astral-back-button',null,head,leave);back.setAttribute('aria-label','返回星辉大厅');
     node('h1','abp-title','背包',head);
     const currency=node('span','abp-currency',null,head);
     if(profiles.length){

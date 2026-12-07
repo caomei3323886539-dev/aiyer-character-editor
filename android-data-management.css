@@ -10,7 +10,6 @@
 .adm-stage button:focus-visible{outline:2px solid #075cc7;outline-offset:1px}
 .adm-stage button:active:not(:disabled){transform:scale(.98)}
 .adm-stage .adm-head{display:flex;align-items:center;gap:1.6vw;height:9.2dvh;padding:0;background:transparent}
-.adm-head .adm-back{width:8.3dvh;aspect-ratio:1;flex:none;background:url('assets/backpack-v1/back.png') center/contain no-repeat}
 .adm-heading h1{font-size:5.7dvh;font-weight:900;line-height:1;color:#13396b;letter-spacing:.035em}
 .adm-overline{font:800 1.42dvh/1.15 Arial,sans-serif;color:#4075a7;letter-spacing:.22em;margin-top:1.1dvh}
 .adm-rule{flex:1;height:1px;background:linear-gradient(90deg,#76afdb50,#ffffffb0)}

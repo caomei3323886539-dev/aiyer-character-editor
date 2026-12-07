@@ -9,7 +9,6 @@
 .abp-stage button:active{transform:scale(.975)}
 .abp-stage button:focus-visible{outline:2px solid #115edc;outline-offset:1px}
 .abp-head{display:flex;align-items:center;gap:1.2vw;min-height:clamp(34px,9dvh,80px)}
-.abp-stage .abp-back{width:clamp(36px,8.3dvh,77px);aspect-ratio:1;flex:none;background-image:url('assets/backpack-v1/back.png')}
 .abp-title{font-size:clamp(25px,6dvh,60px);font-weight:900;color:#11378b;text-shadow:0 1px 4px #fff,0 1px 8px #fff}
 .abp-head .astral-select-trigger,.abp-profile{width:auto;max-width:32vw;min-width:min(112px,29vw);min-height:32px;padding:.36em .8em!important}
 .abp-head .astral-select-trigger{background:#f8fcff!important}

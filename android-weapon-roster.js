@@ -133,7 +133,7 @@
     s.host.replaceChildren();
     const stage=node('section','awr-stage',null,s.host);stage.setAttribute('aria-label',w?'武器详情':'武器');
     const header=node('header','awr-head',null,stage);
-    const b=button('awr-back',null,header,()=>{if(!back())s.leave();});
+    const b=button('awr-back astral-back-button',null,header,()=>{if(!back())s.leave();});
     b.setAttribute('aria-label',w?'返回武器列表':'返回星辉大厅');
     node('h1','awr-title',w?'武器详情':'武器',header);
     if(w)drawDetail(stage,w);else drawList(stage);

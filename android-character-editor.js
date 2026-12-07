@@ -50,7 +50,6 @@ const visual=document.createElement('style');visual.id='astral-character-v4';
 visual.textContent=`
 .work:has(.ac-editor.ac-v4){padding-bottom:0;background:#e6f2ff url("assets/character/background.png") center/cover no-repeat}
 .work:has(.ac-editor.ac-v4)>header{border:0!important;border-image:none!important;background:#f7fbfff0!important;padding:0.6dvh max(2vw,env(safe-area-inset-right))!important;min-height:44px;box-sizing:border-box;display:flex;align-items:center;gap:12px;flex-shrink:0;color:#204c83}
-.work:has(.ac-editor.ac-v4)>header button{background:#e5f0ff url("assets/terminal-v3/back.png") 8px center/auto 65% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:12px!important;color:#204c83!important;padding:8px 12px 8px 52px!important;min-height:44px;font-weight:700}
 .ac-editor.ac-v4{grid-template-columns:minmax(0,29%) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:clamp(8px,1.3vw,18px)!important;padding:clamp(6px,1.1vw,15px)!important;color:#294a73}
 .ac-editor.ac-v4>.ac-library,.ac-editor.ac-v4>.ac-main{box-sizing:border-box;min-width:0;min-height:0;border:1px solid #b5d4f2!important;border-image:none!important;border-radius:14px!important;background:#f8fbfff2!important;padding:clamp(8px,1.2vw,16px)!important;box-shadow:0 3px 10px #305c9820!important}
 .ac-editor.ac-v4>.ac-library{overflow:auto;display:flex;flex-direction:column;gap:7px;overscroll-behavior:contain}

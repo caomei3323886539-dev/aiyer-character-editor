@@ -76,7 +76,7 @@ function toggleFavorite(c){
 function listNow(){const seen=new Set();return state.api.read().map(record).filter(c=>c.id&&!seen.has(c.id)&&seen.add(c.id))}
 function filterNow(){return visible(state.list,state.filters,state.fav)}
 function title(parent,label,en){
- const head=make('div',parent,'acr-head');button(head,'acr-round','返回',()=>{if(!back())state.api.leave()},'back');
+ const head=make('div',parent,'acr-head');button(head,'acr-back astral-back-button','返回',()=>{if(!back())state.api.leave()});
  const rib=make('div',head,'acr-ribbon');make('strong',rib,'',label);make('small',rib,'',en);
 }
 function open(c,replace=false){
@@ -171,7 +171,7 @@ function detail(c,root){
   for(const [k,b] of tabs)b.setAttribute('aria-selected',String(s.tab===k));
   if(s.tab==='detail'){
    if(s.sub==='advanced'||s.sub==='growth'){
-    const heading=make('div',pane,'acr-pane-heading');panelTitle(heading,s.sub==='advanced'?'进阶属性':'角色养成');pill(heading,'返回',()=>{s.sub=null;update()},'back');
+    const heading=make('div',pane,'acr-pane-heading');panelTitle(heading,s.sub==='advanced'?'进阶属性':'角色养成');button(heading,'acr-sub-back astral-back-button','返回',()=>{s.sub=null;update()});
     if(s.sub==='advanced')for(const [k,l] of ADV)space(pane,l,settle?nfmt(settle.advanced({...c.source,element:c.element},k,c.element).total)+'%':'—');
     else {space(pane,'角色等级',c.level===null?'—':c.level+' / 90','rank');space(pane,'突破次数',c.stage===null?'—':c.stage+' / 8','rank')}
     return;

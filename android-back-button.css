@@ -1,0 +1,13 @@
+/* One shared raster from the approved backpack UI. This class changes appearance,
+   not routing: keep each control's accessible destination and existing handler. */
+:root{--astral-back-size:clamp(36px,8.3dvh,77px)}
+button.astral-back-button{
+  display:inline-grid;place-items:center;flex:none;box-sizing:border-box;vertical-align:middle;
+  width:var(--astral-back-size)!important;height:var(--astral-back-size)!important;
+  min-width:0!important;min-height:0!important;max-width:none;aspect-ratio:1;
+  padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:transparent url('assets/backpack-v1/back.png') center/contain no-repeat!important;
+  cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+button.astral-back-button:focus-visible{outline:2px solid #175dbe;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){button.astral-back-button:active{transform:scale(.975)}}

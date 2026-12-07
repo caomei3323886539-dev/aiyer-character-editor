@@ -40,7 +40,7 @@
     const stage = add(root, 'section', 'adm-stage');
     stage.setAttribute('aria-label', '数据管理');
     const header = add(stage, 'header', 'adm-head');
-    button(header, 'adm-back', null, leave, '返回');
+    button(header, 'adm-back astral-back-button', null, leave, '返回');
     const heading = add(header, 'div', 'adm-heading');
     add(heading, 'h1', null, '数据管理');
     add(heading, 'div', 'adm-overline', 'ASTRAL ARCHIVE / DATA MANAGEMENT');

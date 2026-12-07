@@ -12,12 +12,10 @@ body.terminal-active #nav{visibility:hidden!important;pointer-events:none!import
 /* Close-up composition: preserve the original full-body artwork and crop at the viewport. */
 #terminal.terminal-v3 .u-portrait-viewport{position:absolute;left:0;top:0;bottom:0;width:46%;overflow:hidden;pointer-events:none;z-index:1}
 #terminal.terminal-v3 .u-person{position:absolute;left:46%;top:6.5dvh;bottom:auto;width:auto!important;height:220dvh!important;max-width:none!important;max-height:none!important;object-fit:contain;transform:translateX(-50%);pointer-events:none;display:block}
-#terminal.terminal-v3 .u-header{position:absolute;left:max(1.7%,env(safe-area-inset-left));top:max(3.5%,env(safe-area-inset-top));height:7%;display:flex;align-items:center;gap:.65em;z-index:3;color:#183e81;font-size:clamp(13px,3.4dvh,28px);font-weight:800;background:#f4f9ffeb;border-radius:999px;padding-right:1.2em;box-shadow:0 1px 3px #397bc331}
-#terminal.terminal-v3 button{appearance:none;-webkit-appearance:none;box-sizing:border-box;border:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer;touch-action:manipulation;margin:0!important;padding:0!important;min-width:0!important;min-height:0!important;-webkit-tap-highlight-color:transparent;transition:filter 140ms ease,transform 140ms ease}
+#terminal.terminal-v3 .u-header{position:absolute;left:max(1.7%,env(safe-area-inset-left));top:max(3.5%,env(safe-area-inset-top));min-height:var(--astral-back-size);display:flex;align-items:center;gap:.65em;z-index:3;color:#183e81;font-size:clamp(13px,3.4dvh,28px);font-weight:800;background:#f4f9ffeb;border-radius:999px;padding-right:1.2em;box-shadow:0 1px 3px #397bc331}
+#terminal.terminal-v3 button{appearance:none;-webkit-appearance:none;box-sizing:border-box;border:0!important;background:transparent;box-shadow:none!important;cursor:pointer;touch-action:manipulation;margin:0!important;padding:0!important;min-width:0!important;min-height:0!important;-webkit-tap-highlight-color:transparent;transition:filter 140ms ease,transform 140ms ease}
 #terminal.terminal-v3 button:active{transform:scale(.975);filter:brightness(1.1)}
 #terminal.terminal-v3 button:focus-visible{outline:2px solid #386fdf;outline-offset:2px}
-#terminal.terminal-v3 .u-back{height:100%;width:auto;aspect-ratio:114/64;display:block;overflow:hidden;border-radius:999px!important}
-#terminal.terminal-v3 .u-back img{display:block;width:100%;height:100%;object-fit:contain}
 #terminal.terminal-v3 #terminalCards{position:absolute!important;right:max(3.6%,env(safe-area-inset-right));top:48.7%;left:auto!important;bottom:auto!important;width:min(56vw,105dvh);height:auto!important;transform:translateY(-50%);display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:1.8dvh 1vw;align-items:start;justify-items:stretch;min-height:0;overflow:visible!important;padding:0!important;z-index:2}
 #terminal.terminal-v3 #terminalCards button{position:relative!important;display:block!important;flex:none!important;width:100%!important;height:auto!important;aspect-ratio:2.53/1!important;overflow:hidden!important;border-radius:0!important;animation:none!important;text-align:left;isolation:isolate}
 /* Elastic touch response only on the five menu cards. */
@@ -32,7 +30,7 @@ body.terminal-active #nav{visibility:hidden!important;pointer-events:none!import
 #terminal.terminal-v3 #terminalCards button.is-fallback{border-radius:10px!important;background:#e4f0ff!important}
 #terminal.terminal-v3 #terminalCards button .u-label{position:absolute!important;left:5%!important;right:5%!important;bottom:7%!important;margin:0!important;white-space:nowrap;font-size:clamp(11px,3.2dvh,24px)!important;font-weight:800;color:#183e81;text-shadow:0 0 3px white,0 0 7px white;display:none!important}
 #terminal.terminal-v3 #terminalCards button.is-fallback .u-label{display:block!important}
-@media(orientation:portrait){#terminal.terminal-v3 .u-portrait-viewport{width:40%}#terminal.terminal-v3 .u-person{left:50%;top:12dvh;height:190dvh!important}#terminal.terminal-v3 #terminalCards{right:3%;width:60vw;top:55%;gap:1dvh 1vw}#terminal.terminal-v3 .u-header{height:5%;font-size:clamp(12px,2.4dvh,22px)}}
+@media(orientation:portrait){#terminal.terminal-v3 .u-portrait-viewport{width:40%}#terminal.terminal-v3 .u-person{left:50%;top:12dvh;height:190dvh!important}#terminal.terminal-v3 #terminalCards{right:3%;width:60vw;top:55%;gap:1dvh 1vw}#terminal.terminal-v3 .u-header{font-size:clamp(12px,2.4dvh,22px)}}
 @media(prefers-reduced-motion:reduce){#terminal.terminal-v3 button{transition:none!important}}
 `;
 document.head.append(style);
@@ -45,8 +43,8 @@ function image(src,fallback,cls){
 t.append(image(base+'u-workspace.png','assets/landscape/hall_bg_day.png','u-background'));
 const portraitViewport=document.createElement('div');portraitViewport.className='u-portrait-viewport';portraitViewport.append(image(legacy+'u-portrait.png',null,'u-person'));t.append(portraitViewport);
 const header=document.createElement('div');header.className='u-header';
-const back=document.createElement('button');back.id='terminalBack';back.type='button';back.className='u-back';back.setAttribute('aria-label','返回');
-back.append(image(base+'back.png',legacy+'back.png'));const heading=document.createElement('strong');heading.textContent='U终端';header.append(back,heading);t.append(header);
+const back=document.createElement('button');back.id='terminalBack';back.type='button';back.className='u-back astral-back-button';back.setAttribute('aria-label','返回');
+const heading=document.createElement('strong');heading.textContent='U终端';header.append(back,heading);t.append(header);
 const cards=document.createElement('div');cards.id='terminalCards';t.append(cards);document.body.append(t);
 const picker=document.createElement('input');picker.type='file';picker.accept='.json,application/json';picker.hidden=true;t.append(picker);
 function enter(section){if(!active)return;return openWorkspace(section,true)}
@@ -63,7 +61,7 @@ function exportArchive(){
  const hint=document.createElement('p');hint.textContent=list.length?'导出已保存的单角色完整 JSON 档案。':'暂无已保存档案。';exportDialog.append(hint,select);window.AstralSelect.enhance(select,'导出角色');
  const download=document.createElement('button');download.type='button';download.textContent='导出 JSON';download.disabled=!list.length;
  download.onclick=()=>{const c=list[Number(select.value)];if(!c)return;const url=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=names(c).replace(/[\\/:*?"<>|]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);exportDialog.close()};
- const cancel=document.createElement('button');cancel.type='button';cancel.textContent='返回';cancel.onclick=()=>exportDialog.close();exportDialog.append(download,cancel);exportDialog.showModal();
+ const cancel=document.createElement('button');cancel.type='button';cancel.className='astral-back-button';cancel.setAttribute('aria-label','返回');cancel.onclick=()=>exportDialog.close();exportDialog.append(download,cancel);exportDialog.showModal();
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function releaseCard(b){if(!b.classList.contains('u-pressed'))return;b.classList.remove('u-pressed');b.classList.add('u-rebound')}

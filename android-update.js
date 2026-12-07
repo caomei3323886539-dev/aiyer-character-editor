@@ -53,7 +53,7 @@ const style=document.createElement('style');style.textContent=`
 #astralUpdate p{margin:6px 0;font-size:clamp(12px,3.5dvh,18px)}
 #astralUpdate .notes{white-space:pre-wrap;max-height:24dvh;overflow:auto;background:#eaf4fc;padding:10px;border-radius:6px}
 #astralUpdate footer{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px 24px 16px}
-#astralUpdate button{min-height:44px;min-width:120px;border:1px solid #9ac4e5;border-radius:6px;background:#fff;color:#285b85;font:inherit;font-weight:bold;padding:8px 20px}
+#astralUpdate button:not(.astral-back-button){min-height:44px;min-width:120px;border:1px solid #9ac4e5;border-radius:6px;background:#fff;color:#285b85;font:inherit;font-weight:bold;padding:8px 20px}
 #astralUpdate button.primary{background:#398ed0;color:white;border-color:#398ed0}
 /* Progress appearance is shared in android-launch.css. */
 #astralUpdateCheck{position:absolute;right:3%;bottom:15%;z-index:8;background:#edf8ffe8;color:#285b85;border:1px solid #9ac4e5;border-radius:6px;padding:8px 16px;min-height:44px;font:inherit}
@@ -93,7 +93,7 @@ const style=document.createElement('style');style.textContent=`
 @media(max-width:600px){#launchTitle[data-phase=ready] #launchEnter:not([hidden]){width:min(52vw,calc(100vw - 190px));min-width:0}}
 `;document.head.append(style);
 const d=document.createElement('dialog');d.id='astralUpdate';d.innerHTML='<header><b>✦ 星界更新</b><small>ASTRAL UPDATE</small></header><section><h2></h2><p class="version"></p><p class="notes"></p><div class="astral-load-track" data-dialog-progress role="progressbar" aria-label="更新下载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="astral-load-fill"></div></div><p class="detail"></p></section><footer></footer>';document.body.append(d);
-const q=s=>d.querySelector(s),footer=q('footer');let state='idle',ready=false,checking=false,auto=false,resourceAuto=false;const enter=()=>document.getElementById('launchEnter');const lock=v=>{if(enter()&&document.getElementById('launchTitle')?.dataset.phase==='ready')enter().disabled=v};const close=()=>{if(d.open)d.close();clearLoading();lock(false)};function button(label,fn,primary=false){if(ota)return;const b=document.createElement('button');b.textContent=label;if(primary)b.className='primary';b.onclick=fn;footer.append(b)}
+const q=s=>d.querySelector(s),footer=q('footer');let state='idle',ready=false,checking=false,auto=false,resourceAuto=false;const enter=()=>document.getElementById('launchEnter');const lock=v=>{if(enter()&&document.getElementById('launchTitle')?.dataset.phase==='ready')enter().disabled=v};const close=()=>{if(d.open)d.close();clearLoading();lock(false)};function button(label,fn,primary=false){if(ota)return;const b=document.createElement('button');if(label==='返回'){b.className='astral-back-button';b.setAttribute('aria-label',label)}else{b.textContent=label;if(primary)b.className='primary'}b.onclick=fn;footer.append(b)}
 let ota=null,hiddenControls=[],lastPercent=0,packageSize=0;
 function clearLoading(){if(ota){ota.remove();ota=null;for(const [el,was] of hiddenControls)el.hidden=was;hiddenControls=[]}}
 function titleLoading(title,detail,progress){

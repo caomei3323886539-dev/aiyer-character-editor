@@ -8,7 +8,6 @@
 .awr-stage button:focus-visible{outline:2px solid #186cda;outline-offset:1px}
 .awr-stage button:active{transform:scale(.98)}
 .awr-stage .awr-head{display:flex;align-items:center;gap:.65vw;min-height:clamp(36px,8.1dvh,76px);background:none}
-.awr-stage .awr-back{width:clamp(36px,8.3dvh,77px);aspect-ratio:1;flex:none;background-image:url('assets/backpack-v1/back.png')}
 .awr-title{min-width:min(24vw,240px);font-size:clamp(21px,4.7dvh,44px);font-weight:900;color:#fff;padding:.22em 1.3em .26em .65em;background:url('assets/weapon-roster-v1/title-rail.png') left center/100% 100% no-repeat}
 .awr-panel{min-height:0;min-width:0;border:clamp(7px,1.7dvh,17px) solid transparent;border-image:url('assets/backpack-v1/panel.png') 36 fill stretch}
 .awr-list{display:flex;flex-direction:column;gap:.7dvh;overflow:hidden;padding:0 .65vw .45dvh}
