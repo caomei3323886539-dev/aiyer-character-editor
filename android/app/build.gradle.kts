@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 val astralVersion = "0.17.5"
-// v0.17.5.124: cyan Wind crest palette. Candidate only.
-val astralBuildCode = 124
+// v0.17.5.125: indigo Void crest palette. Candidate only.
+val astralBuildCode = 125
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
