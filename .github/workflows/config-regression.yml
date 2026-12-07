@@ -1,7 +1,7 @@
 name: Announcement configuration regression
 on:
   push:
-    branches: [main]
+    branches: [main, integration/astral-resource-engine-v1-rc1]
     paths:
       - 'android/app/build.gradle.kts'
       - 'android/tools/publish_config.py'

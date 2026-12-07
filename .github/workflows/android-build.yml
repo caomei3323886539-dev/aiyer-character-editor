@@ -11,7 +11,7 @@ on:
         type: string
         default: '正式版本更新'
   push:
-    branches: [main]
+    branches: [main, integration/astral-resource-engine-v1-rc1]
     paths:
       - 'android/**'
       - '.github/workflows/android-build.yml'
@@ -157,6 +157,17 @@ jobs:
           name: AstralArchive-APK-Size-Audit-${{ steps.apk_version.outputs.version }}
           path: apk-size-audit.json
           if-no-files-found: error
+      - name: Verify integrated raster assets in APK
+        run: |
+          python3 android/tools/test_resource_center_art.py
+          python3 - <<'PY'
+          import zipfile,json,pathlib,hashlib
+          with zipfile.ZipFile('android/app/build/outputs/apk/release/app-release.apk') as z:
+              for f in json.loads(pathlib.Path('assets/resource-center-v1/manifest.json').read_text())['files']:
+                  assert hashlib.sha256(z.read('assets/assets/resource-center-v1/'+f['name'])).hexdigest()==f['sha256']
+              for f in ('android-contract-box.js','android-data-management.js','android-weapon-roster.js','android-character-roster.js','android-u-idle.js','android-update.js','assets/astral-race-talents.json'):
+                  assert 'assets/'+f in z.namelist(),f
+          PY
       - name: Generate packaged resource inventory
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk

@@ -1,7 +1,7 @@
 name: Archive regression and stable release
 on:
   push:
-    branches: [main]
+    branches: [main, integration/astral-resource-engine-v1-rc1]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/archive-regression.test.mjs
+      - run: node --test tests/*.test.mjs
   release:
     needs: regression
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
