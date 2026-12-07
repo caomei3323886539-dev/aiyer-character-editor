@@ -2,6 +2,7 @@ name: Resource publishing test
 on:
   push:
     paths:
+      - 'docs/astral-resource-engine-v1-final.md'
       - 'android/tools/**'
       - '.github/workflows/resource-publishing-test.yml'
   workflow_dispatch:

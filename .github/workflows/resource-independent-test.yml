@@ -2,6 +2,7 @@ name: Independent resource regression
 on:
   push:
     paths:
+      - 'docs/astral-resource-engine-v1-final.md'
       - 'android/app/build.gradle.kts'
       - 'android/tools/**'
       - '.github/workflows/resource-independent-test.yml'

@@ -3,6 +3,7 @@ on:
   push:
     branches: [feature/astral-resource-engine-v1, main, integration/astral-resource-engine-v1-rc1]
     paths:
+      - 'docs/astral-resource-engine-v1-final.md'
       - 'android/tools/**'
       - 'android-update.js'
       - 'android/app/src/main/java/com/aiyer/astralarchive/Resource*.kt'
