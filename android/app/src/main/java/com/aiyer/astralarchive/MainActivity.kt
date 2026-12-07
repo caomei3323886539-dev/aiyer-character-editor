@@ -17,6 +17,7 @@ import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
+    private var appForeground=false
     private val updater by lazy { AstralUpdate(this) { data -> if (::web.isInitialized) web.evaluateJavascript("window.AstralUpdateUI?.receive("+data.toString()+")", null) } }
     private val resourcePreviewBusy=java.util.concurrent.atomic.AtomicBoolean(false)
     private val resourceUpdater by lazy { ResourceUpdate(applicationContext){data->runOnUiThread{if(!isFinishing&&!isDestroyed&&::web.isInitialized)web.evaluateJavascript("window.AstralUpdateUI?.resourceEvent("+data.toString()+")",null)}} }
@@ -111,6 +112,15 @@ class MainActivity : Activity() {
         @JavascriptInterface fun check() { runOnUiThread { updater.check(true) } }
         @JavascriptInterface fun discover(mode:String) { runOnUiThread { updater.check(true,mode) } }
         @JavascriptInterface fun autoCheck() { runOnUiThread { updater.check(false) } }
+        @JavascriptInterface fun foregroundCheck() { runOnUiThread {
+            if(appForeground && !isFinishing && !isDestroyed)updater.check(passive=true)
+        } }
+        @JavascriptInterface fun discardForegroundOffer(client:Boolean) { runOnUiThread {
+            if(client)updater.discardPassiveOffer() else resourceUpdater.discardPassiveOffer()
+        } }
+        @JavascriptInterface fun foregroundResourceCheck() { runOnUiThread {
+            if(appForeground && !isFinishing && !isDestroyed)resourceUpdater.check(passive=true)
+        } }
         @JavascriptInterface fun cancel() { runOnUiThread { updater.cancel() } }
         @JavascriptInterface fun accept(mode:String) { runOnUiThread { confirmDownload{updater.accept("system")} } }
         @JavascriptInterface fun dismiss() { runOnUiThread { updater.dismiss() } }
@@ -254,8 +264,8 @@ class MainActivity : Activity() {
             setContentView(TextView(this).apply { text = "星界档案启动失败\n" + e.javaClass.name + "\n" + e.message; textSize = 18f; setPadding(32,32,32,32) })
         }
     }
-    override fun onPause() { if (::web.isInitialized) { web.evaluateJavascript("window.AstralTitleMusic?.pause()", null); web.onPause() }; super.onPause() }
-    override fun onResume() { super.onResume(); UpdateBadge.opened(this); updater.resume(); if (::web.isInitialized) { web.onResume(); web.post { immersive(); applyRefresh(); web.evaluateJavascript("window.AstralTitleMusic?.resume()", null) } } }
+    override fun onPause() { appForeground=false; if (::web.isInitialized) { web.evaluateJavascript("window.AstralUpdateUI?.appForeground(false); window.AstralTitleMusic?.pause()", null); web.onPause() }; super.onPause() }
+    override fun onResume() { super.onResume(); appForeground=true; UpdateBadge.opened(this); updater.resume(); if (::web.isInitialized) { web.onResume(); web.post { immersive(); applyRefresh(); web.evaluateJavascript("window.AstralUpdateUI?.appForeground(true); window.AstralTitleMusic?.resume()", null) } } }
     override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); if (hasFocus && ::web.isInitialized) web.post { immersive() } }
     override fun onSaveInstanceState(outState: Bundle) { if (::web.isInitialized) web.saveState(outState); super.onSaveInstanceState(outState) }
     @Deprecated("Legacy file chooser callback")
@@ -265,5 +275,5 @@ class MainActivity : Activity() {
         if (requestCode == 101) { chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data)); chooser = null }
     }
     @Deprecated("Legacy back navigation")
-    override fun onBackPressed() { if (!::web.isInitialized) { super.onBackPressed(); return }; web.evaluateJavascript("window.AstralMessage?.back() === true || window.AstralSelect?.back() === true || window.AstralUpdateUI?.back() === true || window.AstralTransition?.back() === true || window.AstralSettingsReturn?.back() === true || window.AstralTerminal?.back() === true || window.AstralWorld?.back() === true || window.AstralCharacterRoster?.back(true) === true || window.AstralWeaponRoster?.back() === true || window.AstralContractBox?.back() === true") { handled -> if (handled != "true") { if (web.canGoBack()) web.goBack() else finish() } } }
+    override fun onBackPressed() { if (!::web.isInitialized) { super.onBackPressed(); return }; web.evaluateJavascript("(window.AstralUpdateUI?.hasUpdateDialog() === true && window.AstralUpdateUI.back() === true) || window.AstralMessage?.back() === true || window.AstralSelect?.back() === true || window.AstralUpdateUI?.back() === true || window.AstralTransition?.back() === true || window.AstralSettingsReturn?.back() === true || window.AstralTerminal?.back() === true || window.AstralWorld?.back() === true || window.AstralCharacterRoster?.back(true) === true || window.AstralWeaponRoster?.back() === true || window.AstralContractBox?.back() === true") { handled -> if (handled != "true") { if (web.canGoBack()) web.goBack() else finish() } } }
 }

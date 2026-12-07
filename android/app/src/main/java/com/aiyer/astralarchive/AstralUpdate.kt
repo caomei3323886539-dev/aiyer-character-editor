@@ -100,8 +100,19 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
     fun cancel() { if(downloading){cancelled=true;event("cancelling");Thread { active?.disconnect();parallelConnections.forEach{it.disconnect()} }.start()} }
     private var pending: File? = null
     private var offer: JSONObject? = null
+    private var offerPassive=false
+    private var passiveInFlight=false
+    private var queuedManualMode:String?=null
+    private fun continueManualCheck():Boolean {
+        passiveInFlight=false
+        val mode=queuedManualMode ?: return false
+        queuedManualMode=null;busy=false
+        check(true,mode)
+        return true
+    }
     private fun event(state:String, data:JSONObject=JSONObject()) { emit(data.put("state",state)) }
     fun dismiss() { if(offer!=null){offer=null;busy=false}; pending=null; event("idle") }
+    fun discardPassiveOffer() { if(offerPassive && offer!=null){offer=null;busy=false} }
     fun accept(mode:String) { if(mode !in listOf("wifi","mobile","smart","dual","system"))return; val j=offer ?: return; offer=null; download(j.getString("url"),j.getString("sha256"),j.getLong("size"),j.getLong("versionCode"),mode) }
     private val cm get() = activity.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     private fun candidates(mode:String):List<Network> = (if(mode=="system") listOfNotNull(cm.activeNetwork) else cm.allNetworks.toList()).filter { n ->
@@ -126,18 +137,30 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
         require(url.startsWith("https://"))
         return ((network?.openConnection(URL(url)) ?: URL(url).openConnection()) as java.net.HttpURLConnection).apply { connectTimeout=10000; readTimeout=15000; instanceFollowRedirects=true }
     }
-    fun check(manual: Boolean = false, mode:String="system") {
+    fun check(manual: Boolean = false, mode:String="system", passive:Boolean=false) {
         if(mode !in listOf("system","wifi","mobile","dual"))return
-        if (busy || pending!=null) return
+        if(pending!=null)return
+        if(busy){
+            if(manual && passiveInFlight){queuedManualMode=mode;event("checking")}
+            return
+        }
         busy=true
-        event("checking")
+        passiveInFlight=passive
+        if(!passive)event("checking")
         executor.execute {
             try {
                 val j=readMetadata(mode)
                 val installedInfo=activity.packageManager.getPackageInfo(activity.packageName,0)
                 val current=installedInfo.longVersionCode
                 val code=j.getLong("versionCode")
-                if(code<=current) { ui { busy=false; event("current",JSONObject().put("manual",manual)) }; return@execute }
+                val metadata=JSONObject().put("code",code).put("version",j.getString("versionName"))
+                    .put("notes",j.optString("notes","正式版本更新").take(4000))
+                if(code<=current) { ui {
+                    event("releaseMetadata",metadata)
+                    if(continueManualCheck())return@ui
+                    busy=false
+                    if(!passive)event("current",JSONObject().put("manual",manual))
+                }; return@execute }
                 val version=j.getString("versionName")
                 val url=j.getString("url")
                 val hash=j.getString("sha256")
@@ -146,10 +169,14 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                 require(url=="https://github.com/caomei3323886539-dev/aiyer-character-editor/releases/download/android-v"+version+"/AstralArchive.apk")
                 require(hash.matches(Regex("[a-fA-F0-9]{64}")) && size in 1..500000000)
                 ui {
-                    offer=j
-                    event("offer",JSONObject().put("current",installedInfo.versionName).put("version",version).put("size",size).put("notes",j.optString("notes","正式版本更新")).put("route",j.optString("discoveryRoute")))
+                    event("releaseMetadata",metadata)
+                    if(continueManualCheck())return@ui
+                    offer=j;offerPassive=passive
+                    event(if(passive)"passiveOffer" else "offer",JSONObject().put("current",installedInfo.versionName)
+                        .put("currentCode",current).put("code",code).put("version",version).put("size",size)
+                        .put("notes",metadata.getString("notes")).put("route",j.optString("discoveryRoute")))
                 }
-            } catch(e: Exception) { ui { busy=false; event("error",JSONObject().put("manual",manual).put("discovery",true).put("message","检查更新失败："+(e.message ?: "网络异常"))) } }
+            } catch(e: Exception) { ui { if(continueManualCheck())return@ui;busy=false; if(!passive)event("error",JSONObject().put("manual",manual).put("discovery",true).put("message","检查更新失败："+(e.message ?: "网络异常"))) } }
         }
     }
     private fun dualDownload(url:String,part:File,size:Long):Boolean {

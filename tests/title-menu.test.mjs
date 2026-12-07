@@ -13,7 +13,7 @@ test('centered title menu uses existing update APIs and keeps details separate',
    assert.match(js,new RegExp(key+':\\(\\)=>[^\\n]*bridge\\.'+native));
    assert.ok(menu.includes("'"+key+"'"),key);
  }
- assert.match(js,/if\(resourceRunning\|\|ota\|\|checking\|\|!Object\.hasOwn\(actions,key\)\)return/);
+ assert.match(js,/if\(resourceRunning\|\|checking\|\|!Object\.hasOwn\(actions,key\)\)return/);
  assert.match(js,/if\(clientOnly\)\{clientOnly=false;return\}/);
  assert.match(js,/activeTitleMenu\?\.back\(\)/);
  assert.match(js,/bridge\.updateStorage\?\.\(\)/);

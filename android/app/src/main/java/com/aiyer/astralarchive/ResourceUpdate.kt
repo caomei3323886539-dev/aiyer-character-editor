@@ -9,7 +9,7 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
     private val integrity=ResourceIntegrity(context)
     private val downloader=ResourceDownloader(context)
     private val busy=java.util.concurrent.atomic.AtomicBoolean(false)
-    private data class Offer(val raw:ByteArray,val sig:ByteArray,val version:Long,val entries:List<ResourceDiscovery.Entry>)
+    private data class Offer(val raw:ByteArray,val sig:ByteArray,val version:Long,val entries:List<ResourceDiscovery.Entry>,val passive:Boolean=false)
     @Volatile private var offer:Offer?=null
     private val code=context.packageManager.getPackageInfo(context.packageName,0).longVersionCode
     private fun send(state:String,vararg values:Pair<String,Any>){val j=JSONObject().put("state",state);for((k,v) in values)j.put(k,v);emit(j)}
@@ -42,12 +42,24 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
             return out.toByteArray()
         }finally{c.disconnect()}
     }
-    fun check(){
-        if(!busy.compareAndSet(false,true))return
+    private var passiveChecking=false
+    @Volatile private var queuedManualCheck=false
+    @Synchronized private fun finishCheck(){
+        passiveChecking=false
+        busy.set(false)
+        if(queuedManualCheck){queuedManualCheck=false;check()}
+    }
+    @Synchronized fun check(passive:Boolean=false){
+        if(passive && offer!=null)return
+        if(!busy.compareAndSet(false,true)){
+            if(!passive && passiveChecking){queuedManualCheck=true;send("resourceChecking")}
+            return
+        }
+        passiveChecking=passive
         offer=null
         Thread{
             try{
-                send("resourceChecking")
+                if(!passive)send("resourceChecking")
                 context.assets.open("resource-signing-public.b64").close()
                 var best:Offer?=null
                 var last:Exception?=null
@@ -76,20 +88,24 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
                 }finally{futures.forEach{it.cancel(true)};pool.shutdownNow()}
                 val selected=best?:throw (last?:IllegalStateException("无可用资源线路"))
                 val (raw,sig,v,entries)=selected
-                if(!integrity.isNew(v))send("resourceCurrent")
-                else if(entries.isEmpty()){
+                val modules=integrity.signedModules(raw,sig)
+                send("resourceMetadata","version" to v,"modules" to modules)
+                if(passive && queuedManualCheck)return@Thread
+                if(!integrity.isNew(v)){if(!passive)send("resourceCurrent")}
+                else if(entries.isEmpty()&&!passive){
                     // No resource payload is required. Activation revalidates all reused bytes.
                     send("resourceVerify")
                     integrity.activate(raw,sig,emptyMap())
                     send("resourceComplete","version" to v,"reusedOnly" to true)
                 }
-                else {val audio=integrity.audioPlan(raw,sig);offer=Offer(raw,sig,v,entries);send("resourceOffer","version" to v,"size" to entries.sumOf{it.size},"count" to entries.size,"categories" to categories(entries),"modules" to integrity.signedModules(raw,sig),"audioBytes" to audio.sumOf{it.size},"audioCount" to audio.size,"audioAvailable" to integrity.audioIsNew(raw,sig))}
-            }catch(e:Exception){send("resourceError","message" to (e.message?:e.javaClass.simpleName))}
-            finally{busy.set(false)}
+                else {val audio=integrity.audioPlan(raw,sig);offer=Offer(raw,sig,v,entries,passive);send(if(passive)"passiveResourceOffer" else "resourceOffer","version" to v,"size" to entries.sumOf{it.size},"count" to entries.size,"categories" to categories(entries),"modules" to modules,"audioBytes" to audio.sumOf{it.size},"audioCount" to audio.size,"audioAvailable" to integrity.audioIsNew(raw,sig))}
+            }catch(e:Exception){if(!passive)send("resourceError","message" to (e.message?:e.javaClass.simpleName))}
+            finally{finishCheck()}
         }.start()
     }
     fun cancel(){downloader.cancel()}
     fun dismiss(){if(!busy.get()){offer=null;send("resourceIdle")}}
+    @Synchronized fun discardPassiveOffer(){if(offer?.passive==true)offer=null}
     fun accept(audioOnly:Boolean=false){
         if(!busy.compareAndSet(false,true))return
         val o=offer

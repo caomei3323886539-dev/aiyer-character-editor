@@ -1,0 +1,93 @@
+/* One centered blue-white dialog family for titles, announcements and updates. */
+dialog#astralTitlePanel[data-kind="news"],dialog#astralUpdate{
+ position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 28px);box-sizing:border-box;
+ border:1px solid #e9f9ff;border-radius:clamp(12px,2.5dvh,22px);max-width:94vw;padding:0;overflow:auto;
+ overscroll-behavior:contain;background:#f7fcfff6;color:#153b68;box-shadow:0 22px 62px #1a3f863f,0 0 0 3px #d7ecfa50;
+ font-size:clamp(12px,2.13dvh,20px);
+}
+dialog#astralTitlePanel[data-kind="news"]{width:min(62vw,900px)}
+dialog#astralUpdate{width:min(42vw,680px)}
+dialog#astralTitlePanel[data-kind="news"]::backdrop,dialog#astralUpdate::backdrop{background:#18395743;backdrop-filter:none}
+dialog#astralTitlePanel[data-kind="news"] [hidden],dialog#astralUpdate [hidden]{display:none!important}
+dialog#astralTitlePanel[data-kind="news"] *,dialog#astralUpdate *{box-sizing:border-box}
+dialog#astralTitlePanel[data-kind="news"]>header,dialog#astralUpdate>.au-head{
+ position:relative;display:flex;align-items:center;justify-content:space-between;padding:2.42dvh 1.85vw 1.7dvh;
+ border:0;border-bottom:1px solid #d8ecfb;background:linear-gradient(104deg,#edf8ff,#f5fbff 66%,#e6f4fe);
+}
+dialog#astralTitlePanel[data-kind="news"]>header::before,dialog#astralUpdate>.au-head::before{
+ content:'';position:absolute;inset:0 0 auto;height:clamp(3px,.55dvh,5px);background:linear-gradient(90deg,#6fe3ff 0 32%,#359de9 32% 56%,#d8efff 56%);pointer-events:none;
+}
+dialog#astralTitlePanel[data-kind="news"] .title-panel-heading{display:block}
+dialog#astralTitlePanel[data-kind="news"] .title-panel-heading small,dialog#astralUpdate .au-head small{
+ display:block;font:800 .66em Arial,sans-serif;letter-spacing:.2em;color:#4b7fac;
+}
+dialog#astralTitlePanel[data-kind="news"] .title-panel-heading small::before,dialog#astralUpdate .au-head small::before{
+ content:'';display:inline-block;width:.73em;height:.73em;background:#50b9eb;transform:rotate(45deg);margin-right:.78em;
+}
+dialog#astralTitlePanel[data-kind="news"] .title-panel-heading b,dialog#astralUpdate .au-head h2{
+ display:block;margin:.2em 0 0;color:#153b68;font-size:2.03em;font-style:normal;font-weight:900;line-height:1.12;letter-spacing:.04em;
+}
+dialog#astralTitlePanel[data-kind="news"]>header button{
+ display:grid;place-items:center;width:5.9dvh;height:5.9dvh;min-width:34px;min-height:34px;padding:0;
+ border:1px solid #c4e3f6;border-radius:9px;background:#fff;color:#417ea9;box-shadow:none;font:500 1.88em/1 Arial,sans-serif;
+}
+dialog#astralTitlePanel[data-kind="news"] .title-news-body{
+ height:auto;display:flex;flex-direction:column;gap:1.5dvh;padding:1.7dvh 1.85vw;min-height:0;
+}
+dialog#astralTitlePanel[data-kind="news"] .title-news-tabs{display:flex;gap:.55em;padding:0;border:0;overflow-x:auto}
+dialog#astralTitlePanel[data-kind="news"] .title-news-tabs button{
+ flex:0 0 auto;min-width:0;min-height:34px;padding:.32em .82em;
+ border:1px solid #d0e7f8;border-radius:7px;background:#f9fcff;color:#426f98;font-size:.84em;font-weight:800;box-shadow:none;
+}
+dialog#astralTitlePanel[data-kind="news"] .title-news-tabs button[aria-pressed=true]{
+ background:#e0f2ff;color:#1f69ab;border-color:#6fb6eb;box-shadow:inset 0 -2px #4ba7e4;
+}
+dialog#astralTitlePanel[data-kind="news"] .title-news-columns{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:1vw;min-height:0;height:min(37dvh,410px);flex:none}
+dialog#astralTitlePanel[data-kind="news"] .title-news-list{gap:.56em;padding:1px 3px 1px 0}
+dialog#astralTitlePanel[data-kind="news"] .title-news-card{
+ min-height:max(42px,10.4dvh);display:grid;flex:none;gap:.42em;text-align:left;padding:.54em .63em;
+ background:#fff;border:1px solid #d3e6f7;border-radius:9px;color:#204b76;box-shadow:none;
+}
+dialog#astralTitlePanel[data-kind="news"] .title-news-card[aria-pressed=true]{border-color:#65afe9;box-shadow:inset 3px 0 #3997df;background:#e8f5ff}
+dialog#astralTitlePanel[data-kind="news"] .title-news-card strong{font-size:.97em;line-height:1.25}
+dialog#astralTitlePanel[data-kind="news"] .title-news-meta{flex-wrap:nowrap;font-size:.66em;gap:.35em}
+.title-news-meta time{margin-left:auto;white-space:nowrap}
+dialog#astralTitlePanel[data-kind="news"] .title-news-new{font-size:inherit;padding:2px 4px;border-radius:4px;background:#e6f5fe;color:#237db8;white-space:nowrap}
+.title-news-new::before{content:'';display:inline-block;width:.46em;height:.46em;margin-right:.25em;border-radius:50%;background:#dd5871;vertical-align:.1em}
+dialog#astralTitlePanel[data-kind="news"] .title-news-detail{padding:0;border:1px solid #d4e7f7;border-radius:9px;background:#fff}
+dialog#astralTitlePanel[data-kind="news"] .title-news-banner{display:block;margin:0;padding:.68em .8em;background:linear-gradient(115deg,#e7f5ff,#f4fbff);border-bottom:1px solid #d4e8f8}
+dialog#astralTitlePanel[data-kind="news"] .title-news-banner h2{font-size:1.39em;color:#153b68;margin:.28em 0 .2em;line-height:1.2;overflow-wrap:anywhere}
+dialog#astralTitlePanel[data-kind="news"] .title-news-banner time{font-size:.77em;color:#507897}
+dialog#astralTitlePanel[data-kind="news"] .title-news-article{padding:.65em .82em}
+dialog#astralTitlePanel[data-kind="news"] .title-news-article p{font-size:.91em;margin:0;line-height:1.65;color:#345a7f;white-space:pre-wrap;overflow-wrap:anywhere}
+#astralUpdate .au-body{display:grid;gap:.63em;padding:2dvh 1.85vw 1.65dvh}
+.au-lead{display:flex;align-items:center;gap:.76em}
+.au-lead img{width:3.3em;height:3.3em;flex:none;object-fit:contain;border-radius:11px;border:1px solid #92d0f7;background:linear-gradient(140deg,#58ade9,#2e8edb)}
+dialog#astralUpdate .detail{margin:0;color:#466c90;white-space:pre-line;overflow-wrap:anywhere;font-size:.93em;line-height:1.44}
+dialog#astralUpdate .version{margin:0;padding:.36em .68em;border:1px solid #cfe5f8;border-radius:7px;background:#e6f2fe;color:#236ba9;font-size:.87em;font-weight:800;text-align:left;overflow-wrap:anywhere}
+dialog#astralUpdate .notes{margin:0;padding:.57em .78em;border:1px solid #d6e8f7;border-radius:8px;background:#f6fbff;color:#3f658a;font-size:.85em;line-height:1.46;max-height:31dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.au-steps{display:grid;grid-template-columns:1fr 1fr;gap:.53em;padding:0;margin:0;list-style:none}
+.au-steps li{display:flex;align-items:center;gap:.5em;padding:.45em .58em;border-radius:8px;border:1px solid #d9e9f7;background:#f3f8fd;color:#537595;font-size:.8em;font-weight:800}
+.au-steps li.active{background:#e3f3ff;border-color:#a4d2f4;color:#1d72b4}
+.au-steps b{display:grid;place-items:center;min-width:1.55em;height:1.55em;border-radius:50%;background:#dcebf8;color:#456e98}
+.au-steps li.active b{background:#338ed6;color:white}
+dialog#astralUpdate .astral-load-track{width:100%;height:.44em;border:0;margin:.16em 0 0;overflow:hidden;border-radius:999px;background:#dcecf9}
+dialog#astralUpdate .astral-load-fill{height:100%;border-radius:inherit;background:linear-gradient(90deg,#b9edff,#63c4f1 48%,#268cdb)}
+dialog#astralUpdate .indeterminate .astral-load-fill{width:32%;animation:astralCheckingFlow 1.6s linear infinite}
+@keyframes astralCheckingFlow{0%{transform:translateX(-100%)}100%{transform:translateX(412%)}}
+@media(prefers-reduced-motion:reduce){dialog#astralUpdate .indeterminate .astral-load-fill{animation:none;transform:translateX(96%)}}
+dialog#astralUpdate .au-caption{margin:0;color:#4e779a;font-size:.75em;line-height:1.35}
+dialog#astralUpdate>footer{display:flex;justify-content:flex-end;gap:.55em;flex-wrap:wrap;margin:0 1.85vw;border:0;border-top:1px solid #deedf7;padding:1.35dvh 0 1.55dvh;background:none}
+dialog#astralUpdate>footer:empty{display:none}
+dialog#astralUpdate>footer button:not(.astral-back-button){min-height:35px;padding:.28em .85em;border:1px solid #c6e1f7;border-radius:8px;background:#fff;color:#336d9c;box-shadow:none;font:inherit;font-size:.87em;font-weight:850}
+dialog#astralUpdate>footer button.primary{background:linear-gradient(115deg,#267ed1,#3098df);border-color:#227bc5;color:#fff}
+dialog#astralUpdate>footer button[data-art=danger]{color:#96324a;background:#fff0f3;border-color:#f1d2db}
+@media(max-width:850px){
+ dialog#astralTitlePanel[data-kind=news]{width:69%}dialog#astralUpdate{width:54%}
+ dialog#astralTitlePanel[data-kind=news] .title-news-tabs button{padding-inline:.58em}
+ dialog#astralTitlePanel[data-kind=news] .title-news-card{min-height:max(39px,9.8dvh)}
+}
+@media(max-width:630px){dialog#astralTitlePanel[data-kind=news]{width:90%}dialog#astralUpdate{width:74%}}
+@media(orientation:portrait){dialog#astralUpdate,dialog#astralTitlePanel[data-kind=news]{width:92vw}}
+.au-lead>div{min-width:0}
+dialog#astralUpdate .au-lead h3{font-size:1.32em;margin:0 0 .26em;color:#153b68;line-height:1.15}
