@@ -1,0 +1,73 @@
+/* Centered title-menu treatment, isolated from announcements and installer dialogs. */
+dialog#astralTitlePanel[data-kind="menu"]{
+  position:fixed;inset:0;margin:auto;width:min(46vw,720px);height:fit-content;max-width:92vw;
+  max-height:calc(100dvh - max(18px,env(safe-area-inset-top)) - max(18px,env(safe-area-inset-bottom)));
+  padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid #e9f9ff;border-radius:clamp(12px,2.5dvh,22px);
+  box-shadow:0 22px 62px #1a3f863f,0 0 0 3px #d7ecfa50;color:#153b68;background:#f7fcfff6;
+  font-size:clamp(12px,2.13dvh,20px);
+}
+dialog#astralTitlePanel[data-kind="menu"]::backdrop{background:#18395743;backdrop-filter:none}
+dialog#astralTitlePanel[data-kind="menu"] [hidden]{display:none!important}
+dialog#astralTitlePanel[data-kind="menu"] *{box-sizing:border-box}
+dialog#astralTitlePanel[data-kind="menu"] .atm-head{
+  position:relative;display:flex;align-items:center;justify-content:space-between;padding:2.65dvh 1.85vw 1.85dvh;
+  border:0;border-bottom:1px solid #d8ecfb;background:linear-gradient(104deg,#edf8ff,#f5fbff 66%,#e6f4fe);
+}
+.atm-head:before{content:'';position:absolute;inset:0 0 auto;height:clamp(3px,.55dvh,5px);background:linear-gradient(90deg,#6fe3ff 0 32%,#359de9 32% 56%,#d8efff 56%);pointer-events:none}
+.atm-overline{font:800 .66em Arial,sans-serif;letter-spacing:.20em;color:#4b7fac}
+.atm-overline:before{content:'';display:inline-block;width:.73em;height:.73em;background:#50b9eb;transform:rotate(45deg);margin-right:.78em}
+.atm-heading{margin:.2em 0 0;color:#153b68;font-size:2.03em;font-weight:900;line-height:1.12;letter-spacing:.04em}
+dialog#astralTitlePanel[data-kind="menu"] .atm-close{
+  display:grid;place-items:center;width:5.9dvh;height:5.9dvh;min-width:34px;min-height:34px;padding:0;
+  border:1px solid #c4e3f6;border-radius:9px;background:#fff;box-shadow:none;color:#417ea9;font:500 1.88em/1 Arial,sans-serif;
+}
+dialog#astralTitlePanel[data-kind="menu"] .atm-back{--astral-back-size:clamp(34px,5.9dvh,64px)}
+.atm-content{padding:2dvh 1.85vw 1.85dvh}
+.atm-summary{display:flex;align-items:center;justify-content:space-between;gap:.6em;margin-bottom:1.64dvh;color:#517597;font-size:.82em}
+.atm-version{white-space:nowrap;padding:.34em .76em;border:1px solid #cfe7fa;border-radius:999px;background:#e9f5fe;color:#32699b;font-weight:800}
+dialog#astralTitlePanel[data-kind="menu"] .atm-action{
+  display:flex;align-items:center;width:100%;min-height:35px;gap:.55em;padding:.47em .62em;text-align:left;
+  border:1px solid #d2e7f7;border-radius:9px;background:white;color:#153b68;box-shadow:none;font:inherit;
+}
+dialog#astralTitlePanel[data-kind="menu"] .atm-primary{
+  position:relative;isolation:isolate;overflow:hidden;min-height:10.4dvh;gap:.72em;padding:.66em .84em;color:white;
+  background:linear-gradient(113deg,#227ad1,#238bdc 68%,#319de8);border-color:#1c78cb;border-radius:12px;box-shadow:0 5px 13px #3e98de3e;
+}
+.atm-primary:after{content:'';position:absolute;z-index:-1;right:7%;top:-128%;height:322%;width:23%;transform:rotate(34deg);border-left:1px solid #caf2ff36;background:#c6f1ff15;pointer-events:none}
+.atm-icon{display:block;flex:none;width:2.4em;height:2.4em;padding:.10em;object-fit:contain;border:1px solid #d3eafb;border-radius:9px;background:#edf8ff}
+.atm-primary .atm-icon{width:3.17em;height:3.17em;background:#5eb5f1;border-color:#9cddff78}
+.atm-copy{display:grid;gap:.27em;min-width:0;flex:1}
+.atm-copy strong{line-height:1.15;font-size:1em;white-space:nowrap}
+.atm-copy small{color:#507795;font-size:.69em}
+.atm-primary .atm-copy strong{font-size:1.18em}
+.atm-primary .atm-copy small{color:#e0f6ff;font-size:.75em}
+.atm-arrow{margin-left:auto;flex:none;font:500 1.45em/1 Arial,sans-serif;opacity:.72}
+.atm-section-label{display:flex;align-items:center;gap:.6em;margin:1.86dvh 0 1dvh;font-size:.79em;font-weight:850;color:#436f96}
+.atm-section-label:before{content:'';width:3px;height:1em;border-radius:3px;background:#4eb6e9}
+.atm-section-label:after{content:'';flex:1;height:1px;background:#deedf9}
+.atm-twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.66em}
+dialog#astralTitlePanel[data-kind="menu"] .atm-tile{min-height:8.42dvh}
+dialog#astralTitlePanel[data-kind="menu"] .atm-strip{min-height:max(35px,6.2dvh);background:#f4faff;font-size:.88em;padding:.27em .75em}
+.atm-strip .atm-icon{width:2em;height:2em;border:0;background:none;padding:0}
+.atm-strip small{font-size:.8em;font-weight:600;color:#557a9d;white-space:nowrap}
+.atm-strip .atm-arrow{margin-left:.24em}
+.atm-footer{margin-top:1.15dvh;display:flex;justify-content:space-between;align-items:center;gap:.5em;border-top:1px solid #deedf7;padding-top:.55dvh}
+dialog#astralTitlePanel[data-kind="menu"] .atm-footer button{
+  background:transparent;border:0;border-radius:0;box-shadow:none;min-height:32px;color:#2f6fa7;font-size:.81em;font-weight:850;padding:.2em 0;
+}
+dialog#astralTitlePanel[data-kind="menu"] .atm-action:disabled{opacity:.5;cursor:default}
+dialog#astralTitlePanel[data-kind="menu"] .atm-action:not(:disabled):active{filter:brightness(.94)}
+.atm-list{display:grid;gap:1.15dvh}
+dialog#astralTitlePanel[data-kind="menu"] .atm-list .atm-strip{min-height:max(35px,8dvh);background:white}
+.atm-details{display:grid;gap:.56em;font-size:.85em;color:#386589}
+.atm-storage{white-space:pre-line;padding:.62em .74em;border:1px solid #d2e7f7;border-radius:9px;background:#f5fbff}
+.atm-tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45em}
+.atm-tasks>div{min-width:0;overflow-wrap:anywhere;padding:.5em .6em;border:1px solid #d2e7f7;border-radius:7px;background:white}
+.atm-tasks strong{display:block;margin-bottom:.25em}
+.atm-tasks progress{width:100%;height:.45em;accent-color:#398ed0}
+.atm-running{display:flex;justify-content:space-between;align-items:center;gap:.75em;padding:.55em 1.85vw;border-top:1px solid #cee8f9;background:#e6f4ff;font-size:.78em}
+.atm-running-text{white-space:pre-line;overflow-wrap:anywhere}
+dialog#astralTitlePanel[data-kind="menu"] .atm-stop{flex:none;min-height:34px;margin:0;padding:.38em .55em;background:#fff2f4;color:#a2384c;border:1px solid #ecc5ce;border-radius:7px;font-weight:800}
+@media(max-width:850px){dialog#astralTitlePanel[data-kind="menu"]{width:min(58vw,570px)}.atm-tile .atm-copy small{white-space:nowrap}.atm-strip small{font-size:.75em}}
+@media(max-width:630px){dialog#astralTitlePanel[data-kind="menu"]{width:74vw}.atm-tile .atm-copy small{display:none}.atm-summary{gap:.4em}.atm-strip small{display:none}}
+@media(orientation:portrait){dialog#astralTitlePanel[data-kind="menu"]{width:90vw}.atm-head,.atm-content{padding-inline:4vw}}
