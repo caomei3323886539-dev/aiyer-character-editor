@@ -1,0 +1,27 @@
+/* U terminal → hunt selection. The cover is a bundled PNG, with live labels and controls. */
+#work.ahs-work{background:linear-gradient(145deg,#cce9fc,#e9f3fe);color:#173f68}
+#work.ahs-work>header{background:#f8fcff;color:#173f68;border-bottom:1px solid #c2dcf1}
+#workspace.ahs-workspace{display:block!important;min-height:0;overflow:auto!important;padding:clamp(6px,2.05dvh,18px) max(3.1vw,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom))!important;box-sizing:border-box;background:linear-gradient(124deg,#e6f4ff88 0 18%,transparent 18% 67%,#b6ddf447 67% 82%,transparent 82%),linear-gradient(160deg,#d2ebfd,#e9f3fe)}
+.ahs-layout{--ahs-gap:clamp(7px,1.35dvh,15px);--ahs-pad:clamp(7px,1.8dvh,19px);min-height:100%;display:grid;grid-template-columns:minmax(0, .96fr) minmax(0,1.04fr);gap:clamp(8px,1.2vw,24px);align-items:stretch;box-sizing:border-box;font-size:clamp(11px,2.55dvh,24px);line-height:1.32}
+.ahs-layout :is(h2,h3,p,figure,ol){margin:0}.ahs-layout button{color:inherit}
+.ahs-tile{min-width:0;min-height:0;padding:var(--ahs-pad);display:grid;gap:var(--ahs-gap);box-sizing:border-box;background:#f7fbff;border:1px solid #fff;border-radius:clamp(11px,3.05dvh,28px);box-shadow:0 2px 0 #9cbad7,0 3px 10px #3775a018}
+.ahs-area{grid-template-rows:auto minmax(115px,1fr) auto}
+.ahs-stages{grid-template-rows:auto auto minmax(0,1fr) auto}
+.ahs-area-head,.ahs-list-head,.ahs-progress-head{display:flex;justify-content:space-between;align-items:center;gap:.45em;min-width:0}.ahs-area-title{flex:1;min-width:0}
+.ahs-area-seq{flex:none;min-width:3.3em;text-align:center;padding:.26em .42em;border-radius:.64em;background:#dceeff;color:#1c5489}.ahs-area-seq small,.ahs-area-seq strong{display:block}.ahs-area-seq small{font-size:.67em;color:#386796}.ahs-area-seq strong{font-size:1.52em}
+.ahs-area-title p,.ahs-progress p,.ahs-stage-name p{color:#50789e;font-size:.83em}.ahs-area-title h2,.ahs-list-head h2{font-size:1.55em;white-space:nowrap}.ahs-chip{background:#e5f3ff;color:#366b9c;border-radius:100px;padding:.34em .65em;font-size:.73em;flex:none;white-space:nowrap}
+.ahs-cover{position:relative;min-height:0;isolation:isolate;overflow:hidden;border-radius:clamp(6px,1.9dvh,16px);background:#a9cee9}.ahs-cover img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}.ahs-cover figcaption{position:absolute;bottom:0;left:0;right:0;padding:.94em .78em .53em;color:#fff;font-weight:750;background:linear-gradient(transparent,#173960d9);font-size:1.13em}
+.ahs-progress{display:grid;gap:.28em}.ahs-progress-head{font-size:.86em;color:#3b6795;font-variant-numeric:tabular-nums}.ahs-progress progress{width:100%;height:.42em;display:block;border:0;appearance:none}.ahs-progress progress::-webkit-progress-bar{background:#d7e9f9;border-radius:9px}.ahs-progress progress::-webkit-progress-value{background:#58a5df;border-radius:9px}
+.ahs-modes{display:grid;grid-template-columns:1fr 1fr;gap:.32em;padding:.23em;border-radius:.66em;background:#dcebf8;font-weight:800}.ahs-selected,.ahs-modes button{display:grid;place-items:center;padding:.4em;min-height:1.85em;border-radius:.51em}.ahs-selected,.ahs-layout .ahs-enter{background:linear-gradient(131deg,#51ace9,#397ad7);color:#fff}
+.ahs-rows{padding:0;list-style:none;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:.51em;min-height:0}
+.ahs-entry{min-width:0;display:grid;grid-template-columns:3.85em minmax(0,1fr) auto;align-items:center;gap:.65em;padding:.43em .52em .43em .38em;border:1px solid #cbdeef;border-radius:.74em;background:#eff5fb;color:#55758f;box-sizing:border-box;min-height:3.48em}
+.ahs-entry.is-open{border:1px solid #58a7e0;background:#fff;color:#153f69;box-shadow:inset 3px 0 #418bdf,0 1px 0 #92badc}
+.ahs-code{text-align:center;border-right:1px solid #d3e5f4;font-variant-numeric:tabular-nums;white-space:nowrap}.ahs-code .ahs-marks{display:block;line-height:1;margin-top:.15em;font-size:.71em;color:#6b9cc3}
+.ahs-stage-name{min-width:0}.ahs-stage-name h3{font-size:1.21em;white-space:nowrap}.ahs-stage-name p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ahs-entry button{white-space:nowrap;min-width:5.3em;min-height:2.25em;margin:0;padding:.38em .65em;font-weight:800;border:0;border-radius:.58em;font-size:.9em;box-shadow:none;text-shadow:none}.ahs-modes button{margin:0;border:0;background:transparent;box-shadow:none;font:inherit}
+.ahs-layout button.ahs-locked{color:#5b7794;background:#e3edf7;opacity:1;cursor:default}.ahs-layout button.ahs-locked:before{content:'🔒';font-size:.78em;margin-right:.32em}
+.ahs-layout button.ahs-enter{cursor:pointer;touch-action:manipulation;transition:transform .15s}.ahs-layout button.ahs-enter:active{transform:scale(.96)}.ahs-layout button:focus-visible{outline:2px solid #165ba1;outline-offset:3px}.ahs-foot{border-top:1px solid #d2e5f6;padding-top:.32em;color:#476f96;font-size:.82em}
+@media(orientation:portrait){.ahs-layout{grid-template-columns:1fr;font-size:clamp(12px,3.6vw,18px)}.ahs-cover{min-height:36vw}.ahs-entry{min-height:4em}}
+@media(orientation:landscape) and (max-height:330px){.ahs-layout{--ahs-gap:4px;--ahs-pad:6px}.ahs-area{grid-template-rows:auto minmax(86px,1fr) auto}.ahs-entry{min-height:3.15em}.ahs-stage-name p{font-size:.75em}}
+@media(prefers-reduced-motion:reduce){.ahs-layout button.ahs-enter{transition:none}}
+.ahs-modes button.ahs-locked{display:flex;align-items:center;justify-content:center}

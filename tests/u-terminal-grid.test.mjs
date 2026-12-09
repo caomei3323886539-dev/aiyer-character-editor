@@ -37,8 +37,9 @@ test('seven cards: artwork, grid order, featured area and safe routes',async()=>
  assert.equal(h.window.AstralTerminal.beforeLobby(),true);assert.equal(h.terminal.hidden,false);
 });
 test('讨伐 continues to the existing APB combat, not a flattened mockup',()=>{
- const w=src('android-workspace.js'),ui=src('android-portrait-battle.js');
- assert.match(w,/section==='讨伐'[\s\S]*AstralPortraitBattle\.mount/);
+ const w=src('android-workspace.js'),ui=src('android-portrait-battle.js'),stages=src('android-hunt-stages.js');
+ assert.match(stages,/AstralPortraitBattle\.mount/);
+ assert.match(w,/section==='讨伐'[\s\S]*AstralHuntStages\.mount/);
  assert.match(ui,/AstralPortraitCombat/);
  assert.doesNotMatch(w,/AstralPortraitHunt|skybridge-preview/);
 });

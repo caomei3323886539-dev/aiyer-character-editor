@@ -5,7 +5,7 @@ const COLORS=['#efb0a4','#91c7ef','#8bd5d1','#bdabe7','#a7ddf4','#a7d6a1','#cbb6
 let cleanup=null,iconPromise=null;
 function icons(){return iconPromise||(iconPromise=fetch('assets/astral-element-skill-art.json').then(r=>{if(!r.ok)throw Error('icons');return r.json()}).then(x=>x.icons||{}).catch(()=>{iconPromise=null;return {}}))}
 function unmount(){if(cleanup)cleanup();cleanup=null}
-function mount(root,{read,leave}){
+function mount(root,{read,leave,autoStart=true,stageTitle='模拟作战'}){
 unmount();root.replaceChildren();root.classList.add('apb-workspace');
 const el=(tag,txt,parent,cls)=>{const n=document.createElement(tag);if(txt!==null)n.textContent=txt;if(cls)n.className=cls;if(parent)parent.append(n);return n};
 const btn=(txt,parent,fn)=>{const b=el('button',txt,parent);b.type='button';b.onclick=fn;return b};
@@ -21,7 +21,7 @@ function wait(ms,token){if(disposed||token!==epoch)return Promise.resolve(false)
 cleanup=()=>{disposed=true;stop();for(const u of urls)URL.revokeObjectURL(u);urls.clear();root.replaceChildren()};
 const panel=el('section',null,root,'apb-panel');
 const top=el('div',null,panel,'apb-top');
-const stage=el('div',null,top,'apb-stage');el('strong','讨伐 / 模拟作战',stage);el('small','TRAINING · APB 0.3.0',stage);
+const stage=el('div',null,top,'apb-stage');el('strong','讨伐 / '+stageTitle,stage);el('small','TRAINING · APB 0.3.0',stage);
 const timeline=el('div',null,top,'apb-timeline');timeline.setAttribute('aria-label','预计行动顺序');
 const turn=el('div','行动 0',top,'apb-turn');
 const board=el('div',null,panel,'apb-board');
@@ -83,7 +83,7 @@ async function one(i,token){if(disposed||token!==epoch||!state||state.result)ret
 async function enemies(token){while(!disposed&&token===epoch&&state&&!state.result&&E.actor(state)==='enemy'){if(!await one(0,token))break}}
 async function play(i){if(disposed||busy||!state||!E.available(state,i))return;busy=true;const token=epoch;refreshControls();try{if(await one(i,token))await enemies(token)}catch(e){if(!disposed&&token===epoch)hint.textContent='战斗操作失败：'+e.message}finally{if(!disposed&&token===epoch){busy=false;draw()}}}
 async function start(){if(disposed||busy)return;stop();const token=epoch;state=null;try{const next=select.value==='demo'?null:list[Number(select.value)];if(next!==chosen)clearCustom(0);chosen=next;affinity=element(chosen);const snapshot=chosen?window.aiyerSettlement350.snapshot(chosen):null;const base=snapshot?snapshot.base:{hp:6000,mp:100,attack:1200,defense:300,speed:120};const cfg=chosen?window.AstralPortraitSkills.compile(chosen,snapshot):null;rulesText.replaceChildren();if(cfg){cfg.skills.forEach(k=>el('p',k.slot+' · '+k.name+'：'+(k.enabled?k.source+' / '+k.cost+' MP / 冷却 '+k.cooldown:k.issues.join('；')),rulesText));el('p','每次自身行动回魔：'+cfg.regen+'（'+cfg.regenSource+'）',rulesText);cfg.warnings.forEach(v=>el('p',v,rulesText));}else el('p','训练角色使用演示技能与衍生条件。',rulesText);state=E.create(base,{hp:7000,mp:100,attack:650,defense:250,speed:95},cfg);cards[0].label.textContent=chosen?nm(chosen):'训练角色';cards[1].label.textContent='训练魔物';cards[0].badge.textContent=affinity?'我方 · '+affinity:'我方';refreshArt();hint.textContent=cfg?'档案技能 '+cfg.skills.filter(k=>k.enabled).length+'/4 可执行 · 其余待确认 · 训练敌人 · 不写入存档':'训练角色与测试技能 · 不写入存档';rules.open=!!cfg&&cfg.skills.some(k=>!k.enabled);busy=true;draw();await enemies(token)}catch(e){if(!disposed&&token===epoch){state=null;timeline.replaceChildren();active.textContent='无法开始';log.textContent=e.message+'。请完善角色属性或选择训练角色。';for(const c of cards){c.card.classList.remove('is-active','is-defeated');c.hp.prog.value=0;c.mp.prog.value=0;c.hp.value.textContent='—';c.mp.value.textContent='—'}}}finally{if(!disposed&&token===epoch){busy=false;draw();refreshControls()}}}
-start();
+if(autoStart)start();else{active.textContent='选择角色后开始';cards[0].label.textContent='待选择';cards[1].label.textContent='训练魔物';refreshControls();}
 }
 window.AstralPortraitBattle=Object.freeze({mount,unmount});
 })();
