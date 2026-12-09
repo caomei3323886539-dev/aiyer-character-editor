@@ -21,7 +21,7 @@ function wait(ms,token){if(disposed||token!==epoch)return Promise.resolve(false)
 cleanup=()=>{disposed=true;stop();for(const u of urls)URL.revokeObjectURL(u);urls.clear();root.replaceChildren()};
 const panel=el('section',null,root,'apb-panel');
 const top=el('div',null,panel,'apb-top');
-const stage=el('div',null,top,'apb-stage');el('strong','讨伐 / 模拟作战',stage);el('small','TRAINING · APB 0.2.0',stage);
+const stage=el('div',null,top,'apb-stage');el('strong','讨伐 / 模拟作战',stage);el('small','TRAINING · APB 0.3.0',stage);
 const timeline=el('div',null,top,'apb-timeline');timeline.setAttribute('aria-label','预计行动顺序');
 const turn=el('div','行动 0',top,'apb-turn');
 const board=el('div',null,panel,'apb-board');
@@ -34,7 +34,7 @@ function createCard(side){
  const title=el('div',null,card,'apb-cardtitle');const badge=el('small',side==='ally'?'我方':'敌方',title);const label=el('strong','',title);
  const stats=el('div',null,card,'apb-stats');
  function meter(k){const row=el('div',null,stats,'apb-meter '+k.toLowerCase());el('span',k,row);const prog=el('progress',null,row);prog.setAttribute('aria-label',k);const value=el('small','',row);return {prog,value}}
- return {card,visual,picture,empty,glyph,damage,badge,label,hp:meter('HP'),mp:meter('MP')};
+ return {card,visual,picture,empty,glyph,damage,badge,label,hp:meter('HP'),mp:meter('MP'),status:el('small','',stats,'apb-unit-status')};
 }
 cards.push(createCard('ally'));
 const center=el('section',null,board,'apb-center');el('small','ASTRAL PORTRAIT BATTLE',center,'apb-brand');
@@ -49,9 +49,9 @@ let uploadSide=0;
 const uploads=el('div',null,center,'apb-uploads');
 for(const [i,t] of ['我方卡面','敌方卡面'].entries())btn('导入'+t,uploads,()=>{uploadSide=i;picker.click()});
 const resetArt=btn('恢复默认卡面',uploads,()=>{for(let i=0;i<2;i++)clearCustom(i);refreshArt()});
-const restart=btn('开始 / 重新挑战',pick,start);
+const restart=btn('开始 / 重新挑战',pick,start);const pass=btn('待机',pick,()=>play(-1));pass.hidden=true;const rules=el('details',null,center,'apb-rules');el('summary','技能接入详情',rules);const rulesText=el('div',null,rules);
 const actions=el('div',null,panel,'apb-actions');
-const buttons=E.skills.map((k,i)=>{const b=btn(null,actions,()=>play(i));const art=img('assets/interaction/'+(i===0?'combat':'skills')+'.png',b,'apb-skill-art');const detail=el('span',null,b);el('strong',k.name,detail);const cost=el('small','',detail);return {b,art,cost}});
+const buttons=E.skills.map((k,i)=>{const b=btn(null,actions,()=>play(i));const art=img('assets/interaction/'+(i===0?'combat':'skills')+'.png',b,'apb-skill-art');const detail=el('span',null,b);const title=el('strong',k.name,detail);const cost=el('small','',detail);return {b,art,cost,title}});
 function clearCustom(i){if(custom[i]){URL.revokeObjectURL(custom[i]);urls.delete(custom[i]);custom[i]=null}}
 function setPicture(c,src){c.picture.onload=null;c.picture.onerror=null;c.picture.hidden=true;c.empty.hidden=false;c.picture.removeAttribute('src');if(!src)return;c.picture.onload=()=>{if(!disposed){c.picture.hidden=false;c.empty.hidden=true;draw()}};c.picture.onerror=()=>{c.picture.hidden=true;c.empty.hidden=false};c.picture.src=src}
 function refreshArt(){
@@ -65,24 +65,24 @@ function refreshArt(){
 }
 picker.onchange=()=>{const file=picker.files?.[0],i=uploadSide;picker.value='';if(!file)return;if(file.size>12*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type)){hint.textContent='请选择不超过12 MB的PNG、JPEG或WebP。';return}const u=URL.createObjectURL(file);urls.add(u);const probe=new Image();probe.onload=()=>{if(disposed){URL.revokeObjectURL(u);urls.delete(u);return}if(probe.naturalWidth*probe.naturalHeight>12000000||Math.max(probe.naturalWidth,probe.naturalHeight)>4096){URL.revokeObjectURL(u);urls.delete(u);hint.textContent='卡面尺寸超出安全上限，请缩小至4096像素以内。';return}clearCustom(i);custom[i]=u;refreshArt();hint.textContent='已导入临时卡面 · 退出讨伐后清除 · 原始档案不变。'};probe.onerror=()=>{URL.revokeObjectURL(u);urls.delete(u);if(!disposed)hint.textContent='无法读取卡面图片。'};probe.src=u};
 function refreshControls(){
- buttons.forEach(({b,cost},i)=>{const k=E.skills[i],a=state?.ally;b.disabled=busy||!state||!E.available(state,i);cost.textContent=i===1&&a?.cool>0?'冷却 '+a.cool+' 行动':i===2&&!a?.chain?'等待衍生条件':i===0?'恢复 '+k.gain+' MP':k.cost+' MP'});
+ buttons.forEach(({b,cost,title},i)=>{const k=state?.skillset[i]||E.skills[i],a=state?.ally;b.disabled=busy||!state||!E.available(state,i);title.textContent=k.name;b.title=k.enabled===false?k.issues.join('；'):state?E.reason(state,i)||k.name:k.name;cost.textContent=k.enabled===false?'待确认':a?.cd[i]>0?'冷却 '+a.cd[i]+' 行动':!state?.profile&&i===2&&!a?.chain?'等待衍生条件':state?.profile&&a.actions+1<k.minAction?'第'+k.minAction+'次行动':k.cost+' MP'});pass.hidden=!state?.profile;pass.disabled=busy||!state||!E.available(state,-1);
  restart.disabled=busy;select.disabled=busy;uploads.querySelectorAll('button').forEach(b=>b.disabled=busy)
 }
 function draw(){
  if(!state){refreshControls();return}
- const us=[state.ally,state.enemy];cards.forEach((c,i)=>{const u=us[i];for(const [k,max] of [['hp','maxHp'],['mp','maxMp']]){c[k].prog.max=Math.max(1,u[max]);c[k].prog.value=u[k];c[k].value.textContent=Math.round(u[k])+'/'+Math.round(u[max])}c.card.classList.toggle('is-active',!state.result&&E.actor(state)===(i===0?'ally':'enemy'));c.card.classList.toggle('is-defeated',u.hp<=0)});
+ const us=[state.ally,state.enemy];cards.forEach((c,i)=>{const u=us[i];for(const [k,max] of [['hp','maxHp'],['mp','maxMp']]){c[k].prog.max=Math.max(1,u[max]);c[k].prog.value=u[k];c[k].value.textContent=Math.round(u[k])+'/'+Math.round(u[max])}c.status.textContent=[u.shield?'护盾 '+Math.round(u.shield):'',...u.buffs.map(b=>(b.stat==='attack'?'攻击':'防御')+' +'+b.percent+'% / '+b.remaining+'行动')].filter(Boolean).join(' · ');c.card.classList.toggle('is-active',!state.result&&E.actor(state)===(i===0?'ally':'enemy'));c.card.classList.toggle('is-defeated',u.hp<=0)});
  timeline.replaceChildren();E.preview(state,8).forEach((s,i)=>{const c=cards[s==='ally'?0:1],item=el('span',null,timeline,'apb-order '+s+(i===0?' now':''));item.title=c.label.textContent;const src=c.picture.getAttribute('src');if(src&&!c.picture.hidden)img(src,item);else el('span',s==='ally'?'我':'敌',item);el('small',String(i+1),item)});
  turn.textContent='行动 '+state.turn;active.textContent=state.result?{win:'战斗胜利',lose:'战斗失败',draw:'达到行动上限'}[state.result]:(E.actor(state)==='ally'?'我方行动':'敌方行动');
- log.replaceChildren();state.log.slice(-3).forEach(x=>el('p',(x.side==='ally'?'我方':'敌方')+' · '+x.skill+'  −'+x.damage,log));if(!state.log.length)el('p','请选择技能。',log);
+ log.replaceChildren();state.log.slice(-3).forEach(x=>el('p',(x.side==='ally'?'我方':'敌方')+' · '+x.skill+' '+[x.damage?'伤害 '+x.damage:'',x.absorbed?'护盾吸收 '+x.absorbed:'',x.heal?'治疗 +'+x.heal:'',x.shield?'护盾 +'+x.shield:'',x.manaGain?'回魔 +'+Number(x.manaGain.toFixed(2)):'',x.hpCost?'生命消耗 '+x.hpCost:'',x.buffs?.length?'属性增益':''].filter(Boolean).join(' / '),log));if(!state.log.length)el('p','请选择技能。',log);
  refreshControls()
 }
 async function one(i,token){if(disposed||token!==epoch||!state||state.result)return false;const side=E.actor(state),idx=side==='ally'?0:1,attacker=cards[idx],target=cards[1-idx];const next=E.step(state,i);
  attacker.visual.classList.add('apb-strike');if(!await wait(100,token))return false;
- state=next;draw();target.visual.classList.add('apb-hit');target.damage.textContent='−'+next.log.at(-1).damage;target.damage.hidden=false;
- if(!await wait(210,token))return false;attacker.visual.classList.remove('apb-strike');target.visual.classList.remove('apb-hit');target.damage.hidden=true;return true}
+ state=next;draw();const event=next.log.at(-1);if(event.damage||event.absorbed){target.visual.classList.add('apb-hit');target.damage.textContent=event.damage?'−'+event.damage:'护盾吸收';target.damage.hidden=false}if(event.heal||event.shield||event.buffs?.length){attacker.damage.textContent=event.heal?'+'+event.heal:event.shield?'护盾 +'+event.shield:'属性提升';attacker.damage.hidden=false}
+ if(!await wait(210,token))return false;attacker.visual.classList.remove('apb-strike');target.visual.classList.remove('apb-hit');target.damage.hidden=true;attacker.damage.hidden=true;return true}
 async function enemies(token){while(!disposed&&token===epoch&&state&&!state.result&&E.actor(state)==='enemy'){if(!await one(0,token))break}}
 async function play(i){if(disposed||busy||!state||!E.available(state,i))return;busy=true;const token=epoch;refreshControls();try{if(await one(i,token))await enemies(token)}catch(e){if(!disposed&&token===epoch)hint.textContent='战斗操作失败：'+e.message}finally{if(!disposed&&token===epoch){busy=false;draw()}}}
-async function start(){if(disposed||busy)return;stop();const token=epoch;state=null;try{const next=select.value==='demo'?null:list[Number(select.value)];if(next!==chosen)clearCustom(0);chosen=next;affinity=element(chosen);const base=chosen?window.aiyerSettlement350.snapshot(chosen).base:{hp:6000,mp:100,attack:1200,defense:300,speed:120};state=E.create(base,{hp:7000,mp:100,attack:650,defense:250,speed:95});cards[0].label.textContent=chosen?nm(chosen):'训练角色';cards[1].label.textContent='训练魔物';cards[0].badge.textContent=affinity?'我方 · '+affinity:'我方';refreshArt();hint.textContent='训练战 · '+(chosen?'档案属性快照':'测试属性')+' · 技能为测试配置 · 不写入存档';busy=true;draw();await enemies(token)}catch(e){if(!disposed&&token===epoch){state=null;timeline.replaceChildren();active.textContent='无法开始';log.textContent=e.message+'。请完善角色属性或选择训练角色。';for(const c of cards){c.card.classList.remove('is-active','is-defeated');c.hp.prog.value=0;c.mp.prog.value=0;c.hp.value.textContent='—';c.mp.value.textContent='—'}}}finally{if(!disposed&&token===epoch){busy=false;draw();refreshControls()}}}
+async function start(){if(disposed||busy)return;stop();const token=epoch;state=null;try{const next=select.value==='demo'?null:list[Number(select.value)];if(next!==chosen)clearCustom(0);chosen=next;affinity=element(chosen);const snapshot=chosen?window.aiyerSettlement350.snapshot(chosen):null;const base=snapshot?snapshot.base:{hp:6000,mp:100,attack:1200,defense:300,speed:120};const cfg=chosen?window.AstralPortraitSkills.compile(chosen,snapshot):null;rulesText.replaceChildren();if(cfg){cfg.skills.forEach(k=>el('p',k.slot+' · '+k.name+'：'+(k.enabled?k.source+' / '+k.cost+' MP / 冷却 '+k.cooldown:k.issues.join('；')),rulesText));el('p','每次自身行动回魔：'+cfg.regen+'（'+cfg.regenSource+'）',rulesText);cfg.warnings.forEach(v=>el('p',v,rulesText));}else el('p','训练角色使用演示技能与衍生条件。',rulesText);state=E.create(base,{hp:7000,mp:100,attack:650,defense:250,speed:95},cfg);cards[0].label.textContent=chosen?nm(chosen):'训练角色';cards[1].label.textContent='训练魔物';cards[0].badge.textContent=affinity?'我方 · '+affinity:'我方';refreshArt();hint.textContent=cfg?'档案技能 '+cfg.skills.filter(k=>k.enabled).length+'/4 可执行 · 其余待确认 · 训练敌人 · 不写入存档':'训练角色与测试技能 · 不写入存档';rules.open=!!cfg&&cfg.skills.some(k=>!k.enabled);busy=true;draw();await enemies(token)}catch(e){if(!disposed&&token===epoch){state=null;timeline.replaceChildren();active.textContent='无法开始';log.textContent=e.message+'。请完善角色属性或选择训练角色。';for(const c of cards){c.card.classList.remove('is-active','is-defeated');c.hp.prog.value=0;c.mp.prog.value=0;c.hp.value.textContent='—';c.mp.value.textContent='—'}}}finally{if(!disposed&&token===epoch){busy=false;draw();refreshControls()}}}
 start();
 }
 window.AstralPortraitBattle=Object.freeze({mount,unmount});

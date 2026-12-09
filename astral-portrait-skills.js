@@ -1,0 +1,53 @@
+/* APB 0.3: read-only skill projection. No executable description text. */
+(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./combat-adapter-v52.js'):root.aiyerCombatAdapterV52);if(typeof module==='object'&&module.exports)module.exports=api;else root.AstralPortraitSkills=api})(globalThis,function(V){
+'use strict';
+const slots=['普通攻击','主力技能','衍生技能','绝招'],fields=['damage','heal','shield','manaGain','hpCost'];
+const number=(v,max=1e12)=>{if(!['number','string'].includes(typeof v)||String(v).trim()==='')return null;const n=Number(v);return Number.isFinite(n)&&n>=0&&n<=max?n:null};
+const plain=v=>String(v??'').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').normalize('NFKC').trim();
+function amount(v,cap){const t=plain(v);if(/^(无|免费|零消耗|无消耗)$/.test(t))return 0;const simple=t.match(/^(?:消耗\s*)?(\d+(?:\.\d+)?)\s*(?:点)?\s*(?:魔力(?:值)?|MP)?$/i);if(simple)return number(simple[1]);const n=V.costOf(t,cap);return number(n)}
+function interval(v){const t=plain(v);return V.cooldownOf(t)}
+function parse(s){
+ const clauses=plain(String(s.effect||s.description||'').replace(/<br\s*\/?>|<\/p>|<\/div>/gi,'；')).split(/[。；;\n]+/).map(v=>v.trim()).filter(Boolean);
+ const effects=[],seen=new Set(),issues=[];
+ for(const clause of clauses){
+  let effect=null;
+  const fm=V.inferFormula({effect:clause}),keys=Object.keys(fm);
+  if(keys.length===1){const k=keys[0],f=fm[k],p=number(f.percent,100000);if(fields.includes(k)&&p!==null)effect={type:k,stat:f.stat,percent:p}}
+  if(!effect){const x=V.inferSkill({effect:clause},{});if(x.complete){const k=Object.keys(x.evidence)[0];if(fields.includes(k)&&number(x.fields[k])!==null)effect={type:k,value:Number(x.fields[k])}}}
+  if(!effect){const m=clause.match(/^自身(攻击力|防御力)提高\s*(\d+(?:\.\d+)?)\s*%\s*[,，]\s*持续\s*(\d+)\s*回合$/);if(m&&number(m[2],1000)!==null&&Number(m[3])>=1&&Number(m[3])<=120)effect={type:'buff',stat:m[1]==='攻击力'?'attack':'defense',percent:Number(m[2]),duration:Number(m[3])}}
+  if(!effect){issues.push('未识别效果：'+clause.slice(0,120));continue}
+  const key=effect.type==='buff'?'buff:'+effect.stat:effect.type;
+  if(seen.has(key))issues.push('重复效果：'+key);else{seen.add(key);effects.push(effect)}
+ }
+ if(!effects.length)issues.push('缺少可执行效果');
+ return {effects,issues};
+}
+function compile(c,snapshot){
+ const cap=number(snapshot?.base?.mp),cfg=c?.combat?.numericDesign?.cycleV54||{},comp=c?.characterType==='companion';
+ const profile=comp?c.companionProfile472||{}:c||{},raw=Array.isArray(profile.skills)?profile.skills:[],configured=!comp&&cfg.enabled===true;
+ const result=slots.map((slot,i)=>{
+  const s=raw[i]||{},x=configured?cfg.skills?.[String(i)]:null,confirmed=x?.conditionsConfirmed===true;
+  const name=plain(s.name).slice(0,100)||slot,issues=[];
+  if(!plain(s.name)&&!plain(s.effect)&&!plain(s.description))issues.push('档案技能未填写');
+  if(x&&!confirmed)issues.push('V5配置触发条件尚未确认');
+  const cost=confirmed&&x.cost!==undefined?number(x.cost):amount(s.cost,cap);
+  const gap=confirmed&&x.interval!==undefined?number(x.interval,10000):interval(s.cooldown);
+  if(cost===null)issues.push('魔力消耗不明确');if(!Number.isInteger(gap)||gap<1||gap>10000)issues.push('冷却回合不明确');
+  let effects=[],minAction=1;
+  if(confirmed){
+   const formulas=V.inferFormula(s);
+   for(const k of fields){if(x[k]!==undefined){const n=number(x[k]);if(n===null)issues.push(k+' 数值无效');else if(n>0)effects.push({type:k,value:n})}
+    else if(Array.isArray(x.formulaFields)&&x.formulaFields.includes(k)&&formulas[k]&&number(formulas[k].percent,100000)!==null){const f=formulas[k];effects.push({type:k,stat:f.stat,percent:Number(f.percent)})}
+    else issues.push(k+' 未填写（无效果填0）');
+   }
+   if(number(x.supportTurns)!==0)issues.push('支援持续机制尚未实现或未填写');
+   minAction=number(x.minRound,10000);if(!Number.isInteger(minAction)||minAction<1)issues.push('最早释放回合未确认');
+   if(!effects.length)issues.push('缺少可执行效果');
+  }else{const p=parse(s);effects=p.effects;issues.push(...p.issues)}
+  return {slot,name,cost:cost??0,cooldown:Number.isInteger(gap)&&gap>0?gap-1:0,minAction:minAction??1,effects,enabled:issues.length===0,issues,source:confirmed?'V5.6已确认配置':'档案明确效果'};
+ });
+ const regen=configured?number(cfg.manaRegen):null;
+ return {skills:result,regen:regen??0,regenSource:regen===null?'未配置，不自动恢复':'V5.6模拟配置',warnings:['当前仅执行已支持的直接技能效果；未接入元素、条件天赋、装备触发。','独立行动回合冷却；初始魔力为满值。']};
+}
+return Object.freeze({compile,parse});
+});
