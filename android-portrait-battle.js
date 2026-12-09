@@ -17,7 +17,7 @@ const element=c=>{let e=String(c?.characterType==='companion'?c.companionProfile
 const iceArt='assets/character/hunt/training-sentinel.png';
 let enemyAffinity=ELEMENTS.includes(encounter?.enemyElement)?encounter.enemyElement:'';
 const enemyMeta=encounter?X.encounter(enemyAffinity,encounter.resistance):null;
-const enemyDefs=()=>encounter?.enemies?.map(e=>{const skill=(name,percent,cost,cooldown)=>({name,enabled:true,cost,cooldown,minAction:1,effects:[{type:'damage',stat:'attack',percent,element:'innate'}]});return {name:e.name,base:e.base,boss:e.boss,elemental:X.encounter(e.element,e.resistance),config:encounter.training?null:{skills:[skill('晶刃冲击',100,0,0),skill('冰晶突袭',170,20,2),{enabled:false,issues:['未配置']},skill('星轨崩鸣',250,40,3)],regen:10}}})||[{name:'训练魔物',base:{hp:7000,mp:100,attack:650,defense:250,speed:95},elemental:enemyMeta}];
+const enemyDefs=()=>encounter?.enemies?.map(e=>{const skill=(name,percent,cost,cooldown)=>({name,enabled:true,cost,cooldown,minAction:1,effects:[{type:'damage',stat:'attack',percent,element:'innate'}]});return {name:e.name,base:e.base,boss:e.boss,enemyAI:!encounter.training,elemental:X.encounter(e.element,e.resistance),config:encounter.training?null:{skills:[skill('晶刃冲击',100,0,0),skill('冰晶突袭',170,20,2),{enabled:false,issues:['未配置']},skill('星轨崩鸣',250,40,3)],regen:10}}})||[{name:'训练魔物',base:{hp:7000,mp:100,attack:650,defense:250,speed:95},elemental:enemyMeta}];
 const meta=(c,snap)=>c?X.archive(c,snap,window.aiyerSettlement350):encounter?X.encounter('火'):null;
 const badgeSrc=e=>'assets/elements/'+encodeURIComponent(e)+'.webp';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
