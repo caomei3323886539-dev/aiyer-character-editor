@@ -2,6 +2,7 @@
   'use strict';
   const P=window.AstralHuntProgress,STAGES=P.STAGES;
   function readProgress(){try{return P.read(window.localStorage)}catch{return P.initial()}}
+  function progressError(){try{P.read(window.localStorage);return ''}catch(e){return String(e?.message||e)}}
   const cover = 'assets/character/hunt/skybridge-cover.png';
   let session = null;
 
@@ -56,11 +57,11 @@
     make('figcaption','', '✦ 星桥训练区',fig);
     const progress = make('div','ahs-progress',null,area);
     const phead = make('div','ahs-progress-head',null,progress);
-    const saved=readProgress(),available=STAGES.filter(stage=>P.open(stage.id,saved)).length;
+    const saved=readProgress(),problem=progressError(),available=STAGES.filter(stage=>P.open(stage.id,saved)).length;
     make('strong','', '关卡开放',phead);
     make('span','', available + ' / ' + STAGES.length,phead);
     const meter = make('progress','',null,progress);meter.value=available;meter.max=STAGES.length;meter.setAttribute('aria-label','关卡开放');
-    make('p','', '本地讨伐凭证 '+P.total(saved)+' · 已通关 '+Object.keys(saved.clears).length+' / '+STAGES.length,progress);
+    make('p',problem?'ahs-save-warning':'',problem?'本地讨伐存档读取异常；原始数据未覆盖。训练可用，暂不能保存进度。':'本地讨伐凭证 '+P.total(saved)+' · 已通关 '+Object.keys(saved.clears).length+' / '+STAGES.length,progress);
     const list = make('section','ahs-tile ahs-stages',null,layout);
     const listHead = make('header','ahs-list-head',null,list);
     make('h2','', '关卡列表',listHead);make('span','ahs-chip','✦ 区域 01',listHead);
@@ -189,7 +190,7 @@
     ctx.phase='battle';
     setTitle(ctx,true);
     window.AstralPortraitBattle.mount(ctx.root,{read:()=>character||[],partyMode:!!character,leave:()=>back(),
-      initialRole:character?'0':'demo',lockRole:true,portrait:window.AstralHuntTeam.portrait,autoStart:true,stageTitle:stage.title,encounter:{id:stage.id,enemyElement:stage.intel.enemy,resistance:stage.intel.resistance,enemies:stage.enemies,training:stage.training,reward:stage.reward},onResult:result=>P.save(window.localStorage,{...result,stage:stage.id,demo:!character})});
+      initialRole:character?'0':'demo',lockRole:true,portrait:window.AstralHuntTeam.portrait,autoStart:true,stageTitle:stage.title,encounter:{id:stage.id,enemyElement:stage.intel.enemy,resistance:stage.intel.resistance,enemies:stage.enemies,training:stage.training,reward:stage.reward},onResult:result=>{if(session!==ctx||ctx.phase!=='battle'||history.state?.huntStage!==stage.id)throw Error('战斗会话已结束');return P.save(window.localStorage,{...result,stage:stage.id,demo:!character})}});
   }
   const openStage=id=>P.open(id,readProgress())?P.find(id):undefined;
   function sync(state = history.state) {

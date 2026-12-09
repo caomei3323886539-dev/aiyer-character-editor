@@ -131,10 +131,12 @@ test('bundled loading comic is a square PNG and the live battle exposes roles an
   const comic=fs.readFileSync(new URL('../assets/character/hunt/sortie-comic.png',import.meta.url));
   assert.equal(comic.readUInt32BE(16),950);assert.equal(comic.readUInt32BE(20),950);
   const battle=read('android-portrait-battle.js');
-  assert.match(battle,/visibilitychange.*syncClock/);
+  assert.match(battle,/visibilitychange.*resumeHidden/);
   assert.match(battle,/el\('span','战斗时间',clockRow\)/);
   assert.match(battle,/label=side==='ally'\?'我方':'敌方'/);
   assert.match(read('android-landscape.html'),/android-hunt-loading\.js/);
 });
 
 test('first clear unlocks next stage and blocks demo in advanced encounter',()=>{const h=harness();startTeam(h);action(h.root,'使用训练角色').onclick();h.finishLoading();const mount=h.calls.at(-1);const receipt=mount.onResult({result:'win',turns:8,attempt:'trial1',at:'2026-12-09'});assert.equal(receipt.reward,0);backOne(h);backOne(h);backOne(h);const b=walk(h.root).find(n=>n.attrs['aria-label']==='进入 晶骸回廊');assert.ok(b&&!b.disabled);b.onclick();action(h.root,'选择出战角色 ›').onclick();assert.ok(action(h.root,'使用训练角色').disabled);klass(h.root,'aht-pick')[0].onclick();action(h.root,'确认出战 ›').onclick();h.finishLoading();assert.equal(h.calls.at(-1).encounter.enemies.length,2);});
+
+test('corrupt progress is disclosed, not overwritten; stale result handler rejected',()=>{const h=harness();h.window.localStorage.setItem('astral_hunt_progress_v1','bad');h.api.mount(h.root,h.options);assert.match(walk(h.root).map(n=>n.textContent).join(' '),/本地讨伐存档读取异常/);assert.equal(h.window.localStorage.getItem('astral_hunt_progress_v1'),'bad');stageButton(h.root).onclick();action(h.root,'选择出战角色 ›').onclick();action(h.root,'使用训练角色').onclick();h.finishLoading();const mount=h.calls.at(-1);backOne(h);assert.throws(()=>mount.onResult({result:'win',turns:1,attempt:'stale',at:'2026-12-09'}),/战斗会话已结束/);assert.equal(h.window.localStorage.getItem('astral_hunt_progress_v1'),'bad')});

@@ -17,5 +17,13 @@ function open(id,p){const s=find(id);return !!s&&(!s.requires||Object.hasOwn(p.c
 function total(p){return STAGES.reduce((n,s)=>n+(Object.hasOwn(p.clears,s.id)?s.reward:0),0)}
 function record(p,{stage:id,result,turns,attempt,at,demo=false}){p=validate(p);const s=find(id);if(!s||!open(id,p)||!['win','lose','draw'].includes(result)||!Number.isInteger(turns)||turns<1||turns>200||typeof attempt!=='string'||!attempt||attempt.length>160||typeof at!=='string'||(demo&&!s.training))throw Error('无效讨伐结算');if(p.history.some(r=>r.attempt===attempt))return {progress:p,reward:0,duplicate:true,first:false};const first=result==='win'&&!Object.hasOwn(p.clears,id);if(result==='win'){const old=p.clears[id];p.clears[id]={bestTurns:Math.min(turns,old?.bestTurns??turns),at:old?.at??at}}p.history=[{stage:id,result,turns,attempt,at},...p.history].slice(0,30);return {progress:p,reward:first?s.reward:0,duplicate:false,first}}
 function save(storage,input){const r=record(read(storage),input);if(!r.duplicate)storage.setItem(KEY,JSON.stringify(r.progress));return r}
-return Object.freeze({KEY,STAGES,initial,read,open,total,record,save,find});
+// One immutable completion receipt per attempt. Failures remain explicitly retryable.
+function receipt(writer,attempt){let payload=null,answer=null,error=null,done=false;
+ function submit(result){if(done)return status();if(!payload){if(!result||!['win','lose','draw'].includes(result.result)||!Number.isInteger(result.turns)||result.turns<1||result.turns>200)throw Error('战斗尚未完成');payload=Object.freeze({result:result.result,turns:result.turns,attempt,at:result.at});}
+  if(!error&&result&&payload.result!==result.result)throw Error('结算结果不一致');
+  try{answer=writer(payload);done=true;error=null}catch(e){error=String(e?.message||e);answer=null}return status()}
+ function status(){return {done,error,answer,payload}}
+ return Object.freeze({submit,status,retry:()=>payload?submit(payload):status()})
+}
+return Object.freeze({KEY,STAGES,initial,read,open,total,record,save,find,receipt});
 });
