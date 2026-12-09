@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const C=window.AstralPortraitCombat,T=window.AstralPortraitTeam,X=window.AstralPortraitElements;
+const C=window.AstralPortraitCombat,T=window.AstralPortraitTeam,X=window.AstralPortraitElements,V=window.AstralBattleVfx;
 const E={...C,...Object.fromEntries(['actor','reason','available','step','preview'].map(k=>[k,(s,...args)=>(s?.team?T:C)[k](s,...args)]))};
 const ELEMENTS=['火','水','风','雷','冰','草','地','光','暗','空数'];
 const COLORS=['#efb0a4','#91c7ef','#8bd5d1','#bdabe7','#a7ddf4','#a7d6a1','#cbb695','#f1d999','#a89ac7','#a7bdec'];
@@ -20,7 +20,7 @@ const enemyMeta=encounter?X.encounter(enemyAffinity,encounter.resistance):null;
 const meta=(c,snap)=>c?X.archive(c,snap,window.aiyerSettlement350):encounter?X.encounter('火'):null;
 const badgeSrc=e=>'assets/elements/'+encodeURIComponent(e)+'.webp';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let state=null,chosen=null,affinity='',shownAlly=null,disposed=false,busy=false,epoch=0,timer=null,wake=null,artRevision=0;
+let state=null,chosen=null,affinity='',shownAlly=null,disposed=false,busy=false,epoch=0,timer=null,wake=null,artRevision=0,vfx=null,fxMode='normal';
 const custom=[null,null],urls=new Set(),cards=[];
 let elapsed=0,clockStart=null,clockPulse=null;
 function paintClock(){
@@ -37,13 +37,13 @@ function syncClock(){
  if(clockStart===null){clockStart=performance.now();clockPulse=setInterval(paintClock,200);}
  paintClock();
 }
-function stop(){epoch++;busy=false;if(timer!==null)clearTimeout(timer);timer=null;if(wake){const r=wake;wake=null;r(false)}for(const c of cards){c.visual.classList.remove('apb-strike','apb-hit');c.damage.hidden=true}}
-function wait(ms,token){if(disposed||token!==epoch)return Promise.resolve(false);if(reduced.matches||document.hidden)return Promise.resolve(true);return new Promise(resolve=>{wake=resolve;timer=setTimeout(()=>{timer=null;wake=null;resolve(!disposed&&token===epoch)},ms)})}
-cleanup=()=>{disposed=true;stop();pauseClock();document.removeEventListener('visibilitychange',syncClock);for(const u of urls)URL.revokeObjectURL(u);urls.clear();root.replaceChildren()};
+function stop(){epoch++;busy=false;vfx?.clear();window.AstralTouch?.stopBattle?.();if(timer!==null)clearTimeout(timer);timer=null;if(wake){const r=wake;wake=null;r(false)}for(const c of cards){c.visual.classList.remove('apb-strike','apb-hit');c.damage.hidden=true}}
+function wait(ms,token){if(disposed||token!==epoch)return Promise.resolve(false);if(ms<=0||reduced.matches||document.hidden)return Promise.resolve(true);return new Promise(resolve=>{wake=resolve;timer=setTimeout(()=>{timer=null;wake=null;resolve(!disposed&&token===epoch)},ms)})}
+cleanup=()=>{disposed=true;stop();pauseClock();document.removeEventListener('visibilitychange',syncClock);for(const u of urls)URL.revokeObjectURL(u);urls.clear();vfx?.destroy();root.replaceChildren()};
 const panel=el('section',null,root,'apb-panel'+(encounter?' apb-hunt':''));
 const top=el('div',null,panel,'apb-top');
 const stage=el('div',null,top,'apb-stage');
-el('small',encounter?'讨伐 / '+encounter.id:'TRAINING · APB 0.5.0',stage);el('strong',stageTitle,stage);
+el('small',encounter?'讨伐 / '+encounter.id:'TRAINING · APB 0.7.0',stage);el('strong',stageTitle,stage);
 const timeline=el('div',null,top,'apb-timeline');timeline.setAttribute('aria-label','预计行动顺序');
 const topRight=el('div',null,top,'apb-top-right');
 const turn=el('div','行动 0',topRight,'apb-turn');
@@ -73,12 +73,13 @@ const dial=el('div',null,center,'apb-dial');el('small','ASTRAL BATTLE',dial,'apb
 const active=el('strong','等待行动',dial,'apb-active');
 const log=el('div','请选择出战角色。',center,'apb-log');log.setAttribute('role','status');log.setAttribute('aria-live','polite');
 const options=tools?el('div',null,tools,'apb-options'):center;
+const modeRow=el('label','战斗演出',options,'apb-vfx-mode');const modeSelect=el('select',null,modeRow);modeSelect.setAttribute('aria-label','战斗演出模式');for(const [label,value] of [['标准 ×1','normal'],['快速 ×2','fast'],['简化演出','simple']])modeSelect.add(new Option(label,value));modeSelect.onchange=()=>{fxMode=modeSelect.value};
 const pick=el('div',null,options,'apb-pick');const select=el('select',null,pick);select.setAttribute('aria-label','出战角色');
 const list=read();select.add(new Option('训练角色（测试属性）','demo'));list.forEach((c,i)=>select.add(new Option(nm(c),String(i))));
 if(initialRole!=null)select.value=initialRole;
 select.hidden=lockRole;
 const hint=el('small','训练战 · 技能数值为测试配置 · 不写入档案',options,'apb-note');
-cards.push(createCard('enemy'));
+cards.push(createCard('enemy'));vfx=V?.mount(board)||null;
 const picker=el('input',null,center);picker.type='file';picker.accept='image/png,image/jpeg,image/webp';picker.hidden=true;
 let uploadSide=0;
 const uploads=el('div',null,options,'apb-uploads');
@@ -104,12 +105,12 @@ function refreshArt(){
 picker.onchange=()=>{const file=picker.files?.[0],i=uploadSide;picker.value='';if(!file)return;if(file.size>12*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type)){hint.textContent='请选择不超过12 MB的PNG、JPEG或WebP。';return}const u=URL.createObjectURL(file);urls.add(u);const probe=new Image();probe.onload=()=>{if(disposed){URL.revokeObjectURL(u);urls.delete(u);return}if(probe.naturalWidth*probe.naturalHeight>12000000||Math.max(probe.naturalWidth,probe.naturalHeight)>4096){URL.revokeObjectURL(u);urls.delete(u);hint.textContent='卡面尺寸超出安全上限，请缩小至4096像素以内。';return}clearCustom(i);custom[i]=u;refreshArt();hint.textContent='已导入临时卡面 · 退出讨伐后清除 · 原始档案不变。'};probe.onerror=()=>{URL.revokeObjectURL(u);urls.delete(u);if(!disposed)hint.textContent='无法读取卡面图片。'};probe.src=u};
 function refreshControls(){
  buttons.forEach(({b,cost,title},i)=>{const k=state?.skillset[i]||E.skills[i],a=state?.ally;b.disabled=busy||!state||!E.available(state,i);title.textContent=k.name;b.title=k.enabled===false?k.issues.join('；'):state?E.reason(state,i)||k.name:k.name;cost.textContent=k.enabled===false?'待确认':a?.cd[i]>0?'冷却 '+a.cd[i]+' 行动':!state?.profile&&i===2&&!a?.chain?'等待衍生条件':state?.profile&&a.actions+1<k.minAction?'第'+k.minAction+'次行动':(state?C.cost(state,i):k.cost)+' MP'});pass.hidden=!state?.profile;pass.disabled=busy||!state||!E.available(state,-1);
- restart.disabled=busy;select.disabled=busy||lockRole;uploads.querySelectorAll('button').forEach(b=>b.disabled=busy)
+ restart.disabled=busy;modeSelect.disabled=busy;select.disabled=busy||lockRole;uploads.querySelectorAll('button').forEach(b=>b.disabled=busy)
 }
 function draw(){
  syncClock();if(!state){partyStrip.replaceChildren();refreshControls();return}
  if(state.team){const id=state.ally.id;if(shownAlly!==id){shownAlly=id;chosen=list[state.ally.index];affinity=element(chosen);cards[0].label.textContent=state.ally.name;refreshArt()}
- partyStrip.replaceChildren();state.allies.forEach(u=>{const item=el('div',null,partyStrip,'apb-party-member'+(u.id===state.ally.id?' is-current':'')+(u.hp<=0?' is-down':''));const p=portrait(list[u.index]);if(safeImage(p))img(p,item,'apb-party-avatar');const detail=el('span',null,item);el('strong',u.name,detail);el('small',u.hp<=0?'战斗不能':'HP '+Math.round(u.hp)+' / '+Math.round(u.maxHp)+(u.shield?' · 盾 '+Math.round(u.shield):''),detail);});}
+ partyStrip.replaceChildren();state.allies.forEach(u=>{const item=el('div',null,partyStrip,'apb-party-member'+(u.id===state.ally.id?' is-current':'')+(u.hp<=0?' is-down':''));item.dataset.unitId=u.id;const p=portrait(list[u.index]);if(safeImage(p))img(p,item,'apb-party-avatar');const detail=el('span',null,item);el('strong',u.name,detail);el('small',u.hp<=0?'战斗不能':'HP '+Math.round(u.hp)+' / '+Math.round(u.maxHp)+(u.shield?' · 盾 '+Math.round(u.shield):''),detail);});}
  const us=[state.ally,state.enemy];cards.forEach((c,i)=>{const u=us[i];for(const [k,max] of [['hp','maxHp'],['mp','maxMp']]){c[k].prog.max=Math.max(1,u[max]);c[k].prog.value=u[k];c[k].value.textContent=Math.round(u[k])+'/'+Math.round(u[max])}c.status.textContent=[u.shield?'护盾 '+Math.round(u.shield):'',...u.buffs.map(b=>(b.stat==='attack'?'攻击':'防御')+' +'+b.percent+'% / '+b.remaining+'行动')].filter(Boolean).join(' · ');c.card.classList.toggle('is-active',!state.result&&E.actor(state)===(i===0?'ally':'enemy'));c.card.classList.toggle('is-defeated',u.hp<=0)});
  timeline.replaceChildren();
  if(encounter&&!state.result)el('span','行动顺序',timeline,'apb-order-label');
@@ -126,10 +127,26 @@ function draw(){
  log.replaceChildren();state.log.slice(-3).forEach(x=>el('p',(x.actorName|| (x.side==='ally'?'我方':'敌方'))+' · '+x.skill+' '+[x.damage?'伤害 '+x.damage:'',x.elemental?.element?x.elemental.element+'元素 · 抗性 '+Number(x.elemental.effectiveResistance.toFixed(2))+'%':'',x.elemental?.critical?'暴击':'',x.elemental?.element&&x.elemental.resistance<0?'弱点命中':'',x.absorbed?'护盾吸收 '+x.absorbed:'',x.heal?'治疗 +'+x.heal:'',x.shield?'护盾 +'+x.shield:'',x.manaGain?'回魔 +'+Number(x.manaGain.toFixed(2)):'',x.hpCost?'生命消耗 '+x.hpCost:'',x.buffs?.length?'属性增益':'',x.support?.filter(e=>e.id&&e.id!==x.actorId).map(e=>e.name+' '+({heal:'治疗',shield:'护盾',manaGain:'回魔',buff:'增益'}[e.type]||e.type)+' +'+Number(e.amount.toFixed(2))).join('、'),x.triggers?.length?'联动：'+x.triggers.join('、'):''].filter(Boolean).join(' / '),log));if(!state.log.length)el('p','✦ 选择一项战斗指令',log);
  refreshControls()
 }
-async function one(i,token){if(disposed||token!==epoch||!state||state.result)return false;const side=E.actor(state),idx=side==='ally'?0:1,attacker=cards[idx],target=cards[1-idx];const next=E.step(state,i);
- attacker.visual.classList.add('apb-strike');if(!await wait(100,token))return false;
- state=next;if(!state.team)draw();const event=next.log.at(-1);if(event.damage||event.absorbed||event.elemental){target.visual.classList.add('apb-hit');target.damage.textContent=(event.elemental?.critical?'暴击 ':'')+(event.elemental?.element&&event.elemental.resistance<0?'弱点 ':'')+(event.damage?'−'+event.damage:event.absorbed?'护盾吸收':'0');target.damage.hidden=false}if(event.heal||event.shield||event.buffs?.length){attacker.damage.textContent=event.support?.some(e=>e.id&&e.id!==event.actorId)?'队伍支援':event.heal?'+'+event.heal:event.shield?'护盾 +'+event.shield:'属性提升';attacker.damage.hidden=false}
- if(!await wait(210,token))return false;attacker.visual.classList.remove('apb-strike');target.visual.classList.remove('apb-hit');target.damage.hidden=true;attacker.damage.hidden=true;draw();return true}
+async function one(i,token){
+ if(disposed||token!==epoch||!state||state.result)return false;
+ const side=E.actor(state),idx=side==='ally'?0:1,attacker=cards[idx],target=cards[1-idx],before=state;
+ // Calculate exactly one action. Presentation never rerolls or recalculates it.
+ const next=E.step(before,i),event=next.log.at(-1),p=V.plan(i,event,fxMode,reduced.matches||document.hidden);
+ const id=vfx?.begin(p,attacker.visual,target.visual);
+ if(!p.simple&&p.attack)attacker.visual.classList.add('apb-strike');
+ panel.style.setProperty('--apb-feedback-ms',Math.max(1,p.recover)+'ms');
+ try{
+  if(!await wait(p.prepare,token))return false;
+  state=next;if(!state.team)draw();
+  const find=id=>id===before.ally.id?cards[0].visual:Array.from(partyStrip.children).find(el=>el.dataset.unitId===id);
+  vfx?.impact(p,id,attacker.visual,target.visual,find);
+  if(p.sound)window.AstralTouch?.play(p.sound,()=>!disposed&&token===epoch&&(!vfx||vfx.current(id)));
+  if(!p.simple&&(event.damage||event.absorbed||event.elemental)){target.visual.classList.add('apb-hit');target.damage.textContent=(p.critical?'暴击 ':'')+(p.weak?'弱点 ':'')+(event.damage?'−'+event.damage:event.absorbed?'护盾吸收':'0');target.damage.hidden=false}
+  if(!p.simple&&(event.heal||event.shield||event.buffs?.length)){attacker.damage.textContent=event.support?.some(e=>e.id&&e.id!==event.actorId)?'队伍支援':event.heal?'+'+event.heal:event.shield?'护盾 +'+event.shield:'属性提升';attacker.damage.hidden=false}
+  if(!await wait(p.recover,token))return false;
+  return true;
+ }finally{if(!disposed&&token===epoch){attacker.visual.classList.remove('apb-strike');target.visual.classList.remove('apb-hit');target.damage.hidden=true;attacker.damage.hidden=true;vfx?.clear();draw()}}
+}
 async function enemies(token){while(!disposed&&token===epoch&&state&&!state.result&&E.actor(state)==='enemy'){if(!await one(0,token))break}}
 async function play(i){if(disposed||busy||!state||!E.available(state,i))return;busy=true;const token=epoch;refreshControls();try{if(await one(i,token))await enemies(token)}catch(e){if(!disposed&&token===epoch)hint.textContent='战斗操作失败：'+e.message}finally{if(!disposed&&token===epoch){busy=false;draw()}}}
 async function start(){if(disposed||busy)return;stop();pauseClock();elapsed=0;paintClock();if(tools)tools.open=false;const token=epoch;state=null;try{const next=select.value==='demo'?null:list[Number(select.value)];if(next!==chosen)clearCustom(0);chosen=next;affinity=element(chosen)||(!chosen&&encounter?'火':'');const snapshot=chosen?window.aiyerSettlement350.snapshot(chosen):null;const base=snapshot?snapshot.base:{hp:6000,mp:100,attack:1200,defense:300,speed:120};const cfg=chosen?window.AstralPortraitSkills.compile(chosen,snapshot):null;rulesText.replaceChildren();if(cfg){cfg.skills.forEach(k=>el('p',k.slot+' · '+k.name+'：'+(k.enabled?k.source+' / '+k.cost+' MP / 冷却 '+k.cooldown:k.issues.join('；')),rulesText));el('p','每次自身行动回魔：'+cfg.regen+'（'+cfg.regenSource+'）',rulesText);cfg.warnings.forEach(v=>el('p',v,rulesText));cfg.synergy?.pending.forEach(v=>el('p',v,rulesText));}else el('p','训练角色使用演示技能与衍生条件。',rulesText);if(partyMode){const defs=list.map(c=>{const snap=window.aiyerSettlement350.snapshot(c);return {name:nm(c),base:snap.base,config:window.AstralPortraitSkills.compile(c,snap),elemental:meta(c,snap)}});state=T.create(defs,[{name:'训练魔物',base:{hp:7000,mp:100,attack:650,defense:250,speed:95},elemental:enemyMeta}]);rulesText.replaceChildren();defs.forEach(d=>{el('strong',d.name,rulesText);d.config.skills.forEach(k=>el('p',k.slot+' · '+k.name+'：'+(k.enabled?k.source+' / '+k.cost+' MP / 冷却 '+k.cooldown:k.issues.join('；')),rulesText));el('p','每次自身行动基础回魔：'+d.config.regen,rulesText);el('p','已确认动态天赋 '+d.config.synergy.talents.length+' · 武器触发规则 '+d.config.synergy.weapon.rules.length,rulesText);d.config.synergy.pending.forEach(v=>el('p',v,rulesText))});shownAlly=null;}else state=E.create(base,{hp:7000,mp:100,attack:650,defense:250,speed:95},cfg,{ally:meta(chosen,snapshot),enemy:enemyMeta});cards[0].label.textContent=chosen?nm(chosen):'训练角色';cards[1].label.textContent='训练魔物';cards[0].badge.textContent='我方 · 出战';cards[1].badge.textContent=encounter?'敌方 · 训练投影':'敌方';refreshArt();hint.textContent=partyMode?list.length+' 名档案成员实际出战 · 单个训练魔物 · 元素结算与队伍协同已接入 · 不写入档案':cfg?'档案技能 '+cfg.skills.filter(k=>k.enabled).length+'/4 可执行 · 其余待确认 · 训练敌人 · 不写入存档':(encounter?'火元素训练角色与测试技能 · 不写入存档':'训练角色与测试技能 · 不写入存档');rules.open=!encounter&&!!cfg&&cfg.skills.some(k=>!k.enabled);busy=true;draw();await enemies(token)}catch(e){if(!disposed&&token===epoch){state=null;timeline.replaceChildren();active.textContent='无法开始';log.textContent=e.message+'。请完善角色属性或选择训练角色。';for(const c of cards){c.card.classList.remove('is-active','is-defeated');c.hp.prog.value=0;c.mp.prog.value=0;c.hp.value.textContent='—';c.mp.value.textContent='—'}}}finally{if(!disposed&&token===epoch){busy=false;draw();refreshControls()}}}
