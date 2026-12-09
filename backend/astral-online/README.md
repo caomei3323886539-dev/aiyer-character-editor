@@ -1,0 +1,9 @@
+# Astral Online Framework / Phase 01–02 foundation
+Baseline APB v1.0.0 RC1, Android code 150. Independent branch, no main edits or APK/OTA.
+This is a PostgreSQL schema candidate, compatible with the Supabase identity boundary. Hosting is not selected or provisioned. Never deploy into the existing radio database. The CI identity fixture is NOT a production authentication provider. No real accounts, passwords, official character publication or gacha are created.
+- Accounts: immutable generated UID, provider UUID, nickname, server-managed status and authority. Provision only after verified non-anonymous authentication; deletion/exports/session lifecycle require next phase.
+- Official catalog: stable CHR identifier, versioned profiles and battle payloads, published timestamp, retired entries remain visible. Historical revisions are private and insert-only for the service.
+- Player collection: independent account-owned records, default level 1 and breakthrough 0. Client can only read own active account collection. Admin metadata and service credentials never come from user input.
+- Public data boundary: only currently public revisions; no writes granted to guest/player. Use a dedicated project and expose only astral_online if needed; audit grants, auth and RLS before deployment.
+- Release service not yet implemented: validate complete four skills, effects, base stats, resource manifest and compatibility with actual APB before atomically inserting revision, changing catalog pointer and appending history. Never publish raw user JSON or test placeholder. Official grant must validate published character, account status and idempotency. No direct client service-role calls.
+- Next: trusted auth/API adapter, real test environment, server-side release validation and two real authenticated test users, then game client catalog adapter. Wallet/recruitment and authoritative battle rewards are explicitly out of scope.
