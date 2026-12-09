@@ -16,15 +16,16 @@ body.terminal-active #nav{visibility:hidden!important;pointer-events:none!import
 #terminal.terminal-v3 button{appearance:none;-webkit-appearance:none;box-sizing:border-box;border:0!important;background:transparent;box-shadow:none!important;cursor:pointer;touch-action:manipulation;margin:0!important;padding:0!important;min-width:0!important;min-height:0!important;-webkit-tap-highlight-color:transparent;transition:filter 140ms ease,transform 140ms ease}
 #terminal.terminal-v3 button:active{transform:scale(.975);filter:brightness(1.1)}
 #terminal.terminal-v3 button:focus-visible{outline:2px solid #386fdf;outline-offset:2px}
-#terminal.terminal-v3 #terminalCards{position:absolute!important;right:max(3.6%,env(safe-area-inset-right));top:48.7%;left:auto!important;bottom:auto!important;width:min(56vw,105dvh);height:auto!important;transform:translateY(-50%);display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto;gap:1.8dvh 1vw;align-items:start;justify-items:stretch;min-height:0;overflow:visible!important;padding:0!important;z-index:2}
-#terminal.terminal-v3 #terminalCards button{position:relative!important;display:block!important;flex:none!important;width:100%!important;height:auto!important;aspect-ratio:2.53/1!important;overflow:hidden!important;border-radius:0!important;animation:none!important;text-align:left;isolation:isolate}
-/* Elastic touch response only on the five menu cards. */
+#terminal.terminal-v3 #terminalCards{position:absolute!important;right:max(3.6%,env(safe-area-inset-right));top:48.7%;left:auto!important;bottom:auto!important;width:min(53vw,104dvh);height:auto!important;transform:translateY(-50%);display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:1.8dvh .85vw;align-items:start;justify-items:stretch;min-height:0;overflow:visible!important;padding:0!important;z-index:2}
+#terminal.terminal-v3 #terminalCards button{position:relative!important;display:block!important;flex:none!important;width:100%!important;height:auto!important;aspect-ratio:2.53/1!important;grid-column:span 3;overflow:hidden!important;border-radius:0!important;animation:none!important;text-align:left;isolation:isolate}
+/* Elastic touch response on the menu cards. */
 #terminal.terminal-v3 #terminalCards button{transform-origin:center;transition:transform 85ms cubic-bezier(.2,.8,.2,1),filter 85ms ease}
 #terminal.terminal-v3 #terminalCards button.u-pressed,#terminal.terminal-v3 #terminalCards button:active{transform:scale(.93);filter:brightness(1.09)}
 #terminal.terminal-v3 #terminalCards button.u-rebound{animation:uCardRebound 210ms cubic-bezier(.2,.7,.25,1) both!important}
 @keyframes uCardRebound{0%{transform:scale(.93);filter:brightness(1.09)}57%{transform:scale(1.025);filter:brightness(1.04)}100%{transform:scale(1);filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){#terminal.terminal-v3 #terminalCards button.u-rebound{animation:none!important}#terminal.terminal-v3 #terminalCards button.u-pressed,#terminal.terminal-v3 #terminalCards button:active{transform:none;filter:brightness(1.08)}}
-#terminal.terminal-v3 #terminalCards button:first-child{grid-column:1/-1;aspect-ratio:949/206!important}
+#terminal.terminal-v3 #terminalCards button.u-featured{grid-column:span 2;aspect-ratio:520/440!important}
+#terminal.terminal-v3 #terminalCards button.u-story:focus-visible{outline-offset:1px}
 #terminal.terminal-v3 #terminalCards button img{position:absolute!important;inset:0!important;display:block;width:100%!important;height:100%!important;object-fit:contain!important;pointer-events:none}
 #terminal.terminal-v3 #terminalCards button.is-fallback img{object-fit:cover!important}
 #terminal.terminal-v3 #terminalCards button.is-fallback{border-radius:10px!important;background:#e4f0ff!important}
@@ -71,11 +72,11 @@ function bindCardFeedback(b){
  for(const ev of ['pointercancel','pointerleave','lostpointercapture','blur'])b.addEventListener(ev,()=>{b.classList.remove('u-pressed','u-rebound')});
  b.addEventListener('animationend',e=>{if(e.animationName==='uCardRebound')b.classList.remove('u-rebound')});
 }
-const modules=[['角色编辑','character-edit','角色编辑'],['世界记录','world-record','世界记录'],['数据管理','data-management','数据管理'],['导入','archive-import','角色编辑'],['导出','archive-export','角色编辑']];
-for(const [title,art,section] of modules){
- const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',title);
+const modules=[['讨伐','hunt-feature','讨伐'],['主线','story-feature',null],['角色编辑','edit-feature','角色编辑'],['世界记录','world-record','世界记录'],['数据管理','data-management','数据管理'],['导入','archive-import','角色编辑'],['导出','archive-export','角色编辑']];
+for(const [index,[title,art,section]] of modules.entries()){
+ const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',title);if(index<3)b.classList.add('u-featured');if(title==='主线'){b.classList.add('u-story');b.setAttribute('aria-description','章节筹备中')}
  const im=new Image();im.alt='';im.decoding='async';
- im.addEventListener('error',()=>{b.classList.add('is-fallback');im.src=legacy+art+'.png'},{once:true});
+ im.addEventListener('error',()=>{b.classList.add('is-fallback');if(index>=3)im.src=legacy+art+'.png';else im.remove()},{once:true});
  im.src=base+art+'.png';
  const label=document.createElement('span');label.className='u-label';label.textContent=title;label.setAttribute('aria-hidden','true');b.append(im,label);
  bindCardFeedback(b);
@@ -84,13 +85,13 @@ for(const [title,art,section] of modules){
   // Keep the file picker in the original user activation; never defer it.
   if(title==='导入'){picker.click();return}
   if(title==='导出'){exportArchive();return}
+  if(title==='主线'){window.AstralMessage.notice('主线章节筹备中，暂未开放。',{title:'主线'});return}
   if(reducedMotion.matches){enter(section);return}
   busy=true;
   setTimeout(()=>{busy=false;if(active&&!document.hidden)enter(section)},180);
  };
  cards.append(b);
 }
-const hunt=document.createElement('button');hunt.type='button';hunt.className='is-fallback';hunt.setAttribute('aria-label','讨伐');hunt.style.cssText='background:#e4f0ff!important;border:1px solid #88b5db!important;border-radius:9px!important;grid-column:1/-1;aspect-ratio:6/1!important;color:#183e81;font-weight:800;font-size:clamp(13px,3.2dvh,24px)';hunt.textContent='讨伐 · 模拟作战';bindCardFeedback(hunt);hunt.onclick=()=>{if(!busy&&active&&!window.AstralTransition?.isBusy())enter('讨伐')};cards.append(hunt);
 function show(){for(const b of cards.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=true;t.hidden=false;document.body.classList.add('terminal-active')}
 function hide(){window.AstralSelect?.close();for(const b of cards.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=false;t.hidden=true;document.body.classList.remove('terminal-active');if(exportDialog.open)exportDialog.close()}
 async function toggle(open){if(busy||window.AstralTransition?.isBusy()||open===active)return;busy=true;try{const change=open?show:hide;if(window.AstralTransition)await window.AstralTransition.run(open?'U终端':null,change);else change()}finally{busy=false}}

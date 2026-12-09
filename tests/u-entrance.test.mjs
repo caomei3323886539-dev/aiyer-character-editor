@@ -20,9 +20,9 @@ test('U crest stays fully visible and upright for exactly 1000 ms before cards',
  assert.equal(frameAt(REVEAL_END).stageAlpha,0);
 });
 
-test('five real cards enter from above, overlap in order and settle without overshoot',()=>{
+test('seven real cards enter from above, overlap in order and settle without overshoot',()=>{
  const {cardAt,CARD_COUNT,CARD_START,CARD_STAGGER,CARD_DURATION,END}=fx;
- assert.equal(CARD_COUNT,5);assert.ok(CARD_STAGGER<CARD_DURATION);
+ assert.equal(CARD_COUNT,7);assert.ok(CARD_STAGGER<CARD_DURATION);
  for(let i=0;i<CARD_COUNT;i++){
   const start=CARD_START+CARD_STAGGER*i;
   assert.equal(cardAt(start, i,700).opacity,0);
@@ -51,7 +51,7 @@ function harness(){
   getPropertyValue:k=>props.get(k)?.[0]??'',getPropertyPriority:k=>props.get(k)?.[1]??''
  }};
  const button=()=>({style:style()});
- const buttons=Array.from({length:5},button),attrs=new Set();
+ const buttons=Array.from({length:fx.CARD_COUNT},button),attrs=new Set();
  buttons[0].style.setProperty('opacity','0.9','important');buttons[0].style.setProperty('transform','scale(.97)');
  const menu={
   querySelectorAll:()=>buttons,setAttribute:n=>attrs.add(n),hasAttribute:n=>attrs.has(n),removeAttribute:n=>attrs.delete(n)
