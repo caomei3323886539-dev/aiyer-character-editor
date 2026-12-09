@@ -34,6 +34,7 @@
   function leavePage(ctx) {
     closeIntel(ctx);
     ctx.teamCleanup?.(); ctx.teamCleanup=null;
+    ctx.loadingCleanup?.(); ctx.loadingCleanup=null;
     if (ctx.phase === 'battle') window.AstralPortraitBattle.unmount();
   }
   function showList(ctx, restoreFocus = false) {
@@ -172,13 +173,26 @@
     const first=slots.find(i=>Number.isInteger(i)&&roster[i]);
     return first===undefined ? undefined : roster[first];
   }
+  function showLoading(ctx, stage, character) {
+    if (ctx.phase==='loading'||ctx.phase==='battle') return;
+    leavePage(ctx);
+    ctx.phase='loading';
+    ctx.root.replaceChildren();
+    ctx.loadingCleanup=window.AstralHuntLoading.mount(ctx.root,{
+      stage,portrait:character?window.AstralHuntTeam.portrait(character):'',cancel:()=>back(),
+      complete:()=>{
+        if(session!==ctx||ctx.phase!=='loading'||ctx.backPending||history.state?.huntStage!==stage.id)return;
+        showBattle(ctx,stage,character);
+      }
+    });
+  }
   function showBattle(ctx, stage, character) {
     if(ctx.phase==='battle')return;
     leavePage(ctx);
     ctx.phase='battle';
     setTitle(ctx,true);
     window.AstralPortraitBattle.mount(ctx.root,{read:()=>character?[character]:[],leave:()=>back(),
-      initialRole:character?'0':'demo',lockRole:true,portrait:window.AstralHuntTeam.portrait,autoStart:true,stageTitle:stage.title});
+      initialRole:character?'0':'demo',lockRole:true,portrait:window.AstralHuntTeam.portrait,autoStart:true,stageTitle:stage.title,encounter:{id:stage.id,enemyElement:stage.intel.enemy}});
   }
   const openStage=id=>STAGES.find(s=>s.id===id&&s.open);
   function sync(state = history.state) {
@@ -187,7 +201,7 @@
     const battle=openStage(state?.huntStage), team=openStage(state?.huntTeam), intel=openStage(state?.huntIntel);
     if(battle) {
       const character=state?.huntDemo===true ? null : lead(ctx);
-      if(character!==undefined)showBattle(ctx,battle,character);
+      if(character!==undefined)showLoading(ctx,battle,character);
       else {
         const fallback={workspace:'讨伐',huntTeam:battle.id};
         history.replaceState(fallback,'',stageURL(battle.id)+'/team');
@@ -220,7 +234,7 @@
     return sync(state);
   }
   function back() {
-    if(!session||!['intel','team','battle'].includes(session.phase))return false;
+    if(!session||!['intel','team','loading','battle'].includes(session.phase))return false;
     if(history.state?.huntStage||history.state?.huntTeam||history.state?.huntIntel){
       if(!session.backPending){session.backPending=true;history.back();}
     }else showList(session,true);

@@ -20,12 +20,13 @@ const stageButton=root=>walk(root).find(n=>n.attrs['aria-label']==='进入 星�
 const action=(root,text)=>walk(root).find(n=>n.tag==='button'&&(n.textContent===text||n.children.some(c=>c.className==='aht-demo-label'&&c.textContent===text)));
 function harness(){
   const calls=[], entries=[{workspace:'讨伐'}], history={get state(){return entries.at(-1)},pushState(s){entries.push(s);calls.push('push');},replaceState(s){entries[entries.length-1]=s;calls.push('replace');},back(){calls.push('back');}};
-  const window={AstralPortraitBattle:{mount(root,opt){calls.push(opt);},unmount(){calls.push('unmount');}}};
+  let queued=null;
+  const window={AstralHuntLoading:{mount(root,opt){queued=opt;return ()=>{queued=null;};}},AstralPortraitBattle:{mount(root,opt){calls.push(opt);},unmount(){calls.push('unmount');}}};
   const env={window,history,location:{pathname:'/android-landscape.html',search:''},document:{createElement:t=>new Node(t)}};
   for(const file of ['android-hunt-team.js','android-hunt-stages.js'])vm.runInNewContext(read(file),env);
   const root=new Node('div'),work=new Node('section'),heading=new Node('h1'),backButton=new Node('button');
   const api=window.AstralHuntStages, options={work,heading,backButton,returnsToTerminal:()=>true,read:()=>[{name:'火一',element:'火'},{name:'冰一',element:'冰'},{name:'火二',characterType:'companion',companionProfile472:{element:'火元素'}},{name:'风一',element:'风'},{name:'雷一',element:'雷'}]};
-  return {api,root,work,heading,backButton,calls,history,entries,options};
+  return {api,root,work,heading,backButton,calls,history,entries,options,get loading(){return queued;},finishLoading(){queued?.complete();}};
 }
 test('stage 01-01 opens intel, no battle starts, and locked stages are disabled',()=>{
   const h=harness();h.api.mount(h.root,h.options);
@@ -76,7 +77,7 @@ test('confirmation starts only the disclosed lead; successive Back restores team
   picks[0].onclick();picks[1].onclick();
   assert.match(klass(h.root,'aht-actions')[0].children[0].textContent,/火一.*单人/);
   action(h.root,'确认出战 ›').onclick();
-  assert.equal(h.history.state.huntStage,'01-01');const mount=h.calls.at(-1);
+  assert.equal(h.history.state.huntStage,'01-01');assert.ok(h.loading);assert.equal(h.calls.at(-1),'push');h.finishLoading();const mount=h.calls.at(-1);
   assert.equal(mount.autoStart,true);assert.equal(mount.initialRole,'0');assert.equal(mount.lockRole,true);
   assert.deepEqual(mount.read().map(c=>c.name).join(','),'火一');
   assert.equal(mount.stageTitle,'星桥演练');assert.equal(h.backButton.attrs['aria-label'],'返回编队');
@@ -94,12 +95,12 @@ test('without local archives training remains available through an explicit seco
   const h=harness();h.options.read=()=>[];startTeam(h);
   assert.equal(klass(h.root,'aht-pick').length,0);assert.ok(action(h.root,'确认出战 ›').disabled);
   action(h.root,'使用训练角色').onclick();
-  assert.equal(h.history.state.huntStage,'01-01');assert.equal(h.calls.at(-1).initialRole,'demo');
+  assert.equal(h.history.state.huntStage,'01-01');h.finishLoading();assert.equal(h.calls.at(-1).initialRole,'demo');
 });
 test('the explicit training role does not replace any archived member',()=>{
   const h=harness();startTeam(h);klass(h.root,'aht-pick')[0].onclick();
   action(h.root,'使用训练角色').onclick();
-  assert.equal(h.history.state.huntDemo,true);
+  assert.equal(h.history.state.huntDemo,true);h.finishLoading();
   assert.equal(h.calls.at(-1).read().length,0);
   backOne(h);assert.equal(klass(h.root,'aht-number')[0].textContent,'1 / 4');
 });
@@ -116,4 +117,22 @@ test('the intel image has a bounded containing box and the training label is cen
   assert.match(team,/\.aht-layout \.aht-demo\{display:flex;align-items:center;justify-content:center;[^}]*text-align:center/);
   const h=harness();startTeam(h);
   assert.equal(klass(h.root,'aht-demo-label')[0].parent.className,'aht-demo');
+});
+
+test('canceling the comic returns to the untouched formation and cannot open a stale battle',()=>{
+  const h=harness();startTeam(h);klass(h.root,'aht-pick')[0].onclick();
+  action(h.root,'确认出战 ›').onclick();const stale=h.loading;assert.ok(stale);
+  stale.cancel();stale.complete();assert.equal(h.calls.at(-1),'back');
+  h.entries.pop();h.api.sync(h.history.state);
+  stale.complete();assert.equal(h.calls.filter(c=>typeof c==='object').length,0);
+  assert.equal(klass(h.root,'aht-number')[0].textContent,'1 / 4');
+});
+test('bundled loading comic is a square PNG and the live battle exposes roles and elapsed time',()=>{
+  const comic=fs.readFileSync(new URL('../assets/character/hunt/sortie-comic.png',import.meta.url));
+  assert.equal(comic.readUInt32BE(16),950);assert.equal(comic.readUInt32BE(20),950);
+  const battle=read('android-portrait-battle.js');
+  assert.match(battle,/visibilitychange.*syncClock/);
+  assert.match(battle,/el\('span','战斗时间',clockRow\)/);
+  assert.match(battle,/label=side==='ally'\?'我方':'敌方'/);
+  assert.match(read('android-landscape.html'),/android-hunt-loading\.js/);
 });
