@@ -101,14 +101,14 @@
     }
     pool.addEventListener('scroll',arrows,{passive:true});
     const actions = el(bottom,'div','aht-actions');
-    const status = el(actions,'p','', '星桥演练支持1至4名角色出战');
+    const status = el(actions,'p','', '支持1至4名角色出战');
     status.setAttribute('role','status');
     const launch = button(actions,'aht-launch','确认出战 ›',()=>{
       const party=draft.slots.filter(i=>Number.isInteger(i)&&roster[i]).map(i=>roster[i]);
       if(party.length)confirm(party);
     });
     const demo = button(actions,'aht-demo',null,()=>confirm(null));
-    el(demo,'span','aht-demo-label','使用训练角色');
+    el(demo,'span','aht-demo-label','使用训练角色');demo.hidden=!stage.training;demo.disabled=!stage.training;
     const picks = roster.map((c,i)=>{
       const b = button(pool,'aht-pick',null,()=>{
         const existing = draft.slots.indexOf(i);
@@ -153,7 +153,7 @@
         }
       });
       launch.disabled = !summary.count;
-      status.textContent = count ? '确认 '+count+' 名成员共同出战' : '星桥演练支持1至4名角色出战';
+      status.textContent = count ? '确认 '+count+' 名成员共同出战' : '支持1至4名角色出战';
     }
     draw(); arrows();
     if (typeof ResizeObserver === 'function') {

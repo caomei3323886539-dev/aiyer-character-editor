@@ -29,6 +29,7 @@ jobs:
           node --check astral-portrait-combat.js
           node --check astral-portrait-team.js
           node --check android-hunt-team.js
+          node --check astral-hunt-progress.js
           node --check android-hunt-stages.js
           node --check astral-portrait-vfx.js
           node --check android-touch.js
@@ -36,4 +37,4 @@ jobs:
           node --check android-portrait-battle.js
           node --check android-workspace.js
           node --check android-terminal.js
-          node --test tests/portrait-combat.test.cjs tests/portrait-team.test.cjs tests/portrait-elements.test.cjs tests/portrait-synergy.test.cjs tests/portrait-vfx.test.cjs tests/portrait-cinematic.test.cjs tests/hunt-stages.test.mjs
+          node --test tests/portrait-combat.test.cjs tests/portrait-team.test.cjs tests/portrait-elements.test.cjs tests/portrait-synergy.test.cjs tests/portrait-vfx.test.cjs tests/portrait-cinematic.test.cjs tests/hunt-progress.test.cjs tests/hunt-stages.test.mjs

@@ -21,12 +21,12 @@ const action=(root,text)=>walk(root).find(n=>n.tag==='button'&&(n.textContent===
 function harness(){
   const calls=[], entries=[{workspace:'讨伐'}], history={get state(){return entries.at(-1)},pushState(s){entries.push(s);calls.push('push');},replaceState(s){entries[entries.length-1]=s;calls.push('replace');},back(){calls.push('back');}};
   let queued=null;
-  const window={AstralHuntLoading:{mount(root,opt){queued=opt;return ()=>{queued=null;};}},AstralPortraitBattle:{mount(root,opt){calls.push(opt);},unmount(){calls.push('unmount');}}};
+  const storage=new Map();const window={localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},AstralHuntLoading:{mount(root,opt){queued=opt;return ()=>{queued=null;};}},AstralPortraitBattle:{mount(root,opt){calls.push(opt);},unmount(){calls.push('unmount');}}};
   const env={window,history,location:{pathname:'/android-landscape.html',search:''},document:{createElement:t=>new Node(t)}};
-  for(const file of ['android-hunt-team.js','android-hunt-stages.js'])vm.runInNewContext(read(file),env);
+  for(const file of ['astral-hunt-progress.js','android-hunt-team.js','android-hunt-stages.js'])vm.runInNewContext(read(file),env);
   const root=new Node('div'),work=new Node('section'),heading=new Node('h1'),backButton=new Node('button');
   const api=window.AstralHuntStages, options={work,heading,backButton,returnsToTerminal:()=>true,read:()=>[{name:'火一',element:'火'},{name:'冰一',element:'冰'},{name:'火二',characterType:'companion',companionProfile472:{element:'火元素'}},{name:'风一',element:'风'},{name:'雷一',element:'雷'}]};
-  return {api,root,work,heading,backButton,calls,history,entries,options,get loading(){return queued;},finishLoading(){queued?.complete();}};
+  return {api,root,work,heading,backButton,calls,history,entries,options,window,get loading(){return queued;},finishLoading(){queued?.complete();}};
 }
 test('stage 01-01 opens intel, no battle starts, and locked stages are disabled',()=>{
   const h=harness();h.api.mount(h.root,h.options);
@@ -136,3 +136,5 @@ test('bundled loading comic is a square PNG and the live battle exposes roles an
   assert.match(battle,/label=side==='ally'\?'我方':'敌方'/);
   assert.match(read('android-landscape.html'),/android-hunt-loading\.js/);
 });
+
+test('first clear unlocks next stage and blocks demo in advanced encounter',()=>{const h=harness();startTeam(h);action(h.root,'使用训练角色').onclick();h.finishLoading();const mount=h.calls.at(-1);const receipt=mount.onResult({result:'win',turns:8,attempt:'trial1',at:'2026-12-09'});assert.equal(receipt.reward,0);backOne(h);backOne(h);backOne(h);const b=walk(h.root).find(n=>n.attrs['aria-label']==='进入 晶骸回廊');assert.ok(b&&!b.disabled);b.onclick();action(h.root,'选择出战角色 ›').onclick();assert.ok(action(h.root,'使用训练角色').disabled);klass(h.root,'aht-pick')[0].onclick();action(h.root,'确认出战 ›').onclick();h.finishLoading();assert.equal(h.calls.at(-1).encounter.enemies.length,2);});

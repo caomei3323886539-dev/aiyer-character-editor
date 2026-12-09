@@ -1,10 +1,7 @@
 (() => {
   'use strict';
-  const STAGES = Object.freeze([
-    Object.freeze({id:'01-01', title:'星桥演练', detail:'模拟作战 · 基础指令', open:true, intel:Object.freeze({level:1,recommended:'火',enemy:'冰',resistance:Object.freeze([Object.freeze(['冰',25]),Object.freeze(['火',-15])])})}),
-    Object.freeze({id:'01-02', title:'晶骸回廊', detail:'后续关卡 · 暂未开放', open:false}),
-    Object.freeze({id:'01-03', title:'星轨守门', detail:'后续关卡 · 暂未开放', open:false})
-  ]);
+  const P=window.AstralHuntProgress,STAGES=P.STAGES;
+  function readProgress(){try{return P.read(window.localStorage)}catch{return P.initial()}}
   const cover = 'assets/character/hunt/skybridge-cover.png';
   let session = null;
 
@@ -27,7 +24,7 @@
     ctx.root.classList.toggle('ahs-workspace', !isBattle);
     ctx.root.classList.toggle('apb-workspace', isBattle);
     ctx.root.classList.toggle('aht-workspace', isTeam);
-    ctx.heading.textContent = isBattle ? '讨伐 · 星桥演练' : isTeam ? '讨伐 · 编队' : '讨伐 · 关卡选择';
+    ctx.heading.textContent = isBattle ? '讨伐 · '+(P.find(history.state?.huntStage)?.title||'作战') : isTeam ? '讨伐 · 编队' : '讨伐 · 关卡选择';
     ctx.backButton.setAttribute('aria-label', isBattle ? '返回编队' : isTeam ? '返回讨伐情报' :
       (ctx.returnsToTerminal() ? '返回 U 终端' : '返回星辉大厅'));
   }
@@ -59,11 +56,11 @@
     make('figcaption','', '✦ 星桥训练区',fig);
     const progress = make('div','ahs-progress',null,area);
     const phead = make('div','ahs-progress-head',null,progress);
-    const available = STAGES.filter(stage => stage.open).length;
+    const saved=readProgress(),available=STAGES.filter(stage=>P.open(stage.id,saved)).length;
     make('strong','', '关卡开放',phead);
     make('span','', available + ' / ' + STAGES.length,phead);
     const meter = make('progress','',null,progress);meter.value=available;meter.max=STAGES.length;meter.setAttribute('aria-label','关卡开放');
-    make('p','', '从星桥开始，熟悉立绘式战斗指令。',progress);
+    make('p','', '本地讨伐凭证 '+P.total(saved)+' · 已通关 '+Object.keys(saved.clears).length+' / '+STAGES.length,progress);
     const list = make('section','ahs-tile ahs-stages',null,layout);
     const listHead = make('header','ahs-list-head',null,list);
     make('h2','', '关卡列表',listHead);make('span','ahs-chip','✦ 区域 01',listHead);
@@ -73,16 +70,17 @@
     const rows = make('ol','ahs-rows',null,list);
     let first = null;
     for (const stage of STAGES) {
-      const row = make('li','ahs-entry'+(stage.open?' is-open':''),null,rows);
+      const isOpen=P.open(stage.id,saved);
+      const row = make('li','ahs-entry'+(isOpen?' is-open':''),null,rows);
       const code=make('strong','ahs-code',stage.id,row);
-      const marks=make('span','ahs-marks','✧ ✧ ✧',code);marks.setAttribute('aria-hidden','true');
+      const marks=make('span','ahs-marks',saved.clears[stage.id]?'已通关':'✧ ✧ ✧',code);marks.setAttribute('aria-hidden','true');
       const name=make('div','ahs-stage-name',null,row);
-      make('h3','',stage.title,name);make('p','',stage.detail,name);
-      const b=button(row,stage.open?'ahs-enter':'ahs-locked',stage.open?'进入 ›':'未开放',stage.open?()=>enter(stage.id):null);
-      b.setAttribute('aria-label',stage.open?'进入 '+stage.title:stage.title+'，未开放');
-      if(stage.open&&!first)first=b;
+      make('h3','',stage.title,name);make('p','',stage.detail+(isOpen?'': ' · 通关前一关解锁'),name);
+      const b=button(row,isOpen?'ahs-enter':'ahs-locked',isOpen?'进入 ›':'未开放',isOpen?()=>enter(stage.id):null);
+      b.setAttribute('aria-label',isOpen?'进入 '+stage.title:stage.title+'，未开放');
+      if(isOpen&&!first)first=b;
     }
-    make('p','ahs-foot','✦ 进入关卡后可查看讨伐情报',list);
+    const recent=saved.history[0];make('p','ahs-foot',recent?'最近：'+recent.stage+' '+({win:'胜利',lose:'失败',draw:'平局'}[recent.result])+' · '+recent.turns+' 行动':'✦ 进入关卡后可查看讨伐情报',list);
     if(restoreFocus)first?.focus({preventScroll:true});
   }
   function elemental(parent, kind, label, extra = '') {
@@ -127,7 +125,7 @@
     make('h3','',stage.title,ct);make('p','','神之谷 / 星桥训练区',ct);
     make('h3','ahi-section-title','行动简报',left);
     const details=make('dl','ahi-objectives',null,left);
-    for(const [k,v] of [['作战目标','击败训练魔物'],['出战限制','1至4名档案角色出战']]){
+    for(const [k,v] of [['作战目标','击败全部 '+stage.enemies.length+' 名敌方单位'],['出战限制','1至4名档案角色出战']]){
       const row=make('div','ahi-objective',null,details);
       make('dt','',k,row);make('dd','',v,row);
     }
@@ -138,7 +136,7 @@
     const projection=make('figure','ahi-projection',null,right);
     const unit=make('img','',null,projection);unit.src='assets/character/hunt/training-sentinel.png';unit.alt='冰蓝色晶体训练魔物投影';unit.decoding='async';
     const unitRow=make('div','ahi-unit',null,right);
-    make('strong','', '训练魔物',unitRow);elemental(unitRow,a.enemy,a.enemy+'属性');
+    make('strong','',stage.enemies.map(e=>e.name).join(' / '),unitRow);elemental(unitRow,a.enemy,a.enemy+'属性');
     const resistance=make('div','ahi-resist',null,right);
     make('strong','','元素抗性',resistance);
     for(const [kind,val] of a.resistance){
@@ -147,7 +145,7 @@
     }
     make('p','ahi-data-note','已配置抗性参与对应元素伤害结算；未列出的元素抗性为0。',right);
     const foot=make('footer','ahi-footer',null,dialog);
-    make('p','', '✦ 训练关不消耗资源，也不发放奖励',foot);
+    make('p','', stage.training?'✦ 训练关不消耗资源，也不发放奖励':'✦ 首通奖励：讨伐凭证 ×'+stage.reward+'（本地测试账本）',foot);
     const actions=make('div','ahi-actions',null,foot);
     button(actions,'ahi-return','返回选关',()=>back());
     button(actions,'ahi-primary','选择出战角色 ›',()=>confirmStage(stage.id));
@@ -191,15 +189,15 @@
     ctx.phase='battle';
     setTitle(ctx,true);
     window.AstralPortraitBattle.mount(ctx.root,{read:()=>character||[],partyMode:!!character,leave:()=>back(),
-      initialRole:character?'0':'demo',lockRole:true,portrait:window.AstralHuntTeam.portrait,autoStart:true,stageTitle:stage.title,encounter:{id:stage.id,enemyElement:stage.intel.enemy,resistance:stage.intel.resistance}});
+      initialRole:character?'0':'demo',lockRole:true,portrait:window.AstralHuntTeam.portrait,autoStart:true,stageTitle:stage.title,encounter:{id:stage.id,enemyElement:stage.intel.enemy,resistance:stage.intel.resistance,enemies:stage.enemies,training:stage.training,reward:stage.reward},onResult:result=>P.save(window.localStorage,{...result,stage:stage.id,demo:!character})});
   }
-  const openStage=id=>STAGES.find(s=>s.id===id&&s.open);
+  const openStage=id=>P.open(id,readProgress())?P.find(id):undefined;
   function sync(state = history.state) {
     const ctx=session;if(!ctx)return false;
     ctx.backPending=false;
     const battle=openStage(state?.huntStage), team=openStage(state?.huntTeam), intel=openStage(state?.huntIntel);
     if(battle) {
-      const character=state?.huntDemo===true ? null : party(ctx);
+      const character=state?.huntDemo===true ? (battle.training?null:undefined) : party(ctx);
       if(character!==undefined)showLoading(ctx,battle,character);
       else {
         const fallback={workspace:'讨伐',huntTeam:battle.id};
@@ -228,6 +226,7 @@
   function launchStage(id, character) {
     if(!session||session.phase!=='team'||session.backPending||history.state?.huntTeam!==id||
        !openStage(id)||character===undefined)return false;
+    if(character===null&&!openStage(id).training)return false;
     const expected=party(session);
     if(character!==null&&(!Array.isArray(character)||!expected||character.length!==expected.length||character.some((c,i)=>c!==expected[i])))return false;
     const state={workspace:'讨伐',huntStage:id,huntDemo:character===null};
