@@ -37,7 +37,7 @@ test('stage 01-01 opens intel, no battle starts, and locked stages are disabled'
   assert.deepEqual(h.calls,['push']);assert.equal(h.history.state.huntIntel,'01-01');
   const dialog=walk(h.root).find(n=>n.tag==='dialog'),txt=walk(dialog).map(n=>n.textContent).join(' ');
   assert.equal(dialog.open,true);assert.match(txt,/推荐等级 Lv\.1/);assert.match(txt,/推荐元素 火/);assert.match(txt,/冰属性/);
-  assert.match(txt,/冰 \+25%/);assert.match(txt,/火 −15%/);assert.match(txt,/不参与训练战结算/);
+  assert.match(txt,/冰 \+25%/);assert.match(txt,/火 −15%/);assert.match(txt,/已配置抗性参与对应元素伤害结算/);
   const png=fs.readFileSync(new URL('../assets/character/hunt/training-sentinel.png',import.meta.url));
   assert.equal(png.readUInt32BE(16),560);assert.equal(png[25],6);
 });
@@ -80,7 +80,7 @@ test('confirmation passes all selected members; successive Back restores team, i
   assert.equal(h.history.state.huntStage,'01-01');assert.ok(h.loading);assert.equal(h.calls.at(-1),'push');h.finishLoading();const mount=h.calls.at(-1);
   assert.equal(mount.autoStart,true);assert.equal(mount.initialRole,'0');assert.equal(mount.lockRole,true);
   assert.equal(mount.partyMode,true);assert.equal(mount.read().map(c=>c.name).join(','),'火一,冰一');
-  assert.equal(mount.stageTitle,'星桥演练');assert.equal(h.backButton.attrs['aria-label'],'返回编队');
+  assert.equal(JSON.stringify(mount.encounter.resistance),JSON.stringify([['冰',25],['火',-15]]));assert.equal(mount.stageTitle,'星桥演练');assert.equal(h.backButton.attrs['aria-label'],'返回编队');
   h.api.back();h.api.back();assert.equal(h.calls.filter(c=>c==='back').length,1);
   h.entries.pop();h.api.sync(h.history.state);
   assert.equal(h.calls.filter(c=>c==='unmount').length,1);

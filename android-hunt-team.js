@@ -85,7 +85,7 @@
     el(matchPanel,'small','','全队克制加成');
     const bonus = el(matchPanel,'strong','aht-number');
     const matches = el(matchPanel,'p','');
-    el(matchPanel,'small','aht-preview','按成员弱点加成相加，仅供编队参考');
+    el(matchPanel,'small','aht-preview','按成员弱点相加，仅供编队参考；实际伤害按各自技能元素结算');
     const bottom = el(wrap,'footer','aht-bottom');
     const bench = el(bottom,'div','aht-bench');
     el(bench,'h3','','角色头像');

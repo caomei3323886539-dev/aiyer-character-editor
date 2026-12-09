@@ -145,7 +145,7 @@
       const value=(val<0?'−':'+')+Math.abs(val)+'%';
       elemental(resistance,kind,kind+' '+value+(val<0?' · 弱点':''),val<0?'ahi-weak':'');
     }
-    make('p','ahi-data-note','属性与抗性为情报示意，不参与训练战结算。',right);
+    make('p','ahi-data-note','已配置抗性参与对应元素伤害结算；未列出的元素抗性为0。',right);
     const foot=make('footer','ahi-footer',null,dialog);
     make('p','', '✦ 训练关不消耗资源，也不发放奖励',foot);
     const actions=make('div','ahi-actions',null,foot);
@@ -191,7 +191,7 @@
     ctx.phase='battle';
     setTitle(ctx,true);
     window.AstralPortraitBattle.mount(ctx.root,{read:()=>character||[],partyMode:!!character,leave:()=>back(),
-      initialRole:character?'0':'demo',lockRole:true,portrait:window.AstralHuntTeam.portrait,autoStart:true,stageTitle:stage.title,encounter:{id:stage.id,enemyElement:stage.intel.enemy}});
+      initialRole:character?'0':'demo',lockRole:true,portrait:window.AstralHuntTeam.portrait,autoStart:true,stageTitle:stage.title,encounter:{id:stage.id,enemyElement:stage.intel.enemy,resistance:stage.intel.resistance}});
   }
   const openStage=id=>STAGES.find(s=>s.id===id&&s.open);
   function sync(state = history.state) {

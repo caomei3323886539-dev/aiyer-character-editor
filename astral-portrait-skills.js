@@ -10,12 +10,13 @@ function parse(s){
  const clauses=plain(String(s.effect||s.description||'').replace(/<br\s*\/?>|<\/p>|<\/div>/gi,'；')).split(/[。；;\n]+/).map(v=>v.trim()).filter(Boolean);
  const effects=[],seen=new Set(),issues=[];
  for(const clause of clauses){
-  let effect=null;
-  const fm=V.inferFormula({effect:clause}),keys=Object.keys(fm);
+  let effect=null;const mElement=clause.match(/(火|水|风|雷|冰|草|地|光|暗|空数)(?:元素|属性)伤害$/);const kind=mElement?mElement[1]:/元素伤害$/.test(clause)?'innate':'';const normalized=mElement?clause.replace(/(火|水|风|雷|冰|草|地|光|暗|空数)(?:元素|属性)伤害$/,'元素伤害'):clause;
+  const fm=V.inferFormula({effect:normalized}),keys=Object.keys(fm);
   if(keys.length===1){const k=keys[0],f=fm[k],p=number(f.percent,100000);if(fields.includes(k)&&p!==null)effect={type:k,stat:f.stat,percent:p}}
-  if(!effect){const x=V.inferSkill({effect:clause},{});if(x.complete){const k=Object.keys(x.evidence)[0];if(fields.includes(k)&&number(x.fields[k])!==null)effect={type:k,value:Number(x.fields[k])}}}
+  if(!effect){const x=V.inferSkill({effect:normalized},{});if(x.complete){const k=Object.keys(x.evidence)[0];if(fields.includes(k)&&number(x.fields[k])!==null)effect={type:k,value:Number(x.fields[k])}}}
   if(!effect){const m=clause.match(/^自身(攻击力|防御力)提高\s*(\d+(?:\.\d+)?)\s*%\s*[,，]\s*持续\s*(\d+)\s*回合$/);if(m&&number(m[2],1000)!==null&&Number(m[3])>=1&&Number(m[3])<=120)effect={type:'buff',stat:m[1]==='攻击力'?'attack':'defense',percent:Number(m[2]),duration:Number(m[3])}}
   if(!effect){issues.push('未识别效果：'+clause.slice(0,120));continue}
+  if(effect.type==='damage'&&kind)effect.element=kind;
   const key=effect.type==='buff'?'buff:'+effect.stat:effect.type;
   if(seen.has(key))issues.push('重复效果：'+key);else{seen.add(key);effects.push(effect)}
  }
@@ -35,19 +36,20 @@ function compile(c,snapshot){
   if(cost===null)issues.push('魔力消耗不明确');if(!Number.isInteger(gap)||gap<1||gap>10000)issues.push('冷却回合不明确');
   let effects=[],minAction=1;
   if(confirmed){
-   const formulas=V.inferFormula(s);
-   for(const k of fields){if(x[k]!==undefined){const n=number(x[k]);if(n===null)issues.push(k+' 数值无效');else if(n>0)effects.push({type:k,value:n})}
-    else if(Array.isArray(x.formulaFields)&&x.formulaFields.includes(k)&&formulas[k]&&number(formulas[k].percent,100000)!==null){const f=formulas[k];effects.push({type:k,stat:f.stat,percent:Number(f.percent)})}
+   const formulas=V.inferFormula(s);const parsed=parse(s);const typed=parsed.issues.length===0?parsed.effects.find(e=>e.type==='damage')?.element:undefined;
+   for(const k of fields){if(x[k]!==undefined){const n=number(x[k]);if(n===null)issues.push(k+' 数值无效');else if(n>0)effects.push({type:k,value:n,...(k==='damage'&&typed?{element:typed}:{})})}
+    else if(Array.isArray(x.formulaFields)&&x.formulaFields.includes(k)&&formulas[k]&&number(formulas[k].percent,100000)!==null){const f=formulas[k];effects.push({type:k,stat:f.stat,percent:Number(f.percent),...(k==='damage'&&typed?{element:typed}:{})})}
     else issues.push(k+' 未填写（无效果填0）');
    }
    if(number(x.supportTurns)!==0)issues.push('支援持续机制尚未实现或未填写');
    minAction=number(x.minRound,10000);if(!Number.isInteger(minAction)||minAction<1)issues.push('最早释放回合未确认');
    if(!effects.length)issues.push('缺少可执行效果');
   }else{const p=parse(s);effects=p.effects;issues.push(...p.issues)}
+  if(effects.some(e=>e.element==='innate')&&!['火','水','风','雷','冰','草','地','光','暗','空数','木'].includes(String(profile.element||c?.element||c?.attribute||'').trim().replace(/元素$/,'')))issues.push('元素伤害需要明确角色元素');
   return {slot,name,cost:cost??0,cooldown:Number.isInteger(gap)&&gap>0?gap-1:0,minAction:minAction??1,effects,enabled:issues.length===0,issues,source:confirmed?'V5.6已确认配置':'档案明确效果'};
  });
  const regen=configured?number(cfg.manaRegen):null;
- return {skills:result,regen:regen??0,regenSource:regen===null?'未配置，不自动恢复':'V5.6模拟配置',warnings:['当前仅执行已支持的直接技能效果；未接入元素、条件天赋、装备触发。','独立行动回合冷却；初始魔力为满值。']};
+ return {skills:result,regen:regen??0,regenSource:regen===null?'未配置，不自动恢复':'V5.6模拟配置',warnings:['当前仅执行已支持的直接技能效果；已明确的元素伤害参与结算；普通、物理及魔法伤害未明确元素时按非元素伤害处理。条件天赋及动态装备触发尚未接入。','独立行动回合冷却；初始魔力为满值。']};
 }
 return Object.freeze({compile,parse});
 });

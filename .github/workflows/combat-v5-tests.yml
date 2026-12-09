@@ -23,6 +23,7 @@ jobs:
       - run: node tests/combat-weights-v53.test.js
       - name: APB syntax and combat regression
         run: |
+          node --check astral-portrait-elements.js
           node --check astral-portrait-skills.js
           node --check astral-portrait-combat.js
           node --check astral-portrait-team.js
@@ -31,4 +32,4 @@ jobs:
           node --check android-portrait-battle.js
           node --check android-workspace.js
           node --check android-terminal.js
-          node --test tests/portrait-combat.test.cjs tests/portrait-team.test.cjs tests/hunt-stages.test.mjs
+          node --test tests/portrait-combat.test.cjs tests/portrait-team.test.cjs tests/portrait-elements.test.cjs tests/hunt-stages.test.mjs
