@@ -25,8 +25,8 @@ dialog.ahi-dialog::backdrop{background:#102b4d8c}
 .ahi-note{padding-top:.5em;color:#4d7398;font-size:.78em}
 .ahi-target{background:#f8fcff;border:1px solid #c8e2f7;border-radius:.85em;padding:.53em .68em;display:grid;gap:.4em;align-content:start}
 .ahi-target-head,.ahi-unit{display:flex;align-items:center;justify-content:space-between;gap:.3em}.ahi-target-head h3{font-size:1.04em}.ahi-unit strong{font-size:1.19em}
-.ahi-projection{display:grid;place-items:center;height:clamp(68px,21dvh,202px);border-radius:.62em;overflow:hidden;background:radial-gradient(ellipse at center,#f7fdff 0 12%,#e7f3ff 13% 46%,#dbeefe 47% 48%,#e4f2ff 49% 68%,#f1f7ff 69%)}
-.ahi-projection img{display:block;width:100%;height:100%;object-fit:contain;padding:.24em .5em;box-sizing:border-box}
+.ahi-projection{position:relative;display:block;min-width:0;height:clamp(68px,21dvh,202px);border-radius:.62em;overflow:hidden;background:radial-gradient(ellipse at center,#f7fdff 0 12%,#e7f3ff 13% 46%,#dbeefe 47% 48%,#e4f2ff 49% 68%,#f1f7ff 69%)}
+.ahi-projection img{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center;padding:.35em .55em;box-sizing:border-box}
 .ahi-resist{display:flex;align-items:center;gap:.28em .37em;flex-wrap:wrap;padding-top:.38em;border-top:1px solid #dceaf7}
 .ahi-resist strong{font-size:.75em;white-space:nowrap}.ahi-resist .ahi-pill{font-size:.71em}
 .ahi-resist .ahi-weak{color:#85493f;background:#fff0ec;border-color:#efdad4}

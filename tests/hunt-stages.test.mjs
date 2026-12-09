@@ -17,7 +17,7 @@ class Node {
 }
 const walk=n=>[n,...n.children.flatMap(walk)];
 const stageButton=root=>walk(root).find(n=>n.attrs['aria-label']==='进入 星桥演练');
-const action=(root,text)=>walk(root).find(n=>n.tag==='button'&&n.textContent===text);
+const action=(root,text)=>walk(root).find(n=>n.tag==='button'&&(n.textContent===text||n.children.some(c=>c.className==='aht-demo-label'&&c.textContent===text)));
 function harness(){
   const calls=[], entries=[{workspace:'讨伐'}], history={get state(){return entries.at(-1)},pushState(s){entries.push(s);calls.push('push');},replaceState(s){entries[entries.length-1]=s;calls.push('replace');},back(){calls.push('back');}};
   const window={AstralPortraitBattle:{mount(root,opt){calls.push(opt);},unmount(){calls.push('unmount');}}};
@@ -107,4 +107,13 @@ test('router syncs the full history state and retains APB defaults elsewhere',()
   assert.match(read('android-portrait-battle.js'),/autoStart=true/);
   assert.match(read('android-workspace.js'),/AstralHuntStages\.sync\(e\.state\)/);
   assert.match(read('android-landscape.html'),/android-hunt-intel\.css/);
+});
+
+test('the intel image has a bounded containing box and the training label is centered in its button',()=>{
+  const intel=read('android-hunt-intel.css'),team=read('android-hunt-team.css');
+  assert.match(intel,/\.ahi-projection\{position:relative;display:block/);
+  assert.match(intel,/\.ahi-projection img\{position:absolute;inset:0;[^}]*max-height:100%;object-fit:contain/);
+  assert.match(team,/\.aht-layout \.aht-demo\{display:flex;align-items:center;justify-content:center;[^}]*text-align:center/);
+  const h=harness();startTeam(h);
+  assert.equal(klass(h.root,'aht-demo-label')[0].parent.className,'aht-demo');
 });

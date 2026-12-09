@@ -107,7 +107,8 @@
       const lead = draft.slots.find(i => Number.isInteger(i) && roster[i]);
       if (lead !== undefined) confirm(roster[lead]);
     });
-    button(actions,'aht-demo','使用训练角色',()=>confirm(null));
+    const demo = button(actions,'aht-demo',null,()=>confirm(null));
+    el(demo,'span','aht-demo-label','使用训练角色');
     const picks = roster.map((c,i)=>{
       const b = button(pool,'aht-pick',null,()=>{
         const existing = draft.slots.indexOf(i);
