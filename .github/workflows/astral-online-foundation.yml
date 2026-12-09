@@ -39,3 +39,12 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/auth-fixture.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/schema.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/registry-isolation.sql
+  gateway:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check backend/astral-online/gateway.mjs
+      - run: node --test backend/astral-online/tests/gateway.test.mjs
