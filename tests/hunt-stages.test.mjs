@@ -96,6 +96,13 @@ test('without local archives training remains available through an explicit seco
   action(h.root,'使用训练角色').onclick();
   assert.equal(h.history.state.huntStage,'01-01');assert.equal(h.calls.at(-1).initialRole,'demo');
 });
+test('the explicit training role does not replace any archived member',()=>{
+  const h=harness();startTeam(h);klass(h.root,'aht-pick')[0].onclick();
+  action(h.root,'使用训练角色').onclick();
+  assert.equal(h.history.state.huntDemo,true);
+  assert.equal(h.calls.at(-1).read().length,0);
+  backOne(h);assert.equal(klass(h.root,'aht-number')[0].textContent,'1 / 4');
+});
 test('router syncs the full history state and retains APB defaults elsewhere',()=>{
   assert.match(read('android-portrait-battle.js'),/autoStart=true/);
   assert.match(read('android-workspace.js'),/AstralHuntStages\.sync\(e\.state\)/);

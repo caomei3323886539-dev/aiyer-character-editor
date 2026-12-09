@@ -88,7 +88,7 @@
     el(matchPanel,'small','aht-preview','按成员弱点加成相加，仅供编队参考');
     const bottom = el(wrap,'footer','aht-bottom');
     const bench = el(bottom,'div','aht-bench');
-    el(bench,'h3','','角色列表');
+    el(bench,'h3','','角色头像');
     const bar = el(bench,'div','aht-bar');
     const prev = button(bar,'aht-nav','‹',()=>go(-1),'上一组角色');
     const pool = el(bar,'div','aht-pool');
@@ -107,7 +107,7 @@
       const lead = draft.slots.find(i => Number.isInteger(i) && roster[i]);
       if (lead !== undefined) confirm(roster[lead]);
     });
-    if (!roster.length) button(actions,'aht-demo','使用训练角色',()=>confirm(null));
+    button(actions,'aht-demo','使用训练角色',()=>confirm(null));
     const picks = roster.map((c,i)=>{
       const b = button(pool,'aht-pick',null,()=>{
         const existing = draft.slots.indexOf(i);

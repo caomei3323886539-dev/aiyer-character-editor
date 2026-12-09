@@ -186,7 +186,7 @@
     ctx.backPending=false;
     const battle=openStage(state?.huntStage), team=openStage(state?.huntTeam), intel=openStage(state?.huntIntel);
     if(battle) {
-      const character=lead(ctx);
+      const character=state?.huntDemo===true ? null : lead(ctx);
       if(character!==undefined)showBattle(ctx,battle,character);
       else {
         const fallback={workspace:'讨伐',huntTeam:battle.id};
@@ -214,8 +214,8 @@
   }
   function launchStage(id, character) {
     if(!session||session.phase!=='team'||session.backPending||history.state?.huntTeam!==id||
-       !openStage(id)||character===undefined||character!==lead(session))return false;
-    const state={workspace:'讨伐',huntStage:id};
+       !openStage(id)||character===undefined||(character!==null&&character!==lead(session)))return false;
+    const state={workspace:'讨伐',huntStage:id,huntDemo:character===null};
     history.pushState(state,'',stageURL(id));
     return sync(state);
   }
