@@ -48,3 +48,29 @@ jobs:
           node-version: '22'
       - run: node --check backend/astral-online/gateway.mjs
       - run: node --test backend/astral-online/tests/gateway.test.mjs
+  hosted-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test backend/astral-online/tests/edge.test.mjs
+      - name: Verify live public catalog and authentication rejection
+        run: |
+          python3 - <<'PY'
+          import json,urllib.request,urllib.error
+          root='https://pzpqkcaqqkkglvbatosc.supabase.co/functions/v1/astral-account'
+          def get(path,headers={}):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(root+path,headers=headers),timeout=20) as r: return r.status,json.load(r)
+              except urllib.error.HTTPError as e: return e.code,json.load(e)
+          assert get('/health')==(200,{'status':'ok','version':'alpha2-edge'})
+          status,body=get('/v1/catalog')
+          assert status==200 and isinstance(body.get('characters'),list)
+          assert get('/v1/account')==(401,{'error':'AUTH_REQUIRED'})
+          assert get('/v1/collection',{'Authorization':'Bearer invalid-token-0123456789'})==(401,{'error':'INVALID_SESSION'})
+          assert get('/v1/catalog',{'Origin':'https://untrusted.example'})==(403,{'error':'ORIGIN_DENIED'})
+          print('Hosted public catalog and auth boundary verified')
+          PY
