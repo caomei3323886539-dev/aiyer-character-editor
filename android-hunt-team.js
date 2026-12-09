@@ -101,11 +101,11 @@
     }
     pool.addEventListener('scroll',arrows,{passive:true});
     const actions = el(bottom,'div','aht-actions');
-    const status = el(actions,'p','', '星桥演练仅由首位成员出战');
+    const status = el(actions,'p','', '星桥演练支持1至4名角色出战');
     status.setAttribute('role','status');
     const launch = button(actions,'aht-launch','确认出战 ›',()=>{
-      const lead = draft.slots.find(i => Number.isInteger(i) && roster[i]);
-      if (lead !== undefined) confirm(roster[lead]);
+      const party=draft.slots.filter(i=>Number.isInteger(i)&&roster[i]).map(i=>roster[i]);
+      if(party.length)confirm(party);
     });
     const demo = button(actions,'aht-demo',null,()=>confirm(null));
     el(demo,'span','aht-demo-label','使用训练角色');
@@ -126,7 +126,7 @@
     });
     const cards = Array.from({length:SIZE},(_,i)=>button(grid,'aht-card',null,()=>{draft.focus=i;draw();}));
     function draw() {
-      const lead = draft.slots.findIndex(i => Number.isInteger(i) && roster[i]);
+      const count=draft.slots.filter(i=>Number.isInteger(i)&&roster[i]).length;
       const summary = summarize(draft.slots.map(i=>roster[i]),intel);
       countLabel.textContent = summary.count+' / '+SIZE;
       bonus.textContent = '+'+summary.bonus+'%';
@@ -137,7 +137,7 @@
         const c=roster[draft.slots[i]];
         b.setAttribute('aria-pressed',String(draft.focus===i));
         const order='0'+(i+1);
-        const state = c ? name(c)+(i===lead?'，实际出战':'，编队备选') : '空槽';
+        const state = c ? name(c)+'，实际出战' : '空槽';
         b.setAttribute('aria-label',order+' '+state);
         b.replaceChildren();
         el(b,'span','aht-order',order);
@@ -146,14 +146,14 @@
           const line=el(b,'span','aht-slot-name');
           badge(line,element(c));
           el(line,'span','',name(c));
-          if (i===lead) el(b,'span','aht-lead','出战');
+          el(b,'span','aht-lead','出战');
         } else {
           el(b,'span','aht-add','＋');
           el(b,'span','aht-slot-name','未编入');
         }
       });
       launch.disabled = !summary.count;
-      status.textContent = lead<0 ? '星桥演练仅由首位成员出战' : '训练出战：'+name(roster[draft.slots[lead]])+'（单人）';
+      status.textContent = count ? '确认 '+count+' 名成员共同出战' : '星桥演练支持1至4名角色出战';
     }
     draw(); arrows();
     if (typeof ResizeObserver === 'function') {

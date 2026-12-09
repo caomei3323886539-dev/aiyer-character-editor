@@ -71,15 +71,15 @@ test('intel opens independent 4-slot team with live projected bonuses and no dup
   cards[1].onclick();picks[3].onclick();picks[4].onclick();picks[0].onclick();
   assert.equal(count.textContent,'4 / 4');assert.equal(bonus.textContent,'+30%');
 });
-test('confirmation starts only the disclosed lead; successive Back restores team, intel and stage',()=>{
+test('confirmation passes all selected members; successive Back restores team, intel and stage',()=>{
   const h=harness();startTeam(h);
   const picks=klass(h.root,'aht-pick');
   picks[0].onclick();picks[1].onclick();
-  assert.match(klass(h.root,'aht-actions')[0].children[0].textContent,/火一.*单人/);
+  assert.match(klass(h.root,'aht-actions')[0].children[0].textContent,/2 名成员共同出战/);
   action(h.root,'确认出战 ›').onclick();
   assert.equal(h.history.state.huntStage,'01-01');assert.ok(h.loading);assert.equal(h.calls.at(-1),'push');h.finishLoading();const mount=h.calls.at(-1);
   assert.equal(mount.autoStart,true);assert.equal(mount.initialRole,'0');assert.equal(mount.lockRole,true);
-  assert.deepEqual(mount.read().map(c=>c.name).join(','),'火一');
+  assert.equal(mount.partyMode,true);assert.equal(mount.read().map(c=>c.name).join(','),'火一,冰一');
   assert.equal(mount.stageTitle,'星桥演练');assert.equal(h.backButton.attrs['aria-label'],'返回编队');
   h.api.back();h.api.back();assert.equal(h.calls.filter(c=>c==='back').length,1);
   h.entries.pop();h.api.sync(h.history.state);

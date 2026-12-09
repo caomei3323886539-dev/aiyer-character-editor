@@ -89,7 +89,7 @@ jobs:
           APK=android/app/build/outputs/apk/release/app-release.apk
           python3 android/tools/verify_world_art.py "$APK"
           unzip -Z1 "$APK" | grep -Fx 'assets/android-lobby-topbar.js'
-          for file in combat-cycle-v5.js combat-adapter-v52.js astral-portrait-skills.js astral-portrait-combat.js android-portrait-battle.js android-portrait-battle.css assets/character/portrait-frame.png assets/terminal-v3/hunt-feature.png assets/astral-element-skill-art.json; do
+          for file in combat-cycle-v5.js combat-adapter-v52.js astral-portrait-skills.js astral-portrait-combat.js astral-portrait-team.js android-portrait-battle.js android-portrait-battle.css assets/character/portrait-frame.png assets/terminal-v3/hunt-feature.png assets/astral-element-skill-art.json; do
             unzip -Z1 "$APK" | grep -Fx "assets/$file"
           done
           for element in 火 水 风 雷 冰 草 地 光 暗 空数; do

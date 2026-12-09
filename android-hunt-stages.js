@@ -127,7 +127,7 @@
     make('h3','',stage.title,ct);make('p','','神之谷 / 星桥训练区',ct);
     make('h3','ahi-section-title','行动简报',left);
     const details=make('dl','ahi-objectives',null,left);
-    for(const [k,v] of [['作战目标','击败训练魔物'],['出战限制','单人出战，可选档案角色']]){
+    for(const [k,v] of [['作战目标','击败训练魔物'],['出战限制','1至4名档案角色出战']]){
       const row=make('div','ahi-objective',null,details);
       make('dt','',k,row);make('dd','',v,row);
     }
@@ -166,12 +166,11 @@
     });
     ctx.backButton.focus({preventScroll:true});
   }
-  function lead(ctx) {
-    if (!ctx.draft) return undefined;
+  function party(ctx) {
+    if(!ctx.draft)return undefined;
     const {roster,slots}=ctx.draft;
-    if (!roster.length) return null;
-    const first=slots.find(i=>Number.isInteger(i)&&roster[i]);
-    return first===undefined ? undefined : roster[first];
+    const selected=slots.filter(i=>Number.isInteger(i)&&roster[i]).map(i=>roster[i]);
+    return selected.length?selected:undefined;
   }
   function showLoading(ctx, stage, character) {
     if (ctx.phase==='loading'||ctx.phase==='battle') return;
@@ -179,7 +178,7 @@
     ctx.phase='loading';
     ctx.root.replaceChildren();
     ctx.loadingCleanup=window.AstralHuntLoading.mount(ctx.root,{
-      stage,portrait:character?window.AstralHuntTeam.portrait(character):'',cancel:()=>back(),
+      stage,portrait:character?window.AstralHuntTeam.portrait(character[0]):'',cancel:()=>back(),
       complete:()=>{
         if(session!==ctx||ctx.phase!=='loading'||ctx.backPending||history.state?.huntStage!==stage.id)return;
         showBattle(ctx,stage,character);
@@ -191,7 +190,7 @@
     leavePage(ctx);
     ctx.phase='battle';
     setTitle(ctx,true);
-    window.AstralPortraitBattle.mount(ctx.root,{read:()=>character?[character]:[],leave:()=>back(),
+    window.AstralPortraitBattle.mount(ctx.root,{read:()=>character||[],partyMode:!!character,leave:()=>back(),
       initialRole:character?'0':'demo',lockRole:true,portrait:window.AstralHuntTeam.portrait,autoStart:true,stageTitle:stage.title,encounter:{id:stage.id,enemyElement:stage.intel.enemy}});
   }
   const openStage=id=>STAGES.find(s=>s.id===id&&s.open);
@@ -200,7 +199,7 @@
     ctx.backPending=false;
     const battle=openStage(state?.huntStage), team=openStage(state?.huntTeam), intel=openStage(state?.huntIntel);
     if(battle) {
-      const character=state?.huntDemo===true ? null : lead(ctx);
+      const character=state?.huntDemo===true ? null : party(ctx);
       if(character!==undefined)showLoading(ctx,battle,character);
       else {
         const fallback={workspace:'讨伐',huntTeam:battle.id};
@@ -228,7 +227,9 @@
   }
   function launchStage(id, character) {
     if(!session||session.phase!=='team'||session.backPending||history.state?.huntTeam!==id||
-       !openStage(id)||character===undefined||(character!==null&&character!==lead(session)))return false;
+       !openStage(id)||character===undefined)return false;
+    const expected=party(session);
+    if(character!==null&&(!Array.isArray(character)||!expected||character.length!==expected.length||character.some((c,i)=>c!==expected[i])))return false;
     const state={workspace:'讨伐',huntStage:id,huntDemo:character===null};
     history.pushState(state,'',stageURL(id));
     return sync(state);
