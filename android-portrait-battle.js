@@ -5,7 +5,7 @@ const COLORS=['#efb0a4','#91c7ef','#8bd5d1','#bdabe7','#a7ddf4','#a7d6a1','#cbb6
 let cleanup=null,iconPromise=null;
 function icons(){return iconPromise||(iconPromise=fetch('assets/astral-element-skill-art.json').then(r=>{if(!r.ok)throw Error('icons');return r.json()}).then(x=>x.icons||{}).catch(()=>{iconPromise=null;return {}}))}
 function unmount(){if(cleanup)cleanup();cleanup=null}
-function mount(root,{read,leave,autoStart=true,stageTitle='模拟作战'}){
+function mount(root,{read,leave,autoStart=true,stageTitle='模拟作战',initialRole,lockRole=false,portrait=c=>c?.portrait}){
 unmount();root.replaceChildren();root.classList.add('apb-workspace');
 const el=(tag,txt,parent,cls)=>{const n=document.createElement(tag);if(txt!==null)n.textContent=txt;if(cls)n.className=cls;if(parent)parent.append(n);return n};
 const btn=(txt,parent,fn)=>{const b=el('button',txt,parent);b.type='button';b.onclick=fn;return b};
@@ -42,6 +42,8 @@ const active=el('strong','等待行动',center,'apb-active');
 const log=el('div','请选择出战角色。',center,'apb-log');log.setAttribute('role','status');log.setAttribute('aria-live','polite');
 const pick=el('div',null,center,'apb-pick');const select=el('select',null,pick);select.setAttribute('aria-label','出战角色');
 const list=read();select.add(new Option('训练角色（测试属性）','demo'));list.forEach((c,i)=>select.add(new Option(nm(c),String(i))));
+if(initialRole!=null)select.value=initialRole;
+select.hidden=lockRole;
 const hint=el('small','训练战 · 技能数值为测试配置 · 不写入档案',center,'apb-note');
 cards.push(createCard('enemy'));
 const picker=el('input',null,center);picker.type='file';picker.accept='image/png,image/jpeg,image/webp';picker.hidden=true;
@@ -55,7 +57,7 @@ const buttons=E.skills.map((k,i)=>{const b=btn(null,actions,()=>play(i));const a
 function clearCustom(i){if(custom[i]){URL.revokeObjectURL(custom[i]);urls.delete(custom[i]);custom[i]=null}}
 function setPicture(c,src){c.picture.onload=null;c.picture.onerror=null;c.picture.hidden=true;c.empty.hidden=false;c.picture.removeAttribute('src');if(!src)return;c.picture.onload=()=>{if(!disposed){c.picture.hidden=false;c.empty.hidden=true;draw()}};c.picture.onerror=()=>{c.picture.hidden=true;c.empty.hidden=false};c.picture.src=src}
 function refreshArt(){
- const c=cards[0],e=cards[1];let source='';try{source=chosen?art(chosen):''}catch{}
+ const c=cards[0],e=cards[1];let source='';try{source=chosen?portrait(chosen):''}catch{}
  setPicture(c,custom[0]||(safeImage(source)?source:''));
  setPicture(e,custom[1]||'');c.empty.textContent='未载入角色立绘';e.empty.textContent='训练魔物 · 暂无正式原画';
  c.card.style.setProperty('--apb-element',COLORS[ELEMENTS.indexOf(affinity)]||'#a9c9ed');
@@ -66,7 +68,7 @@ function refreshArt(){
 picker.onchange=()=>{const file=picker.files?.[0],i=uploadSide;picker.value='';if(!file)return;if(file.size>12*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type)){hint.textContent='请选择不超过12 MB的PNG、JPEG或WebP。';return}const u=URL.createObjectURL(file);urls.add(u);const probe=new Image();probe.onload=()=>{if(disposed){URL.revokeObjectURL(u);urls.delete(u);return}if(probe.naturalWidth*probe.naturalHeight>12000000||Math.max(probe.naturalWidth,probe.naturalHeight)>4096){URL.revokeObjectURL(u);urls.delete(u);hint.textContent='卡面尺寸超出安全上限，请缩小至4096像素以内。';return}clearCustom(i);custom[i]=u;refreshArt();hint.textContent='已导入临时卡面 · 退出讨伐后清除 · 原始档案不变。'};probe.onerror=()=>{URL.revokeObjectURL(u);urls.delete(u);if(!disposed)hint.textContent='无法读取卡面图片。'};probe.src=u};
 function refreshControls(){
  buttons.forEach(({b,cost,title},i)=>{const k=state?.skillset[i]||E.skills[i],a=state?.ally;b.disabled=busy||!state||!E.available(state,i);title.textContent=k.name;b.title=k.enabled===false?k.issues.join('；'):state?E.reason(state,i)||k.name:k.name;cost.textContent=k.enabled===false?'待确认':a?.cd[i]>0?'冷却 '+a.cd[i]+' 行动':!state?.profile&&i===2&&!a?.chain?'等待衍生条件':state?.profile&&a.actions+1<k.minAction?'第'+k.minAction+'次行动':k.cost+' MP'});pass.hidden=!state?.profile;pass.disabled=busy||!state||!E.available(state,-1);
- restart.disabled=busy;select.disabled=busy;uploads.querySelectorAll('button').forEach(b=>b.disabled=busy)
+ restart.disabled=busy;select.disabled=busy||lockRole;uploads.querySelectorAll('button').forEach(b=>b.disabled=busy)
 }
 function draw(){
  if(!state){refreshControls();return}

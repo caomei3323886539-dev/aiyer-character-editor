@@ -5,6 +5,7 @@ import test from 'node:test';
 const read=file=>fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
 class Node {
   constructor(tag){this.tag=tag;this.children=[];this.attrs={};this.events={};this.classes=new Set();this.classList={toggle:(c,on)=>on?this.classes.add(c):this.classes.delete(c),remove:(...xs)=>xs.forEach(x=>this.classes.delete(x))};}
+  scrollBy({left}){this.scrollLeft+=left;}
   append(...nodes){nodes.forEach(n=>{n.parent=this;this.children.push(n);});}
   replaceChildren(...nodes){this.children=[];this.append(...nodes);}
   setAttribute(k,v){this.attrs[k]=v;}
@@ -20,9 +21,10 @@ const action=(root,text)=>walk(root).find(n=>n.tag==='button'&&n.textContent===t
 function harness(){
   const calls=[], entries=[{workspace:'讨伐'}], history={get state(){return entries.at(-1)},pushState(s){entries.push(s);calls.push('push');},replaceState(s){entries[entries.length-1]=s;calls.push('replace');},back(){calls.push('back');}};
   const window={AstralPortraitBattle:{mount(root,opt){calls.push(opt);},unmount(){calls.push('unmount');}}};
-  vm.runInNewContext(read('android-hunt-stages.js'),{window,history,location:{pathname:'/android-landscape.html',search:''},document:{createElement:t=>new Node(t)}});
+  const env={window,history,location:{pathname:'/android-landscape.html',search:''},document:{createElement:t=>new Node(t)}};
+  for(const file of ['android-hunt-team.js','android-hunt-stages.js'])vm.runInNewContext(read(file),env);
   const root=new Node('div'),work=new Node('section'),heading=new Node('h1'),backButton=new Node('button');
-  const api=window.AstralHuntStages, options={work,heading,backButton,returnsToTerminal:()=>true,read:()=>[{name:'测试角色'}]};
+  const api=window.AstralHuntStages, options={work,heading,backButton,returnsToTerminal:()=>true,read:()=>[{name:'火一',element:'火'},{name:'冰一',element:'冰'},{name:'火二',characterType:'companion',companionProfile472:{element:'火元素'}},{name:'风一',element:'风'},{name:'雷一',element:'雷'}]};
   return {api,root,work,heading,backButton,calls,history,entries,options};
 }
 test('stage 01-01 opens intel, no battle starts, and locked stages are disabled',()=>{
@@ -49,16 +51,50 @@ test('close or Escape consumes only the intel history entry and restores stage f
   assert.equal(walk(h.root).some(n=>n.tag==='dialog'),false);
   assert.ok(stageButton(h.root).focused);assert.equal(h.api.back(),false);
 });
-test('confirm replaces intel history, mounts APB without starting, and Back returns directly to the stage list',()=>{
-  const h=harness();h.api.mount(h.root,h.options);stageButton(h.root).onclick();
-  action(h.root,'选择出战角色 ›').onclick();
-  assert.equal(h.entries.length,2);assert.equal(h.history.state.huntStage,'01-01');
-  assert.equal(h.calls[1],'replace');assert.equal(h.calls[2].autoStart,false);
-  assert.equal(h.calls[2].stageTitle,'星桥演练');assert.equal(h.backButton.attrs['aria-label'],'返回关卡选择');
+const startTeam=h=>{h.api.mount(h.root,h.options);stageButton(h.root).onclick();action(h.root,'选择出战角色 ›').onclick();};
+const klass=(root,cls)=>walk(root).filter(n=>n.className===cls);
+const backOne=h=>{h.api.back();h.entries.pop();h.api.sync(h.history.state);};
+test('intel opens independent 4-slot team with live projected bonuses and no duplicates',()=>{
+  const h=harness();startTeam(h);
+  assert.equal(h.history.state.huntTeam,'01-01');
+  assert.deepEqual(h.calls,['push','push']);assert.equal(h.heading.textContent,'讨伐 · 编队');
+  const cards=klass(h.root,'aht-card'), picks=klass(h.root,'aht-pick');
+  const [count,bonus]=klass(h.root,'aht-number');
+  const launch=action(h.root,'确认出战 ›');
+  assert.equal(cards.length,4);assert.equal(picks.length,5);
+  assert.equal(count.textContent,'0 / 4');assert.equal(bonus.textContent,'+0%');assert.ok(launch.disabled);
+  launch.onclick();assert.equal(h.history.state.huntStage,undefined);
+  picks[0].onclick();picks[1].onclick();picks[2].onclick();
+  assert.equal(count.textContent,'3 / 4');assert.equal(bonus.textContent,'+30%');
+  picks[0].onclick();assert.equal(count.textContent,'2 / 4');assert.equal(bonus.textContent,'+15%');
+  cards[1].onclick();picks[3].onclick();picks[4].onclick();picks[0].onclick();
+  assert.equal(count.textContent,'4 / 4');assert.equal(bonus.textContent,'+30%');
+});
+test('confirmation starts only the disclosed lead; successive Back restores team, intel and stage',()=>{
+  const h=harness();startTeam(h);
+  const picks=klass(h.root,'aht-pick');
+  picks[0].onclick();picks[1].onclick();
+  assert.match(klass(h.root,'aht-actions')[0].children[0].textContent,/火一.*单人/);
+  action(h.root,'确认出战 ›').onclick();
+  assert.equal(h.history.state.huntStage,'01-01');const mount=h.calls.at(-1);
+  assert.equal(mount.autoStart,true);assert.equal(mount.initialRole,'0');assert.equal(mount.lockRole,true);
+  assert.deepEqual(mount.read().map(c=>c.name).join(','),'火一');
+  assert.equal(mount.stageTitle,'星桥演练');assert.equal(h.backButton.attrs['aria-label'],'返回编队');
   h.api.back();h.api.back();assert.equal(h.calls.filter(c=>c==='back').length,1);
   h.entries.pop();h.api.sync(h.history.state);
-  assert.equal(h.calls.filter(c=>c==='unmount').length,1);assert.ok(stageButton(h.root).focused);
+  assert.equal(h.calls.filter(c=>c==='unmount').length,1);
+  assert.equal(klass(h.root,'aht-number')[0].textContent,'2 / 4');
+  backOne(h);assert.ok(walk(h.root).some(n=>n.tag==='dialog'&&n.open));
+  action(h.root,'选择出战角色 ›').onclick();
+  assert.equal(klass(h.root,'aht-number')[0].textContent,'2 / 4');
+  backOne(h);backOne(h);assert.ok(stageButton(h.root).focused);
   h.api.unmount();assert.equal(h.work.classes.has('ahs-work'),false);
+});
+test('without local archives training remains available through an explicit secondary button',()=>{
+  const h=harness();h.options.read=()=>[];startTeam(h);
+  assert.equal(klass(h.root,'aht-pick').length,0);assert.ok(action(h.root,'确认出战 ›').disabled);
+  action(h.root,'使用训练角色').onclick();
+  assert.equal(h.history.state.huntStage,'01-01');assert.equal(h.calls.at(-1).initialRole,'demo');
 });
 test('router syncs the full history state and retains APB defaults elsewhere',()=>{
   assert.match(read('android-portrait-battle.js'),/autoStart=true/);

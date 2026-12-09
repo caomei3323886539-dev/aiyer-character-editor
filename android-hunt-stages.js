@@ -22,17 +22,23 @@
     else b.disabled = true;
     return b;
   }
-  function setTitle(ctx, isBattle) {
+  function setTitle(ctx, isBattle, isTeam = false) {
     ctx.work.classList.toggle('ahs-work', !isBattle);
     ctx.root.classList.toggle('ahs-workspace', !isBattle);
     ctx.root.classList.toggle('apb-workspace', isBattle);
-    ctx.heading.textContent = isBattle ? '讨伐 · 星桥演练' : '讨伐 · 关卡选择';
-    ctx.backButton.setAttribute('aria-label', isBattle ? '返回关卡选择' :
+    ctx.root.classList.toggle('aht-workspace', isTeam);
+    ctx.heading.textContent = isBattle ? '讨伐 · 星桥演练' : isTeam ? '讨伐 · 编队' : '讨伐 · 关卡选择';
+    ctx.backButton.setAttribute('aria-label', isBattle ? '返回编队' : isTeam ? '返回讨伐情报' :
       (ctx.returnsToTerminal() ? '返回 U 终端' : '返回星辉大厅'));
   }
-  function showList(ctx, restoreFocus = false) {
+  function leavePage(ctx) {
     closeIntel(ctx);
+    ctx.teamCleanup?.(); ctx.teamCleanup=null;
     if (ctx.phase === 'battle') window.AstralPortraitBattle.unmount();
+  }
+  function showList(ctx, restoreFocus = false) {
+    leavePage(ctx);
+    ctx.draft=null;
     ctx.phase = 'list';
     setTitle(ctx, false);
     ctx.root.replaceChildren();
@@ -92,7 +98,9 @@
   }
   function showIntel(ctx, stage) {
     if(ctx.phase==='intel'&&ctx.dialog)return;
-    if(ctx.phase!=='list')showList(ctx);
+    if(ctx.phase!=='list'){
+      const draft=ctx.draft;showList(ctx);ctx.draft=draft;
+    }
     const a=stage.intel;
     const dialog=make('dialog','ahi-dialog',null,ctx.root);
     ctx.dialog=dialog;ctx.phase='intel';
@@ -145,21 +153,50 @@
     dialog.showModal();
     x.focus({preventScroll:true});
   }
-  function showBattle(ctx, stage) {
+  function showTeam(ctx,stage) {
+    if (ctx.phase==='team') return;
+    leavePage(ctx);
+    ctx.phase='team';
+    setTitle(ctx,false,true);
+    ctx.root.replaceChildren();
+    ctx.draft ||= {roster:ctx.read().filter(Boolean), slots:[null,null,null,null], focus:0};
+    ctx.teamCleanup=window.AstralHuntTeam.mount(ctx.root,{
+      stage,roster:ctx.draft.roster,draft:ctx.draft,confirm:c=>launchStage(stage.id,c)
+    });
+    ctx.backButton.focus({preventScroll:true});
+  }
+  function lead(ctx) {
+    if (!ctx.draft) return undefined;
+    const {roster,slots}=ctx.draft;
+    if (!roster.length) return null;
+    const first=slots.find(i=>Number.isInteger(i)&&roster[i]);
+    return first===undefined ? undefined : roster[first];
+  }
+  function showBattle(ctx, stage, character) {
     if(ctx.phase==='battle')return;
-    closeIntel(ctx);
+    leavePage(ctx);
     ctx.phase='battle';
-    setTitle(ctx, true);
-    window.AstralPortraitBattle.mount(ctx.root, {read:ctx.read, leave:()=>back(), autoStart:false, stageTitle:stage.title});
+    setTitle(ctx,true);
+    window.AstralPortraitBattle.mount(ctx.root,{read:()=>character?[character]:[],leave:()=>back(),
+      initialRole:character?'0':'demo',lockRole:true,portrait:window.AstralHuntTeam.portrait,autoStart:true,stageTitle:stage.title});
   }
   const openStage=id=>STAGES.find(s=>s.id===id&&s.open);
   function sync(state = history.state) {
     const ctx=session;if(!ctx)return false;
     ctx.backPending=false;
-    const battle=openStage(state?.huntStage), intel=openStage(state?.huntIntel);
-    if(battle)showBattle(ctx,battle);
+    const battle=openStage(state?.huntStage), team=openStage(state?.huntTeam), intel=openStage(state?.huntIntel);
+    if(battle) {
+      const character=lead(ctx);
+      if(character!==undefined)showBattle(ctx,battle,character);
+      else {
+        const fallback={workspace:'讨伐',huntTeam:battle.id};
+        history.replaceState(fallback,'',stageURL(battle.id)+'/team');
+        showTeam(ctx,battle);
+      }
+    }
+    else if(team)showTeam(ctx,team);
     else if(intel)showIntel(ctx,intel);
-    else if(ctx.phase!=='list')showList(ctx,ctx.phase==='intel'||ctx.phase==='battle');
+    else if(ctx.phase!=='list')showList(ctx,!!ctx.phase);
     return true;
   }
   function stageURL(id) { return location.pathname+location.search+'#'+encodeURIComponent('讨伐')+'/'+id; }
@@ -171,22 +208,28 @@
   }
   function confirmStage(id) {
     if(!session||session.phase!=='intel'||session.backPending||history.state?.huntIntel!==id||!openStage(id))return false;
+    const state={workspace:'讨伐',huntTeam:id};
+    history.pushState(state,'',stageURL(id)+'/team');
+    return sync(state);
+  }
+  function launchStage(id, character) {
+    if(!session||session.phase!=='team'||session.backPending||history.state?.huntTeam!==id||
+       !openStage(id)||character===undefined||character!==lead(session))return false;
     const state={workspace:'讨伐',huntStage:id};
-    history.replaceState(state,'',stageURL(id));
+    history.pushState(state,'',stageURL(id));
     return sync(state);
   }
   function back() {
-    if(!session||!['intel','battle'].includes(session.phase))return false;
-    if(history.state?.huntStage||history.state?.huntIntel){
+    if(!session||!['intel','team','battle'].includes(session.phase))return false;
+    if(history.state?.huntStage||history.state?.huntTeam||history.state?.huntIntel){
       if(!session.backPending){session.backPending=true;history.back();}
     }else showList(session,true);
     return true;
   }
   function unmount() {
     if(!session)return;
-    closeIntel(session);
-    if(session.phase==='battle')window.AstralPortraitBattle.unmount();
-    session.root.classList.remove('ahs-workspace','apb-workspace');
+    leavePage(session);
+    session.root.classList.remove('ahs-workspace','apb-workspace','aht-workspace');
     session.work.classList.remove('ahs-work');
     session=null;
   }
