@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const STAGES = Object.freeze([
-    Object.freeze({id:'01-01', title:'星桥演练', detail:'模拟作战 · 基础指令', open:true}),
+    Object.freeze({id:'01-01', title:'星桥演练', detail:'模拟作战 · 基础指令', open:true, intel:Object.freeze({level:1,recommended:'火',enemy:'冰',resistance:Object.freeze([Object.freeze(['冰',25]),Object.freeze(['火',-15])])})}),
     Object.freeze({id:'01-02', title:'晶骸回廊', detail:'后续关卡 · 暂未开放', open:false}),
     Object.freeze({id:'01-03', title:'星轨守门', detail:'后续关卡 · 暂未开放', open:false})
   ]);
@@ -31,6 +31,7 @@
       (ctx.returnsToTerminal() ? '返回 U 终端' : '返回星辉大厅'));
   }
   function showList(ctx, restoreFocus = false) {
+    closeIntel(ctx);
     if (ctx.phase === 'battle') window.AstralPortraitBattle.unmount();
     ctx.phase = 'list';
     setTitle(ctx, false);
@@ -74,39 +75,116 @@
       b.setAttribute('aria-label',stage.open?'进入 '+stage.title:stage.title+'，未开放');
       if(stage.open&&!first)first=b;
     }
-    make('p','ahs-foot','✦ 进入关卡后选择出战角色',list);
+    make('p','ahs-foot','✦ 进入关卡后可查看讨伐情报',list);
     if(restoreFocus)first?.focus({preventScroll:true});
+  }
+  function elemental(parent, kind, label, extra = '') {
+    const pill = make('span','ahi-pill '+extra,null,parent);
+    const icon = make('img','ahi-element',null,pill);icon.alt='';icon.decoding='async';
+    icon.src='assets/elements/'+encodeURIComponent(kind)+'.webp';
+    make('span','',label,pill);
+    return pill;
+  }
+  function closeIntel(ctx) {
+    if(!ctx.dialog)return;
+    if(ctx.dialog.open)ctx.dialog.close();
+    ctx.dialog.remove();ctx.dialog=null;
+  }
+  function showIntel(ctx, stage) {
+    if(ctx.phase==='intel'&&ctx.dialog)return;
+    if(ctx.phase!=='list')showList(ctx);
+    const a=stage.intel;
+    const dialog=make('dialog','ahi-dialog',null,ctx.root);
+    ctx.dialog=dialog;ctx.phase='intel';
+    dialog.setAttribute('aria-labelledby','huntIntelTitle');
+    dialog.addEventListener('cancel',event=>{event.preventDefault();back();});
+    const top=make('header','ahi-top',null,dialog);
+    make('span','ahi-brand','✦',top).setAttribute('aria-hidden','true');
+    const headings=make('div','ahi-heading',null,top);
+    make('small','','作战档案 / HUNT INTEL',headings);
+    const h=make('h2','', '讨伐情报',headings);h.id='huntIntelTitle';
+    const x=button(top,'ahi-close','×',()=>back());x.setAttribute('aria-label','关闭讨伐情报');
+    const body=make('div','ahi-body',null,dialog);
+    const left=make('section','ahi-brief',null,body);
+    const coverPanel=make('div','ahi-cover',null,left);
+    const pic=make('img','ahi-cover-art',null,coverPanel);pic.src=cover;pic.alt='';pic.decoding='async';
+    const badges=make('div','ahi-cover-badges',null,coverPanel);
+    const stageBadges=make('div','ahi-group',null,badges);
+    make('span','ahi-pill',stage.id,stageBadges);make('span','ahi-pill','普通',stageBadges);
+    const recommended=make('div','ahi-group',null,badges);
+    make('span','ahi-pill','推荐等级 Lv.'+a.level,recommended);
+    elemental(recommended,a.recommended,'推荐元素 '+a.recommended);
+    const ct=make('div','ahi-cover-title',null,coverPanel);
+    make('h3','',stage.title,ct);make('p','','神之谷 / 星桥训练区',ct);
+    make('h3','ahi-section-title','行动简报',left);
+    const details=make('dl','ahi-objectives',null,left);
+    for(const [k,v] of [['作战目标','击败训练魔物'],['出战限制','单人出战，可选档案角色']]){
+      const row=make('div','ahi-objective',null,details);
+      make('dt','',k,row);make('dd','',v,row);
+    }
+    make('p','ahi-note','✦ 自由练习基础指令，不改动角色档案。',left);
+    const right=make('section','ahi-target',null,body);
+    const info=make('header','ahi-target-head',null,right);
+    make('h3','', '目标档案',info);make('span','ahi-pill','训练投影',info);
+    const projection=make('figure','ahi-projection',null,right);
+    const unit=make('img','',null,projection);unit.src='assets/character/hunt/training-sentinel.png';unit.alt='冰蓝色晶体训练魔物投影';unit.decoding='async';
+    const unitRow=make('div','ahi-unit',null,right);
+    make('strong','', '训练魔物',unitRow);elemental(unitRow,a.enemy,a.enemy+'属性');
+    const resistance=make('div','ahi-resist',null,right);
+    make('strong','','元素抗性',resistance);
+    for(const [kind,val] of a.resistance){
+      const value=(val<0?'−':'+')+Math.abs(val)+'%';
+      elemental(resistance,kind,kind+' '+value+(val<0?' · 弱点':''),val<0?'ahi-weak':'');
+    }
+    make('p','ahi-data-note','属性与抗性为情报示意，不参与训练战结算。',right);
+    const foot=make('footer','ahi-footer',null,dialog);
+    make('p','', '✦ 训练关不消耗资源，也不发放奖励',foot);
+    const actions=make('div','ahi-actions',null,foot);
+    button(actions,'ahi-return','返回选关',()=>back());
+    button(actions,'ahi-primary','选择出战角色 ›',()=>confirmStage(stage.id));
+    dialog.showModal();
+    x.focus({preventScroll:true});
   }
   function showBattle(ctx, stage) {
     if(ctx.phase==='battle')return;
+    closeIntel(ctx);
     ctx.phase='battle';
     setTitle(ctx, true);
     window.AstralPortraitBattle.mount(ctx.root, {read:ctx.read, leave:()=>back(), autoStart:false, stageTitle:stage.title});
   }
-  function sync(id = history.state?.huntStage) {
+  const openStage=id=>STAGES.find(s=>s.id===id&&s.open);
+  function sync(state = history.state) {
     const ctx=session;if(!ctx)return false;
-    ctx.backPending = false;
-    const stage=STAGES.find(s=>s.id===id&&s.open);
-    if(stage)showBattle(ctx,stage);
-    else if(ctx.phase!=='list')showList(ctx,ctx.phase==='battle');
+    ctx.backPending=false;
+    const battle=openStage(state?.huntStage), intel=openStage(state?.huntIntel);
+    if(battle)showBattle(ctx,battle);
+    else if(intel)showIntel(ctx,intel);
+    else if(ctx.phase!=='list')showList(ctx,ctx.phase==='intel'||ctx.phase==='battle');
     return true;
   }
+  function stageURL(id) { return location.pathname+location.search+'#'+encodeURIComponent('讨伐')+'/'+id; }
   function enter(id) {
-    if(!session||session.phase!=='list'||!STAGES.some(s=>s.id===id&&s.open))return false;
-    const url=location.pathname+location.search+'#'+encodeURIComponent('讨伐')+'/'+id;
-    history.pushState({workspace:'讨伐',huntStage:id},'',url);
-    return sync(id);
+    if(!session||session.phase!=='list'||!openStage(id))return false;
+    const state={workspace:'讨伐',huntIntel:id};
+    history.pushState(state,'',stageURL(id)+'/intel');
+    return sync(state);
+  }
+  function confirmStage(id) {
+    if(!session||session.phase!=='intel'||session.backPending||history.state?.huntIntel!==id||!openStage(id))return false;
+    const state={workspace:'讨伐',huntStage:id};
+    history.replaceState(state,'',stageURL(id));
+    return sync(state);
   }
   function back() {
-    if(!session||session.phase!=='battle')return false;
-    if(history.state?.huntStage){
-      if(!session.backPending){session.backPending = true;history.back();}
-    }
-    else showList(session,true);
+    if(!session||!['intel','battle'].includes(session.phase))return false;
+    if(history.state?.huntStage||history.state?.huntIntel){
+      if(!session.backPending){session.backPending=true;history.back();}
+    }else showList(session,true);
     return true;
   }
   function unmount() {
     if(!session)return;
+    closeIntel(session);
     if(session.phase==='battle')window.AstralPortraitBattle.unmount();
     session.root.classList.remove('ahs-workspace','apb-workspace');
     session.work.classList.remove('ahs-work');
