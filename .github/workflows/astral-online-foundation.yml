@@ -137,4 +137,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test backend/astral-online/tests/publisher.test.mjs
+      - run: node --test backend/astral-online/tests/publisher.test.mjs backend/astral-online/tests/archive-review.test.mjs
