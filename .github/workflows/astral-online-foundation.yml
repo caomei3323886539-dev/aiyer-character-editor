@@ -86,6 +86,7 @@ jobs:
           assert get('/v1/collection',{'Authorization':'Bearer invalid-token-0123456789'})==(401,{'error':'INVALID_SESSION'})
           assert get('/v1/catalog',{'Origin':'https://untrusted.example'})==(403,{'error':'ORIGIN_DENIED'})
           print('Hosted public catalog and auth boundary verified')
+          PY
       - name: Verify live legacy publication RPC is inaccessible
         run: |
           python3 - <<'PY'
@@ -99,7 +100,6 @@ jobs:
           except urllib.error.HTTPError as e:
               assert e.code in (401,403,404), 'Unexpected status '+str(e.code)
           print('Legacy publication RPC denied to public client')
-          PY
           PY
       - name: Check live Auth availability and Android WebView origin
         run: |
