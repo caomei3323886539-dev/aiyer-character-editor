@@ -4,6 +4,7 @@ import { readFile, realpath, stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import {checkPng} from './png-profile.mjs';
 const require=createRequire(import.meta.url), APB=require('../../astral-portrait-combat.js');
 const elements=['火','水','风','雷','冰','草','地','光','暗','空数'], roles=['输出','坦克','辅助','治疗','召唤'], slots=['普通攻击','主力技能','衍生技能','绝招'];
 const core=['hp','mp','attack','defense','speed'], effects=['damage','heal','shield','manaGain','hpCost','buff'];
@@ -38,7 +39,7 @@ export function validatePackage(x){
  const required=['portrait','battle-portrait','avatar'];
  if(!Array.isArray(x.assets)||x.assets.length<3||x.assets.length>3)fail('assets');
  const kinds=new Set();for(const a of x.assets){
-  exact(a,['kind','path','sha256','bytes'],'asset');if(!required.includes(a.kind)||kinds.has(a.kind)||a.path!=='assets/character/official/'+x.characterId+'/r'+x.revision+'/'+a.kind+'.png'||typeof a.sha256!=='string'||!(/^[a-f0-9]{64}$/).test(a.sha256)||!num(a.bytes,33,20*1024*1024,true))fail('asset path/digest');kinds.add(a.kind)
+  exact(a,['kind','path','sha256','bytes'],'asset');if(!required.includes(a.kind)||kinds.has(a.kind)||a.path!=='assets/character/official/'+x.characterId+'/r'+x.revision+'/'+a.kind+'.png'||typeof a.sha256!=='string'||!(/^[a-f0-9]{64}$/).test(a.sha256)||!num(a.bytes,57,20*1024*1024,true))fail('asset path/digest');kinds.add(a.kind)
  }
  return {character_id:x.characterId,revision:x.revision,schema_version:1,display_name:x.displayName,element:x.element,role:x.role,profile:structuredClone(x.profile),battle_config:structuredClone(b),asset_manifest:structuredClone(x.assets)};
 }
@@ -48,8 +49,7 @@ export async function verifyAssets(x,repoRoot){
   const full=await realpath(resolve(root,a.path));if(!full.startsWith(root+sep))fail('asset outside repository');
   const info=await stat(full);if(!info.isFile()||info.size!==a.bytes)fail('asset bytes '+a.kind);
   const bytes=await readFile(full);if(createHash('sha256').update(bytes).digest('hex')!==a.sha256)fail('asset digest '+a.kind);
-  if(bytes.length<33||!bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||bytes.readUInt32BE(8)!==13||bytes.toString('ascii',12,16)!=='IHDR')fail('PNG header '+a.kind);
-  const w=bytes.readUInt32BE(16),h=bytes.readUInt32BE(20);if(!num(w,64,4096,true)||!num(h,64,4096,true)||w*h>16777216||(a.kind==='avatar'&&w!==h))fail('PNG dimensions '+a.kind);
+  checkPng(bytes,a.kind);
  }
  // Probe actual APB API with static skill descriptors, not executable text.
  const b=out.battle_config,config={regen:b.regen,skills:b.skills.map(k=>({...k,enabled:true,issues:[]}))};

@@ -1,6 +1,10 @@
 \set ON_ERROR_STOP on
 begin;
 insert into auth.users(id) values ('00000000-0000-4000-8000-000000000001'),('00000000-0000-4000-8000-000000000002');
+-- Fault injection: failure at the last write must roll back version and catalog pointer.
+create function astral_online.test_fail_release() returns trigger language plpgsql as $
+begin if new.revision=3 or new.character_id='CHR-000003' then raise exception 'TEST_AUDIT_FAILURE'; end if; return new; end $;
+create trigger test_fail_release before insert on astral_online.release_history for each row execute function astral_online.test_fail_release();
 set local role service_role;
 insert into astral_online.accounts(user_id,nickname,authority) values ('00000000-0000-4000-8000-000000000001','Admin','admin'),('00000000-0000-4000-8000-000000000002','Player','player');
 do $$
@@ -11,6 +15,18 @@ begin
  if public.astral_publish_character(a,p,0)<>1 then raise exception 'publish failed'; end if;
  begin perform public.astral_publish_character(a,p,0); raise exception 'stale unexpectedly published'; exception when raise_exception then if sqlerrm<>'STALE_OR_RETIRED' then raise; end if; end;
  p:=jsonb_set(p,'{revision}','2');if public.astral_publish_character(a,p,1)<>2 then raise exception 'revision failed'; end if;
+ p:=jsonb_set(p,'{revision}','3');
+ begin perform public.astral_publish_character(a,p,2); raise exception 'fault injection not triggered'; exception when raise_exception then if sqlerrm<>'TEST_AUDIT_FAILURE' then raise; end if; end;
+ if (select current_revision from astral_online.characters where character_id='CHR-000001')<>2 or exists(select 1 from astral_online.character_versions where character_id='CHR-000001' and revision=3) then raise exception 'partial revision write'; end if;
+ p:=jsonb_set(jsonb_set(p,'{character_id}','"CHR-000003"'),'{revision}','1');
+ begin perform public.astral_publish_character(a,p,0); raise exception 'first publication fault not triggered'; exception when raise_exception then if sqlerrm<>'TEST_AUDIT_FAILURE' then raise; end if; end;
+ if exists(select 1 from astral_online.characters where character_id='CHR-000003') then raise exception 'orphan catalog row'; end if;
+ update astral_online.accounts set status='suspended' where user_id=a;
+ begin perform public.astral_publish_character(a,p,0); raise exception 'suspended administrator published'; exception when raise_exception then if sqlerrm<>'PUBLISH_FORBIDDEN' then raise; end if; end;
+ update astral_online.accounts set status='active' where user_id=a;
+ update astral_online.characters set status='retired' where character_id='CHR-000001';
+ p:=jsonb_set(jsonb_set(p,'{character_id}','"CHR-000001"'),'{revision}','3');
+ begin perform public.astral_publish_character(a,p,2); raise exception 'retired character published'; exception when raise_exception then if sqlerrm<>'STALE_OR_RETIRED' then raise; end if; end;
  if (select count(*) from astral_online.release_history)<>2 then raise exception 'audit mismatch'; end if;
  if (select count(*) from astral_online.character_versions)<>2 then raise exception 'history mismatch'; end if;
 end $$;
