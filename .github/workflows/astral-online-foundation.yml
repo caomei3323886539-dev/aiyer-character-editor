@@ -43,6 +43,8 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/auth-fixture.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/schema.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/registry-isolation.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/publisher.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/publisher-isolation.sql
   gateway:
     runs-on: ubuntu-latest
     steps:
@@ -128,3 +130,11 @@ jobs:
           grep -F 'src="astral-account-client.js"' android-landscape.html
           grep -F 'src="android-account-qa.js"' android-landscape.html
           grep -F 'AstralAccountUI?.back()' android/app/src/main/java/com/aiyer/astralarchive/MainActivity.kt
+  publisher:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test backend/astral-online/tests/publisher.test.mjs
