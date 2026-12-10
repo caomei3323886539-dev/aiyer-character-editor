@@ -180,4 +180,5 @@ jobs:
         with:
           node-version: '22'
       - run: node --test backend/astral-online/tests/publisher.test.mjs backend/astral-online/tests/archive-review.test.mjs backend/astral-online/tests/equipment-review.test.mjs backend/astral-online/tests/trusted-publisher.test.mjs backend/astral-online/tests/publisher-runtime.test.mjs backend/astral-online/tests/operator-key.test.mjs
+      - run: node --test backend/astral-online/tests/companion-candidate.test.mjs
       - run: sh -n backend/astral-online/operator-tls-preflight.sh

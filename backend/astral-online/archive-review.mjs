@@ -14,7 +14,7 @@ const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const finite=x=>['string','number'].includes(typeof x)&&String(x).trim()!==''&&Number.isFinite(Number(x));
 const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const plain=x=>String(x??'').trim();
-async function settlement(){
+export async function settlement(){
  const ctx=createContext({});ctx.window=ctx;
  for(const f of ['magic-settlement-v340.js','character-settlement.js']){
   const code=await readFile(new URL('../../'+f,import.meta.url),'utf8');runInContext(code,ctx,{filename:f,timeout:1000});
