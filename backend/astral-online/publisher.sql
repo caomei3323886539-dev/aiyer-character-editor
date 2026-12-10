@@ -16,7 +16,11 @@ begin
     or jsonb_typeof(p_payload->'profile') is distinct from 'object'
     or jsonb_typeof(p_payload->'battle_config') is distinct from 'object'
     or jsonb_typeof(p_payload->'asset_manifest') is distinct from 'array'
-    or (p_payload->'battle_config'->>'engine') is distinct from 'APB-1.0-RC1-dynamic-v3'
+    or (p_payload->'battle_config'->>'engine') is distinct from 'APB-1.0-RC1-growth-v4'
+    or jsonb_typeof(p_payload->'battle_config'->'growth') is distinct from 'object'
+    or (p_payload->'battle_config'->'growth'->>'policy') is distinct from 'actual-core-3.5.4-cap-only-v1'
+    or jsonb_typeof(p_payload->'battle_config'->'growth'->'levels') is distinct from 'array'
+    or jsonb_array_length(p_payload->'battle_config'->'growth'->'levels')<>90
     or jsonb_typeof(p_payload->'battle_config'->'dynamic') is distinct from 'object'
     or jsonb_typeof(p_payload->'battle_config'->'dynamic'->'talents') is distinct from 'array'
     or coalesce(jsonb_typeof(p_payload->'battle_config'->'dynamic'->'weapon'),'missing') not in ('null','object')

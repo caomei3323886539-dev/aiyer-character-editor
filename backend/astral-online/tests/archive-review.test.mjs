@@ -18,3 +18,21 @@ test('explicit weapon review produces separate equipped snapshot; no default own
  assert.equal((await reviewArchive(a,meta)).status,'blocked');const r=await reviewArchive(a,{...meta,reviewWeapon:true});assert.equal(r.status,'review_only',JSON.stringify(r.blockers));const b=r.package.battleConfig,w=b.dynamic.weapon;assert.equal(w.loadout.base.attack-b.base.attack,50);assert.equal(w.loadout.advanced.elements.空数.elementDamage-b.advanced.elements.空数.elementDamage,10);assert.equal(w.inherentBonus,20);assert.equal(w.rules.length,1);
  a.equipment.exclusive.inherentEffect='unsupported';assert.equal((await reviewArchive(a,{...meta,reviewWeapon:true})).status,'blocked');
 });
+
+import {validateProgress,minimumBreakthrough,GROWTH_ENGINE} from '../growth-profile.mjs';
+import {battleInputs} from '../advanced-profile.mjs';
+import {validatePackage} from '../publisher.mjs';
+const growthArchive=()=>{const a=archive();a.combat.numericDesign={stats:Object.fromEntries(Object.entries({hp:1000,mp:100,attack:100,defense:100,speed:20}).map(([k,v])=>[k,{base:v}]))};return a};
+test('all ninety levels, cap gates, no implicit weapon or skill scaling',async()=>{
+ const a=growthArchive();a.equipment={exclusive:{name:'CI weapon',attack:50,element:'空数',elementDamage:10,inherentEffect:'使用此武器造成空数属性伤害时，伤害提高20%。'}};
+ const r=await reviewArchive(a,{...meta,reviewGrowth:true,reviewWeapon:true});assert.equal(r.status,'review_only',JSON.stringify(r.blockers));const b=r.package.battleConfig;assert.equal(b.engine,GROWTH_ENGINE);assert.equal(b.growth.levels.length,90);
+ for(let L=1;L<=90;L++){const breakthrough=minimumBreakthrough(L),bare=battleInputs(b,'空数',{level:L,breakthrough}),armed=battleInputs(b,'空数',{level:L,breakthrough,equipWeapon:true});assert.equal(bare.base.speed,b.base.speed+2*(L-1));assert.equal(bare.base.attack,b.base.attack+50*(L-1));assert.equal(armed.base.attack-bare.base.attack,50)}
+ assert.throws(()=>battleInputs(b,'空数',{level:11,breakthrough:0}));assert.throws(()=>validateProgress(9,1));assert.deepEqual(validateProgress(10,1),{level:10,breakthrough:1});assert.throws(()=>validateProgress(91,8));
+ for(const mutate of [b=>b.growth.levels.pop(),b=>b.growth.levels[0].bare.base.attack++,b=>b.growth.levels[1].bare.base.speed=1.5,b=>b.growth.levels[1].bare.skills[0].effects[0].percent++,b=>b.growth.skillLevels[0]=2]){const x=structuredClone(r.package);mutate(x.battleConfig);assert.throws(()=>validatePackage(x))}
+});
+test('personalized growth retains settlement decimals and speed integer; unresolved inputs blocked',async()=>{
+ const a=growthArchive();a.combat.numericDesign.growth833={enabled:true,coefficients:Object.fromEntries(['hp','mp','attack','defense','speed'].map(k=>[k,1])),curves:{hp:'early',mp:'linear',attack:'late',defense:'linear',speed:'early'}};
+ const r=await reviewArchive(a,{...meta,reviewGrowth:true});assert.equal(r.status,'review_only',JSON.stringify(r.blockers));const b=r.package.battleConfig;assert.equal(b.growth.levels[89].bare.base.attack,b.base.attack+4450);assert.ok(!Number.isInteger(b.growth.levels[1].bare.base.attack));assert.ok(Number.isInteger(b.growth.levels[1].bare.base.speed));
+ a.combat.numericDesign.stagePercent=10;assert.equal((await reviewArchive(a,{...meta,reviewGrowth:true})).status,'blocked');delete a.combat.numericDesign.stagePercent;a.skills[0].level=2;assert.equal((await reviewArchive(a,{...meta,reviewGrowth:true})).status,'blocked');
+ assert.equal((await reviewArchive(archive(),{...meta,reviewGrowth:true})).status,'blocked');
+});

@@ -7,6 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {validatePackage,verifyAssets} from './publisher.mjs';
 import {advancedFromSettlement} from './advanced-profile.mjs';
 import {DYNAMIC_ENGINE,talentProjection} from './dynamic-profile.mjs';
+import {GROWTH_ENGINE,projectGrowth} from './growth-profile.mjs';
 const require=createRequire(import.meta.url),Skills=require('../../astral-portrait-skills.js'),Elements=require('../../astral-portrait-elements.js'),V=require('../../combat-adapter-v52.js');
 const keys=['hp','mp','attack','defense','speed'];
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
@@ -72,10 +73,10 @@ export async function reviewArchive(archive,meta){
  }
  if(blocks.length)return {status:'blocked',blockers:blocks,notices,package:null,sourceDigest:digest(archive)};
  const draft={schemaVersion:1,characterId:meta.characterId,revision:meta.revision,displayName:plain(c.name),element:elemental.element,role:c.role,profile:{race:plain(c.race),description:meta.publicDescription},battleConfig:{engine:DYNAMIC_ENGINE,advanced,dynamic:{talents,weapon},base:Object.fromEntries(keys.map(k=>[k,Number(snap.base[k])])),regen:compiled.regen,skills:compiled.skills.map(({slot,name,cost,cooldown,minAction,effects})=>({slot,name,cost,cooldown,minAction,effects:structuredClone(effects)}))},assets:structuredClone(meta.assets)};
- try{validatePackage(draft)}catch(e){return {status:'blocked',blockers:[e.message],notices,package:null,sourceDigest:digest(archive)}}
+ try{if(meta.reviewGrowth===true){draft.battleConfig.growth=projectGrowth(c,bare,draft.battleConfig,engine,Skills.compile);draft.battleConfig.engine=GROWTH_ENGINE}validatePackage(draft)}catch(e){return {status:'blocked',blockers:[e.message],notices,package:null,sourceDigest:digest(archive)}}
  notices.push('候选包已映射实际结算后的暴击、治疗、回魔及十元素属性；仍须完成正式发行服务。');
- notices.push('已确认动态天赋与独立武器装配候选已映射；技能等级、成长、契约物、魔装及正式装备持有校验仍需开发。');
- return {status:'review_only',blockers:['官方成长、完整装备规范及持有校验尚未接入','签名资源激活及可信发行服务尚未接入'],notices,sourceDigest:digest(archive),packageDigest:digest(draft),package:draft,review:{settledBase:draft.battleConfig.base,advanced:structuredClone(snap.advanced),elemental,skillSources:compiled.skills.map(k=>({slot:k.slot,source:k.source}))}};
+ notices.push(meta.reviewGrowth===true?'已生成90级实际成长与突破等级门槛；技能等级仅支持1级，契约物、魔装及正式装备持有校验仍需开发。':'已确认动态天赋与独立武器装配候选已映射；成长需显式 reviewGrowth:true 及原始基值。');
+ return {status:'review_only',blockers:[...(meta.reviewGrowth===true?[]:['官方成长规范尚未映射']),'技能等级成长、完整装备规范及持有校验尚未接入','签名资源激活及可信发行服务尚未接入'],notices,sourceDigest:digest(archive),packageDigest:digest(draft),package:draft,review:{settledBase:draft.battleConfig.base,advanced:structuredClone(snap.advanced),elemental,skillSources:compiled.skills.map(k=>({slot:k.slot,source:k.source}))}};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  try{if(process.argv.length!==5)throw Error('Usage: node archive-review.mjs archive.json metadata.json repository-root');const [archive,meta]=await Promise.all(process.argv.slice(2,4).map(async p=>JSON.parse(await readFile(p,'utf8'))));const report=await reviewArchive(archive,meta);if(report.package){await verifyAssets(report.package,process.argv[4]);report.assetsVerified=true}console.log(JSON.stringify(report,null,2));if(report.status==='blocked')process.exitCode=2}
