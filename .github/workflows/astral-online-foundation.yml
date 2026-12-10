@@ -78,6 +78,31 @@ jobs:
           assert get('/v1/catalog',{'Origin':'https://untrusted.example'})==(403,{'error':'ORIGIN_DENIED'})
           print('Hosted public catalog and auth boundary verified')
           PY
+      - name: Check live Auth availability and Android WebView origin
+        run: |
+          python3 - <<'PY'
+          import json,urllib.request,urllib.error,re,pathlib
+          source=pathlib.Path('astral-account-client.js').read_text()
+          base=re.search(r"URL_BASE='(https://[^']+)'",source).group(1)
+          key=re.search(r"PUBLIC_KEY='(sb_publishable_[^']+)'",source).group(1)
+          def request(path,method='GET',headers={},data=None):
+              req=urllib.request.Request(base+path,method=method,headers={'apikey':key,**headers},data=None if data is None else json.dumps(data).encode())
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as r: return r.status,dict(r.headers),json.load(r) if method!='OPTIONS' else None
+              except urllib.error.HTTPError as e: return e.code,dict(e.headers),json.load(e)
+          status,_,settings=request('/auth/v1/settings')
+          assert status==200 and settings.get('external',{}).get('email') is True, 'Email provider not enabled'
+          # No signup, no delivery attempt, no real account credential.
+          status,_,body=request('/auth/v1/token?grant_type=password','POST',{'Content-Type':'application/json'},{'email':'astral-alpha21-nonexistent@example.invalid','password':'not-a-real-credential-34567890'})
+          assert status in (400,401) and body.get('error_code',body.get('code'))=='invalid_credentials', 'Password endpoint did not reject unknown credentials'
+          origin='https://appassets.androidplatform.net'
+          path='/functions/v1/astral-account/v1/catalog'
+          status,headers,_=request(path,headers={'Origin':origin})
+          assert status==200 and {k.lower():v for k,v in headers.items()}.get('access-control-allow-origin')==origin
+          status,headers,_=request(path,'OPTIONS',{'Origin':origin,'Access-Control-Request-Method':'GET','Access-Control-Request-Headers':'apikey,authorization'})
+          assert status==204 and {k.lower():v for k,v in headers.items()}.get('access-control-allow-origin')==origin
+          print('Live email provider, invalid password login, Android CORS and preflight verified. No users created.')
+          PY
   account-client:
     runs-on: ubuntu-latest
     steps:
