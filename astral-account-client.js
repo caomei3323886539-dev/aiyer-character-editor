@@ -29,6 +29,20 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   if(!session)fail('AUTH_REQUIRED');if(session.expires-now()<60000)await refresh();
   try{return await api(p,{method,data,access:session.access})}catch(e){if(e.status!==401)throw e;await refresh();return api(p,{method,data,access:session.access})}
  }
+ async function mfaRequest(path,method='GET',data){
+  if(!session||!account||!['admin','owner'].includes(account.authority))fail('MFA_ADMIN_REQUIRED');
+  if(session.expires-now()<60000)await refresh();
+  return request('/auth/v1/'+path,{method,data,access:session.access});
+ }
+ function assurance(){
+  try{const part=session?.access.split('.')[1];if(!part)return 'aal1';const b=part.replace(/-/g,'+').replace(/_/g,'/');const claims=JSON.parse(atob(b.padEnd(Math.ceil(b.length/4)*4,'=')));return claims.sub===account?.user_id&&claims.aal==='aal2'?'aal2':'aal1'}catch{return 'aal1'}
+ }
+ async function mfaInfo(){
+  const u=await mfaRequest('user');
+  if(u?.id!==account.user_id)fail('INVALID_RESPONSE');
+  const factors=(Array.isArray(u.factors)?u.factors:[]).filter(f=>f.factor_type==='totp'&&UUID.test(f.id)&&['verified','unverified'].includes(f.status)).map(f=>({id:f.id,status:f.status}));
+  return {assurance:assurance(),factors};
+ }
  function verifyAccount(x){
   const a=x?.account;
   if(!a||!UUID.test(a.user_id)||!Number.isSafeInteger(a.uid)||a.uid<10000001||typeof a.nickname!=='string'||!['player','tester','admin','owner'].includes(a.authority)||a.status!=='active')fail('INVALID_ACCOUNT_RESPONSE');
@@ -55,6 +69,27 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   login:(email,password)=>exclusive(async()=>{if(session)fail('LOGOUT_FIRST');const data=credentials(email,password,false);try{adopt(await request('/auth/v1/token?grant_type=password',{method:'POST',data}));return await loadAccount()}catch(e){clear();throw e}}),
   provision:nickname=>exclusive(async()=>{if(account)fail('ALREADY_PROVISIONED');try{return verifyAccount(await protectedCall('/v1/account','POST',{nickname:nicknameValue(nickname)}))}catch(e){if(e.status===401||e.status===403)clear();throw e}}),
   sync:()=>exclusive(loadAccount),
+  mfaStatus:()=>exclusive(mfaInfo),
+  mfaEnroll:()=>exclusive(async()=>{
+   const info=await mfaInfo();if(info.factors.some(f=>f.status==='unverified'))fail('MFA_PENDING_EXISTS');
+   if(info.factors.some(f=>f.status==='verified')&&info.assurance!=='aal2')fail('MFA_CHALLENGE_REQUIRED');
+   const out=await mfaRequest('factors','POST',{factor_type:'totp',issuer:'Astral Archive',friendly_name:'Astral Owner '+Date.now()});
+   if(!UUID.test(out?.id)||out.type!=='totp'||typeof out.totp?.secret!=='string'||!/^[A-Z2-7]{16,128}$/i.test(out.totp.secret))fail('INVALID_RESPONSE');
+   return {id:out.id,secret:out.totp.secret};
+  }),
+  mfaVerify:(factorId,code)=>exclusive(async()=>{
+   if(!UUID.test(factorId)||typeof code!=='string'||!/^\d{6}$/.test(code))fail('MFA_INVALID_CODE');
+   const info=await mfaInfo();if(!info.factors.some(f=>f.id===factorId))fail('MFA_FACTOR_UNKNOWN');
+   const ch=await mfaRequest('factors/'+factorId+'/challenge','POST',{});
+   if(!UUID.test(ch?.id))fail('INVALID_RESPONSE');
+   const out=await mfaRequest('factors/'+factorId+'/verify','POST',{challenge_id:ch.id,code});
+   adopt(out);if(assurance()!=='aal2'){clear();fail('MFA_SESSION_INVALID')}
+   await loadAccount();return mfaInfo();
+  }),
+  mfaCancelPending:factorId=>exclusive(async()=>{
+   const info=await mfaInfo();if(!info.factors.some(f=>f.id===factorId&&f.status==='unverified'))fail('MFA_FACTOR_UNKNOWN');
+   await mfaRequest('factors/'+factorId,'DELETE');return mfaInfo();
+  }),
   catalog:()=>exclusive(async()=>{const x=await api('/v1/catalog');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}),
   collection:()=>exclusive(async()=>{if(!account)fail('ACCOUNT_NOT_PROVISIONED');try{const x=await protectedCall('/v1/collection');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}catch(e){if(e.status===401||e.status===403)clear();throw e}}),
   logout:()=>exclusive(async()=>{const access=session?.access;clear();if(!access)return {revoked:true};try{await request('/auth/v1/logout?scope=local',{method:'POST',access});return {revoked:true}}catch{return {revoked:false}}})
