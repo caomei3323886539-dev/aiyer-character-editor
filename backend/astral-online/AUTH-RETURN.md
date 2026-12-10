@@ -1,0 +1,5 @@
+# Email confirmation return URL
+The initial Android signup uses PKCE and omits explicit redirect_to, so Supabase defaults to Auth Site URL. User observed localhost:3000 after email confirmation; database showed one confirmed user. Do not reset users or bypass confirmation.
+Dedicated public landing function: https://pzpqkcaqqkkglvbatosc.supabase.co/functions/v1/astral-auth-return
+Set Auth > URL Configuration > Site URL to this exact HTTPS URL. Add same exact URL to Redirect URLs if needed; remove stale localhost production redirect if not used. Save in dashboard. Current connector has no Auth settings write action; configuration not changed by deployment.
+The landing function is static, does not inspect tokens, does not declare successful verification, and directs player to manual login. PKCE code is not exchanged; no external links or resources. This is signup-only QA UX; password recovery requires separate flow before release. The existing user need not repeat verification. No APK change or paid plan upgrade.

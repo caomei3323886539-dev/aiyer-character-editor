@@ -103,6 +103,17 @@ jobs:
           assert status==204 and {k.lower():v for k,v in headers.items()}.get('access-control-allow-origin')==origin
           print('Live email provider, invalid password login, Android CORS and preflight verified. No users created.')
           PY
+      - name: Verify live email confirmation landing page
+        run: |
+          python3 - <<'PY'
+          import urllib.request
+          url='https://pzpqkcaqqkkglvbatosc.supabase.co/functions/v1/astral-auth-return'
+          with urllib.request.urlopen(url,timeout=20) as r:
+              assert r.status==200
+              assert '星界档案' in r.read().decode('utf-8')
+              assert r.headers.get('Cache-Control')=='no-store'
+          print('Public auth return page verified')
+          PY
   account-client:
     runs-on: ubuntu-latest
     steps:
