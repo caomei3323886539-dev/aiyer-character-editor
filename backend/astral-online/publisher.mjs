@@ -57,7 +57,7 @@ export async function verifyAssets(x,repoRoot){
  const b=out.battle_config,input=[ENGINE,DYNAMIC_ENGINE].includes(b.engine)?battleInputs(b,out.element):{base:b.base,config:{regen:b.regen,skills:b.skills.map(k=>({...k,enabled:true,issues:[]}))},elemental:{element:out.element}};
  const enemy={hp:1000000,mp:100,attack:1,defense:100,speed:1};
  const inputs=[input];if(b.engine===DYNAMIC_ENGINE&&b.dynamic.weapon)inputs.push(battleInputs(b,out.element,{equipWeapon:true}));
- for(const input of inputs)for(let i=0;i<4;i++){const st=APB.create(input.base,enemy,input.config,{ally:input.elemental,seed:1});st.ally.actions=b.skills[i].minAction-1;st.ally.next=0;if(!APB.available(st,i))fail('APB skill '+i);const next=APB.step(st,i);if(!Number.isFinite(next.ally.hp)||!Number.isFinite(next.ally.mp)||!Number.isFinite(next.enemy.hp))fail('APB settlement '+i)}
+ for(const input of inputs)for(let i=0;i<4;i++){const st=APB.create(input.base,enemy,input.config,{ally:input.elemental,seed:1});st.ally.actions=input.config.skills[i].minAction-1;st.ally.next=0;if(!APB.available(st,i))fail('APB skill '+i);const next=APB.step(st,i);if(!Number.isFinite(next.ally.hp)||!Number.isFinite(next.ally.mp)||!Number.isFinite(next.enemy.hp))fail('APB settlement '+i)}
  return out;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
