@@ -1,0 +1,2 @@
+# Alpha 3B.5B
+Explicit reviewedSkillMultipliers metadata allows four contiguous nondecreasing per-slot multiplier tables starting at level 1 = 1. Only damage/heal/shield scale; resource costs, buffs and cooldown unchanged. Missing effective level blocks APB probe. No default multiplier or cap selected; test 1.2 is fixture only. Reviewed skills and tables included in sidecar digest. Still offline, no ownership, publishing, independent combinations or base skill upgrades. No production change.

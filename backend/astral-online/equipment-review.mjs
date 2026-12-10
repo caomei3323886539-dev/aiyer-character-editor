@@ -7,6 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {reviewArchive} from './archive-review.mjs';
 import {advancedFromSettlement,battleInputs,ELEMENTS} from './advanced-profile.mjs';
 import {minimumBreakthrough} from './growth-profile.mjs';
+import {applyReviewedSkillLevels} from './skill-growth-review.mjs';
 const require=createRequire(import.meta.url),Magic=require('../../magic-settlement-v340.js'),Skills=require('../../astral-portrait-skills.js'),APB=require('../../astral-portrait-combat.js'),X=require('../../astral-portrait-elements.js');
 const six=['hp','attack','defense','magicAttack','magicDefense','speed'],five=['hp','mp','attack','defense','speed'],slots=['attack','defense','speed'];
 const nature=Object.freeze({'均衡':[null,null],'勇敢':['attack','speed'],'固执':['attack','magicAttack'],'顽皮':['attack','magicDefense'],'大胆':['defense','attack'],'淘气':['defense','magicAttack'],'悠闲':['defense','speed'],'内敛':['magicAttack','attack'],'冷静':['magicAttack','speed'],'沉着':['magicDefense','attack'],'温和':['magicDefense','defense'],'胆小':['speed','attack'],'爽朗':['speed','magicAttack']});
@@ -75,12 +76,12 @@ export async function reviewEquipmentArchive(archive,meta){
   if(!eq(compiled.synergy.talents,reference.config.synergy.talents)||!eq(compiled.synergy.weapon,reference.config.synergy.weapon))fail('equipment dynamic rules changed');
   const skills=snap.skills.map(x=>({base:integer(x.base,1,999,'skill base'),bonus:integer(x.bonus,0,999,'magic skill bonus'),other:integer(x.other,0,999,'other skill bonus'),total:integer(x.total,1,999,'effective skill level')}));
   if(skills.some(x=>x.total!==x.base+x.bonus+x.other))fail('skill level mismatch');
-  const pending=skills.some(x=>x.total!==1);unresolvedSkillLevels ||= pending;
-  const config={skills:compiled.skills,regen:compiled.regen,synergy:compiled.synergy};
+  const config=applyReviewedSkillLevels({skills:compiled.skills,regen:compiled.regen,synergy:compiled.synergy},skills,meta.reviewedSkillMultipliers);
+  const pending=config===null;unresolvedSkillLevels ||= pending;
   if(!pending)for(let i=0;i<4;i++){const st=APB.create(base,{hp:1e9,mp:100,attack:1,defense:100,speed:1},config,{ally:elemental,seed:1});st.ally.actions=config.skills[i].minAction-1;st.ally.next=0;if(!APB.available(st,i))fail('unavailable skill '+i+' at '+level);const next=APB.step(st,i);if(!Number.isFinite(next.ally.hp)||!Number.isFinite(next.ally.mp)||!Number.isFinite(next.enemy.hp))fail('invalid combat probe')}
-  levels.push({level,breakthrough:minimumBreakthrough(level),base,advanced,skillLevels:skills,battleProbe:pending?'blocked_skill_scaling':'passed'});
+  levels.push({level,breakthrough:minimumBreakthrough(level),base,advanced,skillLevels:skills,reviewedSkills:config?config.skills.map(({slot,name,cost,cooldown,minAction,effects})=>({slot,name,cost,cooldown,minAction,effects})):null,battleProbe:pending?'blocked_skill_scaling':'passed'});
  }
- const equipmentReview={policy:'review-only-equipment-v1',characterId:baseline.package.characterId,revision:baseline.package.revision,basePackageDigest:baseline.packageDigest,weaponIncluded:weapon,contracts:reviewedContracts,ownerBonus:bonus,magicSlots:gear,magicTotals:magic,levels};
+ const equipmentReview={policy:'review-only-equipment-v1',characterId:baseline.package.characterId,revision:baseline.package.revision,basePackageDigest:baseline.packageDigest,weaponIncluded:weapon,contracts:reviewedContracts,ownerBonus:bonus,magicSlots:gear,magicTotals:magic,reviewedSkillMultipliers:structuredClone(meta.reviewedSkillMultipliers??null),levels};
  return {status:'review_only',blockers:['可信装备持有及独立装配服务尚未部署','独立装备资源与发行绑定尚未接入',...(unresolvedSkillLevels?['技能等级倍率尚未定义，禁止使用该装配执行正式战斗']:[])],sourceDigest:hash(archive),equipmentDigest:hash(equipmentReview),equipmentReview};
  }catch(err){return blocked(err.message)}
 }
