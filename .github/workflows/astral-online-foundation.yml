@@ -48,6 +48,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/trusted-publisher.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/trusted-publisher-isolation.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/publisher-runtime.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/production-locked-preflight.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/runtime-db-fixture.sql
           ASTRAL_RUNTIME_DB_TEST=1 ASTRAL_RUNTIME_FIXTURE="$(cat backend/astral-online/tests/runtime-db-payload.json)" node --test backend/astral-online/tests/publisher-runtime.test.mjs
           psql -X -v ON_ERROR_STOP=1 -c "select 1/(case when (select count(*) from astral_release_private.issuance)=1 then 1 else 0 end)"
@@ -85,6 +86,20 @@ jobs:
           assert get('/v1/collection',{'Authorization':'Bearer invalid-token-0123456789'})==(401,{'error':'INVALID_SESSION'})
           assert get('/v1/catalog',{'Origin':'https://untrusted.example'})==(403,{'error':'ORIGIN_DENIED'})
           print('Hosted public catalog and auth boundary verified')
+      - name: Verify live legacy publication RPC is inaccessible
+        run: |
+          python3 - <<'PY'
+          import json,urllib.request,urllib.error,re,pathlib
+          source=pathlib.Path('astral-account-client.js').read_text()
+          base=re.search(r"URL_BASE='(https://[^']+)'",source).group(1)
+          key=re.search(r"PUBLIC_KEY='(sb_publishable_[^']+)'",source).group(1)
+          req=urllib.request.Request(base+'/rest/v1/rpc/astral_publish_character',method='POST',headers={'apikey':key,'Content-Type':'application/json'},data=json.dumps({'p_actor':'00000000-0000-4000-8000-000000000001','p_payload':{},'p_expected_revision':0}).encode())
+          try:
+              with urllib.request.urlopen(req,timeout=20) as res: raise AssertionError('Publication RPC accessible: '+str(res.status))
+          except urllib.error.HTTPError as e:
+              assert e.code in (401,403,404), 'Unexpected status '+str(e.code)
+          print('Legacy publication RPC denied to public client')
+          PY
           PY
       - name: Check live Auth availability and Android WebView origin
         run: |

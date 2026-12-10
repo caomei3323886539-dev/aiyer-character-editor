@@ -1,0 +1,13 @@
+-- Read-only production locked-state assertions; run as trusted DB owner.
+do $preflight$
+begin
+ if (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='astral_release_private' and c.relkind='r' and c.relrowsecurity)<>3 then raise exception 'PRIVATE_RLS_MISSING'; end if;
+ if exists(select 1 from pg_roles r where r.rolname in ('anon','authenticated','authenticator','service_role') and (has_schema_privilege(r.rolname,'astral_release_private','usage') or has_function_privilege(r.rolname,'astral_release_private.issue(uuid,text,jsonb,text,text,text,bigint,bigint,bigint,text)','execute') or has_function_privilege(r.rolname,'public.astral_publish_character(uuid,jsonb,integer)','execute'))) then raise exception 'ISSUANCE_PRIVILEGE_LEAK'; end if;
+ if has_table_privilege('service_role','astral_online.characters','insert,update,delete') or has_table_privilege('service_role','astral_online.character_versions','insert,update,delete') or has_table_privilege('service_role','astral_online.release_history','insert,update,delete') or has_column_privilege('service_role','astral_online.accounts','authority','insert,update') then raise exception 'SERVICE_WRITE_LEAK'; end if;
+ if not has_column_privilege('service_role','astral_online.accounts','user_id','insert') or not has_column_privilege('service_role','astral_online.accounts','nickname','insert') then raise exception 'PROVISION_PERMISSION_MISSING'; end if;
+ if not exists(select 1 from pg_roles where rolname='astral_publisher_worker' and not rolcanlogin and not rolsuper and not rolbypassrls and not rolcreaterole and not rolcreatedb) or exists(select 1 from pg_roles where rolname='astral_publisher_login') then raise exception 'WORKER_NOT_LOCKED'; end if;
+ if exists(select 1 from pg_auth_members m join pg_roles r on r.oid=m.roleid where r.rolname='astral_publisher_worker' and (m.set_option or m.inherit_option)) then raise exception 'WORKER_MEMBERSHIP_ENABLED'; end if;
+ if not has_function_privilege('astral_publisher_worker','astral_release_private.issue(uuid,text,jsonb,text,text,text,bigint,bigint,bigint,text)','execute') or has_table_privilege('astral_publisher_worker','astral_release_private.approvals','insert,update,delete') then raise exception 'WORKER_PERMISSION_MISMATCH'; end if;
+ if exists(select 1 from astral_online.accounts where authority in ('admin','owner')) or exists(select 1 from astral_online.characters) or exists(select 1 from astral_release_private.approvals) or exists(select 1 from astral_release_private.issuance) or exists(select 1 from astral_release_private.resource_floor) then raise exception 'LOCKED_STATE_CHANGED'; end if;
+end; $preflight$;
+select 'LOCKED_FOUNDATION_PASS' as result;
