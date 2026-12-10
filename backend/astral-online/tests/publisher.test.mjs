@@ -67,3 +67,38 @@ test('spent mana rule is a supported APB event and equipped probe uses its own t
  assert.equal((await verifyAssets(x,root)).battle_config.dynamic.weapon.loadout.skills[1].minAction,3);
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+import {generateKeyPairSync,sign} from 'node:crypto';
+import {canonicalBytes,prepareOfficialBinding,verifyOfficialBinding,pinnedResourceKey} from '../official-resource-authority.mjs';
+import {reviewArchive} from '../archive-review.mjs';
+test('official dual signatures bind exact package, resource generation, approved commit and revision',async()=>{
+ const {publicKey:resourcePublicKey,privateKey:resourcePrivate}=generateKeyPairSync('rsa',{modulusLength:2048});
+ const {publicKey:authorityPublicKey,privateKey:authorityPrivate}=generateKeyPairSync('rsa',{modulusLength:2048});
+ assert.equal((await pinnedResourceKey()).asymmetricKeyType,'rsa');
+ const f=fresh(),a={name:'CI release',race:'天翼族',element:'空数',role:'输出',combat:{level:1,numericDesign:{stats:Object.fromEntries(Object.entries(f.battleConfig.base).map(([k,v])=>[k,{base:v}]))}},skills:f.battleConfig.skills.map((k,i)=>({name:k.name,effect:'造成攻击力的'+(100+i*50)+'%伤害',cost:String(i*10),cooldown:'0'}))};
+ const review=await reviewArchive(a,{characterId:f.characterId,revision:1,publicDescription:'CI only',assets:f.assets,reviewGrowth:true});assert.equal(review.status,'review_only',JSON.stringify(review.blockers));
+ const pkg=review.package,packageBytes=canonicalBytes(pkg),repoRoot=await mkdtemp(join(tmpdir(),'astral-authority-'));
+ try{
+  for(const a of pkg.assets){const path=join(repoRoot,a.path);await mkdir(dirname(path),{recursive:true});await writeFile(path,png)}
+  const manifest={schema:1,clientVersionCode:150,resourceVersion:3,files:pkg.assets.map(a=>({path:a.path,size:a.bytes,sha256:a.sha256}))};
+  const resourceManifestBytes=Buffer.from(JSON.stringify(manifest)),resourceSignature=sign('sha256',resourceManifestBytes,resourcePrivate);
+  const context={characterId:pkg.characterId,expectedRevision:0,sourceCommit:'a'.repeat(40),clientVersionCode:150,minimumResourceVersion:3,approvalId:'CI-approval-01'};
+  const input={packageBytes,resourceManifestBytes,resourceSignature,repoRoot,context,resourcePublicKey,authorityPublicKey};
+  const prep=await prepareOfficialBinding(input),envelopeBytes=prep.signingBytes,authoritySignature=sign('sha256',envelopeBytes,authorityPrivate),verified={...input,envelopeBytes,authoritySignature};
+  assert.equal((await verifyOfficialBinding(verified)).status,'verified_offline');assert.equal(prep.envelope.resource.resourceVersion,3);
+  const changed=structuredClone(pkg);changed.profile.description='different';
+  await assert.rejects(verifyOfficialBinding({...verified,packageBytes:canonicalBytes(changed)}),/binding mismatch/);
+  await assert.rejects(verifyOfficialBinding({...verified,packageBytes:Buffer.from(JSON.stringify(pkg,null,2))}),/canonical/);
+  await assert.rejects(verifyOfficialBinding({...verified,context:{...context,sourceCommit:'b'.repeat(40)}}),/binding mismatch/);
+  await assert.rejects(verifyOfficialBinding({...verified,context:{...context,expectedRevision:1}}),/revision/);
+  await assert.rejects(verifyOfficialBinding({...verified,context:{...context,minimumResourceVersion:4}}),/version/);
+  await assert.rejects(verifyOfficialBinding({...verified,context:{...context,clientVersionCode:151}}),/target/);
+  await assert.rejects(verifyOfficialBinding({...verified,authorityPublicKey:resourcePublicKey}),/signature/);
+  await assert.rejects(prepareOfficialBinding({...input,authorityPublicKey:resourcePublicKey}),/separate/);
+  const tampered=Buffer.from(envelopeBytes);tampered[10]^=1;await assert.rejects(verifyOfficialBinding({...verified,envelopeBytes:tampered}),/signature/);
+  for(const m of [{...manifest,files:manifest.files.slice(1)},{...manifest,files:[...manifest.files,manifest.files[0]]},{...manifest,files:manifest.files.map((a,i)=>i===0?{...a,sha256:'b'.repeat(64)}:a)}]){
+   const bytes=Buffer.from(JSON.stringify(m));await assert.rejects(prepareOfficialBinding({...input,resourceManifestBytes:bytes,resourceSignature:sign('sha256',bytes,resourcePrivate)}),/resource|asset/);
+  }
+  await writeFile(join(repoRoot,pkg.assets[0].path),Buffer.alloc(png.length));await assert.rejects(verifyOfficialBinding(verified),/digest/);
+ }finally{await rm(repoRoot,{recursive:true,force:true})}
+});
