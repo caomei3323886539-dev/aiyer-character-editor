@@ -1,4 +1,5 @@
 // Alpha 3B.2 — explicit APB advanced attributes, no clamping or invented defaults.
+import {DYNAMIC_ENGINE,validateDynamic} from './dynamic-profile.mjs';
 export const ELEMENTS=Object.freeze(['火','水','风','雷','冰','草','地','光','暗','空数']);
 export const ENGINE='APB-1.0-RC1-static-v2';
 const bounds={critRate:[0,100],critDamage:[100,10000],energyEfficiency:[0,10000],healingBonus:[0,10000]};
@@ -23,8 +24,11 @@ export function advancedFromSettlement(c,snapshot,settlement,element){
  }))]));
  return validateAdvanced(a);
 }
-export function battleInputs(b,element){
- if(b.engine!==ENGINE||!ELEMENTS.includes(element))throw Error('Official advanced battle configuration required');
- const a=validateAdvanced(b.advanced);
- return {base:structuredClone(b.base),config:{regen:b.regen,skills:b.skills.map(k=>({...structuredClone(k),enabled:true,issues:[]})),synergy:{energyEfficiency:a.energyEfficiency,healingBonus:a.healingBonus,talents:[],weapon:{rules:[],inherentBonus:0,element:''}}},elemental:{element,defaultElement:false,critRate:a.critRate,critDamage:a.critDamage,elements:a.elements}};
+export function battleInputs(b,element,{equipWeapon=false}={}){
+ if(![ENGINE,DYNAMIC_ENGINE].includes(b.engine)||!ELEMENTS.includes(element))throw Error('Official advanced battle configuration required');
+ if(b.engine===ENGINE&&equipWeapon)throw Error('No official weapon loadout');
+ const d=b.engine===DYNAMIC_ENGINE?validateDynamic(b.dynamic,ELEMENTS,l=>{exact(l,['base','advanced','regen','skills'],'weapon loadout');validateAdvanced(l.advanced)}):{talents:[],weapon:null};
+ if(equipWeapon&&!d.weapon)throw Error('No official weapon loadout');
+ const selected=equipWeapon?d.weapon.loadout:b,a=validateAdvanced(selected.advanced),w=equipWeapon?d.weapon:null;
+ return {base:structuredClone(selected.base),config:{regen:selected.regen,skills:selected.skills.map(k=>({...structuredClone(k),enabled:true,issues:[]})),synergy:{energyEfficiency:a.energyEfficiency,healingBonus:a.healingBonus,talents:d.talents.map(({source,...t})=>t),weapon:w?{element:w.element,inherentBonus:w.inherentBonus,rules:w.rules}:{rules:[],inherentBonus:0,element:''}}},elemental:{element,defaultElement:false,critRate:a.critRate,critDamage:a.critDamage,elements:a.elements}};
 }

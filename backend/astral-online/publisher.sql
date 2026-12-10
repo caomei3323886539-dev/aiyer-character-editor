@@ -16,7 +16,10 @@ begin
     or jsonb_typeof(p_payload->'profile') is distinct from 'object'
     or jsonb_typeof(p_payload->'battle_config') is distinct from 'object'
     or jsonb_typeof(p_payload->'asset_manifest') is distinct from 'array'
-    or (p_payload->'battle_config'->>'engine') is distinct from 'APB-1.0-RC1-static-v2'
+    or (p_payload->'battle_config'->>'engine') is distinct from 'APB-1.0-RC1-dynamic-v3'
+    or jsonb_typeof(p_payload->'battle_config'->'dynamic') is distinct from 'object'
+    or jsonb_typeof(p_payload->'battle_config'->'dynamic'->'talents') is distinct from 'array'
+    or coalesce(jsonb_typeof(p_payload->'battle_config'->'dynamic'->'weapon'),'missing') not in ('null','object')
     or jsonb_typeof(p_payload->'battle_config'->'advanced') is distinct from 'object'
     or not ((p_payload->'battle_config'->'advanced') ?& array['critRate','critDamage','energyEfficiency','healingBonus','elements'])
     or jsonb_typeof(p_payload->'battle_config'->'advanced'->'elements') is distinct from 'object'

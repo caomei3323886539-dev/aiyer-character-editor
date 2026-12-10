@@ -42,3 +42,16 @@ test('settlement mapping preserves all ten values and refuses clamping',()=>{
  const settle={advanced:(_c,k,e)=>{const base=['elementDamage','elementResistance'].includes(k)?15:0;return {base,total:a.elements[e][k]+(e!=='空数'?base:0)}}};
  assert.deepEqual(advancedFromSettlement({},snapshot,settle,'空数'),a);snapshot.advanced.critRate=120;assert.throws(()=>advancedFromSettlement({},snapshot,settle,'空数'),/advanced/);
 });
+
+import {DYNAMIC_ENGINE} from '../dynamic-profile.mjs';
+const dynamic=()=>{const x=modern(),b=x.battleConfig;b.engine=DYNAMIC_ENGINE;b.dynamic={talents:[{source:'talent-0',name:'CI talent',skillId:'1',costReduction:.2,manaRegen:5,onCastMana:2,cooldownReduction:1,damageBonus:.1}],weapon:null};return x};
+test('v3 dynamic strict source and explicit weapon loadout',()=>{
+ const x=dynamic(),b=x.battleConfig,w={name:'CI weapon',element:'空数',inherentBonus:20,rules:[{kind:'共鸣效果',event:'main',effect:'mana',value:.1,interval:3}],loadout:{base:{...b.base,attack:150},advanced:structuredClone(b.advanced),regen:b.regen,skills:structuredClone(b.skills)}};b.dynamic.weapon=w;
+ assert.equal(validatePackage(x).battle_config.dynamic.weapon.name,w.name);
+ assert.equal(battleInputs(b,x.element).base.attack,100);assert.equal(battleInputs(b,x.element).config.synergy.weapon.rules.length,0);
+ const equipped=battleInputs(b,x.element,{equipWeapon:true});assert.equal(equipped.base.attack,150);assert.equal(equipped.config.synergy.weapon.inherentBonus,20);
+ const enemy={hp:100000,mp:100,attack:1,defense:0,speed:1};const bare=battleInputs(b,x.element);
+ let st=APB.create(bare.base,enemy,bare.config,{ally:bare.elemental,seed:1});st.ally.mp=50;st=APB.step(st,1);assert.equal(st.log.at(-1).cost,8);assert.equal(st.ally.mp,52.5);assert.equal(st.log.at(-1).damage,495);
+ let q=APB.create(equipped.base,enemy,equipped.config,{ally:equipped.elemental,seed:1});q.ally.mp=50;q=APB.step(q,1);assert.equal(q.ally.mp,67.5);assert.equal(q.log.at(-1).damage,891);
+ for(const mutate of [x=>x.dynamic.talents.push({...x.dynamic.talents[0]}),x=>x.dynamic.talents[0].costReduction=1,x=>x.dynamic.weapon.rules[0].event='spent',x=>x.dynamic.weapon.rules[0].interval=1,x=>x.dynamic.weapon.loadout.base.speed=0,x=>x.dynamic.weapon.loadout.skills.pop(),x=>x.dynamic.weapon.rules[0].effect='arbitrary']){const y=structuredClone(x);mutate(y.battleConfig);assert.throws(()=>validatePackage(y))}
+});
