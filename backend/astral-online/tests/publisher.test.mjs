@@ -53,5 +53,17 @@ test('v3 dynamic strict source and explicit weapon loadout',()=>{
  const enemy={hp:100000,mp:100,attack:1,defense:0,speed:1};const bare=battleInputs(b,x.element);
  let st=APB.create(bare.base,enemy,bare.config,{ally:bare.elemental,seed:1});st.ally.mp=50;st=APB.step(st,1);assert.equal(st.log.at(-1).cost,8);assert.equal(st.ally.mp,52.5);assert.equal(st.log.at(-1).damage,495);
  let q=APB.create(equipped.base,enemy,equipped.config,{ally:equipped.elemental,seed:1});q.ally.mp=50;q=APB.step(q,1);assert.equal(q.ally.mp,67.5);assert.equal(q.log.at(-1).damage,891);
- for(const mutate of [x=>x.dynamic.talents.push({...x.dynamic.talents[0]}),x=>x.dynamic.talents[0].costReduction=1,x=>x.dynamic.weapon.rules[0].event='spent',x=>x.dynamic.weapon.rules[0].interval=1,x=>x.dynamic.weapon.loadout.base.speed=0,x=>x.dynamic.weapon.loadout.skills.pop(),x=>x.dynamic.weapon.rules[0].effect='arbitrary']){const y=structuredClone(x);mutate(y.battleConfig);assert.throws(()=>validatePackage(y))}
+ for(const mutate of [x=>x.dynamic.talents.push({...x.dynamic.talents[0]}),x=>x.dynamic.talents[0].costReduction=1,x=>x.dynamic.weapon.rules[0].event='enemyHigh',x=>x.dynamic.weapon.rules[0].interval=1,x=>x.dynamic.weapon.loadout.base.speed=0,x=>x.dynamic.weapon.loadout.skills.pop(),x=>x.dynamic.weapon.rules[0].effect='arbitrary']){const y=structuredClone(x);mutate(y.battleConfig);assert.throws(()=>validatePackage(y))}
+});
+
+test('spent mana rule is a supported APB event and equipped probe uses its own thresholds',async()=>{
+ const x=dynamic(),b=x.battleConfig;
+ const rules=[{kind:'共鸣效果',event:'spent',effect:'mana',value:.1,interval:3}];
+ b.dynamic.weapon={name:'CI weapon',element:'空数',inherentBonus:0,rules,loadout:{base:{...b.base,attack:150},advanced:structuredClone(b.advanced),regen:b.regen,skills:structuredClone(b.skills)}};
+ b.dynamic.weapon.loadout.skills[1].minAction=3;
+ assert.equal(validatePackage(x).battle_config.dynamic.weapon.rules[0].event,'spent');
+ const root=await mkdtemp(join(tmpdir(),'astral-loadout-'));
+ try{for(const a of x.assets){const path=join(root,a.path);await mkdir(dirname(path),{recursive:true});await writeFile(path,png)}
+ assert.equal((await verifyAssets(x,root)).battle_config.dynamic.weapon.loadout.skills[1].minAction,3);
+ }finally{await rm(root,{recursive:true,force:true})}
 });
