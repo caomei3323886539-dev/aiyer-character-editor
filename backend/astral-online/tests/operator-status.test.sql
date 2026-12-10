@@ -26,4 +26,7 @@ set local role authenticated;
 do $t$ begin begin perform public.astral_operator_status();raise exception 'player accepted';exception when insufficient_privilege then null;end;end;$t$;
 reset role;
 do $t$ begin if has_function_privilege('anon','public.astral_operator_status()','execute') or has_function_privilege('service_role','public.astral_operator_status()','execute') then raise exception 'operator ACL mismatch';end if;end;$t$;
+do $t$ begin
+ if (select prosecdef from pg_proc where oid='public.astral_operator_status()'::regprocedure) or not (select prosecdef from pg_proc where oid='astral_operator_gate.astral_operator_status()'::regprocedure) or has_schema_privilege('anon','astral_operator_gate','usage') or has_schema_privilege('service_role','astral_operator_gate','usage') then raise exception 'privileged gate isolation failed';end if;
+end;$t$;
 rollback;

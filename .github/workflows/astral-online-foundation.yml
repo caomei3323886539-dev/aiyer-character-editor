@@ -56,6 +56,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/production-authorization.test.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/operator-auth-fixture.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/operator-status.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/operator-status-isolation.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/operator-status.test.sql
   gateway:
     runs-on: ubuntu-latest
@@ -105,6 +106,20 @@ jobs:
           except urllib.error.HTTPError as e:
               assert e.code in (401,403,404), 'Unexpected status '+str(e.code)
           print('Legacy publication RPC denied to public client')
+          PY
+      - name: Verify production operator endpoint denies anonymous calls
+        run: |
+          python3 - <<'PY'
+          import json,urllib.request,urllib.error,re,pathlib
+          source=pathlib.Path('astral-account-client.js').read_text()
+          base=re.search(r"URL_BASE='(https://[^']+)'",source).group(1)
+          key=re.search(r"PUBLIC_KEY='(sb_publishable_[^']+)'",source).group(1)
+          req=urllib.request.Request(base+'/rest/v1/rpc/astral_operator_status',method='POST',headers={'apikey':key,'Content-Type':'application/json'},data=b'{}')
+          try:
+              with urllib.request.urlopen(req,timeout=20) as res: raise AssertionError('Operator endpoint accessible: '+str(res.status))
+          except urllib.error.HTTPError as e:
+              assert e.code in (401,403,404), 'Unexpected status '+str(e.code)
+          print('Operator status denied to public client')
           PY
       - name: Check live Auth availability and Android WebView origin
         run: |
@@ -163,4 +178,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test backend/astral-online/tests/publisher.test.mjs backend/astral-online/tests/archive-review.test.mjs backend/astral-online/tests/equipment-review.test.mjs backend/astral-online/tests/trusted-publisher.test.mjs backend/astral-online/tests/publisher-runtime.test.mjs
+      - run: node --test backend/astral-online/tests/publisher.test.mjs backend/astral-online/tests/archive-review.test.mjs backend/astral-online/tests/equipment-review.test.mjs backend/astral-online/tests/trusted-publisher.test.mjs backend/astral-online/tests/publisher-runtime.test.mjs backend/astral-online/tests/operator-key.test.mjs
+      - run: sh -n backend/astral-online/operator-tls-preflight.sh
