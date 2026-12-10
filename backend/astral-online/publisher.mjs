@@ -5,6 +5,7 @@ import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import {checkPng} from './png-profile.mjs';
+import {ENGINE,validateAdvanced,battleInputs} from './advanced-profile.mjs';
 const require=createRequire(import.meta.url), APB=require('../../astral-portrait-combat.js');
 const elements=['火','水','风','雷','冰','草','地','光','暗','空数'], roles=['输出','坦克','辅助','治疗','召唤'], slots=['普通攻击','主力技能','衍生技能','绝招'];
 const core=['hp','mp','attack','defense','speed'], effects=['damage','heal','shield','manaGain','hpCost','buff'];
@@ -27,7 +28,7 @@ export function validatePackage(x){
  exact(x,['schemaVersion','characterId','revision','displayName','element','role','profile','battleConfig','assets'],'root');
  if(x.schemaVersion!==1||typeof x.characterId!=='string'||!/^CHR-[0-9]{6}$/.test(x.characterId)||!num(x.revision,1,2147483647,true)||!txt(x.displayName,100)||!elements.includes(x.element)||!roles.includes(x.role))fail('identity');
  exact(x.profile,['race','description'],'profile');if(!txt(x.profile.race,60)||!txt(x.profile.description,4000))fail('profile text');
- const b=x.battleConfig;exact(b,['engine','base','regen','skills'],'battleConfig');if(b.engine!=='APB-1.0-RC1-static-v1')fail('engine compatibility');
+ const b=x.battleConfig,v2=b?.engine===ENGINE;exact(b,['engine','base','regen','skills',...(v2?['advanced']:[])],'battleConfig');if(!v2&&b.engine!=='APB-1.0-RC1-static-v1')fail('engine compatibility');if(v2)validateAdvanced(b.advanced);
  exact(b.base,core,'base');for(const k of core)if(!num(b.base[k],['hp','attack','speed'].includes(k)?1:0,1e9,true))fail('base.'+k);
  if(!num(b.regen,0,b.base.mp)||!Array.isArray(b.skills)||b.skills.length!==4)fail('skills/regen');
  for(const [i,k] of b.skills.entries()){
@@ -52,9 +53,9 @@ export async function verifyAssets(x,repoRoot){
   checkPng(bytes,a.kind);
  }
  // Probe actual APB API with static skill descriptors, not executable text.
- const b=out.battle_config,config={regen:b.regen,skills:b.skills.map(k=>({...k,enabled:true,issues:[]}))};
+ const b=out.battle_config,input=b.engine===ENGINE?battleInputs(b,out.element):{base:b.base,config:{regen:b.regen,skills:b.skills.map(k=>({...k,enabled:true,issues:[]}))},elemental:{element:out.element}};
  const enemy={hp:1000000,mp:100,attack:1,defense:100,speed:1};
- for(let i=0;i<4;i++){const st=APB.create(b.base,enemy,config,{ally:{element:out.element},seed:1});st.ally.actions=b.skills[i].minAction-1;st.ally.next=0;if(!APB.available(st,i))fail('APB skill '+i);const next=APB.step(st,i);if(!Number.isFinite(next.ally.hp)||!Number.isFinite(next.ally.mp)||!Number.isFinite(next.enemy.hp))fail('APB settlement '+i)}
+ for(let i=0;i<4;i++){const st=APB.create(input.base,enemy,input.config,{ally:input.elemental,seed:1});st.ally.actions=b.skills[i].minAction-1;st.ally.next=0;if(!APB.available(st,i))fail('APB skill '+i);const next=APB.step(st,i);if(!Number.isFinite(next.ally.hp)||!Number.isFinite(next.ally.mp)||!Number.isFinite(next.enemy.hp))fail('APB settlement '+i)}
  return out;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

@@ -5,13 +5,13 @@ import {createRequire} from 'node:module';
 import {createContext,runInContext} from 'node:vm';
 import {pathToFileURL} from 'node:url';
 import {validatePackage,verifyAssets} from './publisher.mjs';
+import {ENGINE,advancedFromSettlement} from './advanced-profile.mjs';
 const require=createRequire(import.meta.url),Skills=require('../../astral-portrait-skills.js'),Elements=require('../../astral-portrait-elements.js');
 const keys=['hp','mp','attack','defense','speed'];
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const finite=x=>['string','number'].includes(typeof x)&&String(x).trim()!==''&&Number.isFinite(Number(x));
 const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const plain=x=>String(x??'').trim();
-const baseline={critRate:5,critDamage:150,energyEfficiency:100,healingBonus:0,elementDamage:15,elementResistance:15,neutralResistance:0,elementPen:0};
 async function settlement(){
  const ctx=createContext({});ctx.window=ctx;
  for(const f of ['magic-settlement-v340.js','character-settlement.js']){
@@ -40,14 +40,15 @@ export async function reviewArchive(archive,meta){
  for(const k of keys)if(!finite(snap.base[k])||!Number.isSafeInteger(Number(snap.base[k])))blocks.push('结算值无法无损映射为整数 '+k);
  for(const k of compiled.skills)if(!k.enabled)blocks.push(k.slot+'：'+k.issues.join('；'));
  if(compiled.synergy.pending.length||compiled.synergy.talents.length||compiled.synergy.weapon.rules.length||compiled.synergy.weapon.inherentBonus)blocks.push('存在动态天赋、武器或未确认效果');
- for(const [k,v] of Object.entries(baseline))if(snap.advanced[k]!==v)blocks.push('非默认进阶属性需要官方进阶配置 '+k);
- for(const [e,v] of Object.entries(elemental.elements))for(const [k,n] of Object.entries(v)){const expected=e===elemental.element?baseline[k]:0;if(n!==expected)blocks.push('非默认元素属性 '+e+'/'+k)}
+ let advanced;try{advanced=advancedFromSettlement(c,snap,engine,elemental.element)}catch(e){blocks.push(e.message)}
+ // Detect any divergence from the runtime normalization, rather than publishing clamped values.
+ if(advanced){for(const k of ['critRate','critDamage'])if(advanced[k]!==elemental[k])blocks.push('APB advanced mismatch '+k);for(const [e,v] of Object.entries(advanced.elements))for(const [k,n] of Object.entries(v))if(n!==elemental.elements[e][k])blocks.push('APB elemental mismatch '+e+'/'+k);for(const k of ['energyEfficiency','healingBonus'])if(advanced[k]!==compiled.synergy[k])blocks.push('APB synergy mismatch '+k)}
  if(blocks.length)return {status:'blocked',blockers:blocks,notices,package:null,sourceDigest:digest(archive)};
- const draft={schemaVersion:1,characterId:meta.characterId,revision:meta.revision,displayName:plain(c.name),element:elemental.element,role:c.role,profile:{race:plain(c.race),description:meta.publicDescription},battleConfig:{engine:'APB-1.0-RC1-static-v1',base:Object.fromEntries(keys.map(k=>[k,Number(snap.base[k])])),regen:compiled.regen,skills:compiled.skills.map(({slot,name,cost,cooldown,minAction,effects})=>({slot,name,cost,cooldown,minAction,effects:structuredClone(effects)}))},assets:structuredClone(meta.assets)};
+ const draft={schemaVersion:1,characterId:meta.characterId,revision:meta.revision,displayName:plain(c.name),element:elemental.element,role:c.role,profile:{race:plain(c.race),description:meta.publicDescription},battleConfig:{engine:ENGINE,advanced,base:Object.fromEntries(keys.map(k=>[k,Number(snap.base[k])])),regen:compiled.regen,skills:compiled.skills.map(({slot,name,cost,cooldown,minAction,effects})=>({slot,name,cost,cooldown,minAction,effects:structuredClone(effects)}))},assets:structuredClone(meta.assets)};
  try{validatePackage(draft)}catch(e){return {status:'blocked',blockers:[e.message],notices,package:null,sourceDigest:digest(archive)}}
- notices.push('静态候选包尚未表达默认暴击、元素加成与抗性；禁止直接作为最终官方战斗配置发布。');
+ notices.push('候选包已映射实际结算后的暴击、治疗、回魔及十元素属性；仍须完成正式发行服务。');
  notices.push('成长、技能等级、四天赋、武器、契约物与魔装需后续独立官方配置；不将玩家私有字段或 Base64 图片复制到公开资料。');
- return {status:'review_only',blockers:['官方进阶属性与成长规范尚未接入','签名资源激活及可信发行服务尚未接入'],notices,sourceDigest:digest(archive),packageDigest:digest(draft),package:draft,review:{settledBase:draft.battleConfig.base,advanced:structuredClone(snap.advanced),elemental,skillSources:compiled.skills.map(k=>({slot:k.slot,source:k.source}))}};
+ return {status:'review_only',blockers:['官方动态能力与成长规范尚未接入','签名资源激活及可信发行服务尚未接入'],notices,sourceDigest:digest(archive),packageDigest:digest(draft),package:draft,review:{settledBase:draft.battleConfig.base,advanced:structuredClone(snap.advanced),elemental,skillSources:compiled.skills.map(k=>({slot:k.slot,source:k.source}))}};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  try{if(process.argv.length!==5)throw Error('Usage: node archive-review.mjs archive.json metadata.json repository-root');const [archive,meta]=await Promise.all(process.argv.slice(2,4).map(async p=>JSON.parse(await readFile(p,'utf8'))));const report=await reviewArchive(archive,meta);if(report.package){await verifyAssets(report.package,process.argv[4]);report.assetsVerified=true}console.log(JSON.stringify(report,null,2));if(report.status==='blocked')process.exitCode=2}

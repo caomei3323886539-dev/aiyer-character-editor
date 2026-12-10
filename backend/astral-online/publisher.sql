@@ -16,7 +16,11 @@ begin
     or jsonb_typeof(p_payload->'profile') is distinct from 'object'
     or jsonb_typeof(p_payload->'battle_config') is distinct from 'object'
     or jsonb_typeof(p_payload->'asset_manifest') is distinct from 'array'
-    or (p_payload->'battle_config'->>'engine') is distinct from 'APB-1.0-RC1-static-v1'
+    or (p_payload->'battle_config'->>'engine') is distinct from 'APB-1.0-RC1-static-v2'
+    or jsonb_typeof(p_payload->'battle_config'->'advanced') is distinct from 'object'
+    or not ((p_payload->'battle_config'->'advanced') ?& array['critRate','critDamage','energyEfficiency','healingBonus','elements'])
+    or jsonb_typeof(p_payload->'battle_config'->'advanced'->'elements') is distinct from 'object'
+    or not ((p_payload->'battle_config'->'advanced'->'elements') ?& array['火','水','风','雷','冰','草','地','光','暗','空数'])
     or jsonb_typeof(p_payload->'battle_config'->'skills') is distinct from 'array'
     or jsonb_array_length(p_payload->'battle_config'->'skills')<>4
     or jsonb_array_length(p_payload->'asset_manifest')<>3 then raise exception 'INVALID_PAYLOAD'; end if;

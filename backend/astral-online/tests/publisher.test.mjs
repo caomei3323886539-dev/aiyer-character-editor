@@ -22,3 +22,23 @@ test('PNG profile rejects truncated, corrupt, malformed and oversized images wit
  const invalid=makePng({filter:5});const a=x.assets[0];a.sha256=createHash('sha256').update(invalid).digest('hex');a.bytes=invalid.length;await writeFile(join(root,a.path),invalid);await assert.rejects(verifyAssets(x,root),/PNG.*row filter/);
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+import {ENGINE,ELEMENTS,validateAdvanced,battleInputs,advancedFromSettlement} from '../advanced-profile.mjs';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url),APB=require('../../../astral-portrait-combat.js'),X=require('../../../astral-portrait-elements.js');
+const adv=()=>({critRate:100,critDamage:200,energyEfficiency:150,healingBonus:50,elements:Object.fromEntries(ELEMENTS.map(e=>[e,{elementDamage:e==='空数'?50:0,elementResistance:0,elementPen:e==='空数'?1000:0,neutralResistance:e==='空数'?50:0}]))});
+const modern=()=>{const x=fresh();x.battleConfig.engine=ENGINE;x.battleConfig.advanced=adv();return x};
+test('v2 advanced strict ten elements, finite bounds, no hidden fields',()=>{assert.deepEqual(validatePackage(modern()).battle_config.advanced,adv());for(const m of [a=>delete a.elements.空数,a=>a.elements.木={},a=>a.critRate=101,a=>a.critDamage=99,a=>a.energyEfficiency=-1,a=>a.healingBonus=Infinity,a=>a.elements.火.elementResistance=-101,a=>a.elements.水.elementPen=-1,a=>a.elements.风.neutralResistance=101,a=>a.elements.暗.elementDamage='15',a=>a.extra=0]){const x=modern();m(x.battleConfig.advanced);assert.throws(()=>validatePackage(x),/advanced/)}});
+test('v2 uses actual APB crit, penetration, resistance, healing and mana efficiency',()=>{
+ const x=modern(),b=x.battleConfig;b.regen=10;b.skills[1].effects=[{type:'heal',value:100},{type:'manaGain',value:20}];
+ const inp=battleInputs(validatePackage(x).battle_config,x.element),enemy={hp:10000,mp:100,attack:1,defense:1000,speed:1},target={element:'火',elements:{空数:{elementResistance:40}}};
+ let st=APB.create(inp.base,enemy,inp.config,{ally:inp.elemental,enemy:target,seed:1});st=APB.step(st,0);
+ assert.equal(st.log.at(-1).elemental.critical,true);assert.equal(st.log.at(-1).elemental.effectiveResistance,10);assert.equal(st.log.at(-1).damage,135);
+ let q=APB.create(inp.base,enemy,inp.config,{ally:inp.elemental,enemy:target,seed:1});q.ally.hp=500;q.ally.mp=40;q=APB.step(q,1);assert.equal(q.ally.hp,650);assert.equal(q.ally.mp,75);assert.equal(q.log.at(-1).manaGain,45);
+ const m=adv();m.elements.火.elementResistance=-15;const meta=battleInputs({...b,advanced:m},x.element);assert.deepEqual(X.normalize(meta.elemental).elements,m.elements);
+});
+test('settlement mapping preserves all ten values and refuses clamping',()=>{
+ const a=adv(),snapshot={advanced:{critRate:a.critRate,critDamage:a.critDamage,energyEfficiency:a.energyEfficiency,healingBonus:a.healingBonus}};
+ const settle={advanced:(_c,k,e)=>{const base=['elementDamage','elementResistance'].includes(k)?15:0;return {base,total:a.elements[e][k]+(e!=='空数'?base:0)}}};
+ assert.deepEqual(advancedFromSettlement({},snapshot,settle,'空数'),a);snapshot.advanced.critRate=120;assert.throws(()=>advancedFromSettlement({},snapshot,settle,'空数'),/advanced/);
+});
