@@ -2,8 +2,8 @@
 begin;
 insert into auth.users(id) values ('00000000-0000-4000-8000-000000000001'),('00000000-0000-4000-8000-000000000002');
 -- Fault injection: failure at the last write must roll back version and catalog pointer.
-create function astral_online.test_fail_release() returns trigger language plpgsql as $
-begin if new.revision=3 or new.character_id='CHR-000003' then raise exception 'TEST_AUDIT_FAILURE'; end if; return new; end $;
+create function astral_online.test_fail_release() returns trigger language plpgsql as $fault_injection$
+begin if new.revision=3 or new.character_id='CHR-000003' then raise exception 'TEST_AUDIT_FAILURE'; end if; return new; end; $fault_injection$;
 create trigger test_fail_release before insert on astral_online.release_history for each row execute function astral_online.test_fail_release();
 set local role service_role;
 insert into astral_online.accounts(user_id,nickname,authority) values ('00000000-0000-4000-8000-000000000001','Admin','admin'),('00000000-0000-4000-8000-000000000002','Player','player');
@@ -17,7 +17,7 @@ begin
  p:=jsonb_set(p,'{revision}','2');if public.astral_publish_character(a,p,1)<>2 then raise exception 'revision failed'; end if;
  p:=jsonb_set(p,'{revision}','3');
  begin perform public.astral_publish_character(a,p,2); raise exception 'fault injection not triggered'; exception when raise_exception then if sqlerrm<>'TEST_AUDIT_FAILURE' then raise; end if; end;
- if (select current_revision from astral_online.characters where character_id='CHR-000001')<>2 or exists(select 1 from astral_online.character_versions where character_id='CHR-000001' and revision=3) then raise exception 'partial revision write'; end if;
+ if (select current_revision from astral_online.characters where character_id='CHR-000001') is distinct from 2 or exists(select 1 from astral_online.character_versions where character_id='CHR-000001' and revision=3) then raise exception 'partial revision write'; end if;
  p:=jsonb_set(jsonb_set(p,'{character_id}','"CHR-000003"'),'{revision}','1');
  begin perform public.astral_publish_character(a,p,0); raise exception 'first publication fault not triggered'; exception when raise_exception then if sqlerrm<>'TEST_AUDIT_FAILURE' then raise; end if; end;
  if exists(select 1 from astral_online.characters where character_id='CHR-000003') then raise exception 'orphan catalog row'; end if;
