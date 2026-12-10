@@ -10,3 +10,13 @@ test('restricted actual PostgreSQL connection, approved issuance, replay rejecti
  const payload=JSON.parse(process.env.ASTRAL_RUNTIME_FIXTURE);
  const input={...a,payload};await assert.rejects(db.issue({...input,payload:{...payload,display_name:'tampered'}}));assert.equal(await db.issue(input),1);await assert.rejects(db.issue(input));
 });
+
+test('production MFA requires validated aal2 token and verified TOTP factor',async()=>{
+ const session_id='00000000-0000-4000-8000-000000000099',claims={sub:user.id,aal:'aal2',session_id,exp:Math.floor(Date.now()/1000)+300};
+ const jwt=x=>'e30.'+Buffer.from(JSON.stringify(x)).toString('base64url')+'.fixture';
+ const make=u=>makeAuth({publicKey:key,requireMfa:true,fetcher:async url=>new Response(JSON.stringify(url.endsWith('/user')?u:{user_id:user.id,status:'active',authority:'admin'}))});
+ const u={...user,factors:[{factor_type:'totp',status:'verified'}]};
+ assert.equal((await make(u)(jwt(claims))).id,user.id);
+ for(const x of [{...claims,aal:'aal1'},{...claims,sub:'other'},{...claims,session_id:'bad'},{...claims,exp:1}])await assert.rejects(make(u)(jwt(x)),/MFA/);
+ await assert.rejects(make(user)(jwt(claims)),/MFA/);
+});

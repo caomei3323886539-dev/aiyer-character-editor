@@ -52,6 +52,8 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/runtime-db-fixture.sql
           ASTRAL_RUNTIME_DB_TEST=1 ASTRAL_RUNTIME_FIXTURE="$(cat backend/astral-online/tests/runtime-db-payload.json)" node --test backend/astral-online/tests/publisher-runtime.test.mjs
           psql -X -v ON_ERROR_STOP=1 -c "select 1/(case when (select count(*) from astral_release_private.issuance)=1 then 1 else 0 end)"
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/production-authorization.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/production-authorization.test.sql
   gateway:
     runs-on: ubuntu-latest
     steps:

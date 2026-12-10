@@ -13,12 +13,17 @@ const resourceBase='https://raw.githubusercontent.com/caomei3323886539-dev/aiyer
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,id=/^[A-Za-z0-9_-]{8,100}$/;
 const fail=p=>{throw Error('Publisher runtime: '+p)};
 async function boundedResponse(res,max){if(!res.ok||!res.body)fail('upstream unavailable');const parts=[];let size=0;const reader=res.body.getReader();try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>max){await reader.cancel();fail('upstream size limit')}parts.push(Buffer.from(value))}}finally{reader.releaseLock()}return Buffer.concat(parts)}
-export function makeAuth({publicKey,fetcher=fetch}){
+export function makeAuth({publicKey,fetcher=fetch,requireMfa=false}){
  if(typeof publicKey!=='string'||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(publicKey))fail('publishable key required');
  return async token=>{
   if(typeof token!=='string'||!/^[A-Za-z0-9._~-]{20,8192}$/.test(token))fail('invalid token');
   const call=async(path,body)=>JSON.parse((await boundedResponse(await fetcher(project+path,{method:body?'POST':'GET',redirect:'error',signal:AbortSignal.timeout(10000),headers:{apikey:publicKey,Authorization:'Bearer '+token,Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:'{}'}:{})}),65536)).toString('utf8'));
   const u=await call('/auth/v1/user',false);if(!u||!uuid.test(u.id)||u.role!=='authenticated'||u.is_anonymous!==false||!Number.isFinite(Date.parse(u.email_confirmed_at)))fail('verified identity required');
+  if(requireMfa){
+   // Only inspect claims after the exact token was accepted by trusted Auth.
+   let claims;try{const parts=token.split('.');if(parts.length!==3)throw Error();claims=JSON.parse(Buffer.from(parts[1],'base64url').toString('utf8'))}catch{fail('MFA token required')}
+   if(claims.sub!==u.id||claims.aal!=='aal2'||!uuid.test(claims.session_id)||!Number.isFinite(claims.exp)||claims.exp<=Date.now()/1000||!Array.isArray(u.factors)||!u.factors.some(f=>f.factor_type==='totp'&&f.status==='verified'))fail('verified TOTP MFA required');
+  }
   const a=await call('/rest/v1/rpc/astral_account',true);if(!a||a.user_id!==u.id||a.status!=='active'||!['admin','owner'].includes(a.authority))fail('active administrator required');
   return {id:u.id,role:u.role,is_anonymous:false,email_confirmed_at:u.email_confirmed_at};
  };
@@ -64,4 +69,4 @@ export function makeArtifactLoader({gitDir,approvalRoot,fetcher=fetch}){
   }catch(e){await rm(root,{recursive:true,force:true});throw e}
  };
 }
-export function makeRuntime(config){const db=makeDatabase(config.db);return createTrustedPublisher({...db,authenticate:makeAuth(config.auth),loadArtifact:makeArtifactLoader(config.artifacts),resourcePublicKey:config.resourcePublicKey,authorityPublicKey:config.authorityPublicKey,branch:config.branch,workflowSha256:config.workflowSha256,githubToken:config.githubToken,fetcher:config.githubFetcher})}
+export function makeRuntime(config){const db=makeDatabase(config.db);return createTrustedPublisher({...db,authenticate:makeAuth({...config.auth,requireMfa:true}),loadArtifact:makeArtifactLoader(config.artifacts),resourcePublicKey:config.resourcePublicKey,authorityPublicKey:config.authorityPublicKey,branch:config.branch,workflowSha256:config.workflowSha256,githubToken:config.githubToken,fetcher:config.githubFetcher})}
