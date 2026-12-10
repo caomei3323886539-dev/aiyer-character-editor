@@ -112,18 +112,25 @@ test('runtime end-to-end: immutable Git blobs, deployed PNG bytes, dual signatur
  const repo=join(root,'source'),stage=join(root,'approvals'),approvalId='runtime-e2e-01';await mkdir(repo);await mkdir(join(stage,approvalId),{recursive:true});
  const git=(...args)=>execFileSync('git',['-C',repo,...args],{encoding:'utf8'}).trim();
  git('init','-q');git('config','user.email','fixture@example.invalid');git('config','user.name','CI');
- const f=fresh(),a={name:'CI runtime',race:'天翼族',element:'空数',role:'输出',combat:{level:1,numericDesign:{stats:Object.fromEntries(Object.entries(f.battleConfig.base).map(([k,v])=>[k,{base:v}]))}},skills:f.battleConfig.skills.map((k,i)=>({name:k.name,effect:'造成攻击力的'+(100+i*50)+'%伤害',cost:String(i*10),cooldown:'0'}))};
+ const f=fresh();f.characterId='CHR-000002';for(const a of f.assets)a.path=a.path.replace('CHR-000001','CHR-000002');const a={name:'CI runtime',race:'天翼族',element:'空数',role:'输出',combat:{level:1,numericDesign:{stats:Object.fromEntries(Object.entries(f.battleConfig.base).map(([k,v])=>[k,{base:v}]))}},skills:f.battleConfig.skills.map((k,i)=>({name:k.name,effect:'造成攻击力的'+(100+i*50)+'%伤害',cost:String(i*10),cooldown:'0'}))};
  const reviewed=await reviewArchive(a,{characterId:f.characterId,revision:1,publicDescription:'CI only',assets:f.assets,reviewGrowth:true});assert.equal(reviewed.status,'review_only',JSON.stringify(reviewed.blockers));
  const pkg=reviewed.package,packageBytes=canonicalBytes(pkg),pkgPath=join(repo,'official-characters',pkg.characterId,'r1','package.json');await mkdir(dirname(pkgPath),{recursive:true});await writeFile(pkgPath,packageBytes);
  for(const a of pkg.assets){const p=join(repo,a.path);await mkdir(dirname(p),{recursive:true});await writeFile(p,png)}
  git('add','.');git('commit','-qm','fixture');const commit=git('rev-parse','HEAD');
  const {publicKey:resourcePublicKey,privateKey:resourcePrivate}=generateKeyPairSync('rsa',{modulusLength:2048}),{publicKey:authorityPublicKey,privateKey:authorityPrivate}=generateKeyPairSync('rsa',{modulusLength:2048});
- const resourceManifestBytes=Buffer.from(JSON.stringify({schema:1,clientVersionCode:150,resourceVersion:3,files:pkg.assets.map(a=>({path:a.path,size:a.bytes,sha256:a.sha256}))})),resourceSignature=sign('sha256',resourceManifestBytes,resourcePrivate);
- const context={characterId:pkg.characterId,expectedRevision:0,sourceCommit:commit,clientVersionCode:150,minimumResourceVersion:3,approvalId};
+ const resourceManifestBytes=Buffer.from(JSON.stringify({schema:1,clientVersionCode:150,resourceVersion:4,files:pkg.assets.map(a=>({path:a.path,size:a.bytes,sha256:a.sha256}))})),resourceSignature=sign('sha256',resourceManifestBytes,resourcePrivate);
+ const context={characterId:pkg.characterId,expectedRevision:0,sourceCommit:commit,clientVersionCode:150,minimumResourceVersion:4,approvalId};
  const prep=await prepareOfficialBinding({packageBytes,resourceManifestBytes,resourceSignature,repoRoot:repo,context,resourcePublicKey,authorityPublicKey});
  await writeFile(join(stage,approvalId,'envelope.json'),prep.signingBytes);await writeFile(join(stage,approvalId,'envelope.sig'),sign('sha256',prep.signingBytes,authorityPrivate));
  const actor='00000000-0000-4000-8000-000000000001',user={id:actor,role:'authenticated',is_anonymous:false,email_confirmed_at:'2026-12-10T00:00:00Z'};
- const approval={...context,actor,ciRunId:123,resourceVersion:3,manifestSha256:prep.envelope.resource.manifestSha256,packageSha256:prep.envelope.packageSha256,envelopeSha256:createHash('sha256').update(prep.signingBytes).digest('hex'),revoked:false,expiresAt:'2099-01-01T00:00:00Z'};
+ const signed={packageBytes,resourceManifestBytes,resourceSignature,repoRoot:repo,context,resourcePublicKey,authorityPublicKey,envelopeBytes:prep.signingBytes,authoritySignature:sign('sha256',prep.signingBytes,authorityPrivate)};
+ const meta={actor,ciRunId:123,expiresAt:new Date(Date.now()+3600000).toISOString(),reason:'CI isolated review',expectedAuthorityFingerprint:prep.envelope.authorityKeyFingerprint};
+ const draft=await draftApproval(signed,meta);assert.equal(draft.status,'approval_draft_only');assert.equal(draft.productionMutation,false);assert.equal(draft.ciVerified,false);
+ await assert.rejects(draftApproval(signed,{...meta,expectedAuthorityFingerprint:'f'.repeat(64)}),/fingerprint/);
+ await assert.rejects(draftApproval(signed,{...meta,expiresAt:'2099-01-01'}),/metadata/);
+ await assert.rejects(draftApproval({...signed,authoritySignature:Buffer.alloc(256)},meta),/signature/);
+ const d=draft.approval;
+ const approval={...context,actor,ciRunId:d.ci_run_id,resourceVersion:d.resource_version,manifestSha256:d.manifest_sha256,packageSha256:d.package_sha256,envelopeSha256:d.envelope_sha256,revoked:false,expiresAt:d.expires_at};
  const workflow=Buffer.from('reviewed CI'),branch='feature/astral-online-foundation-v1',repoName='caomei3323886539-dev/aiyer-character-editor';
  const run={id:123,head_sha:commit,head_branch:branch,repository:{full_name:repoName},head_repository:{full_name:repoName},path:'.github/workflows/astral-online-foundation.yml',status:'completed',conclusion:'success',run_attempt:1},jobs=['account-client','database','gateway','hosted-smoke','publisher'].map(name=>({name,status:'completed',conclusion:'success',head_sha:commit}));
  let authCalls=0,writes=0,corrupt=false;
@@ -134,5 +141,32 @@ test('runtime end-to-end: immutable Git blobs, deployed PNG bytes, dual signatur
  await writeFile(pkgPath,'tampered working tree');
  assert.deepEqual(await publish({accessToken:'fixture-token-12345678901234567890',approvalId}),{characterId:pkg.characterId,revision:1,approvalId});assert.equal(authCalls,2);assert.equal(writes,1);
  corrupt=true;await assert.rejects(publish({accessToken:'fixture-token-12345678901234567890',approvalId}),/deployed PNG mismatch/);assert.equal(writes,1);
+ if(process.env.ASTRAL_RELEASE_SIM_DB==='1'){
+  // Fixed isolated CI database, never accepts host/password from caller.
+  const admin=sql=>execFileSync('psql',['-X','-qAt','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','5432','-U','postgres','-d','astral_test'],{input:sql,encoding:'utf8',env:{PATH:process.env.PATH,PGPASSWORD:'ci-only-password',PGSSLMODE:'disable',PGCONNECT_TIMEOUT:'5',PGCLIENTENCODING:'UTF8'}}).trim();
+  const encode=x=>Buffer.from(JSON.stringify(x)).toString('base64');
+  const expr=x=>"pg_catalog.convert_from(pg_catalog.decode('"+encode(x)+"','base64'),'UTF8')::jsonb";
+  assert.equal(admin("select current_database()||':'||(select count(*) from astral_release_private.issuance where approval_id='runtime-approval-01');"),'astral_test:1');
+  const db=makeDatabase({host:'127.0.0.1',database:'astral_test',user:'astral_publisher_login',password:'ci-runtime-only-password',localTest:true});
+  const control=enabled=>admin("select astral_release_private.configure_authority("+enabled+",'"+d.authority_key_fingerprint+"','CI simulation');");
+  const create=x=>admin("select astral_release_private.create_approval("+expr(x)+",'CI simulated approval');");
+  const request={accessToken:'fixture-token-12345678901234567890',approvalId};
+  assert.throws(()=>create(d));
+  control(false);control(true);
+  try{
+   assert.equal(create(d),approvalId);
+   corrupt=false;
+   const sim=createTrustedPublisher({authenticate,getApproval:db.getApproval,loadArtifact:loader,issue:db.issue,resourcePublicKey,authorityPublicKey,branch,workflowSha256:createHash('sha256').update(workflow).digest('hex'),fetcher:async url=>({ok:true,json:async()=>url.includes('/jobs?')?{total_count:5,jobs}:url.includes('/contents/')?{encoding:'base64',content:workflow.toString('base64')}:run})});
+   assert.deepEqual(await sim(request),{characterId:pkg.characterId,revision:1,approvalId});
+   await assert.rejects(sim(request));
+   assert.equal(admin("select count(*) from astral_release_private.issuance where approval_id='runtime-e2e-01';"),'1');
+   assert.equal(admin("select current_revision from astral_online.characters where character_id='CHR-000002';"),'1');
+   assert.equal(admin("select count(*) from astral_online.release_history where character_id='CHR-000002' and revision=1;"),'1');
+  }finally{control(false)}
+  assert.equal(admin("select enabled from astral_release_private.authority_control where singleton;"),'f');
+ }
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+import {draftApproval} from '../release-workbench.mjs';
+import {makeDatabase} from '../publisher-runtime.mjs';

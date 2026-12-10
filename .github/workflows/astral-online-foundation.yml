@@ -58,6 +58,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/operator-status.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/operator-status-isolation.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/operator-status.test.sql
+          ASTRAL_RELEASE_SIM_DB=1 node --test backend/astral-online/tests/publisher.test.mjs
   gateway:
     runs-on: ubuntu-latest
     steps:
