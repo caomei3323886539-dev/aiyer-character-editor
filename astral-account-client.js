@@ -70,6 +70,13 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   provision:nickname=>exclusive(async()=>{if(account)fail('ALREADY_PROVISIONED');try{return verifyAccount(await protectedCall('/v1/account','POST',{nickname:nicknameValue(nickname)}))}catch(e){if(e.status===401||e.status===403)clear();throw e}}),
   sync:()=>exclusive(loadAccount),
   mfaStatus:()=>exclusive(mfaInfo),
+  operatorStatus:()=>exclusive(async()=>{
+   await loadAccount();if(!account||!['admin','owner'].includes(account.authority))fail('MFA_ADMIN_REQUIRED');
+   const out=await request('/rest/v1/rpc/astral_operator_status',{method:'POST',data:{},access:session.access});
+   const fields=['sessionActive','totpBound','mfaSession','authorityKeyConfigured','publisherLoginConfigured','issuanceEnabled'];
+   if(out?.schemaVersion!==1||out.authority!==account.authority||out.sessionActive!==true||fields.some(k=>typeof out[k]!=='boolean'))fail('INVALID_RESPONSE');
+   return Object.fromEntries(['schemaVersion','authority',...fields].map(k=>[k,out[k]]));
+  }),
   mfaEnroll:()=>exclusive(async()=>{
    const info=await mfaInfo();if(info.factors.some(f=>f.status==='unverified'))fail('MFA_PENDING_EXISTS');
    if(info.factors.some(f=>f.status==='verified')&&info.assurance!=='aal2')fail('MFA_CHALLENGE_REQUIRED');

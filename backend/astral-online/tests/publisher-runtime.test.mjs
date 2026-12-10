@@ -14,9 +14,18 @@ test('restricted actual PostgreSQL connection, approved issuance, replay rejecti
 test('production MFA requires validated aal2 token and verified TOTP factor',async()=>{
  const session_id='00000000-0000-4000-8000-000000000099',claims={sub:user.id,aal:'aal2',session_id,exp:Math.floor(Date.now()/1000)+300};
  const jwt=x=>'e30.'+Buffer.from(JSON.stringify(x)).toString('base64url')+'.fixture';
- const make=u=>makeAuth({publicKey:key,requireMfa:true,fetcher:async url=>new Response(JSON.stringify(url.endsWith('/user')?u:{user_id:user.id,status:'active',authority:'admin'}))});
+ const make=u=>makeAuth({publicKey:key,requireMfa:true,fetcher:async url=>new Response(JSON.stringify(url.endsWith('/user')?u:url.endsWith('/astral_operator_status')?{schemaVersion:1,authority:'admin',sessionActive:true,mfaSession:true,totpBound:true}:{user_id:user.id,status:'active',authority:'admin'}))});
  const u={...user,factors:[{factor_type:'totp',status:'verified'}]};
  assert.equal((await make(u)(jwt(claims))).id,user.id);
  for(const x of [{...claims,aal:'aal1'},{...claims,sub:'other'},{...claims,session_id:'bad'},{...claims,exp:1}])await assert.rejects(make(u)(jwt(x)),/MFA/);
  await assert.rejects(make(user)(jwt(claims)),/MFA/);
+});
+
+test('publisher denies stale or revoked server session even for otherwise valid aal2 token',async()=>{
+ const claims={sub:user.id,aal:'aal2',session_id:'00000000-0000-4000-8000-000000000099',exp:Math.floor(Date.now()/1000)+300},jwt='e30.'+Buffer.from(JSON.stringify(claims)).toString('base64url')+'.fixture';
+ const u={...user,factors:[{factor_type:'totp',status:'verified'}]};
+ for(const o of [{schemaVersion:1,authority:'admin',sessionActive:false,mfaSession:true,totpBound:true},{schemaVersion:1,authority:'admin',sessionActive:true,mfaSession:false,totpBound:true},null]){
+ const fetcher=async url=>url.endsWith('/astral_operator_status')?(o===null?new Response('{}',{status:403}):new Response(JSON.stringify(o))):new Response(JSON.stringify(url.endsWith('/user')?u:{user_id:user.id,status:'active',authority:'admin'}));
+ await assert.rejects(makeAuth({publicKey:key,fetcher,requireMfa:true})(jwt));
+ }
 });

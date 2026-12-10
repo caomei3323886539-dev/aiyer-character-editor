@@ -48,3 +48,10 @@ test('owner TOTP enroll and verify uses memory-only sessions; ordinary player ca
  assert.equal((await c.mfaVerify(factor,'123456')).assurance,'aal2');assert.equal(lastAccess,'Bearer '+jwt('aal2'));assert.ok(!JSON.stringify(c.state()).includes(jwt('aal2')));
  await assert.rejects(c.mfaCancelPending(factor),e=>e.code==='MFA_FACTOR_UNKNOWN');await c.logout();authority='player';await c.login('owner@example.com','fixture');await assert.rejects(c.mfaEnroll(),e=>e.code==='MFA_ADMIN_REQUIRED');
 });
+
+test('operator readiness is server-only and cannot expose extra credential fields',async()=>{
+ let authority='owner',calls=0;
+ const response={schemaVersion:1,authority:'owner',sessionActive:true,totpBound:false,mfaSession:false,authorityKeyConfigured:false,publisherLoginConfigured:false,issuanceEnabled:false,privateKey:'must-not-propagate'};
+ const c=create({fetcher:async(url,opt)=>{const p=new URL(url).pathname;if(p==='/auth/v1/token')return json({access_token:'access',refresh_token:'refresh',expires_in:3600});if(p.endsWith('/v1/account'))return json({account:{user_id:A,uid:10000001,nickname:'CI',status:'active',authority}});if(p.endsWith('/astral_operator_status')){calls++;assert.equal(opt.headers.Authorization,'Bearer access');assert.equal(opt.method,'POST');return json(response)}throw Error('unexpected')}});
+ await c.login('owner@example.com','fixture');const out=await c.operatorStatus();assert.equal(out.issuanceEnabled,false);assert.equal('privateKey' in out,false);authority='player';await assert.rejects(c.operatorStatus(),e=>e.code==='MFA_ADMIN_REQUIRED');assert.equal(calls,1);
+});

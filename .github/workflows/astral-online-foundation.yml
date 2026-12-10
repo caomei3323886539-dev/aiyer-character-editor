@@ -54,6 +54,9 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -c "select 1/(case when (select count(*) from astral_release_private.issuance)=1 then 1 else 0 end)"
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/production-authorization.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/production-authorization.test.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/operator-auth-fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/operator-status.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/operator-status.test.sql
   gateway:
     runs-on: ubuntu-latest
     steps:

@@ -25,6 +25,7 @@ export function makeAuth({publicKey,fetcher=fetch,requireMfa=false}){
    if(claims.sub!==u.id||claims.aal!=='aal2'||!uuid.test(claims.session_id)||!Number.isFinite(claims.exp)||claims.exp<=Date.now()/1000||!Array.isArray(u.factors)||!u.factors.some(f=>f.factor_type==='totp'&&f.status==='verified'))fail('verified TOTP MFA required');
   }
   const a=await call('/rest/v1/rpc/astral_account',true);if(!a||a.user_id!==u.id||a.status!=='active'||!['admin','owner'].includes(a.authority))fail('active administrator required');
+  if(requireMfa){const o=await call('/rest/v1/rpc/astral_operator_status',true);if(o?.schemaVersion!==1||o.authority!==a.authority||o.sessionActive!==true||o.mfaSession!==true||o.totpBound!==true)fail('live operator MFA session required');}
   return {id:u.id,role:u.role,is_anonymous:false,email_confirmed_at:u.email_confirmed_at};
  };
 }
