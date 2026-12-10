@@ -34,7 +34,11 @@ export function makeAuth({publicKey,fetcher=fetch,requireMfa=false}){
 export function makeDatabase({host,port=5432,database='postgres',user,password,rootCert,localTest=false}){
  if(typeof host!=='string'||!host||!Number.isInteger(port)||port<1||port>65535||!/^astral_publisher_login(?:\.[a-z0-9]+)?$/.test(user)||!password||typeof database!=='string'||!database)fail('restricted DB configuration required');
  if(localTest){if(!['localhost','127.0.0.1'].includes(host)||database!=='astral_test'||user!=='astral_publisher_login')fail('isolated test DB only')}
- else if(host!=='db.pzpqkcaqqkkglvbatosc.supabase.co'||user!=='astral_publisher_login'||typeof rootCert!=='string'||!rootCert)fail('production direct TLS configuration required');
+ else {
+  const direct=host==='db.pzpqkcaqqkkglvbatosc.supabase.co'&&user==='astral_publisher_login';
+  const sessionPooler=/^aws-[0-9]+-ap-southeast-1\.pooler\.supabase\.com$/.test(host)&&user==='astral_publisher_login.pzpqkcaqqkkglvbatosc';
+  if((!direct&&!sessionPooler)||port!==5432||database!=='postgres'||typeof rootCert!=='string'||!rootCert)fail('production direct or project session-pooler TLS configuration required');
+ }
  const env={PATH:process.env.PATH,PGHOST:host,PGPORT:String(port),PGDATABASE:database,PGUSER:user,PGPASSWORD:password,PGSSLMODE:localTest?'disable':'verify-full',...(localTest?{}:{PGSSLROOTCERT:rootCert}),PGCONNECT_TIMEOUT:'10',PGCLIENTENCODING:'UTF8'};
  async function query(input,body){
   const encoded=Buffer.from(JSON.stringify(input)).toString('base64');if(encoded.length>8_000_000)fail('DB input too large');

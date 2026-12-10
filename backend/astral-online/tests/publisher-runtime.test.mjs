@@ -29,3 +29,10 @@ test('publisher denies stale or revoked server session even for otherwise valid 
  await assert.rejects(makeAuth({publicKey:key,fetcher,requireMfa:true})(jwt));
  }
 });
+
+test('production DB configuration admits only direct or regional session pooler for this project',()=>{
+ const base={host:'db.pzpqkcaqqkkglvbatosc.supabase.co',user:'astral_publisher_login',password:'fixture-only',rootCert:'/fixture/ca.crt'};
+ const pool={...base,host:'aws-0-ap-southeast-1.pooler.supabase.com',user:'astral_publisher_login.pzpqkcaqqkkglvbatosc'};
+ assert.doesNotThrow(()=>makeDatabase(base));assert.doesNotThrow(()=>makeDatabase(pool));
+ for(const config of [{...pool,port:6543},{...pool,host:'aws-0-ap-southeast-1.pooler.supabase.com.invalid'},{...pool,host:'aws-0-ap-northeast-1.pooler.supabase.com'},{...pool,user:base.user},{...base,user:pool.user},{...pool,user:'astral_publisher_login.otherproject'},{...pool,rootCert:''},{...base,database:'astral_test'},{...base,port:6543}])assert.throws(()=>makeDatabase(config));
+});
