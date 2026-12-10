@@ -31,14 +31,17 @@ export function createTrustedPublisher(deps){
   if(!a||a.approvalId!==approvalId||a.actor!==user.id||a.revoked!==false||!Number.isFinite(Date.parse(a.expiresAt))||Date.parse(a.expiresAt)<=Date.now())fail('approval invalid');
   await verifyGithubAcceptance({runId:a.ciRunId,commit:a.sourceCommit,branch,workflowSha256,token:githubToken,fetcher});
   const artifact=await loadArtifact(a);
+  try{
   const context={characterId:a.characterId,expectedRevision:a.expectedRevision,sourceCommit:a.sourceCommit,clientVersionCode:a.clientVersionCode,minimumResourceVersion:a.resourceVersion,approvalId};
   const binding=await verifyOfficialBinding({...artifact,context,resourcePublicKey,authorityPublicKey});
   const e=binding.envelope;
   if(binding.envelopeSha256!==a.envelopeSha256||binding.packageSha256!==a.packageSha256||e.resource.resourceVersion!==a.resourceVersion||e.resource.manifestSha256!==a.manifestSha256)fail('approval binding mismatch');
   const payload=validatePackage(JSON.parse(artifact.packageBytes.toString('utf8')));
   if(hash(canonicalBytes(payload))!==e.payloadSha256)fail('payload changed');
+  const fresh=await authenticate(accessToken);if(!fresh||fresh.id!==user.id||fresh.role!=='authenticated'||fresh.is_anonymous!==false||!fresh.email_confirmed_at)fail('identity changed');
   const rev=await issue({actor:user.id,approvalId,payload,envelopeSha256:binding.envelopeSha256,packageSha256:binding.packageSha256,sourceCommit:a.sourceCommit,ciRunId:a.ciRunId,clientVersionCode:a.clientVersionCode,resourceVersion:a.resourceVersion,manifestSha256:a.manifestSha256});
   if(rev!==a.expectedRevision+1)fail('unexpected issuance receipt');
   return {characterId:a.characterId,revision:rev,approvalId};
+  }finally{await artifact.cleanup?.()}
  };
 }
