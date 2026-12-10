@@ -102,3 +102,37 @@ test('official dual signatures bind exact package, resource generation, approved
   await writeFile(join(repoRoot,pkg.assets[0].path),Buffer.alloc(png.length));await assert.rejects(verifyOfficialBinding(verified),/digest/);
  }finally{await rm(repoRoot,{recursive:true,force:true})}
 });
+
+import {execFileSync} from 'node:child_process';
+import {makeArtifactLoader,makeAuth} from '../publisher-runtime.mjs';
+import {createTrustedPublisher} from '../trusted-publisher.mjs';
+test('runtime end-to-end: immutable Git blobs, deployed PNG bytes, dual signatures, fresh actor and issuance receipt',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'astral-runtime-e2e-'));
+ try{
+ const repo=join(root,'source'),stage=join(root,'approvals'),approvalId='runtime-e2e-01';await mkdir(repo);await mkdir(join(stage,approvalId),{recursive:true});
+ const git=(...args)=>execFileSync('git',['-C',repo,...args],{encoding:'utf8'}).trim();
+ git('init','-q');git('config','user.email','fixture@example.invalid');git('config','user.name','CI');
+ const f=fresh(),a={name:'CI runtime',race:'天翼族',element:'空数',role:'输出',combat:{level:1,numericDesign:{stats:Object.fromEntries(Object.entries(f.battleConfig.base).map(([k,v])=>[k,{base:v}]))}},skills:f.battleConfig.skills.map((k,i)=>({name:k.name,effect:'造成攻击力的'+(100+i*50)+'%伤害',cost:String(i*10),cooldown:'0'}))};
+ const reviewed=await reviewArchive(a,{characterId:f.characterId,revision:1,publicDescription:'CI only',assets:f.assets,reviewGrowth:true});assert.equal(reviewed.status,'review_only',JSON.stringify(reviewed.blockers));
+ const pkg=reviewed.package,packageBytes=canonicalBytes(pkg),pkgPath=join(repo,'official-characters',pkg.characterId,'r1','package.json');await mkdir(dirname(pkgPath),{recursive:true});await writeFile(pkgPath,packageBytes);
+ for(const a of pkg.assets){const p=join(repo,a.path);await mkdir(dirname(p),{recursive:true});await writeFile(p,png)}
+ git('add','.');git('commit','-qm','fixture');const commit=git('rev-parse','HEAD');
+ const {publicKey:resourcePublicKey,privateKey:resourcePrivate}=generateKeyPairSync('rsa',{modulusLength:2048}),{publicKey:authorityPublicKey,privateKey:authorityPrivate}=generateKeyPairSync('rsa',{modulusLength:2048});
+ const resourceManifestBytes=Buffer.from(JSON.stringify({schema:1,clientVersionCode:150,resourceVersion:3,files:pkg.assets.map(a=>({path:a.path,size:a.bytes,sha256:a.sha256}))})),resourceSignature=sign('sha256',resourceManifestBytes,resourcePrivate);
+ const context={characterId:pkg.characterId,expectedRevision:0,sourceCommit:commit,clientVersionCode:150,minimumResourceVersion:3,approvalId};
+ const prep=await prepareOfficialBinding({packageBytes,resourceManifestBytes,resourceSignature,repoRoot:repo,context,resourcePublicKey,authorityPublicKey});
+ await writeFile(join(stage,approvalId,'envelope.json'),prep.signingBytes);await writeFile(join(stage,approvalId,'envelope.sig'),sign('sha256',prep.signingBytes,authorityPrivate));
+ const actor='00000000-0000-4000-8000-000000000001',user={id:actor,role:'authenticated',is_anonymous:false,email_confirmed_at:'2026-12-10T00:00:00Z'};
+ const approval={...context,actor,ciRunId:123,resourceVersion:3,manifestSha256:prep.envelope.resource.manifestSha256,packageSha256:prep.envelope.packageSha256,envelopeSha256:createHash('sha256').update(prep.signingBytes).digest('hex'),revoked:false,expiresAt:'2099-01-01T00:00:00Z'};
+ const workflow=Buffer.from('reviewed CI'),branch='feature/astral-online-foundation-v1',repoName='caomei3323886539-dev/aiyer-character-editor';
+ const run={id:123,head_sha:commit,head_branch:branch,repository:{full_name:repoName},head_repository:{full_name:repoName},path:'.github/workflows/astral-online-foundation.yml',status:'completed',conclusion:'success',run_attempt:1},jobs=['account-client','database','gateway','hosted-smoke','publisher'].map(name=>({name,status:'completed',conclusion:'success',head_sha:commit}));
+ let authCalls=0,writes=0,corrupt=false;
+ const authenticate=makeAuth({publicKey:'sb_publishable_fixture',fetcher:async url=>{if(url.endsWith('/user')){authCalls++;return new Response(JSON.stringify(user))}return new Response(JSON.stringify({user_id:actor,status:'active',authority:'admin'}))}});
+ const loader=makeArtifactLoader({gitDir:join(repo,'.git'),approvalRoot:stage,fetcher:async url=>new Response(url.endsWith('/manifest.json')?resourceManifestBytes:url.endsWith('/manifest.sig')?resourceSignature:corrupt?Buffer.alloc(png.length):png)});
+ const publish=createTrustedPublisher({authenticate,getApproval:async()=>approval,loadArtifact:loader,issue:async x=>{writes++;assert.equal(x.actor,actor);assert.equal(x.payload.character_id,pkg.characterId);assert.equal(x.envelopeSha256,approval.envelopeSha256);return 1},resourcePublicKey,authorityPublicKey,branch,workflowSha256:createHash('sha256').update(workflow).digest('hex'),fetcher:async url=>({ok:true,json:async()=>url.includes('/jobs?')?{total_count:5,jobs}:url.includes('/contents/')?{encoding:'base64',content:workflow.toString('base64')}:run})});
+ // Working tree mutations must not change approved immutable blob.
+ await writeFile(pkgPath,'tampered working tree');
+ assert.deepEqual(await publish({accessToken:'fixture-token-12345678901234567890',approvalId}),{characterId:pkg.characterId,revision:1,approvalId});assert.equal(authCalls,2);assert.equal(writes,1);
+ corrupt=true;await assert.rejects(publish({accessToken:'fixture-token-12345678901234567890',approvalId}),/deployed PNG mismatch/);assert.equal(writes,1);
+ }finally{await rm(root,{recursive:true,force:true})}
+});
