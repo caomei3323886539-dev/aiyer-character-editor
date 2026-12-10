@@ -11,7 +11,7 @@ on:
         type: string
         default: '正式版本更新'
   push:
-    branches: [main, integration/astral-resource-engine-v1-rc1]
+    branches: [main, integration/astral-resource-engine-v1-rc1, feature/astral-online-foundation-v1]
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
       - 'android/**'
@@ -87,6 +87,9 @@ jobs:
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-landscape.html'
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-launch.js'
           APK=android/app/build/outputs/apk/release/app-release.apk
+          for file in astral-account-client.js android-account-qa.js android-account-qa.css; do
+            unzip -Z1 "$APK" | grep -Fx "assets/$file"
+          done
           python3 android/tools/verify_world_art.py "$APK"
           unzip -Z1 "$APK" | grep -Fx 'assets/android-lobby-topbar.js'
           for file in combat-cycle-v5.js combat-adapter-v52.js astral-portrait-elements.js astral-portrait-synergy.js astral-portrait-skills.js astral-portrait-combat.js astral-portrait-team.js astral-hunt-progress.js astral-portrait-vfx.js astral-battle-cinematic.js android-battle-cinematic.css assets/battle-cinematic-v1/config.json android-portrait-battle.js android-portrait-battle.css assets/character/portrait-frame.png assets/terminal-v3/hunt-feature.png assets/astral-element-skill-art.json assets/battle-vfx-v1/atlas-0.png assets/battle-vfx-v1/atlas-1.png assets/battle-vfx-v1/atlas-2.png assets/audio/sfx/apb-hit.wav assets/audio/sfx/apb-element.wav assets/audio/sfx/apb-ultimate.wav assets/audio/sfx/apb-heal.wav assets/audio/sfx/apb-shield.wav assets/audio/sfx/apb-buff.wav; do

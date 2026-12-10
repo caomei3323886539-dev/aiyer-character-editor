@@ -5,6 +5,10 @@ on:
     paths:
       - 'backend/astral-online/**'
       - '.github/workflows/astral-online-foundation.yml'
+      - 'astral-account-client.js'
+      - 'android-account-qa.*'
+      - 'android-lobby-topbar.js'
+      - 'android-landscape.html'
   workflow_dispatch:
 permissions:
   contents: read
@@ -74,3 +78,17 @@ jobs:
           assert get('/v1/catalog',{'Origin':'https://untrusted.example'})==(403,{'error':'ORIGIN_DENIED'})
           print('Hosted public catalog and auth boundary verified')
           PY
+  account-client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check astral-account-client.js && node --check android-account-qa.js && node --check android-lobby-topbar.js
+      - run: node --test backend/astral-online/tests/account-client.test.cjs
+      - name: Verify actual Android entry
+        run: |
+          grep -F 'src="astral-account-client.js"' android-landscape.html
+          grep -F 'src="android-account-qa.js"' android-landscape.html
+          grep -F 'AstralAccountUI?.back()' android/app/src/main/java/com/aiyer/astralarchive/MainActivity.kt

@@ -34,6 +34,13 @@ function el(tag,parent,cls,text){const e=document.createElement(tag);if(cls)e.cl
 function setArt(node,file){const image=new Image();const src=base+file+'.png';image.onload=()=>{node.style.setProperty('--at-art','url("'+src+'")');node.classList.add('at-art-ready')};image.src=src}
 top.classList.add('astral-topbar');top.replaceChildren();
 const identity=el('div',top,'at-identity');identity.setAttribute('aria-label','权限未同步，访客');el('span',identity,'at-permission','权限 —');el('span',identity,'','/');el('span',identity,'at-name','访客');setArt(identity,'identity');
+identity.tabIndex=0;identity.setAttribute('role','button');
+const openAccount=()=>window.AstralAccountUI?.open();
+identity.addEventListener('click',openAccount);
+identity.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAccount()}});
+function paintAccount(){const a=window.AstralAccountUI?.state()?.account;identity.querySelector('.at-name').textContent=a?.nickname||'访客';identity.querySelector('.at-permission').textContent=a?({player:'权限 Lv.1',tester:'权限 Lv.3',admin:'权限 Lv.4',owner:'权限 Lv.5'}[a.authority]||'权限 —'):'权限 —';identity.setAttribute('aria-label',a?'账号 '+a.nickname+'，UID '+a.uid:'账号入口，访客')}
+window.addEventListener('astral-account-change',paintAccount);paintAccount();
+
 function valueText(v){if(typeof v==='number'&&(!Number.isSafeInteger(v)||v<0))return '—';const s=String(v??'');if(!/^\d+$/.test(s))return '—';return s.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',')}
 function compactText(v){const s=v.replace(/,/g,'');if(!/^\d+$/.test(s)||s.length<5)return v;const group=Math.floor((s.length-1)/4);const suffix=['','万','亿','万亿','亿亿'][group];if(!suffix)return s[0]+'.'+s.slice(1,3)+'e'+(s.length-1);const cut=s.length-group*4;const frac=s.slice(cut,cut+2).replace(/0+$/,'');return s.slice(0,cut)+(frac?'.'+frac:'')+suffix}
 const values=new Map();
