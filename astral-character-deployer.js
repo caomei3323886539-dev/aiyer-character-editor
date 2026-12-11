@@ -72,6 +72,19 @@ async function reviewInstall(storage,receipt){
  d.active=m.characterId;
  return plan(storage,raw,d,{action:i<0?'install':'update',characterId:m.characterId,name:receipt.name,revision:m.revision,previousRevision:previousVersion?.revision??null,previousName:previous?.companionProfile472?.name||previous?.name||'',replacesPreviousUndo:!!(raw!==null&&JSON.parse(raw)?.[REG]?.undo)});
 }
+// Convert validated JSON to the existing, transactional ACP install plan without a file round trip.
+async function prepareQuick(storage,input,options){
+ const r=await X.prepare(input,options),report=r.report;
+ if(!report.readyForTrial)return {report,kind:'blocked'};
+ const record=P.decode(r.pack).record,raw=storage.getItem(KEY),d=read(raw);
+ if(d.list.some(c=>c.id===record.id)||d[REG].versions.some(e=>e.id===record.id))return {report,record,kind:'existing'};
+ const receipt=Object.freeze({name:report.identity.name});
+ verified.set(receipt,{record,manifest:{characterId:record.id,revision:1,archiveSha256:report.archiveSha256},recordSha256:await hash(record)});
+ const ticket=await reviewInstall(storage,receipt);
+ // A newly written same-ID record must never be silently overwritten by the quick path.
+ if(ticket.action!=='install'||storage.getItem(KEY)!==raw)throw Error('档案在预检期间发生变化，请重新预检');
+ return {report,record,kind:'new',ticket};
+}
 async function reviewRollback(storage){
  const raw=storage.getItem(KEY),d=read(raw),a=d[REG],u=a.undo;if(!u)throw Error('没有可撤销的ACP实装');
  const i=d.list.findIndex(x=>x.id===u.id),j=a.versions.findIndex(x=>x.id===u.id);
@@ -90,5 +103,5 @@ function commit(ticket){
  p.storage.setItem(KEY,JSON.stringify(p.next));plans.delete(ticket);
  return {action:ticket.action,active:p.next.active,listCount:p.next.list.length};
 }
-return Object.freeze({FORMAT,SCHEMA,VERSION,BUILD,MAX_BYTES,KEY,create,verify,reviewInstall,reviewRollback,commit});
+return Object.freeze({FORMAT,SCHEMA,VERSION,BUILD,MAX_BYTES,KEY,create,verify,reviewInstall,prepareQuick,reviewRollback,commit});
 });
