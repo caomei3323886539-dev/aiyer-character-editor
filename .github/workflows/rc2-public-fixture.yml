@@ -1,0 +1,58 @@
+name: RC2 public synthetic HTTPS fixture
+on:
+  push:
+    branches: [integration/ael-v1-rc2]
+    paths: ['.github/workflows/rc2-public-fixture.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ael-rc2-public-fixture
+  cancel-in-progress: false
+jobs:
+  fixture:
+    if: github.ref == 'refs/heads/integration/ael-v1-rc2'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build synthetic signed feed only
+        run: |
+          RUN="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          BASE="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/ael-rc2-public-fixture/runs/$RUN/feed/"
+          node backend/astral-online/rc2-fixture-generator.mjs "$RUNNER_TEMP/rc2-public" "$BASE"
+          echo "RUN=$RUN" >> "$GITHUB_ENV"
+      - name: Publish exclusively to isolated fixture branch
+        run: |
+          git fetch origin ael-rc2-public-fixture || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git worktree add --detach "$RUNNER_TEMP/fixture-tree"
+          cd "$RUNNER_TEMP/fixture-tree"
+          if git rev-parse --verify origin/ael-rc2-public-fixture >/dev/null 2>&1; then
+            git checkout -B ael-rc2-public-fixture origin/ael-rc2-public-fixture
+          else
+            git checkout --orphan ael-rc2-public-fixture
+            git rm -rf .
+          fi
+          mkdir -p "runs/$RUN"
+          cp -R "$RUNNER_TEMP/rc2-public/." "runs/$RUN/"
+          git add "runs/$RUN"
+          git commit -m "Publish synthetic RC2 test fixture $RUN"
+          git push origin HEAD:refs/heads/ael-rc2-public-fixture
+      - name: Verify public HTTPS path with actual client
+        run: |
+          for n in 1 2 3 4 5 6; do
+            if node backend/astral-online/rc2-external-probe.mjs "$RUNNER_TEMP/rc2-public/fixture-config.json"; then
+              node -e 'const c=require(process.argv[1]);console.log("Independent test fingerprint: "+c.fingerprint);console.log("Base: "+c.base)' "$RUNNER_TEMP/rc2-public/fixture-config.json"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC2-public-test-config
+          path: ${{ runner.temp }}/rc2-public/fixture-config.json
