@@ -1,0 +1,60 @@
+name: AEL initial signed production resource registry
+on:
+  push:
+    branches: [integration/ael-v1-rc2]
+    paths: ['.github/workflows/ael-initial-registry.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ael-production-registry-initial
+  cancel-in-progress: false
+jobs:
+  initialize:
+    if: github.ref == 'refs/heads/integration/ael-v1-rc2'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Refuse overwrite of initialized registry
+        run: |
+          set -eu
+          refs="$(git ls-remote --heads origin refs/heads/ael-official-resource-registry)"
+          test -z "$refs" || { echo 'Registry branch already exists; refuse initialization'; exit 1; }
+      - name: Sign empty production registry with existing pinned resource key
+        env:
+          ASTRAL_RESOURCE_PRIVATE_KEY: ${{ secrets.ASTRAL_RESOURCE_PRIVATE_KEY }}
+        run: node backend/astral-online/equipment-initial-registry.mjs "$RUNNER_TEMP/ael-initial-registry"
+      - name: Publish only signed empty registry to dedicated branch
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git worktree add --detach "$RUNNER_TEMP/registry-tree"
+          cd "$RUNNER_TEMP/registry-tree"
+          git checkout --orphan ael-official-resource-registry
+          git rm -rf .
+          cp "$RUNNER_TEMP/ael-initial-registry/registry.json" .
+          cp "$RUNNER_TEMP/ael-initial-registry/registry.sig" .
+          git add registry.json registry.sig
+          git commit -m "Initialize signed empty equipment resource registry"
+          git push origin HEAD:refs/heads/ael-official-resource-registry
+      - name: Verify actual published registry with pinned key
+        run: |
+          set -eu
+          git fetch origin refs/heads/ael-official-resource-registry
+          git show FETCH_HEAD:registry.json > "$RUNNER_TEMP/published-registry.json"
+          git show FETCH_HEAD:registry.sig > "$RUNNER_TEMP/published-registry.sig"
+          cmp "$RUNNER_TEMP/published-registry.json" "$RUNNER_TEMP/ael-initial-registry/registry.json"
+          cmp "$RUNNER_TEMP/published-registry.sig" "$RUNNER_TEMP/ael-initial-registry/registry.sig"
+          base64 -d android/app/src/main/assets/resource-signing-public.b64 > "$RUNNER_TEMP/pinned.der"
+          openssl pkey -pubin -inform DER -in "$RUNNER_TEMP/pinned.der" -out "$RUNNER_TEMP/pinned.pem"
+          openssl dgst -sha256 -verify "$RUNNER_TEMP/pinned.pem" -signature "$RUNNER_TEMP/published-registry.sig" "$RUNNER_TEMP/published-registry.json"
+          node -e 'const r=require(process.argv[1]);if(r.sequence!==1||r.entries.length!==0||r.expiresAt<=Date.now())process.exit(1);console.log("AEL_PRODUCTION_EMPTY_REGISTRY_PASS")' "$RUNNER_TEMP/published-registry.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AEL-initial-signed-registry
+          path: ${{ runner.temp }}/ael-initial-registry/
+          if-no-files-found: error
