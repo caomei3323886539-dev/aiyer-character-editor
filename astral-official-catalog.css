@@ -20,3 +20,10 @@ button{padding:8px 14px;background:#f9fcff;border:1px solid #adc8df;border-radiu
 dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px}dd{margin:0}
 .notice{background:#eff6ff;padding:10px 12px;border-radius:8px;color:#426182}
 @media(max-width:540px) and (orientation:portrait){.character{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+.catalog-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.catalog-tools input,.catalog-tools select{font:inherit;color:#234d7f;min-width:0;min-height:42px;border:1px solid #adc8df;background:#fff;border-radius:10px;padding:6px 10px}
+.catalog-tools input{flex:1 1 15rem}
+.catalog-tools button{min-height:42px}
+.catalog-count{margin:12px 0;color:#496485;font-size:.9rem}
+.cards+button{margin-top:12px}

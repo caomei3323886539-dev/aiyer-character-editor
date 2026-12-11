@@ -46,6 +46,8 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/auth-fixture.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/schema.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/registry-isolation.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/public-world-catalog.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/public-world-catalog.test.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/publisher.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/publisher-isolation.sql
           psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/trusted-publisher.sql
@@ -95,4 +97,4 @@ jobs:
       - run: node --test backend/astral-online/tests/publisher.test.mjs backend/astral-online/tests/archive-review.test.mjs backend/astral-online/tests/equipment-review.test.mjs backend/astral-online/tests/trusted-publisher.test.mjs backend/astral-online/tests/publisher-runtime.test.mjs backend/astral-online/tests/operator-key.test.mjs
       - run: node --test backend/astral-online/tests/companion-candidate.test.mjs
       - run: sh -n backend/astral-online/operator-tls-preflight.sh
-      - run: node --test backend/astral-online/tests/edge.test.mjs
+      - run: node --test backend/astral-online/tests/edge.test.mjs tests/astral-official-catalog.test.cjs

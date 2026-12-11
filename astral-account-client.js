@@ -97,6 +97,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
    const info=await mfaInfo();if(!info.factors.some(f=>f.id===factorId&&f.status==='unverified'))fail('MFA_FACTOR_UNKNOWN');
    await mfaRequest('factors/'+factorId,'DELETE');return mfaInfo();
   }),
+  worldCatalog:()=>exclusive(async()=>{const x=await api('/v1/world-catalog');if(x?.schema!==1||!Array.isArray(x.characters)||x.characters.length>1000)fail('INVALID_RESPONSE');return x.characters}),
   catalog:()=>exclusive(async()=>{const x=await api('/v1/catalog');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}),
   collection:()=>exclusive(async()=>{if(!account)fail('ACCOUNT_NOT_PROVISIONED');try{const x=await protectedCall('/v1/collection');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}catch(e){if(e.status===401||e.status===403)clear();throw e}}),
   logout:()=>exclusive(async()=>{const access=session?.access;clear();if(!access)return {revoked:true};try{await request('/auth/v1/logout?scope=local',{method:'POST',access});return {revoked:true}}catch{return {revoked:false}}})
