@@ -28,7 +28,7 @@
       if(!record(data))return;
       if('name' in data||'title' in data||'label' in data){add(data,group);return;}
       for(const [key,value] of Object.entries(data)){
-        if(['currency','categories','items'].includes(key))continue;
+        if(['currency','categories','items','capacity'].includes(key))continue;
         if(Array.isArray(value))value.forEach(row=>add(row,key));
         else if(record(value)&&aliases.has(key)&&!['name','title','label','qty','quantity','count','amount'].some(field=>field in value))read(value,key);
         else add(value,group,key);
@@ -42,7 +42,7 @@
     const {list,active}=read();
     const profiles=list.filter(record);
     let profile=profiles.find(c=>preferred!=null&&String(c.id)===String(preferred))??profiles.find(c=>active!=null&&String(c.id)===String(active))??profiles[0];
-    let data=inventory(profile),tab='全部',selected=null,quality=0,qualityKey='';
+    let data=inventory(profile),tab='全部',selected=null,quality=-1,qualityKey='';
     const node=(tag,cls,txt,parent)=>{const el=document.createElement(tag);el.className=cls;if(txt!=null)el.textContent=txt;parent?.append(el);return el;};
     const button=(cls,label,parent,click)=>{const el=node('button',cls,label,parent);el.type='button';el.onclick=click;return el;};
     const icon=(item,parent,cls)=>{
@@ -57,18 +57,24 @@
     window.AstralSystemUI?.title(node('h1','abp-title','背包',head),'backpack');
     const filters=node('div','abp-tabs',null,head);filters.setAttribute('aria-label','物品分类');
     const currency=node('span','abp-currency',null,head);
+    const filterToggle=button('asu-minor abp-filter-toggle',null,head,()=>{filterPanel.hidden=!filterPanel.hidden;filterToggle.setAttribute('aria-expanded',String(!filterPanel.hidden));if(!filterPanel.hidden)filterPanel.querySelector('select')?.focus()});
+    filterToggle.setAttribute('aria-label','筛选');filterToggle.setAttribute('aria-expanded','false');
+    const filterIcon=node('img','',null,filterToggle);filterIcon.src='assets/character-roster-v1/icon-filter.png';filterIcon.alt='';
+    const filter=button('asu-minor abp-sort','品质 ↓',head,()=>{quality=-quality;filter.textContent='品质 '+(quality<0?'↓':'↑');render(true)});
+    window.AstralSystemUI?.home(head,leave);
+    const body=node('div','abp-body',null,stage);
+    const left=node('section','abp-panel abp-left',null,body);
+    const heading=node('div','abp-summary',null,left);
+    const summary=node('h3','asu-section',null,heading);
+    const count=node('strong','abp-summary-count',null,heading);count.setAttribute('aria-live','polite');
+    const filterPanel=node('div','abp-filter-panel',null,stage);filterPanel.hidden=true;filterPanel.setAttribute('aria-label','背包筛选');
+    const filterMenu=node('select','abp-choose-quality',null,filterPanel);filterMenu.setAttribute('aria-label','品质筛选');
     if(profiles.length){
-      const pick=node('select','abp-profile',null,head);pick.setAttribute('aria-label','选择角色背包');
+      const pick=node('select','abp-profile',null,filterPanel);pick.setAttribute('aria-label','选择角色背包');
       profiles.forEach((c,i)=>{const label=scalar(c.name??c.companionProfile472?.name)||'未命名角色';pick.add(new Option(label,String(i),false,c===profile));});
       pick.onchange=()=>{profile=profiles[Number(pick.value)];data=inventory(profile);selected=null;render(true);};
       window.AstralSelect?.enhance(pick,'选择角色背包');
     }
-    const filterMenu=node('select','abp-choose-quality',null,head);filterMenu.setAttribute('aria-label','品质筛选');
-    const filter=button('asu-minor abp-sort','品质 ↓',head,()=>{quality=quality===0?-1:-quality;filter.textContent='品质 '+(quality<0?'↓':'↑');render(true)});
-    window.AstralSystemUI?.home(head,leave);
-    const body=node('div','abp-body',null,stage);
-    const left=node('section','abp-panel abp-left',null,body);
-    const summary=node('h3','asu-section',null,left);
     const grid=node('div','abp-grid',null,left);grid.setAttribute('aria-label','物品列表');
     const detail=node('section','abp-panel abp-detail',null,body);detail.setAttribute('aria-label','物品详情');
     const controls=tabs.map((label,i)=>{
@@ -109,7 +115,9 @@
       controls.forEach((control,i)=>control.setAttribute('aria-pressed',String(tabs[i]===tab)));
       const visible=data.items.filter(i=>(tab==='全部'||i.tab===tab)&&(!qualityKey||i.quality===qualityKey));
       if(quality){const rank={普通:1,优秀:2,稀有:3,史诗:4,传说:5};const level=i=>rank[i.quality]||Number(i.quality)||0;visible.sort((a,b)=>!level(a)?(level(b)?1:0):!level(b)?-1:quality*(level(a)-level(b)));}
-      summary.textContent=(tab==='全部'?'全部物品':tab)+' · '+visible.length;
+      summary.textContent=tab==='全部'?'全部物品':tab==='任务物品'?'任务物':tab;
+      const capacity=Number(profile?.backpack?.capacity??profile?.inventory?.capacity);
+      count.textContent=String(visible.length)+(Number.isSafeInteger(capacity)&&capacity>0?' / '+capacity:'');
       if(!visible.includes(selected))selected=visible[0]??null;
       grid.replaceChildren();
       for(const item of visible){

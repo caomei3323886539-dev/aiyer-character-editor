@@ -6,6 +6,13 @@
   '常驻卡池正在筹备，当前没有可招募角色。'
  ];
  const dialog=$('recruitDetails');
+ const art=document.querySelector('.recruit-approved-art');
+ if(art){
+  const ready=()=>{if(art.naturalWidth&&art.classList.contains('recruit-approved-art'))$('limitedPane').classList.add('recruit-reference-ready')};
+  const fallback=()=>{art.classList.remove('recruit-approved-art');$('limitedPane').classList.remove('recruit-reference-ready');art.src=art.dataset.fallback};
+  art.addEventListener('load',ready);art.addEventListener('error',fallback,{once:true});
+  if(art.complete){if(art.naturalWidth)ready();else fallback()}
+ }
  let active=0,opener;
  function show(i,focus=false){
   active=i;
