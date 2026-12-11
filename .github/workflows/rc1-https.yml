@@ -1,0 +1,29 @@
+name: RC1 isolated HTTPS acceptance
+on:
+  push:
+    branches: [integration/ael-v1-rc1]
+    paths:
+      - 'tests/ael-https-rc1.integration.mjs'
+      - '.github/workflows/rc1-https.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-https:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Create ephemeral localhost TLS certificate
+        run: |
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout "$RUNNER_TEMP/ael-test.key" -out "$RUNNER_TEMP/ael-test.crt" -days 1 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+          sudo sysctl -w net.ipv4.ip_unprivileged_port_start=443
+      - name: Real HTTPS signed update and withdrawal acceptance
+        env:
+          NODE_EXTRA_CA_CERTS: ${{ runner.temp }}/ael-test.crt
+          AEL_TEST_CERT: ${{ runner.temp }}/ael-test.crt
+          AEL_TEST_KEY: ${{ runner.temp }}/ael-test.key
+          NODE_OPTIONS: --dns-result-order=ipv4first
+        run: node --test tests/ael-https-rc1.integration.mjs
