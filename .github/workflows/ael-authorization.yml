@@ -47,6 +47,13 @@ jobs:
           for f in tests/auth-fixture.sql schema.sql publisher.sql trusted-publisher.sql publisher-runtime.sql production-authorization.sql equipment-authorization.sql tests/equipment-authorization.test.sql equipment-version-control.sql tests/equipment-version-control.test.sql; do
             psql -X -v ON_ERROR_STOP=1 -f "backend/astral-online/$f"
           done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Actual isolated equipment runtime transaction
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -c "create role astral_publisher_login login noinherit password 'ci-equipment-only-password'; grant astral_publisher_worker to astral_publisher_login; insert into auth.users values ('00000000-0000-4000-8000-000000000001'); insert into astral_online.accounts(user_id,nickname,authority) values ('00000000-0000-4000-8000-000000000001','CI runtime','owner');"
+          AEL_RUNTIME_DB_TEST=1 node --test tests/ael-runtime.test.mjs
   equipment-regression:
     runs-on: ubuntu-latest
     steps:
