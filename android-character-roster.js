@@ -207,7 +207,7 @@ function detail(c,root){
    panelTitle(pane,'角色魔装');choices(SLOTS.map(([,n])=>n),update,'gear',SLOTS.map(([k])=>k));
    const [k,slot]=SLOTS[s.activeItem],g=gearInfo(c,k);
    const entry=make('button',pane,'ael-entry','独立魔装库');entry.type='button';entry.onclick=()=>window.AstralEquipmentGallery.open(entry,{type:'gear',characterId:c.id,slot:k,onChange:()=>{if(state)render()}});
-   make('h4',pane,'',g.name||slot);
+   make('h4',pane,'',g.name||slot);const src=c.gear[k]?.artwork;if(typeof src==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(src))pic(pane,'acr-gear-art',src);
    if(!g.equipped){make('p',pane,'acr-panel-empty','未装备');return}
    if(g.main)space(pane,'主属性',g.main);
    if(!g.rows.length)make('p',pane,'acr-panel-empty','暂无附加词条');
