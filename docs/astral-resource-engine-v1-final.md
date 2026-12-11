@@ -7,3 +7,6 @@ Trigger the full same-commit release matrix for the centered title menu, announc
 
 ## ACP v0.2 candidate 152
 Trigger the complete same-commit validation matrix for the character resource namespace and manifest tools. No production resource publication or Android OTA approval.
+
+## ACP v0.3 web bridge candidate
+Same-commit preflight for ACP web interchange. No OTA approval.
