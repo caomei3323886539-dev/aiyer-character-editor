@@ -44,3 +44,13 @@ test('world API never uses the authenticated account token or the legacy route',
  }});
  assert.deepEqual(await api.worldCatalog(),[make()]);assert.equal(called,1);
 });
+test('ownership distinguishes authenticated collection, guest and unknown, without inferring from profiles',()=>{
+ const {ownership}=require('../astral-official-catalog.js');
+ const row={character_id:'CHR-900001',level:35};
+ assert.equal(ownership({state:'ready',rows:[row]}).levels.get(row.character_id),35);
+ assert.equal(ownership({state:'ready',rows:[]}).state,'ready');
+ assert.equal(ownership({state:'guest',rows:[row]}).levels.size,0);
+ assert.equal(ownership({state:'unavailable'}).state,'unavailable');
+ assert.equal(ownership({state:'ready',rows:[row,{...row}]}).state,'unavailable');
+ assert.equal(ownership({state:'ready',rows:[{...row,level:91}]}).state,'unavailable');
+});

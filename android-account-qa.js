@@ -66,5 +66,15 @@ async function run(fn,success){if(busy)return;busy=true;notice='正在连接星�
  try{const out=await fn();notice=typeof out==='string'?out:(success||'操作完成。');if(out?.mode==='verification_pending')tab='login'}catch(e){notice=msg[e?.code]||'操作未完成，请检查网络或账号状态。'}finally{busy=false;announce();render()}
 }
 function open(){if(dialog?.open)return true;dialog=node('dialog',document.body,null,'astral-account-dialog');dialog.setAttribute('aria-label','星界账号');dialog.addEventListener('cancel',e=>{e.preventDefault();close()});render();dialog.showModal();return true}
-window.AstralAccountUI=Object.freeze({open,back:close,state:api.state});
+async function readCatalogOwnership(){
+ const before=api.state();
+ if(before.mode==='guest')return {state:'guest'};
+ if(!before.account)return {state:'unavailable'};
+ try{
+  const rows=await api.collection(),after=api.state();
+  if(before.account.user_id!==after.account?.user_id)return {state:'unavailable'};
+  return {state:'ready',rows:rows.map(r=>({character_id:r?.character_id,level:r?.level}))};
+ }catch{return {state:'unavailable'}}
+}
+window.AstralAccountUI=Object.freeze({open,back:close,state:api.state,readCatalogOwnership});
 })();

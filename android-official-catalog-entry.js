@@ -1,0 +1,32 @@
+/* Keep the current Android account session and lobby in the parent WebView. */
+(()=>{
+ 'use strict';
+ const dialog=document.createElement('dialog');
+ dialog.id='androidOfficialCatalog';
+ dialog.setAttribute('aria-label','全服官方图鉴');
+ dialog.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;margin:0;padding:0;overflow:hidden;background:#e9f2ff';
+ document.body.append(dialog);
+ let frame,launcher,epoch=0;
+ function close(){
+  if(!dialog.open)return false;
+  epoch++;dialog.close();frame?.remove();frame=null;launcher?.focus({preventScroll:true});launcher=null;return true;
+ }
+ function back(){
+  if(!dialog.open)return false;
+  if(frame?.contentWindow?.AstralCatalogPage?.back())return true;
+  return close();
+ }
+ function open(){
+  if(dialog.open||window.AstralTransition?.isBusy())return false;
+  epoch++;launcher=document.activeElement;frame=document.createElement('iframe');
+  frame.title='星界档案 · 官方图鉴';frame.style.cssText='display:block;border:0;width:100%;height:100%';
+  frame.src='astral-official-catalog.html';dialog.append(frame);dialog.showModal();return true;
+ }
+ async function readOwnership(){
+  if(!dialog.open)return {state:'unavailable'};
+  const revision=epoch;const value=await window.AstralAccountUI?.readCatalogOwnership?.();
+  return dialog.open&&epoch===revision?value??{state:'guest'}:{state:'unavailable'};
+ }
+ dialog.addEventListener('cancel',e=>{e.preventDefault();back()});
+ window.AstralCatalogHost=Object.freeze({open,close,back,readOwnership});
+})();
