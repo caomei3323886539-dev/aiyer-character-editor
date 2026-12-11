@@ -18,3 +18,6 @@ Same-commit validation for web-only simplified preparation. No resource publishi
 
 ## ACP v0.5 candidate 153
 Same-commit preflight for local character deployment and rollback. No remote resource or OTA publication approval.
+
+## ACP 0.6 independent equipment authoring
+Same-commit tests, web-only, no release approval.
