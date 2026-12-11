@@ -21,3 +21,6 @@ Same-commit preflight for local character deployment and rollback. No remote res
 
 ## ACP 0.6 independent equipment authoring
 Same-commit tests, web-only, no release approval.
+
+## AEL v0.1 candidate 154
+Same-commit validation for local equipment library. No OTA approval.

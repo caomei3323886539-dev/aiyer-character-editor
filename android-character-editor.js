@@ -38,10 +38,24 @@ async function rollbackPackage(){
  }catch(e){if(isCurrent(root,record,epoch))status('撤销失败：'+e.message)}
 }
 
+
+function equipmentLibrary(p){
+ const A=window.AstralEquipmentLibrary,root=host,record=draft,epoch=editorEpoch;
+ const box=el('details',p);el('summary',box,'独立装备库 · AEL');const list=el('div',box),file=el('input',box);file.type='file';file.accept='.json,application/json';file.hidden=true;
+ function live(){return isCurrent(root,record,epoch)}
+ async function run(make,message){try{if(!live()||!await allow()||!live())return;const t=make();if(t.action==='unchanged'){status('该装备版本已注册');return}if(!await window.AstralMessage.confirm(message(t),{title:'独立装备库',ok:'确认'})||!live())return;A.commit(t);invalidateWorkspace();const c=read().list.find(x=>x.id===record.id);if(c)open(c);else{refresh();}status('装备库操作完成')}catch(e){if(live())status('装备库操作失败：'+e.message)}}
+ function refresh(){list.replaceChildren();try{const v=A.inspect(localStorage),saved=v.characters.some(x=>x.id===record.id);el('p',list,'已注册 '+v.items.length+' 份独立设计；设计可重复选择，未绑定时不产生属性加成。');const select=el('select',list);select.setAttribute('aria-label','独立装备设计');for(const x of v.items)select.add(new Option(({weapon:'武器',contract:'契约物',gear:'魔装'}[x.type])+' · '+x.data.name+' R'+x.revision,x.id));const equip=button(list,'装备到当前角色',()=>run(()=>A.bind(localStorage,record.id,select.value),t=>'将「'+t.name+'」R'+t.revision+' 绑定至 '+displayName(record)+'？'+(t.replaces?'原槽位将暂时替换，解除时可恢复。':'')));equip.disabled=!saved||!v.items.length;
+ for(const b of v.bindings.filter(x=>x.characterId===record.id)){const name=v.items.find(x=>x.id===b.designId)?.data.name||b.designId;el('p',list,name+' · R'+b.revision+' · '+b.slot);button(list,'解除并恢复原槽位',()=>run(()=>A.unbind(localStorage,record.id,b.slot),()=> '解除「'+name+'」并恢复原槽位？'));button(list,'清理失效关联',()=>run(()=>A.forgetStale(localStorage,record.id,b.slot),()=> '仅清理已失效的关联记录，保留人物当前装备？'))}
+ if(!saved)el('p',list,'先保存人物档案，才可选择装备。');
+ }catch(e){el('p',list,'装备库读取失败：'+e.message)}}
+ button(box,'导入独立装备设计',()=>file.click());file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>1024*1024)throw Error('装备设计文件超过1 MiB');const raw=JSON.parse(await f.text());if(live())await run(()=>A.register(localStorage,raw),t=>'注册或更新「'+t.name+'」R'+t.revision+'？已绑定的装备不会自动更新。')}catch(e){if(live())status('装备导入失败：'+e.message)}finally{file.value=''}};refresh();
+}
+
 function transfer(p){
  const input=el('input',p);input.type='file';input.accept='.json,application/json';input.hidden=true;
  button(p,'导入 JSON / ACP 实装包',()=>input.click());
  button(p,'撤销最近ACP实装',rollbackPackage);
+ equipmentLibrary(p);
  input.onchange=async()=>{try{await importFile(input.files[0])}finally{input.value=''}};
  if(!draft)return;
  button(p,'导出 JSON',()=>{const blob=new Blob([JSON.stringify(draft,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=displayName(draft).replace(/[\\/:*?"<>|]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)});
