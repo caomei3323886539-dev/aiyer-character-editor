@@ -1,0 +1,98 @@
+name: RC1 online isolated regression
+on:
+  push:
+    branches: [integration/ael-v1-rc1]
+    paths:
+      - 'backend/astral-online/**'
+      - '.github/workflows/astral-online-foundation.yml'
+      - 'astral-account-client.js'
+      - 'android-account-qa.*'
+      - 'android-lobby-topbar.js'
+      - 'android-landscape.html'
+      - '.github/workflows/rc1-online-isolated.yml'
+      - 'astral-equipment-*.js'
+      - 'tests/ael-*.test.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: astral_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: ci-only-password
+      PGDATABASE: astral_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Run isolated database acceptance
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/auth-fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/schema.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/registry-isolation.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/publisher.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/publisher-isolation.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/trusted-publisher.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/trusted-publisher-isolation.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/publisher-runtime.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/production-locked-preflight.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/runtime-db-fixture.sql
+          ASTRAL_RUNTIME_DB_TEST=1 ASTRAL_RUNTIME_FIXTURE="$(cat backend/astral-online/tests/runtime-db-payload.json)" node --test backend/astral-online/tests/publisher-runtime.test.mjs
+          psql -X -v ON_ERROR_STOP=1 -c "select 1/(case when (select count(*) from astral_release_private.issuance)=1 then 1 else 0 end)"
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/production-authorization.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/production-authorization.test.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/operator-auth-fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/operator-status.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/operator-status-isolation.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/tests/operator-status.test.sql
+          ASTRAL_RELEASE_SIM_DB=1 node --test backend/astral-online/tests/publisher.test.mjs
+  gateway:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check backend/astral-online/gateway.mjs
+      - run: node --test backend/astral-online/tests/gateway.test.mjs
+  account-client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check astral-account-client.js && node --check android-account-qa.js && node --check android-lobby-topbar.js
+      - run: node --test backend/astral-online/tests/account-client.test.cjs
+      - name: Verify actual Android entry
+        run: |
+          grep -F 'src="astral-account-client.js"' android-landscape.html
+          grep -F 'src="android-account-qa.js"' android-landscape.html
+          grep -F 'AstralAccountUI?.back()' android/app/src/main/java/com/aiyer/astralarchive/MainActivity.kt
+  publisher:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test backend/astral-online/tests/publisher.test.mjs backend/astral-online/tests/archive-review.test.mjs backend/astral-online/tests/equipment-review.test.mjs backend/astral-online/tests/trusted-publisher.test.mjs backend/astral-online/tests/publisher-runtime.test.mjs backend/astral-online/tests/operator-key.test.mjs
+      - run: node --test backend/astral-online/tests/companion-candidate.test.mjs
+      - run: sh -n backend/astral-online/operator-tls-preflight.sh
+      - run: node --test backend/astral-online/tests/edge.test.mjs

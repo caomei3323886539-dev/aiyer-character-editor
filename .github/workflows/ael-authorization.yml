@@ -1,7 +1,7 @@
 name: AEL isolated authorization
 on:
   push:
-    branches: ['integration/ael-v0.7a-authorization', 'integration/ael-v0.7b-update', 'integration/ael-v0.8-version-control', 'integration/ael-v0.9-release-studio']
+    branches: ['integration/ael-v0.7a-authorization', 'integration/ael-v0.7b-update', 'integration/ael-v0.8-version-control', 'integration/ael-v0.9-release-studio', 'integration/ael-v1-rc1']
     paths:
       - 'backend/astral-online/**'
       - 'tests/ael-*.mjs'
