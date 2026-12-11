@@ -1,11 +1,14 @@
 name: AEL isolated authorization
 on:
   push:
-    branches: ['integration/ael-v0.7a-authorization', 'integration/ael-v0.7b-update', 'integration/ael-v0.8-version-control']
+    branches: ['integration/ael-v0.7a-authorization', 'integration/ael-v0.7b-update', 'integration/ael-v0.8-version-control', 'integration/ael-v0.9-release-studio']
     paths:
       - 'backend/astral-online/**'
       - 'tests/ael-*.mjs'
       - 'astral-equipment-*.js'
+      - 'astral-release-studio*'
+      - 'index.html'
+      - 'service-worker.js'
       - '.github/workflows/ael-authorization.yml'
   pull_request:
     paths:
@@ -49,4 +52,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/ael-*.test.mjs
+      - run: node --check astral-release-studio-ui.js && node --test tests/ael-*.test.mjs
