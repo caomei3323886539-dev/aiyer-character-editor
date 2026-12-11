@@ -32,3 +32,5 @@ AEL v0.2 navigation compatibility follow-up (156): repeat same-commit preflight.
 
 ## AEL v0.3 candidate 157
 PNG art, optional schema 2 equipment design, prior native back regression repair. Same-commit checks, no OTA approval.
+
+AEL v0.3 native back compatibility follow-up (158); full same-commit validation.
