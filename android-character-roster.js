@@ -89,7 +89,7 @@ function renderList(root){
  const s=state;s.mode='list';title(root,'角色列表','CHARACTER ROSTER');
  const panel=make('div',root,'acr-roster-panel'),bar=make('div',panel,'acr-toolbar');
  const all=make('div',bar,'acr-count');make('strong',all,'','全部角色');const count=make('span',all,'');
- pill(bar,'官方图鉴',()=>window.AstralCatalogHost?.open());
+ pill(bar,'返回角色图鉴',()=>window.AstralCatalogHost?.open());
  const searchLabel=make('label',bar,'acr-search');icon(searchLabel,'search');
  const search=make('input',searchLabel);search.type='search';search.placeholder='搜索角色';search.setAttribute('aria-label','搜索角色');search.autocomplete='off';search.value=s.filters.query||'';
  const favorite=toolbarPill(bar,'常用',()=>{s.filters.favOnly=!s.filters.favOnly;favorite.setAttribute('aria-pressed',String(s.filters.favOnly));cards(true)},'favorite');favorite.setAttribute('aria-pressed',String(s.filters.favOnly));

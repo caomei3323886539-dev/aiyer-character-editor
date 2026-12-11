@@ -56,6 +56,6 @@ function open(){
  if(!scene.open)scene.showModal();render();refresh();
 }
 window.addEventListener('astral-account-change',syncAccount);
-window.AstralWallet=Object.freeze({open,back,subscribe(f){listeners.add(f);f(snapshot?.balances||null)}});
+window.AstralWallet=Object.freeze({open,back,readStarstone:()=>snapshot?.balances?.starstone??null,subscribe(f){listeners.add(f);f(snapshot?.balances||null)}});
 syncAccount();
 })();

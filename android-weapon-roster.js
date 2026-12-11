@@ -27,7 +27,7 @@
         const level=levelStr!==''&&/^\d+$/.test(levelStr)&&Number.isSafeInteger(Number(levelStr))?Number(levelStr):null;
         if(![name,attack,damage,inherent,resonance,artwork,scalar(w.inherentName),scalar(w.resonanceName)].some(Boolean))return;
         result.push({id:JSON.stringify([index,scalar(c.id),kind,slot]),name:name||'未命名武器',owner,element:first(w.element,w.elementType).replace(/元素$/,'').replace(/^木$/,'草'),type:first(w.generationWeaponType,w.weaponType,w.type,legacy.type),
-          role:first(w.generationRole,w.role),attack,damage,inherent,inherentName:first(w.inherentName),resonance,resonanceName:first(w.resonanceName),level,artwork});
+          role:first(w.generationRole,w.role),attack,damage,inherent,inherentName:first(w.inherentName),resonance,resonanceName:first(w.resonanceName),level,artwork,ownerId:scalar(c.id)});
       }
       add(e.exclusive,'专属','exclusive',{name:first(cp.weaponName,c.weaponName),effect:first(cp.weaponEffect,cp.weaponAbility,c.weaponAbility,c.weaponEffect),type:first(cp.weaponType,c.weaponType),progress:e.progression46?.weapon?.level});
       if(obj(e.slots))for(const [type,items] of Object.entries(e.slots))if(Array.isArray(items))items.forEach((w,i)=>add(w,[type,i],'slot',{type}));
@@ -60,9 +60,10 @@
     return img;
   }
   function showCard(w){
-    s.detail=w.id;
-    history.pushState({workspace:section,weaponCard:w.id},'','#'+encodeURIComponent(section)+'/detail');
-    render();s.host.querySelector('.awr-back').focus({preventScroll:true});
+    s.selected=w.id;
+    paintDetails(s.host.querySelector('.awr-split-detail'),w);
+    for(const c of s.host.querySelectorAll('.awr-card'))c.setAttribute('aria-pressed',String(c.dataset.weapon===w.id));
+
   }
   function drawFilters(panel){
     const box=node('div','awr-filterbox',null,panel);
@@ -79,7 +80,8 @@
   }
   function drawList(stage){
     const panel=node('section','awr-panel awr-list',null,stage);
-    const toolbar=node('div','awr-toolbar',null,panel);
+    const toolbar=node('div','awr-toolbar',null,stage.parentNode.querySelector('.awr-head'));
+    stage.parentNode.querySelector('.asu-home')?.before(toolbar);
     const filtered=s.open||s.filters.type||s.filters.element;
     const filter=button('awr-pill',null,toolbar,()=>{s.open=!s.open;render();});
     image(filter,'awr-mini',assets+'toolbar-filter-'+(filtered?'active':'default')+'.png');
@@ -89,24 +91,30 @@
     node('span','','等级',sort);const arrow=node('span','awr-dir',s.filters.desc?'↓':'↑',sort);arrow.setAttribute('aria-hidden','true');
     sort.setAttribute('aria-label','等级排序，当前'+(s.filters.desc?'从高到低':'从低到高'));
     if(s.open)drawFilters(panel);
+    const items=visible(s.items,s.filters).filter(w=>!s.group||s.kind(w.type)===s.group);
+    const shown=items.find(w=>w.id===s.selected)||items[0];s.selected=shown?.id||null;
+    node('h2','asu-section','武器列表 · '+items.length,panel);
     const grid=node('div','awr-grid',null,panel);grid.setAttribute('aria-label','武器列表');
-    const items=visible(s.items,s.filters);
     if(!items.length)node('p','awr-empty',s.items.length?'没有符合筛选的武器':'暂无武器档案',grid);
     for(const w of items){
       const el=button('awr-card',null,grid,()=>showCard(w));
-      el.dataset.weapon=w.id;el.setAttribute('aria-label',w.name+' · '+w.owner);
+      el.dataset.weapon=w.id;el.setAttribute('aria-pressed',String(w.id===s.selected));el.setAttribute('aria-label',w.name+' · '+w.owner);
       const frame=node('span','awr-frame',null,el);art(w,frame);
       const src=elementIcon(w.element);
       if(src)image(frame,'awr-element',src,w.element+'元素').title=w.element+'元素';
       if(w.level!==null)node('span','awr-level','Lv.'+w.level,frame);
       node('span','awr-card-name',w.name,el);
     }
+    paintDetails(node('section','awr-panel awr-split-detail',null,stage),shown);
     grid.scrollTop=s.scroll;grid.onscroll=()=>{if(s&&grid.isConnected)s.scroll=grid.scrollTop;};
   }
-  function drawDetail(stage,w){
-    const pane=node('section','awr-panel awr-detail',null,stage);
-    const hero=node('div','awr-hero',null,pane);art(w,hero);
-    const info=node('article','awr-info',null,pane);
+  function paintDetails(pane,w){
+    if(!pane)return;
+    pane.replaceChildren();pane.setAttribute('aria-label','武器详情');
+    if(!w){node('p','awr-empty','选择武器后显示详情',pane);return;}
+    const top=node('section','awr-hero-info',null,pane);
+    const hero=node('div','awr-hero',null,top);art(w,hero);
+    const info=node('article','awr-info',null,top);
     node('h2','',w.name,info);
     const tags=node('div','awr-tags',null,info);
     if(w.element){
@@ -115,29 +123,41 @@
       node('span','',w.element,tag);
     }
     for(const label of [w.type,w.role,w.level===null?'':'Lv.'+w.level])if(label)node('span','awr-tag',label,tags);
-    node('p','awr-owner','所属档案：'+w.owner,info);
+
     const rows=node('dl','awr-stats',null,info);
     const damage=w.damage&&/^[+-]?\d+(?:\.\d+)?$/.test(w.damage)?(Number(w.damage)>0&&!w.damage.startsWith('+')?'+':'')+w.damage+'%':w.damage;
     for(const [label,value] of [['基础攻击',w.attack],[(w.element?w.element+'属性伤害':'元素伤害加成'),damage]]){
       const row=node('div','awr-stat',null,rows);node('dt','',label,row);node('dd','',value||'未记录',row);
     }
     for(const [label,name,body] of [['固有能力',w.inherentName,w.inherent],['共鸣效果',w.resonanceName,w.resonance]]){
-      const box=node('section','awr-effect',null,info);
-      node('h3','',label,box);if(name)node('strong','',name,box);
+      const box=node('details','awr-effect',null,pane);
+      node('summary','',label+(name?'　'+name:''),box);
       node('p','',body||'未记录',box);
     }
+    const footer=node('footer','awr-equipped',null,pane);
+    node('strong','awr-owner',w.owner,footer);
+    const change=button('asu-action','更换装备',footer,()=>openLibrary(change,w.ownerId));
+  }
+  function openLibrary(entry,characterId=''){window.AstralEquipmentGallery.open(entry,{type:'weapon',characterId,onChange:()=>{if(s){s.items=records(s.read());render()}}})}
+  function drawTypeTabs(header){
+    const types=['','单手剑','长柄','弓','法器','其他'],kind=t=>/单手剑/.test(t)?'单手剑':/长柄|长枪|长矛/.test(t)?'长柄':/弓/.test(t)?'弓':/法器|魔导书|法杖/.test(t)?'法器':'其他';
+    const tabs=node('div','asu-tabs',null,header);tabs.setAttribute('aria-label','武器分类');
+    for(const type of types){const x=button('asu-tab',type||'全部',tabs,()=>{s.group=type;s.filters.type='';s.scroll=0;render()});x.setAttribute('aria-pressed',String(s.group===type))}
+    return kind;
   }
   function render(){
     if(!s)return;
-    const w=s.items.find(i=>i.id===s.detail);
+    if(s.detail){s.selected=s.detail;s.detail=null;}
     s.host.replaceChildren();
-    const stage=node('section','awr-stage',null,s.host);stage.setAttribute('aria-label',w?'武器详情':'武器');
+    const stage=node('section','awr-stage',null,s.host);stage.setAttribute('aria-label','武器');
     const header=node('header','awr-head',null,stage);
     const b=button('awr-back astral-back-button',null,header,()=>{if(!back())s.leave();});
-    b.setAttribute('aria-label',w?'返回武器列表':'返回星辉大厅');
-    node('h1','awr-title',w?'武器详情':'武器',header);
-    const entry=button('ael-entry','独立武器库',header,()=>window.AstralEquipmentGallery.open(entry,{type:'weapon',onChange:()=>{if(s){s.items=records(s.read());render()}}}));
-    if(w)drawDetail(stage,w);else drawList(stage);
+    b.setAttribute('aria-label','返回星辉大厅');
+    window.AstralSystemUI?.title(node('h1','awr-title','武器',header),'weapon');
+    s.kind=drawTypeTabs(header);
+    const entry=button('ael-entry','独立武器库',header,()=>openLibrary(entry));
+    window.AstralSystemUI?.home(header,()=>s.leave());
+    drawList(node('div','awr-split',null,stage));
   }
   function sync(next=history.state){
     if(!s)return;
@@ -151,7 +171,7 @@
     return false;
   }
   window.AstralWeaponRoster=Object.freeze({
-    mount(host,{read,leave}){host.classList.add('awr-workspace');s={host,leave,read,items:records(read()),detail:null,scroll:0,open:false,filters:{element:'',type:'',desc:true}};sync();},
+    mount(host,{read,leave}){host.classList.add('awr-workspace');s={host,leave,read,items:records(read()),detail:null,selected:null,group:'',scroll:0,open:false,filters:{element:'',type:'',desc:true}};sync();},
     unmount(){s=null;},sync,back,records,visible,elementIcon
   });
 })();

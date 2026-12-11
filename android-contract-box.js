@@ -153,9 +153,10 @@
     const stage=add(root,'section','acb-stage');stage.setAttribute('aria-label','契约物');
     const head=add(stage,'header','acb-head');
     button(head,'astral-back-button',null,()=>s.leave(),'返回星辉大厅');
-    const title=add(head,'div','acb-title');add(title,'h1','','契约物');add(title,'span','','ASTRAL ARCHIVE / CONTRACTS');
+    const title=add(head,'div','acb-title');window.AstralSystemUI?.title(add(title,'h1','','契约物'),'contract');
     add(head,'i','acb-rule').setAttribute('aria-hidden','true');
     const entry=button(head,'ael-entry','独立契约库',()=>window.AstralEquipmentGallery.open(entry,{type:'contract',onChange:()=>{if(s){s.items=records(s.read());s.previews.clear();render()}}}));
+    window.AstralSystemUI?.home(head,()=>s.leave());
     const layout=add(stage,'div','acb-layout');
     const list=add(layout,'section','acb-panel acb-list');
     const bar=add(list,'div','acb-bar');

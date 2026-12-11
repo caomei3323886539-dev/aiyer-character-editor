@@ -28,5 +28,6 @@
   return dialog.open&&epoch===revision?value??{state:'guest'}:{state:'unavailable'};
  }
  dialog.addEventListener('cancel',e=>{e.preventDefault();back()});
- window.AstralCatalogHost=Object.freeze({open,close,back,readOwnership});
+ function openLocal(){if(!close())return;openWorkspace('角色')}
+ window.AstralCatalogHost=Object.freeze({open,close,back,readOwnership,openLocal,toLobby(){if(!close())return false;if(!document.getElementById('work').hidden)openWorkspace(null);return true}});
 })();

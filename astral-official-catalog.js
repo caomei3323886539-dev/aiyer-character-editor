@@ -68,15 +68,16 @@
   }
   return {state:'ready',levels};
  }
- function mount(host,{load,loadArt=verifiedPortrait,loadOwned=async()=>({state:'guest'}),isolated=false,previewPortrait=null,subtitles={},onScreen=()=>{}}){
+ function mount(host,{load,loadArt=verifiedPortrait,loadOwned=async()=>({state:'guest'}),isolated=false,previewPortrait=null,subtitles={},topControls=null,onScreen=()=>{}}){
   const doc=host.ownerDocument,win=doc.defaultView;
   let epoch=0,list=[],openId=null,limit=12,owned=ownership(),observer=null,rememberId=null;
   const urls=new Set();
+  let levelDescending=true;
   const filter={query:'',element:'',role:''};
   const e=(tag,label,parent=host)=>{const el=doc.createElement(tag);if(label!=null)el.textContent=label;parent.append(el);return el};
   function btn(label,action,parent,cls){const b=e('button',label,parent);b.type='button';b.onclick=action;if(cls)b.className=cls;return b}
   function stopArt(){epoch++;observer?.disconnect();observer=null;for(const url of urls)URL.revokeObjectURL(url);urls.clear()}
-  function clear(){stopArt();host.replaceChildren()}
+  function clear(){stopArt();host.replaceChildren();topControls?.replaceChildren()}
   function flag(id){return owned.levels.has(id)?'已持有':owned.state==='unavailable'?'持有状态待同步':'未持有'}
   function route(id){
    const u=new URL(win.location.href);u.hash=id??'';
@@ -106,29 +107,37 @@
    const visual=e('div',null,section);visual.className='detail-visual';
    const portrait=e('div',null,visual);portrait.className='detail-portrait';
    e('span','立绘暂不可用',portrait).className='art-empty';
-   const caption=e('div',null,visual);caption.className='detail-nameplate';
+   const sidebar=e('div',null,section);sidebar.className='detail-panel';
+   const caption=e('div',null,sidebar);caption.className='detail-nameplate';
    e('p',[c.race,c.element,c.role].filter(Boolean).join(' / '),caption);
    const h=e('h2',c.name,caption);h.tabIndex=-1;h.focus({preventScroll:true});
-   const sidebar=e('div',null,section);sidebar.className='detail-panel';
+   e('span',flag(c.id),caption).className='detail-owned';
    const toolbar=e('div',null,sidebar);toolbar.className='detail-tabs';toolbar.setAttribute('role','tablist');toolbar.setAttribute('aria-label','角色资料');
    const basic=e('section',null,sidebar),bio=e('section',null,sidebar);basic.className=bio.className='detail-content';
    basic.id='catalog-basic';bio.id='catalog-profile';
-   e('h3','公开资料',basic);
-   const data=e('dl',null,basic);data.className='detail-data';
-   for(const [title,value] of [['元素',c.element],['定位',c.role],['种族',c.race||'未公开'],['状态',flag(c.id)]]){e('dt',title,data);e('dd',value,data)}
+   e('h3','基础属性',basic);
+   const metrics=e('div',null,basic);metrics.className='catalog-metrics';
+   for(const [n,art] of [['生命','hp'],['攻击','attack'],['防御','defense'],['魔力','mp'],['速度','speed']]){
+    const v=e('div',null,metrics),i=e('img',null,v);i.src='assets/character-roster-v1/icon-'+art+'.png';i.alt='';e('small',n,v);e('strong','—',v);
+   }
+   e('p','公开图鉴未提供战斗数值。',basic).className='catalog-stat-note';
    e('h3','技能',basic);
    if(c.skills.length){
     const skills=e('div',null,basic);skills.className='skill-grid';
-    for(const s of c.skills){const tile=e('div',null,skills);e('small',s.slot,tile);e('strong',s.name,tile)}
+    for(const s of c.skills){const tile=e('div',null,skills);const i=e('img',null,tile);i.src='assets/character-roster-v1/icon-skill.png';i.alt='';e('small',s.slot,tile);e('strong',s.name,tile)}
    }else e('p','暂无公开技能。',basic);
    e('h3','角色档案',bio);e('p',c.description||'暂无公开角色介绍。',bio).className='detail-bio';
    const foot=e('div',null,sidebar);foot.className='detail-footer';
    e('span',isolated?(subtitles.trial||'隔离展示，不授予持有资格。'):owned.levels.has(c.id)?'Lv.'+owned.levels.get(c.id):flag(c.id),foot);
+   if(!owned.levels.has(c.id)){
+    const source=e('p','暂无公开获取途径。',foot);source.hidden=true;source.setAttribute('role','status');
+    btn('获取途径',ev=>{source.hidden=!source.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!source.hidden))},foot,'asu-action').setAttribute('aria-expanded','false');
+   }
    const adjacent=navigation||filterRows(list,filter).map(x=>x.id);
    const idx=adjacent.indexOf(id);
    for(const [label,delta] of [['上一位',-1],['下一位',1]]){
     const next=idx>=0?adjacent[idx+delta]:null;
-    const nav=btn(label,()=>go(next,adjacent),foot);nav.disabled=!next;
+    const nav=btn(delta<0?'‹':'›',()=>go(next,adjacent),visual,'catalog-arrow '+(delta<0?'prev':'next'));nav.setAttribute('aria-label',label);nav.disabled=!next;
    }
    const buttons=['基本信息','人物档案'].map((label,i)=>btn(label,()=>tab(i),toolbar));
    function tab(i){
@@ -146,7 +155,14 @@
   function show(){
    openId=null;clear();route(null);onScreen('list');
    if(!list.length){e('p','暂无已发布角色。');btn('重新同步',refresh);return}
-   const toolbar=e('div');toolbar.className='catalog-tools';
+   const toolbar=e('div',null,topControls||host);toolbar.className='catalog-tools';
+   const tabs=e('div',null,toolbar);tabs.className='asu-tabs';tabs.setAttribute('aria-label','战斗定位');
+   const roleButtons=[];
+   for(const value of ['',...roles]){
+    const b=btn(value||'全部',()=>{filter.role=value;limit=12;for(const [r,x] of roleButtons)x.setAttribute('aria-pressed',String(r===value));paint()},tabs,'asu-tab');
+    b.setAttribute('aria-pressed',String(value===filter.role));roleButtons.push([value,b]);
+   }
+
    const search=e('input',null,toolbar);search.type='search';search.placeholder='按名字、编号、种族搜索';search.setAttribute('aria-label','搜索官方角色');search.value=filter.query;
    function selector(key,label,values){
     const select=e('select',null,toolbar);select.setAttribute('aria-label',label);
@@ -154,14 +170,15 @@
     for(const v of values)e('option',v,select).value=v;
     select.value=filter[key];select.onchange=()=>{filter[key]=select.value;limit=12;paint()};
    }
-   selector('element','全部元素',elements);selector('role','全部定位',roles);
+   selector('element','元素筛选',elements);
+   btn(levelDescending?'等级 ↓':'等级 ↑',ev=>{levelDescending=!levelDescending;ev.currentTarget.textContent=levelDescending?'等级 ↓':'等级 ↑';paint()},toolbar);
    btn('重新同步',refresh,toolbar);
    const count=e('p');count.setAttribute('aria-live','polite');count.className='catalog-count';
    const groups=e('div');groups.className='catalog-groups';
    const more=btn('显示更多',()=>{limit+=12;paint()},host,'catalog-more');
    function paint(){
     stopArt();const rev=epoch;
-    const matched=filterRows(list,filter),have=matched.filter(c=>owned.levels.has(c.id)),rest=matched.filter(c=>!owned.levels.has(c.id)),all=have.concat(rest);
+    const matched=filterRows(list,filter),have=matched.filter(c=>owned.levels.has(c.id)).sort((a,b)=>(owned.levels.get(a.id)-owned.levels.get(b.id))*(levelDescending?-1:1)),rest=matched.filter(c=>!owned.levels.has(c.id)),all=have.concat(rest);
     const shown=all.slice(0,limit),shownIds=new Set(shown.map(c=>c.id)),navIds=all.map(c=>c.id);
     groups.replaceChildren();more.hidden=shown.length===all.length;
     count.textContent='已显示 '+shown.length+' / '+all.length+' 位角色'+(owned.state==='guest'?' · 游客浏览':owned.state==='unavailable'?' · 持有状态未同步':'');
@@ -170,7 +187,7 @@
     for(const [label,source,unowned] of [['已持有',have,false],[owned.state==='unavailable'?'持有状态未同步':'未持有',rest,true]]){
      if(!source.length)continue;
      const group=e('section',null,groups);group.className='catalog-group';
-     e('h2',label+' · '+source.length,group);
+     e('h2',label+' '+String(source.length).padStart(2,'0'),group).className='asu-section';
      const cards=e('div',null,group);cards.className='cards';
      for(const c of source.filter(c=>shownIds.has(c.id))){
       const card=btn(null,()=>go(c.id,navIds),cards,'card'+(unowned?' card-dim':''));

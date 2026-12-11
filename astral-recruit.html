@@ -5,14 +5,13 @@
 <title>招募 · 星界档案</title>
 <link rel="stylesheet" href="android-fonts.css">
 <link rel="stylesheet" href="android-back-button.css">
-<link rel="stylesheet" href="astral-recruit.css">
-<script defer src="astral-recruit.js"></script>
+<link rel="stylesheet" href="astral-recruit.css"><link rel="stylesheet" href="astral-system-ui.css">
+<script defer src="astral-system-ui.js"></script><script defer src="astral-recruit.js"></script>
 </head><body>
 <main class="recruit">
  <header class="recruit-head">
   <button type="button" id="recruitBack" class="astral-back-button" aria-label="返回"></button>
-  <img class="recruit-mark" src="assets/recruitment/invitation.png" alt="">
-  <div class="recruit-title"><h1>招募</h1><span>ASTRAL RECRUIT</span></div>
+  <h1 class="recruit-title">招募</h1>
   <p class="recruit-currency" aria-label="星石，余额未同步"><img src="assets/currency/starstone.png" alt=""><span>星石</span><strong>—</strong></p>
  </header>
  <div class="recruit-body">
@@ -37,8 +36,8 @@
  </div>
  <footer class="recruit-footer">
   <span id="recruitStatus">招募尚未开放</span>
-  <button type="button" class="recruit-pull" disabled aria-describedby="recruitStatus">招募 1 次</button>
-  <button type="button" class="recruit-pull recruit-pull-many" disabled aria-describedby="recruitStatus">招募 10 次</button>
+  <button type="button" class="recruit-pull" disabled aria-describedby="recruitStatus"><img src="assets/recruitment/invitation.png" alt="">招募 1 次</button>
+  <button type="button" class="recruit-pull recruit-pull-many" disabled aria-describedby="recruitStatus"><img src="assets/recruitment/invitation.png" alt="">招募 10 次</button>
  </footer>
 </main>
 <dialog id="recruitDetails" aria-labelledby="recruitDetailsTitle">

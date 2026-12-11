@@ -36,5 +36,17 @@
   try{if(new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back();return}}catch{}
   location.replace('index.html');
  };
+ window.AstralSystemUI?.title(document.querySelector('.recruit-title'),'recruit');
+ window.AstralSystemUI?.home(document.querySelector('.recruit-head'),()=>$('recruitBack').click());
+ try{
+  if(window.parent!==window&&window.parent.location.origin===location.origin){
+   const balance=window.parent.AstralWallet?.readStarstone?.();
+   if(typeof balance==='string'&&/^(0|[1-9][0-9]{0,14})$/.test(balance)){
+    const currency=document.querySelector('.recruit-currency');
+    const text=balance.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    currency.querySelector('strong').textContent=text;currency.setAttribute('aria-label','星石 '+text);
+   }
+  }
+ }catch{}
  window.AstralRecruit=Object.freeze({back:close});
 })();
