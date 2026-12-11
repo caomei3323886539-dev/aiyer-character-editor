@@ -1,11 +1,14 @@
 name: AEL isolated authorization
 on:
   push:
-    branches: ['integration/ael-v0.7a-authorization']
+    branches: ['integration/ael-v0.7a-authorization', 'integration/ael-v0.7b-update', 'integration/ael-v0.8-version-control', 'integration/ael-v0.9-release-studio']
     paths:
       - 'backend/astral-online/**'
       - 'tests/ael-*.mjs'
       - 'astral-equipment-*.js'
+      - 'astral-release-studio*'
+      - 'index.html'
+      - 'service-worker.js'
       - '.github/workflows/ael-authorization.yml'
   pull_request:
     paths:
@@ -39,7 +42,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Isolated PostgreSQL authorization and issuance
         run: |
-          for f in tests/auth-fixture.sql schema.sql publisher.sql trusted-publisher.sql publisher-runtime.sql production-authorization.sql equipment-authorization.sql tests/equipment-authorization.test.sql; do
+          for f in tests/auth-fixture.sql schema.sql publisher.sql trusted-publisher.sql publisher-runtime.sql production-authorization.sql equipment-authorization.sql tests/equipment-authorization.test.sql equipment-version-control.sql tests/equipment-version-control.test.sql; do
             psql -X -v ON_ERROR_STOP=1 -f "backend/astral-online/$f"
           done
   equipment-regression:
@@ -49,4 +52,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/ael-*.test.mjs
+      - run: node --check astral-release-studio-ui.js && node --test tests/ael-*.test.mjs
