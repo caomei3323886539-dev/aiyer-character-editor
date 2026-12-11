@@ -1,0 +1,52 @@
+name: AEL isolated authorization
+on:
+  push:
+    branches: ['integration/ael-v0.7a-authorization']
+    paths:
+      - 'backend/astral-online/**'
+      - 'tests/ael-*.mjs'
+      - 'astral-equipment-*.js'
+      - '.github/workflows/ael-authorization.yml'
+  pull_request:
+    paths:
+      - 'backend/astral-online/equipment-*.sql'
+      - '.github/workflows/ael-authorization.yml'
+permissions:
+  contents: read
+jobs:
+  equipment-db:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: astral_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: ci-only-password
+      PGDATABASE: astral_test
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Isolated PostgreSQL authorization and issuance
+        run: |
+          for f in tests/auth-fixture.sql schema.sql publisher.sql trusted-publisher.sql publisher-runtime.sql production-authorization.sql equipment-authorization.sql tests/equipment-authorization.test.sql; do
+            psql -X -v ON_ERROR_STOP=1 -f "backend/astral-online/$f"
+          done
+  equipment-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ael-*.test.mjs
