@@ -1,0 +1,5 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import P from '../astral-archive-purity.js';
+test('lore projection excludes game fields',()=>{const x={id:'a',name:'A',combat:{attack:999},equipment:{},growth:{},level:90,official:true,skills:[{name:'skill',description:'lore',cost:5,cooldown:2}],companionProfile472:{name:'B',numericDesign840:{},skills:[{name:'b',cost:4}]}};assert.deepEqual(P.project(x),{id:'a',name:'A',skills:[{name:'skill',description:'lore'}],companionProfile472:{name:'B',skills:[{name:'b'}]}});assert.equal(x.combat.attack,999)});
+test('migration preserves original bytes and rejects duplicate IDs',()=>{const raw=' {"list":[{"id":"a","level":90}],"active":"a"} ';const p=P.prepare(raw);assert.equal(p.backup,raw);assert.deepEqual(p.archive,{list:[{id:'a'}],active:'a',schema:1});assert.throws(()=>P.prepare('{"list":[{"id":"a"},{"id":"a"}]}'))});
