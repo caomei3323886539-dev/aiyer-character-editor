@@ -27,3 +27,5 @@ Same-commit validation for local equipment library. No OTA approval.
 
 ## AEL v0.2 candidate 155
 Same-commit validation for equipment gallery and atomic replacement. No OTA approval.
+
+AEL v0.2 navigation compatibility follow-up (156): repeat same-commit preflight.
