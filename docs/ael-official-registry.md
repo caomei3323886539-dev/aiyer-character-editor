@@ -1,0 +1,2 @@
+# Signed active equipment registry
+Official static review now requires a separate signed active registry snapshot, exact resource metadata, source commit and package identity, same sequence as resource evidence, expiry and trusted sequence floor. Withdrawn, missing, stale and duplicate entries are rejected. Tests synthesize transparent RGBA PNGs and ephemeral RSA keys. No production registry has been populated; snapshot retrieval and durable anti-rollback storage remain deployment requirements. No production issuance enabled.
