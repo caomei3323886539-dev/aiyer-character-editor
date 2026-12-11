@@ -18,3 +18,18 @@ test('backpack does not turn capacity into a synthetic item',async()=>{
  assert.equal(ctx.window.AstralBackpack.inventory({backpack:{capacity:120}}).items.length,0);
  assert.match(get('astral-system-ui.css'),/\.abp-slot-empty\{border:1px dashed/);
 });
+test('remaining four surfaces retain their data sources and have reference-specific controls',()=>{
+ const catalog=get('astral-official-catalog.js'),weapons=get('android-weapon-roster.js'),contracts=get('android-contract-box.js'),css=get('astral-system-ui.css');
+ assert.match(catalog,/loadOwned/);
+ assert.match(catalog,/打开搜索.*icon-search/);
+ assert.match(catalog,/打开元素筛选.*icon-filter/);
+ assert.match(catalog,/该角色暂未公开战斗数值/);
+ assert.match(catalog,/catalog-skill-emblem/);
+ assert.match(weapons,/openLibrary\(change,w.ownerId\)/);
+ assert.match(weapons,/const line=node\('summary'/);
+ assert.match(contracts,/const SIZE=30/);
+ assert.match(contracts,/契约档案/);
+ assert.match(contracts,/相遇记录/);
+ assert.match(css,/\b53\.2fr\b.*46\.8fr/);
+ assert.match(css,/\b58\.5fr\b.*41\.5fr/);
+});

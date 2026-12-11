@@ -124,7 +124,7 @@
       image(stage,'acb-art-empty',ART+'archive-egg.png');
       add(stage,'span','acb-empty-art-note','尚未配置立绘');
     }else image(stage,'acb-art-empty',ART+'archive-egg.png');
-    add(stage,'span','acb-flag','CONTRACT PROFILE');
+
     const info=add(panel,'section','acb-info');
     const title=add(info,'div','acb-info-head');
     add(title,'h2','',record?.name||(s.items.length?'没有符合筛选的契约物':'暂无契约物'));
@@ -142,7 +142,9 @@
     }
     const story=add(info,'div','acb-story');
     if(record.personality){const p=add(story,'p');add(p,'b','','性格：');p.append(record.personality);}
-    const meeting=add(story,'p');add(meeting,'b','','相遇记录：');meeting.append(record.meeting||'待填写');
+    const meeting=add(story,'p','acb-meeting');
+    image(meeting,'acb-meeting-icon','assets/character-roster-v1/icon-star.png');
+    add(meeting,'b','','相遇记录');add(meeting,'span','',record.meeting||'待填写');
     if(record.description&&record.description!==record.meeting){const p=add(story,'p');add(p,'b','','说明：');p.append(record.description);}
   }
   function render(focus){
@@ -155,7 +157,7 @@
     button(head,'astral-back-button',null,()=>s.leave(),'返回星辉大厅');
     const title=add(head,'div','acb-title');window.AstralSystemUI?.title(add(title,'h1','','契约物'),'contract');
     add(head,'i','acb-rule').setAttribute('aria-hidden','true');
-    const entry=button(head,'ael-entry','独立契约库',()=>window.AstralEquipmentGallery.open(entry,{type:'contract',onChange:()=>{if(s){s.items=records(s.read());s.previews.clear();render()}}}));
+    const entry=button(head,'ael-entry','契约档案',()=>window.AstralEquipmentGallery.open(entry,{type:'contract',onChange:()=>{if(s){s.items=records(s.read());s.previews.clear();render()}}}));
     window.AstralSystemUI?.home(head,()=>s.leave());
     const layout=add(stage,'div','acb-layout');
     const list=add(layout,'section','acb-panel acb-list');
