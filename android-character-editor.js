@@ -17,10 +17,31 @@ let search='',filter='all';
 function displayName(c){return (c.characterType==='companion'?c.companionProfile472?.name||c.name:c.name)||'未命名角色'}
 function status(t){const e=host?.querySelector('.ac-status');if(e)e.textContent=t;window.AstralMessage.notify(t,/失败|异常/.test(t)?'error':'info')}
 let pendingImport=null;
-async function importFile(f){const root=host,record=draft,epoch=editorEpoch;try{if(!f)return;if(f.size>20*1024*1024)throw Error('文件过大');const raw=JSON.parse(await f.text());if(!isCurrent(root,record,epoch))return;const imported=window.AstralCharacterProtocol.decode(raw),c=imported.record;if(!c||Array.isArray(c)||typeof c!=='object'||typeof c.name!=='string'||typeof c.id!=='string'||!c.id)throw Error('不是有效的单角色档案');if(!await allow()||!isCurrent(root,record,epoch))return;const d=read();const copy=S.draft(c);if(d.list.some(x=>x.id===copy.id)){if(!await window.AstralMessage.confirm('已有同编号档案，作为新档案导入？',{title:'重复档案编号',ok:'作为新档案'})||!isCurrent(root,record,epoch))return;copy.id=crypto.randomUUID()}editorEpoch++;original=null;draft=copy;markDirty();group=0;draw();status('已导入预览，请保存档案'+(imported.issues.length?' · '+imported.issues.length+' 项待完善':''))}catch(e){if(isCurrent(root,record,epoch))status('导入失败：'+e.message)}}
+async function importFile(f){const root=host,record=draft,epoch=editorEpoch;try{if(!f)return;if(f.size>20*1024*1024)throw Error('文件过大');const raw=JSON.parse(await f.text());if(!isCurrent(root,record,epoch))return;if(raw?.manifest?.format==='astral-character-package'){await deployPackage(raw,root,record,epoch);return}const imported=window.AstralCharacterProtocol.decode(raw),c=imported.record;if(!c||Array.isArray(c)||typeof c!=='object'||typeof c.name!=='string'||typeof c.id!=='string'||!c.id)throw Error('不是有效的单角色档案');if(!await allow()||!isCurrent(root,record,epoch))return;const d=read();const copy=S.draft(c);if(d.list.some(x=>x.id===copy.id)){if(!await window.AstralMessage.confirm('已有同编号档案，作为新档案导入？',{title:'重复档案编号',ok:'作为新档案'})||!isCurrent(root,record,epoch))return;copy.id=crypto.randomUUID()}editorEpoch++;original=null;draft=copy;markDirty();group=0;draw();status('已导入预览，请保存档案'+(imported.issues.length?' · '+imported.issues.length+' 项待完善':''))}catch(e){if(isCurrent(root,record,epoch))status('导入失败：'+e.message)}}
+
+async function deployPackage(raw,root,record,epoch){
+ const D=window.AstralCharacterDeployer;
+ const checked=await D.verify(raw,{settlement:window.aiyerSettlement350,probe:async src=>{const im=new Image();im.src=src;await im.decode();return {width:im.naturalWidth,height:im.naturalHeight}}});
+ if(!isCurrent(root,record,epoch)||!await allow()||!isCurrent(root,record,epoch))return;
+ const ticket=await D.reviewInstall(localStorage,checked);if(!isCurrent(root,record,epoch))return;
+ if(ticket.action==='unchanged'){status('该角色版本已安装，无须重复实装');return}
+ const replacing=ticket.action==='update';
+ const message=(replacing?'更新同编号角色「'+ticket.previousName+'」至版本 '+ticket.revision+'？这将完整替换档案（包含养成数值、武器、契约物及魔装），不会保留本地单独修改。':'实装「'+ticket.name+'」版本 '+ticket.revision+'？保留角色原始ID并注册到本地档案库。')+' 已保存的旧档案可撤销最近一次实装。'+(ticket.replacesPreviousUndo?' 本次会替换更早的撤销快照。':'');
+ if(!await window.AstralMessage.confirm(message,{title:replacing?'确认角色更新':'确认角色实装',ok:replacing?'完整更新':'确认实装'})||!isCurrent(root,record,epoch))return;
+ const result=D.commit(ticket);invalidateWorkspace();const next=read().list.find(c=>c.id===result.active);if(next)open(next);status(replacing?'角色更新完成 · ID不变':'角色实装完成 · 已进入角色库');
+}
+async function rollbackPackage(){
+ const root=host,record=draft,epoch=editorEpoch;
+ try{if(!await allow()||!isCurrent(root,record,epoch))return;const D=window.AstralCharacterDeployer,t=await D.reviewRollback(localStorage);if(!isCurrent(root,record,epoch))return;
+ if(!await window.AstralMessage.confirm('撤销「'+t.name+'」最近一次ACP实装？'+(t.restoresPrevious?'恢复实装前档案及版本。':'移除本次新注册角色。')+' 仅本地操作。',{title:'撤销最近实装',ok:'确认撤销'})||!isCurrent(root,record,epoch))return;
+ const r=D.commit(t);invalidateWorkspace();const d=read(),next=d.list.find(c=>c.id===r.active)||d.list[0];open(next||null,!next);status('已撤销最近一次ACP实装')
+ }catch(e){if(isCurrent(root,record,epoch))status('撤销失败：'+e.message)}
+}
+
 function transfer(p){
  const input=el('input',p);input.type='file';input.accept='.json,application/json';input.hidden=true;
- button(p,'导入 JSON',()=>input.click());
+ button(p,'导入 JSON / ACP 实装包',()=>input.click());
+ button(p,'撤销最近ACP实装',rollbackPackage);
  input.onchange=async()=>{try{await importFile(input.files[0])}finally{input.value=''}};
  if(!draft)return;
  button(p,'导出 JSON',()=>{const blob=new Blob([JSON.stringify(draft,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=displayName(draft).replace(/[\\/:*?"<>|]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)});

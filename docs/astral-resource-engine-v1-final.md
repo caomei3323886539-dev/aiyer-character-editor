@@ -15,3 +15,6 @@ ACP v0.3 companion four-slot exchange guard: complete validation matrix.
 
 ## ACP Express v0.4
 Same-commit validation for web-only simplified preparation. No resource publishing or Android OTA approval.
+
+## ACP v0.5 candidate 153
+Same-commit preflight for local character deployment and rollback. No remote resource or OTA publication approval.
