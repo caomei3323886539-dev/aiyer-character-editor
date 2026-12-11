@@ -1,0 +1,106 @@
+/* Astral Online Alpha 2.1. Memory-only user session; no secret key in client. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AstralAccountClient=api})(globalThis,function(){
+'use strict';
+const URL_BASE='https://pzpqkcaqqkkglvbatosc.supabase.co',PUBLIC_KEY='sb_publishable_XsYhfKarMl3cM2W6SvuMbw_WSDR8R98';
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+class AccountError extends Error{constructor(code,status=0){super(code);this.code=code;this.status=status}}
+const fail=(code,status)=>{throw new AccountError(code,status)};
+const known=new Set(['AUTH_REQUIRED','INVALID_SESSION','VERIFIED_ACCOUNT_REQUIRED','ACCOUNT_NOT_PROVISIONED','ACCOUNT_INACTIVE','INVALID_NICKNAME','RATE_LIMITED','UPSTREAM_UNAVAILABLE','ORIGIN_DENIED']);
+function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.crypto}={}){
+ let session=null,account=null,working=false,epoch=0;
+ const state=()=>({mode:account?'account':session?'provision':'guest',account:account?{...account}:null,busy:working});
+ function clear(){session=null;account=null;epoch++}
+ function credentials(email,password,signup){email=String(email||'').trim();if(email.length>254||!/^\S+@\S+\.\S+$/.test(email))fail('INVALID_EMAIL');if(typeof password!=='string'||password.length<1||password.length>128||(signup&&password.length<8))fail('INVALID_PASSWORD');return {email,password}}
+ function nicknameValue(v){v=String(v||'').trim();if([...v].length<1||[...v].length>40||/[\u0000-\u001f\u007f]/.test(v))fail('INVALID_NICKNAME');return v}
+ async function request(path,{method='GET',data,access}={}){
+  const headers={apikey:PUBLIC_KEY,Accept:'application/json'};if(data!==undefined)headers['Content-Type']='application/json';if(access)headers.Authorization='Bearer '+access;
+  let res;try{res=await fetcher(URL_BASE+path,{method,headers,body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)})}catch{fail('NETWORK_ERROR')}
+  if(!res.ok){let j={};try{j=await res.json()}catch{}const code=j?.error_code||j?.code||j?.error;const map={invalid_credentials:'INVALID_CREDENTIALS',email_not_confirmed:'EMAIL_NOT_CONFIRMED',over_email_send_rate_limit:'RATE_LIMITED',over_request_rate_limit:'RATE_LIMITED',email_address_not_authorized:'EMAIL_DELIVERY_RESTRICTED',weak_password:'INVALID_PASSWORD',signup_disabled:'SIGNUP_DISABLED'};
+   fail(map[code]||(known.has(code)?code:res.status===429?'RATE_LIMITED':res.status===401?'INVALID_SESSION':'REQUEST_FAILED'),res.status)}
+  if(res.status===204)return null;const raw=await res.text();if(!raw)return null;try{return JSON.parse(raw)}catch{fail('INVALID_RESPONSE')}
+ }
+ function adopt(x){
+  if(!x||typeof x.access_token!=='string'||!x.access_token||typeof x.refresh_token!=='string'||!x.refresh_token||!Number.isFinite(x.expires_in)||x.expires_in<=0)fail('INVALID_SESSION');
+  session={access:x.access_token,refresh:x.refresh_token,expires:now()+x.expires_in*1000};
+ }
+ const api=(p,o)=>request('/functions/v1/astral-account'+p,o);
+ async function refresh(){if(!session)fail('AUTH_REQUIRED');try{adopt(await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',data:{refresh_token:session.refresh}}))}catch(e){if(e.status===400||e.status===401||e.status===403)clear();throw e}}
+ async function protectedCall(p,method='GET',data){
+  if(!session)fail('AUTH_REQUIRED');if(session.expires-now()<60000)await refresh();
+  try{return await api(p,{method,data,access:session.access})}catch(e){if(e.status!==401)throw e;await refresh();return api(p,{method,data,access:session.access})}
+ }
+ async function mfaRequest(path,method='GET',data){
+  if(!session||!account||!['admin','owner'].includes(account.authority))fail('MFA_ADMIN_REQUIRED');
+  if(session.expires-now()<60000)await refresh();
+  return request('/auth/v1/'+path,{method,data,access:session.access});
+ }
+ function assurance(){
+  try{const part=session?.access.split('.')[1];if(!part)return 'aal1';const b=part.replace(/-/g,'+').replace(/_/g,'/');const claims=JSON.parse(atob(b.padEnd(Math.ceil(b.length/4)*4,'=')));return claims.sub===account?.user_id&&claims.aal==='aal2'?'aal2':'aal1'}catch{return 'aal1'}
+ }
+ async function mfaInfo(){
+  const u=await mfaRequest('user');
+  if(u?.id!==account.user_id)fail('INVALID_RESPONSE');
+  const factors=(Array.isArray(u.factors)?u.factors:[]).filter(f=>f.factor_type==='totp'&&UUID.test(f.id)&&['verified','unverified'].includes(f.status)).map(f=>({id:f.id,status:f.status}));
+  return {assurance:assurance(),factors};
+ }
+ function verifyAccount(x){
+  const a=x?.account;
+  if(!a||!UUID.test(a.user_id)||!Number.isSafeInteger(a.uid)||a.uid<10000001||typeof a.nickname!=='string'||!['player','tester','admin','owner'].includes(a.authority)||a.status!=='active')fail('INVALID_ACCOUNT_RESPONSE');
+  account={user_id:a.user_id,uid:a.uid,nickname:a.nickname,authority:a.authority,status:a.status};
+  return state()
+ }
+ async function loadAccount(){try{return verifyAccount(await protectedCall('/v1/account'))}catch(e){if(e.code==='ACCOUNT_NOT_PROVISIONED'){account=null;return state()}if(e.status===401||e.status===403)clear();throw e}}
+ async function exclusive(fn){if(working)fail('BUSY');working=true;try{return await fn()}finally{working=false}}
+ return Object.freeze({
+  state,
+  signup:(email,password)=>exclusive(async()=>{
+   if(session)fail('LOGOUT_FIRST');
+   const data=credentials(email,password,true);
+   // PKCE confirmation avoids a bearer token in the confirmation redirect URL.
+   // The confirmation link is for email verification; users then log in manually.
+   if(!cryptoApi?.subtle||!cryptoApi?.getRandomValues)fail('SECURE_CONTEXT_REQUIRED');
+   const bytes=cryptoApi.getRandomValues(new Uint8Array(32));const verifier=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
+   const hash=new Uint8Array(await cryptoApi.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+   const challenge=btoa(String.fromCharCode(...hash)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+   await request('/auth/v1/signup',{method:'POST',data:{...data,code_challenge:challenge,code_challenge_method:'s256'}});
+   // Never adopt a signup response session; require an explicit verified login.
+   return {mode:'verification_pending'}
+  }),
+  login:(email,password)=>exclusive(async()=>{if(session)fail('LOGOUT_FIRST');const data=credentials(email,password,false);try{adopt(await request('/auth/v1/token?grant_type=password',{method:'POST',data}));return await loadAccount()}catch(e){clear();throw e}}),
+  provision:nickname=>exclusive(async()=>{if(account)fail('ALREADY_PROVISIONED');try{return verifyAccount(await protectedCall('/v1/account','POST',{nickname:nicknameValue(nickname)}))}catch(e){if(e.status===401||e.status===403)clear();throw e}}),
+  sync:()=>exclusive(loadAccount),
+  mfaStatus:()=>exclusive(mfaInfo),
+  operatorStatus:()=>exclusive(async()=>{
+   await loadAccount();if(!account||!['admin','owner'].includes(account.authority))fail('MFA_ADMIN_REQUIRED');
+   const out=await request('/rest/v1/rpc/astral_operator_status',{method:'POST',data:{},access:session.access});
+   const fields=['sessionActive','totpBound','mfaSession','authorityKeyConfigured','publisherLoginConfigured','issuanceEnabled'];
+   if(out?.schemaVersion!==1||out.authority!==account.authority||out.sessionActive!==true||fields.some(k=>typeof out[k]!=='boolean'))fail('INVALID_RESPONSE');
+   return Object.fromEntries(['schemaVersion','authority',...fields].map(k=>[k,out[k]]));
+  }),
+  mfaEnroll:()=>exclusive(async()=>{
+   const info=await mfaInfo();if(info.factors.some(f=>f.status==='unverified'))fail('MFA_PENDING_EXISTS');
+   if(info.factors.some(f=>f.status==='verified')&&info.assurance!=='aal2')fail('MFA_CHALLENGE_REQUIRED');
+   const out=await mfaRequest('factors','POST',{factor_type:'totp',issuer:'Astral Archive',friendly_name:'Astral Owner '+Date.now()});
+   if(!UUID.test(out?.id)||out.type!=='totp'||typeof out.totp?.secret!=='string'||!/^[A-Z2-7]{16,128}$/i.test(out.totp.secret))fail('INVALID_RESPONSE');
+   return {id:out.id,secret:out.totp.secret};
+  }),
+  mfaVerify:(factorId,code)=>exclusive(async()=>{
+   if(!UUID.test(factorId)||typeof code!=='string'||!/^\d{6}$/.test(code))fail('MFA_INVALID_CODE');
+   const info=await mfaInfo();if(!info.factors.some(f=>f.id===factorId))fail('MFA_FACTOR_UNKNOWN');
+   const ch=await mfaRequest('factors/'+factorId+'/challenge','POST',{});
+   if(!UUID.test(ch?.id))fail('INVALID_RESPONSE');
+   const out=await mfaRequest('factors/'+factorId+'/verify','POST',{challenge_id:ch.id,code});
+   adopt(out);if(assurance()!=='aal2'){clear();fail('MFA_SESSION_INVALID')}
+   await loadAccount();return mfaInfo();
+  }),
+  mfaCancelPending:factorId=>exclusive(async()=>{
+   const info=await mfaInfo();if(!info.factors.some(f=>f.id===factorId&&f.status==='unverified'))fail('MFA_FACTOR_UNKNOWN');
+   await mfaRequest('factors/'+factorId,'DELETE');return mfaInfo();
+  }),
+  catalog:()=>exclusive(async()=>{const x=await api('/v1/catalog');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}),
+  collection:()=>exclusive(async()=>{if(!account)fail('ACCOUNT_NOT_PROVISIONED');try{const x=await protectedCall('/v1/collection');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}catch(e){if(e.status===401||e.status===403)clear();throw e}}),
+  logout:()=>exclusive(async()=>{const access=session?.access;clear();if(!access)return {revoked:true};try{await request('/auth/v1/logout?scope=local',{method:'POST',access});return {revoked:true}}catch{return {revoked:false}}})
+ })
+}
+return Object.freeze({create,projectUrl:URL_BASE});
+});

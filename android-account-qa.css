@@ -1,0 +1,15 @@
+/* Functional account QA panel. Uses existing rounded fonts and topbar artwork. */
+.astral-account-dialog{box-sizing:border-box;width:min(560px,90vw);max-height:88dvh;overflow:auto;padding:0;border:1px solid #a7cce9;border-radius:16px;background:#f6fbff;color:#234a7e;font:inherit;box-shadow:0 12px 50px #172f5460}
+.astral-account-dialog::backdrop{background:#122b4f80}
+.astral-account-dialog .aa-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;background:#dbeefd}
+.astral-account-dialog .aa-body{padding:12px 16px;display:grid;gap:10px}
+.astral-account-dialog h2,.astral-account-dialog p{margin:0}
+.astral-account-dialog form,.astral-account-dialog .aa-label{display:grid;gap:7px}
+.astral-account-dialog input{box-sizing:border-box;width:100%;min-height:40px;background:white;color:#234a7e;border:1px solid #accbe6;border-radius:8px;padding:7px 10px;font:inherit}
+.astral-account-dialog .aa-button{min-height:40px;border:1px solid #a4c6e2;border-radius:8px;background:white;color:#234a7e;padding:6px 14px;font:inherit;touch-action:manipulation}
+.astral-account-dialog .aa-primary,.astral-account-dialog [aria-pressed=true]{background:#4c9cd6;color:white;border-color:#4c9cd6}
+.astral-account-dialog .aa-button:active{transform:scale(.98)}
+.astral-account-dialog .aa-button:disabled{opacity:.55}
+.astral-account-dialog .aa-tabs{display:flex;gap:8px}
+.astral-account-dialog .aa-note,.astral-account-dialog .aa-status{font-size:.86em;color:#416b94}
+#lobby .at-identity[role=button]{cursor:pointer;touch-action:manipulation}
