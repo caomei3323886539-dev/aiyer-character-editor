@@ -10,3 +10,5 @@ Trigger the complete same-commit validation matrix for the character resource na
 
 ## ACP v0.3 web bridge candidate
 Same-commit preflight for ACP web interchange. No OTA approval.
+
+ACP v0.3 companion four-slot exchange guard: complete validation matrix.

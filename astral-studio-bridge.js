@@ -26,7 +26,7 @@ function prepare(original,designed){
  for(const scope of scopes(av.type)){
   const changed=[];
   for(const p of scope.paths){if(!present(b,p))continue;const v=get(b,p);if(v===null||(!obj(v)&&!Array.isArray(v)))throw Error('设计模块格式无效：'+p.join('.'));
-   if(p.at(-1)==='skills'&&p.length!==2&&p.length!==1&&(!Array.isArray(v)||v.length!==4))throw Error('伴生器技能必须为四槽');
+   if(p[0]==='companionProfile472'&&p.at(-1)==='skills'&&(!Array.isArray(v)||v.length!==4))throw Error('伴生器技能必须为四槽');
    if((p.length===1&&p[0]==='skills')&&(!Array.isArray(v)||v.length!==4))throw Error('通用技能必须为四槽');
    if(p.at(-1)==='talents'&&(!Array.isArray(v)||v.length>4))throw Error('天赋槽无效');
    assign(result,p,v);
