@@ -1,0 +1,23 @@
+name: RC2 fixture and safety acceptance
+on:
+  push:
+    branches: [integration/ael-v1-rc2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ael-rc2-fixture.test.mjs
+      - run: node --check backend/astral-online/rc2-external-probe.mjs
+      - name: Generate isolated fixture artifact (placeholder base; not a hosted URL)
+        run: node backend/astral-online/rc2-fixture-generator.mjs "$RUNNER_TEMP/rc2-fixture" https://example.invalid/rc2/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AEL-RC2-isolated-fixture
+          path: ${{ runner.temp }}/rc2-fixture
