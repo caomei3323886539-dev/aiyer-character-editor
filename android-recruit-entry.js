@@ -1,0 +1,30 @@
+/* Independent recruit page in a full-screen modal, so Back preserves the live lobby.
+   The Web entry continues to use the standalone page directly. */
+(()=>{
+ 'use strict';
+ const launcher=document.getElementById('recruitOpen');
+ if(!launcher)return;
+ const overlay=document.createElement('dialog');
+ overlay.id='androidRecruitPage';
+ overlay.setAttribute('aria-label','招募');
+ overlay.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;margin:0;padding:0;overflow:hidden;background:#e9f2ff';
+ document.body.append(overlay);
+ let frame=null;
+ function close(){
+  if(!overlay.open)return false;
+  overlay.close();frame?.remove();frame=null;launcher.focus({preventScroll:true});return true;
+ }
+ function back(){
+  if(!overlay.open)return false;
+  if(frame?.contentWindow?.AstralRecruit?.back())return true;
+  return close();
+ }
+ function open(){
+  if(overlay.open||window.AstralTransition?.isBusy())return false;
+  frame=document.createElement('iframe');frame.title='星界档案 · 招募';
+  frame.style.cssText='display:block;border:0;width:100%;height:100%;background:#e9f2ff';
+  frame.src='astral-recruit.html';overlay.append(frame);overlay.showModal();return true;
+ }
+ overlay.addEventListener('cancel',e=>{e.preventDefault();back()});
+ window.AstralRecruit=Object.freeze({open,close,back});
+})();

@@ -29,6 +29,9 @@
  });
  dialog.onclose=()=>opener?.focus();
  $('recruitBack').onclick=e=>{
+  if(window.parent!==window){
+   try{if(window.parent.location.origin===location.origin&&window.parent.AstralRecruit?.close()){e.preventDefault();return}}catch{}
+  }
   if(close()){e.preventDefault();return}
   try{if(new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back();return}}catch{}
   location.replace('index.html');

@@ -11,7 +11,8 @@ test('recruit is informational: both pulls are disabled, no transactional APIs o
 test('Android nav uses the approved six-item order, single recruit entry and separate U phone',()=>{
  const html=src('android-landscape.html');
  assert.ok(html.includes("['星辉大厅','角色','背包','武器系统','契约物','招募']"));
- assert.match(html,/b.id='recruitOpen'.+location.assign\('astral-recruit.html'\)/);
+ assert.match(html,/b.id='recruitOpen'.+window.AstralRecruit.open/);
+ assert.match(src('android-recruit-entry.js'),/frame.src='astral-recruit.html'/);
  assert.match(html,/#terminalOpen\{[^}]*grid-column:8/);
  assert.doesNotMatch(src('android-lobby-topbar.js'),/astralOpenRecruit|astral-recruit\.html/);
  assert.match(src('navigation800.js'),/role-recruit/);
