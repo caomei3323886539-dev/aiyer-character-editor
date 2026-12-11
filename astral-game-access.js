@@ -1,8 +1,13 @@
-/* Fail-closed client game boundary. No local archive fallback.
- * Until trusted account transport and official APB adapter are wired, game access is disabled.
- */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AstralGameAccess=api})(globalThis,function(){
+/* Official read-only runtime. Battle and growth writes remain server-gated. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AstralGameAccess=api.create({read:()=>root.AstralAccountUI?.readOfficial()})})(globalThis,function(){
 'use strict';
-function create(registry){function read(){const x=registry?.read();return {list:[],active:null,status:x?.accountId?'official_adapter_pending':'account_required'}}function authorize(){return false}return Object.freeze({read,authorize})}
+const copy=x=>JSON.parse(JSON.stringify(x));
+function create(registry,{fetcher=globalThis.fetch,cryptoApi=globalThis.crypto,now=Date.now}={}){
+let rows=[],actor=null,expires=0,epoch=0;
+function clear(){epoch++;rows=[];actor=null;expires=0}
+function read(){const s=registry?.read();if(!s?.accountId||s.accountId!==actor||now()>=expires){clear();return {list:[],active:null,status:'account_or_refresh_required'}}const ids=new Set(s.owned.map(x=>x.character.character_id+':'+x.character.revision+':'+x.level+':'+x.breakthrough));return {list:copy(rows.filter(x=>ids.has(x.id+':'+x.revision+':'+x.level+':'+x.growth.stage))),active:null,status:'official_read_only'}}
+async function image(a){if(!cryptoApi?.subtle)throw Error('Secure digest unavailable');const res=await fetcher(a.path,{cache:'no-store',redirect:'error'});if(!res.ok)throw Error('Official asset unavailable');const bytes=new Uint8Array(await res.arrayBuffer());if(bytes.length!==a.bytes||bytes.length>20*1024*1024||![137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v))throw Error('Invalid PNG');const hash=Array.from(new Uint8Array(await cryptoApi.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');if(hash!==a.sha256)throw Error('Asset digest mismatch');let str='';for(let i=0;i<bytes.length;i+=8192)str+=String.fromCharCode(...bytes.subarray(i,i+8192));return 'data:image/png;base64,'+btoa(str)}
+async function refresh(){clear();const token=epoch,s=registry?.read();if(!s?.accountId)return read();const next=[];for(const o of s.owned){const c=o.character,b=c.battle_config;const portrait=await image(c.asset_manifest.find(a=>a.kind==='portrait'));next.push({id:c.character_id,revision:c.revision,characterType:'general',name:c.display_name,race:c.profile.race,description:c.profile.description,element:c.element,role:c.role,portrait,level:o.level,growth:{level:o.level,stage:o.breakthrough},skills:b.skills.map(k=>({name:k.name,type:k.slot,cost:k.cost,cooldown:k.cooldown})),officialReadOnly:true})}if(token!==epoch||registry.read()?.accountId!==s.accountId)throw Error('Stale runtime');rows=next;actor=s.accountId;expires=now()+60000;return read()}
+return Object.freeze({read,refresh,clear,authorize:()=>false})}
 return Object.freeze({create,read:()=>({list:[],active:null,status:'official_transport_pending'}),authorize:()=>false});
 });

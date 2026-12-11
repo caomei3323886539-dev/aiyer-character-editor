@@ -42,7 +42,7 @@ function gearInfo(c,key){
  const rows=equipped?(g.slots330?.[active]?.affixes??(active===0?g.crestAffixes300:[])??[]):[];
  return {equipped,name:first(g.name),main:first(g.mainValue),rows:Array.isArray(rows)?rows.filter(r=>r&&typeof r==='object'):[]};
 }
-function metric(c,k,settle){
+function metric(c,k,settle){if(c.source?.officialReadOnly)return null;
  const own=c.profile?.numericDesign840?.stats?.[k]?.base, combat=c.source?.combat||{};
  if(c.comp&&num(own)!==null)return num(own);
  if(!settle)return num(combat.baseAttributes?.[k]?.total??combat[k]);
