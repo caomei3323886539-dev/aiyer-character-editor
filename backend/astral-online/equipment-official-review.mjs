@@ -1,0 +1,26 @@
+// Production review candidate, not an issuance endpoint.
+import {createHash,createPublicKey,verify,constants} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {canonicalBytes} from './equipment-release-workbench.mjs';
+import {probePng} from './equipment-png-profile.mjs';
+const require=createRequire(import.meta.url),P=require('../../astral-equipment-package.js'),E=require('../../astral-equipment-studio.js'),hash=b=>createHash('sha256').update(b).digest('hex');
+const sha=/^[a-f0-9]{64}$/,commit=/^[a-f0-9]{40}$/;
+const fail=m=>{throw Error('Official equipment review: '+m)};
+const exact=(x,k)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===k.length&&k.every(y=>Object.hasOwn(x,y));
+function signed(bytes,sig,key,pin,max){if(!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>max||!Buffer.isBuffer(sig)||!sha.test(pin))fail('signed evidence size');const k=key?.type==='public'?key:createPublicKey(key);if(k.asymmetricKeyType!=='rsa'||k.asymmetricKeyDetails.modulusLength<2048||k.asymmetricKeyDetails.modulusLength>8192||hash(k.export({format:'der',type:'spki'}))!==pin||sig.length!==k.asymmetricKeyDetails.modulusLength/8||!verify('sha256',bytes,{key:k,padding:constants.RSA_PKCS1_PADDING},sig))fail('evidence signature');const x=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));if(!canonicalBytes(x).equals(bytes))fail('noncanonical evidence');return x}
+export async function inspectCandidate(packageBytes){if(!Buffer.isBuffer(packageBytes)||!packageBytes.length||packageBytes.length>P.MAX_BYTES)fail('package size');const pkg=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(packageBytes)),v=await P.verify(pkg,{probe:probePng}),d=pkg.design.data,preview=E.preview(pkg.design),blockers=[];
+ if(!pkg.design.art)blockers.push('MISSING_REGISTERED_ART');
+ if(v.type==='weapon'&&['inherentName','inherentEffect','resonanceName','resonanceEffect'].some(k=>d[k].trim()))blockers.push('UNCOMPILED_WEAPON_EFFECT');
+ if(v.type==='contract'&&d.effect.trim())blockers.push('UNCOMPILED_CONTRACT_EFFECT');
+ if(v.type==='gear'&&d.affixes.some(a=>a.key.startsWith('skillLevel')))blockers.push('UNREVIEWED_SKILL_SCALING');
+ const assets=pkg.design.art?['original','thumbnail'].map(kind=>{const a=pkg.design.art[kind];return {kind,sha256:a.sha256,bytes:a.size,width:a.width,height:a.height}}):[];
+ return {identity:{equipmentId:v.id,type:v.type,slot:v.slot,revision:v.revision,packageSha256:hash(packageBytes),designSha256:pkg.manifest.designSha256},assets,previewSha256:hash(canonicalBytes(preview)),blockers};
+}
+export async function verifyOfficialEquipmentReview({packageBytes,sourceCommit,resourceBytes,resourceSignature,battleBytes,battleSignature,resourcePublicKey,resourceFingerprint,battlePublicKey,battleFingerprint,minimumRegistrySequence,now=Date.now()}){
+ if(!commit.test(sourceCommit)||resourceFingerprint===battleFingerprint||!Number.isSafeInteger(minimumRegistrySequence)||minimumRegistrySequence<1)fail('trusted configuration');const i=await inspectCandidate(packageBytes);if(i.blockers.length)fail(i.blockers.join(','));
+ const r=signed(resourceBytes,resourceSignature,resourcePublicKey,resourceFingerprint,65536),b=signed(battleBytes,battleSignature,battlePublicKey,battleFingerprint,65536);
+ const common=['policy','identity','sourceCommit','issuedAt','expiresAt'];const bound=x=>canonicalBytes(x.identity).equals(canonicalBytes(i.identity))&&x.sourceCommit===sourceCommit&&Number.isSafeInteger(x.issuedAt)&&Number.isSafeInteger(x.expiresAt)&&x.issuedAt<=now&&x.expiresAt>now&&x.expiresAt-x.issuedAt<=86400000;
+ if(!exact(r,[...common,'registrySequence','assets'])||r.policy!=='astral-equipment-resource-review-v1'||!bound(r)||!Number.isSafeInteger(r.registrySequence)||r.registrySequence<minimumRegistrySequence||!canonicalBytes(r.assets).equals(canonicalBytes(i.assets)))fail('resource registry binding');
+ if(!exact(b,[...common,'previewSha256','scope','decision'])||b.policy!=='astral-equipment-battle-review-v1'||!bound(b)||b.previewSha256!==i.previewSha256||b.scope!=='static-only' ||b.decision!=='approved')fail('battle review binding');
+ return {status:'verified_static_candidate',resourceHash:hash(resourceBytes),battleHash:hash(battleBytes),identity:i.identity,productionMutation:false,issuanceEnabled:false};
+}
