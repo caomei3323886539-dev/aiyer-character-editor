@@ -1,0 +1,35 @@
+name: RC2 locked deployment rehearsal
+on:
+  push:
+    branches: [integration/ael-v1-rc2]
+    paths: ['backend/astral-online/rc2-locked-equipment*', '.github/workflows/rc2-locked-deployment.yml']
+permissions:
+  contents: read
+jobs:
+  locked-schema:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: astral_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: ci-only-password
+      PGDATABASE: astral_test
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: |
+          for f in tests/auth-fixture.sql schema.sql publisher.sql trusted-publisher.sql publisher-runtime.sql production-authorization.sql; do
+            psql -X -v ON_ERROR_STOP=1 -f "backend/astral-online/$f"
+          done
+          psql -X -v ON_ERROR_STOP=1 -c 'create role authenticator nologin'
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/rc2-locked-equipment-foundation.sql
+          psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/rc2-locked-equipment-check.sql
+          if psql -X -v ON_ERROR_STOP=1 -c 'update astral_release_private.equipment_control set enabled=true,fingerprint=repeat(chr(97),64)'; then exit 1; fi
