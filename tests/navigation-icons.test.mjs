@@ -6,7 +6,7 @@ const get=path=>readFileSync(new URL('../'+path,import.meta.url));
 test('front-facing lobby navigation artwork ships as compact transparent PNGs in all five existing slots',()=>{
   const keys=['lobby','character','backpack','weapon','contract'];
   const html=get('android-landscape.html').toString();
-  assert.match(html,/\['lobby','character','backpack','weapon','contract','edit'\]/);
+  assert.match(html,/\['lobby','character','backpack','weapon','contract','recruit','edit'\]/);
   const pngSignature=[137,80,78,71,13,10,26,10];
   let bytes=0;
   for(const slot of keys){

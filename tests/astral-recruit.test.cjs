@@ -8,8 +8,12 @@ test('recruit is informational: both pulls are disabled, no transactional APIs o
  assert.match(html,/role="tablist"/);
  assert.match(html,/id="recruitDetails"/);
 });
-test('Android lobby and Web character hub ship the independent PNG recruit entry',()=>{
- assert.match(src('android-lobby-topbar.js'),/astralOpenRecruit/);
+test('Android nav uses the approved six-item order, single recruit entry and separate U phone',()=>{
+ const html=src('android-landscape.html');
+ assert.ok(html.includes("['星辉大厅','角色','背包','武器系统','契约物','招募']"));
+ assert.match(html,/b.id='recruitOpen'.+location.assign\('astral-recruit.html'\)/);
+ assert.match(html,/#terminalOpen\{[^}]*grid-column:8/);
+ assert.doesNotMatch(src('android-lobby-topbar.js'),/astralOpenRecruit|astral-recruit\.html/);
  assert.match(src('navigation800.js'),/role-recruit/);
  for(const p of ['invitation.png','star-court.png']){
   const b=fs.readFileSync('assets/recruitment/'+p);
