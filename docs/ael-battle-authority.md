@@ -1,0 +1,2 @@
+# Battle Authority actual APB audit
+Executes supported existing weapon rules in APB, compares baseline, checks trigger interval, follow-up, element resonance activation; contract stat curve 1–90; gear skill effects use explicit reviewed tables. Synthetic fixed scenarios are not full character balance certification. Unknown weapon/contract effects fail closed. No production release gating changed: dynamic official review remains blocked until evidence is integrated with signed real character archive and client support. No client changes.
