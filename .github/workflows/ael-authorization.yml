@@ -1,7 +1,7 @@
 name: AEL isolated authorization
 on:
   push:
-    branches: ['integration/ael-v0.7a-authorization', 'integration/ael-v0.7b-update']
+    branches: ['integration/ael-v0.7a-authorization', 'integration/ael-v0.7b-update', 'integration/ael-v0.8-version-control']
     paths:
       - 'backend/astral-online/**'
       - 'tests/ael-*.mjs'
@@ -39,7 +39,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Isolated PostgreSQL authorization and issuance
         run: |
-          for f in tests/auth-fixture.sql schema.sql publisher.sql trusted-publisher.sql publisher-runtime.sql production-authorization.sql equipment-authorization.sql tests/equipment-authorization.test.sql; do
+          for f in tests/auth-fixture.sql schema.sql publisher.sql trusted-publisher.sql publisher-runtime.sql production-authorization.sql equipment-authorization.sql tests/equipment-authorization.test.sql equipment-version-control.sql tests/equipment-version-control.test.sql; do
             psql -X -v ON_ERROR_STOP=1 -f "backend/astral-online/$f"
           done
   equipment-regression:

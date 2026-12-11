@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.17.8"
+val astralVersion = "0.17.9"
 // Astral Resource Engine V1 RC1 integration candidate; not published.
-val astralBuildCode = 160
+val astralBuildCode = 161
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
