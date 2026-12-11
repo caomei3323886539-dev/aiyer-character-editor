@@ -1,0 +1,46 @@
+/* AEL 0.2 — shared gallery opened from existing weapon, contract and gear pages. */
+(()=>{'use strict';
+const A=window.AstralEquipmentLibrary,E=window.AstralEquipmentStudio,S=window.aiyerSettlement350;
+const types={weapon:'武器',contract:'契约物',gear:'魔装'},slots={attack:'星锋魔装',defense:'星御魔装',speed:'星翼魔装'},label={hp:'生命',mp:'魔力',attack:'攻击',defense:'防御',speed:'速度',critRate:'暴击率',critDamage:'暴击伤害',energyEfficiency:'魔力获取效率',healingBonus:'治疗加成',elementDamage:'元素伤害',elementResistance:'元素抗性',neutralResistance:'无视元素抗性',elementPen:'元素穿透',skillLevel0:'普攻等级',skillLevel1:'主力等级',skillLevel2:'衍生等级',skillLevel3:'绝招等级',magicAttack:'特攻',magicDefense:'特防'};
+const art={weapon:'assets/navigation/weapon.png',contract:'assets/contract-box-v1/archive-egg.png',gear:'assets/navigation/backpack.png'};
+let current=null;
+const node=(tag,parent,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;parent?.append(n);return n};
+const button=(p,t,fn)=>{const b=node('button',p,t);b.type='button';b.onclick=fn;return b};
+function close(){if(!current)return false;const s=current;current=null;if(s.dialog.open)s.dialog.close();s.dialog.remove();if(s.changed&&s.anchor.isConnected&&!s.anchor.closest('.work')?.hidden)s.onChange();return true}
+function open(anchor,{type='weapon',characterId='',slot='',onChange=()=>{}}={}){
+ close();if(!anchor?.isConnected||!Object.hasOwn(types,type))return;
+ const d=node('dialog',document.body,undefined,'ael-gallery');const s={dialog:d,anchor,type,characterId,slot,query:'',statusFilter:'all',id:'',onChange,busy:false};current=s;d.setAttribute('aria-label','星界独立装备库');d.addEventListener('cancel',e=>{e.preventDefault();close()});
+ const live=()=>current===s&&d.open&&anchor.isConnected&&!anchor.closest('.work')?.hidden;
+ const status=(message)=>{if(live())s.status.textContent=message};
+ function refresh(){if(!live())return;let v;try{v=A.inspect(localStorage)}catch(e){status('装备库读取失败：'+e.message);s.list.replaceChildren();s.detail.replaceChildren();return}if(!v.characters.some(c=>c.id===s.characterId))s.characterId=v.characters[0]?.id||'';s.owner.replaceChildren(...v.characters.map(c=>new Option(c.name,c.id)));s.owner.value=s.characterId;s.owner.disabled=!v.characters.length;
+ const all=v.items.filter(p=>p.type===s.type&&(!s.slot||p.type!=='gear'||p.data.slot===s.slot));const q=s.query.trim().toLowerCase();const filtered=all.filter(p=>{const bound=v.bindings.some(b=>b.designId===p.id&&b.valid);return (!q||[p.data.name,p.id,p.data.element,p.data.generationWeaponType,p.data.slot].some(x=>String(x||'').toLowerCase().includes(q)))&&(s.statusFilter==='all'||(s.statusFilter==='bound'?bound:!bound))});
+ if(!filtered.some(p=>p.id===s.id))s.id=filtered[0]?.id||'';s.list.replaceChildren();node('p',s.list,'共 '+all.length+' 份 · 筛选 '+filtered.length,'ael-muted');
+ for(const p of filtered.slice(0,100)){const bindings=v.bindings.filter(b=>b.designId===p.id&&b.valid),b=button(s.list,'',()=>{s.id=p.id;refresh()});b.className='ael-item';b.setAttribute('aria-pressed',String(p.id===s.id));const im=node('img',b);im.src=art[p.type];im.alt='';const copy=node('span',b);node('strong',copy,p.data.name);node('small',copy,'R'+p.revision+' · '+(bindings.length?'已关联 '+bindings.length+' 名角色':'未绑定'))}
+ if(filtered.length>100)node('p',s.list,'仅显示前100项，请使用搜索缩小范围。');s.detail.replaceChildren();const p=filtered.find(p=>p.id===s.id);
+ if(!p){node('p',s.detail,'暂无符合条件的独立设计。可导入 .equipment.json 文件。');return}
+ node('h2',s.detail,p.data.name);node('p',s.detail,types[p.type]+' · R'+p.revision+' · '+(p.data.element||slots[p.data.slot]||''),'ael-muted');const preview=E.preview(p);
+ if(p.type==='weapon'){node('p',s.detail,'类型：'+p.data.generationWeaponType+' · '+p.data.generationRole);node('p',s.detail,'基础攻击 +'+p.data.attack+' · '+p.data.element+'伤害 +'+p.data.elementDamage+'%');for(const [n,k] of [['固有能力','inherent'],['共鸣效果','resonance']]){node('strong',s.detail,n+' · '+(p.data[k+'Name']||'未设置'));node('p',s.detail,p.data[k+'Effect']||'未设置')}}
+ else if(p.type==='contract'){node('p',s.detail,'星痕编号 '+preview.starMark+' · '+p.data.speciesProfile298+' · '+p.data.nature2110);node('p',s.detail,Object.entries(preview.stats).map(([k,x])=>label[k]+' '+x).join(' · '));node('p',s.detail,p.data.description||'');node('p',s.detail,p.data.effect||'')}
+ else {node('p',s.detail,'主属性 '+p.data.mainValue);for(const a of p.data.affixes)node('p',s.detail,(a.element||'')+(label[a.key]||a.key)+' +'+a.value+a.unit+' · '+['普通','优秀','稀有','史诗','传说'][a.quality])}
+ const linked=v.bindings.filter(b=>b.designId===p.id);node('p',s.detail,linked.length?'关联：'+linked.map(b=>(v.characters.find(c=>c.id===b.characterId)?.name||'已删除角色')+' R'+b.revision+(b.valid?'':'（失效）')).join('、'):'尚未关联角色','ael-muted');
+ for(const b of linked.filter(b=>!b.valid))button(s.detail,'清理失效关联 · '+(v.characters.find(c=>c.id===b.characterId)?.name||'已删除角色'),()=>run(()=>A.forgetStale(localStorage,b.characterId,b.slot),'仅删除失效关联，不改变人物装备。'));
+ const slot=p.type==='gear'?'gear:'+p.data.slot:p.type,existing=v.bindings.find(b=>b.characterId===s.characterId&&b.slot===slot);
+ const chosen=v.characters.find(c=>c.id===s.characterId);node('p',s.detail,'配置目标：'+(chosen?.name||'尚无已保存角色'));
+ if(existing)node('p',s.detail,'当前槽位：'+(v.items.find(x=>x.id===existing.designId)?.data.name||existing.designId)+' R'+existing.revision+(existing.valid?'':' · 已失效'));
+ const change=button(s.detail,existing?'预览更换 / 更新':'预览装备',()=>run(()=>A.change(localStorage,s.characterId,p.id),'将所选设计绑定至当前角色，可能替换现有槽位。'));change.disabled=!chosen;
+ if(existing){button(s.detail,'预览解除装备',()=>run(()=>A.unbind(localStorage,s.characterId,slot),'解除当前关联并恢复原槽位。'));if(!existing.valid)button(s.detail,'清理当前失效关联',()=>run(()=>A.forgetStale(localStorage,s.characterId,slot),'保留当前人物数据，仅清理关联。'))}
+ }
+ async function run(make,message){if(!live()||s.busy)return;s.busy=true;try{const t=make();if(t.action==='unchanged'){status('已是对应版本，无需操作。');return}
+ let details=message;if(['bind','replace','unbind'].includes(t.action)){const r=A.compare(t,S);s.compare.replaceChildren();node('h3',s.compare,'统一属性结算对比');const table=node('table',s.compare),head=node('tr',table);for(const x of ['属性','当前','变更后','差值'])node('th',head,x);for(const row of r.rows){const tr=node('tr',table);node('td',tr,label[row.key]||row.key);node('td',tr,row.from??'—');node('td',tr,row.to??'—');const delta=node('td',tr,row.delta===null?'—':(row.delta>0?'+':'')+row.delta);if(row.delta!==null)delta.dataset.delta=row.delta>0?'up':row.delta<0?'down':'same'}node('p',s.compare,r.note,'ael-muted');const changes=r.rows.filter(x=>x.delta!==null&&x.delta!==0);details+='\n\n'+(changes.length?changes.map(x=>(label[x.key]||x.key)+'：'+x.from+' → '+x.to+' ('+(x.delta>0?'+':'')+x.delta+')').join('\n'):'已知静态属性无变化。')+'\n条件效果仍需实战验证。'}
+ if(!await window.AstralMessage.confirm(details,{title:'确认装备操作',ok:'确认'})||!live()){status('未修改存档。');return}
+ A.commit(t);window.invalidateWorkspace?.();s.changed=true;refresh();status('装备库操作完成。');}
+ catch(e){status('操作失败：'+e.message)}finally{s.busy=false}}
+ const header=node('header',d);node('h1',header,'独立装备库');button(header,'关闭',close);
+ const tools=node('div',d,undefined,'ael-tools');for(const [k,name] of Object.entries(types)){const b=button(tools,name,()=>{if(s.busy)return;s.type=k;s.slot='';s.id='';s.compare.replaceChildren();for(const b of tools.querySelectorAll('[data-type]'))b.setAttribute('aria-pressed',String(b.dataset.type===k));refresh()});b.dataset.type=k;b.setAttribute('aria-pressed',String(k===s.type))}
+ const upload=node('input',tools);upload.type='file';upload.accept='.json,application/json';upload.hidden=true;button(tools,'导入设计',()=>{if(!s.busy)upload.click()});upload.onchange=async()=>{try{const f=upload.files[0];if(!f)return;if(f.size>1024*1024)throw Error('文件超过1 MiB');const p=E.validate(JSON.parse(await f.text()));if(!live())return;await run(()=>A.register(localStorage,p),'注册或更新「'+p.data.name+'」R'+p.revision+'？已绑定版本不自动改变。')}catch(e){status(e.message)}finally{upload.value=''}};
+ const filters=node('div',d,undefined,'ael-tools');const search=node('input',filters);search.type='search';search.placeholder='搜索名称 / 元素 / 类型';search.setAttribute('aria-label','搜索装备');search.oninput=()=>{s.query=search.value;s.compare.replaceChildren();refresh()};const state=node('select',filters);state.setAttribute('aria-label','绑定状态');for(const [k,v] of [['all','全部'],['unbound','未绑定'],['bound','已绑定']])state.add(new Option(v,k));state.onchange=()=>{s.statusFilter=state.value;s.compare.replaceChildren();refresh()};s.owner=node('select',filters);s.owner.setAttribute('aria-label','选择角色');s.owner.onchange=()=>{s.characterId=s.owner.value;s.compare.replaceChildren();refresh()};
+ const body=node('div',d,undefined,'ael-body');s.list=node('section',body,undefined,'ael-list');s.detail=node('section',body,undefined,'ael-detail');s.compare=node('section',d,undefined,'ael-compare');s.status=node('p',d,'','ael-status');s.status.setAttribute('role','status');
+ try{d.showModal();refresh()}catch(e){close();window.AstralMessage.notify('装备库打开失败：'+e.message,'error')}
+}
+window.AstralEquipmentGallery=Object.freeze({open,close});
+})();

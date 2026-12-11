@@ -24,3 +24,6 @@ Same-commit tests, web-only, no release approval.
 
 ## AEL v0.1 candidate 154
 Same-commit validation for local equipment library. No OTA approval.
+
+## AEL v0.2 candidate 155
+Same-commit validation for equipment gallery and atomic replacement. No OTA approval.

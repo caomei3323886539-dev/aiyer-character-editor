@@ -155,7 +155,7 @@
     button(head,'astral-back-button',null,()=>s.leave(),'返回星辉大厅');
     const title=add(head,'div','acb-title');add(title,'h1','','契约物');add(title,'span','','ASTRAL ARCHIVE / CONTRACTS');
     add(head,'i','acb-rule').setAttribute('aria-hidden','true');
-    add(head,'span','acb-kicker','契约档案');
+    const entry=button(head,'ael-entry','独立契约库',()=>window.AstralEquipmentGallery.open(entry,{type:'contract',onChange:()=>{if(s){s.items=records(s.read());s.previews.clear();render()}}}));
     const layout=add(stage,'div','acb-layout');
     const list=add(layout,'section','acb-panel acb-list');
     const bar=add(list,'div','acb-bar');
@@ -212,7 +212,7 @@
     records,view,back,
     mount(host,{read,leave}){
       host.classList.add('acb-workspace');
-      s={host,leave,items:records(read()),box:0,element:'',selected:'',open:false,previews:new Map()};
+      s={host,leave,read,items:records(read()),box:0,element:'',selected:'',open:false,previews:new Map()};
       render();
     },
     unmount(){s=null;}

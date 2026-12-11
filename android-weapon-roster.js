@@ -136,6 +136,7 @@
     const b=button('awr-back astral-back-button',null,header,()=>{if(!back())s.leave();});
     b.setAttribute('aria-label',w?'返回武器列表':'返回星辉大厅');
     node('h1','awr-title',w?'武器详情':'武器',header);
+    const entry=button('ael-entry','独立武器库',header,()=>window.AstralEquipmentGallery.open(entry,{type:'weapon',onChange:()=>{if(s){s.items=records(s.read());render()}}}));
     if(w)drawDetail(stage,w);else drawList(stage);
   }
   function sync(next=history.state){
@@ -150,7 +151,7 @@
     return false;
   }
   window.AstralWeaponRoster=Object.freeze({
-    mount(host,{read,leave}){host.classList.add('awr-workspace');s={host,leave,items:records(read()),detail:null,scroll:0,open:false,filters:{element:'',type:'',desc:true}};sync();},
+    mount(host,{read,leave}){host.classList.add('awr-workspace');s={host,leave,read,items:records(read()),detail:null,scroll:0,open:false,filters:{element:'',type:'',desc:true}};sync();},
     unmount(){s=null;},sync,back,records,visible,elementIcon
   });
 })();
