@@ -24,6 +24,6 @@ export function makeLockedOfficialReview(config){
  const cp=await checkpoint.accept(registryBytes,registrySignature,{now});
  const result=await verifyOfficialEquipmentReview({...x,registryBytes,registrySignature,resourcePublicKey,resourceFingerprint:config.resourceFingerprint,battlePublicKey,battleFingerprint:config.battleFingerprint,minimumRegistrySequence:cp.sequence,sourceCommit:a.sourceCommit,now});
  if(result.registryHash!==cp.hash||result.registrySequence!==cp.sequence||(await auth(accessToken)).id!==user.id||Date.parse(a.expiresAt)<=Date.now())throw Error('Candidate context changed');
- return Object.freeze({...result,status:'locked_official_static_review',operatorVerified:true,ciVerified:true,approvalId:a.approvalId,productionMutation:false,issuanceEnabled:false});
+ return Object.freeze({...result,status:result.status==='verified_battle_candidate'?'locked_official_battle_review':'locked_official_static_review',operatorVerified:true,ciVerified:true,approvalId:a.approvalId,productionMutation:false,issuanceEnabled:false});
  };
 }

@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {canonicalBytes} from './equipment-release-workbench.mjs';
 import {probePng} from './equipment-png-profile.mjs';
 import {applyReviewedSkillLevels} from './skill-growth-review.mjs';
-const require=createRequire(import.meta.url),E=require('../../astral-equipment-studio.js'),P=require('../../astral-equipment-package.js'),V=require('../../combat-adapter-v52.js'),APB=require('../../astral-portrait-combat.js');
+const require=createRequire(import.meta.url),E=require('../../astral-equipment-studio.js'),P=require('../../astral-equipment-package.js'),V=require('../../combat-adapter-v52.js'),APB=require('../../astral-portrait-combat.js'),Y=require('../../astral-portrait-synergy.js');
 const hash=x=>createHash('sha256').update(canonicalBytes(x)).digest('hex');
 const fail=x=>{throw Error('Battle authority: '+x)};
 function weaponRules(d,holder){
@@ -42,14 +42,18 @@ export async function auditEquipmentBattle({packageBytes,reviewedSkillMultiplier
  for(const r of w.rules)probes.push(scenario({...w,inherentBonus:0,rules:[r]},d.element,r));
  const other=E.ELEMENTS.find(e=>e!==d.element),off=weaponRules(d,other);if(off.rules.some(r=>r.kind==='共鸣效果'))fail('resonance active on wrong element');
  }else if(p.type==='contract'){
- if(d.effect.trim())fail('dynamic contract ability unsupported by APB');
+ const effect=Y.compile({equipment:{contract:{...d,ownerBonus2128:true}}});
+ if(effect.pending.length)fail('dynamic contract ability unsupported by APB');
+ for(const rule of effect.weapon.rules)probes.push(scenario({...effect.weapon,rules:[rule]},d.element,rule));
  for(let level=1;level<=90;level++){const q=structuredClone(p);q.data.level=level;const stats=E.preview(q).stats;if(Object.values(stats).some(n=>!Number.isSafeInteger(n)||n<1))fail('contract stat invalid');probes.push({level,stats})}
  }else{
  const totals=E.preview(p);if(totals.warnings.length)fail('gear settlement warnings');
  const levels=[0,1,2,3].map(i=>({total:1+d.affixes.filter(a=>a.key==='skillLevel'+i).length}));
  const config={skills:[0,1,2,3].map(i=>({name:'probe-'+i,enabled:true,minAction:1,cost:0,cooldown:0,effects:[{type:'damage',value:1000}]})),regen:0};
  const scaled=applyReviewedSkillLevels(config,levels,reviewedSkillMultipliers);if(!scaled)fail('missing reviewed skill scaling');
- for(let i=0;i<4;i++){const a={hp:10000,mp:100,attack:1000,defense:100,speed:100},b={hp:1000000,mp:100,attack:1,defense:100,speed:1};const next=APB.step(APB.create(a,b,scaled,{seed:17}),i);if(!Number.isFinite(next.enemy.hp)||next.log.at(-1).damage<=0)fail('skill execution failed');probes.push({slot:i,level:levels[i].total,damage:next.log.at(-1).damage})}
+ for(let i=0;i<4;i++){const a={hp:10000,mp:100,attack:1000,defense:100,speed:100},b={hp:1000000,mp:100,attack:1,defense:100,speed:1};const next=APB.step(APB.create(a,b,scaled,{seed:17}),i);const base=APB.step(APB.create(a,b,config,{seed:17}),i).log.at(-1).damage,actual=next.log.at(-1).damage;
+ if(!Number.isFinite(next.enemy.hp)||actual<=0||actual<base)fail('skill execution failed');
+ probes.push({slot:i,level:levels[i].total,damage:actual,baselineDamage:base})}
  }
  return {policy:'astral-apb-equipment-audit-v1',equipmentId:p.id,revision:p.revision,type:p.type,packageSha256:createHash('sha256').update(packageBytes).digest('hex'),probeDigest:hash(probes),probes,scope:'isolated-engine-probe',productionMutation:false,issuanceEnabled:false};
 }

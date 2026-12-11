@@ -6,3 +6,16 @@ test('confirmed V5 talent cost, cooldown, damage and mana modifiers; inactive ex
 test('weapon cooldown and health condition, no duplicated flat attack',()=>{const c={element:'火',skills:[skill('造成100点火元素伤害'),skill('造成100点火元素伤害')],equipment:{exclusive:{name:'试验武器',element:'火',attack:'20',inherentEffect:'使用此武器造成火属性伤害时，伤害提高20%。',resonanceEffect:'对生命高于70%的目标造成直接伤害时，该次伤害提高50%。每2回合最多触发一次。'}}};const cfg=S.compile(c,{base});let s=C.create({...base,speed:120},{...base,speed:10},cfg,{ally:{element:'火'}});let n=C.step(s,0);assert.equal(n.log[0].damage,180);assert.equal(n.ally.attack,100);n=C.step(n,0);assert.equal(n.log.at(-1).damage,120);assert.equal(Y.compile({...c,equipment:{exclusive:{...c.equipment.exclusive,equipped:false}}},{base}).weapon.rules.length,0)});
 test('unconfirmed talents and unsupported weapon conditions do not execute',()=>{const c=compile([skill('造成100点伤害')],{combat:{talents:[{active:true,name:'未确认'}],numericDesign:{cycleV54:{enabled:true,talents:{0:{confirmed:false}}}}}});assert.equal(c.synergy.talents.length,0);assert.ok(c.synergy.pending.length);assert.equal(C.step(C.create({...base,speed:120},base,c),0).log[0].damage,100)});
 test('team mana gain uses caster efficiency and excludes defeated units',()=>{const c=compile([skill('我方全体恢复10点魔力')],{},{energyEfficiency:150});let s=T.create([d('A',120,c),d('B',20,c),d('C',15,c)],[enemy]);s={...s,allies:s.allies.map((u,i)=>({...u,mp:50,hp:i===2?0:1000}))};const n=T.step(s,0);assert.deepEqual(n.allies.map(u=>u.mp),[65,65,50]);assert.equal(n.log.at(-1).manaGain,30)});
+
+test('bound contract effects share APB execution and keep their own cooldown',()=>{
+ const effect='主人释放主力技能后恢复最大魔力的10%。每3回合最多触发一次。';
+ const active={ownerBonus2128:true,effect};
+ const weapon={name:'书',attack:'1',element:'火',inherentEffect:'释放主力技能后恢复最大魔力的10%。每3回合最多触发一次。'};
+ const make=contract=>compile([skill('造成100点伤害'),skill('造成100点伤害','30')],{equipment:{contract,exclusive:weapon}});
+ const run=(cfg)=>C.step(C.create({...base,speed:120},{...base,speed:10},cfg),1);
+ const enabled=run(make(active)),unbound=run(make({...active,ownerBonus2128:false}));
+ assert.deepEqual(enabled.log[0].triggers,['固有能力·mana','契约物能力·mana']);
+ assert.equal(enabled.ally.mp-unbound.ally.mp,10);
+ assert.deepEqual(C.step(enabled,1).log.at(-1).triggers,[]);
+ assert.equal(run(make({...active,effect:'召唤伙伴'})).ally.mp,unbound.ally.mp);
+});

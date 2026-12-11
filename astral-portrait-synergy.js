@@ -3,6 +3,18 @@
 'use strict';
 const num=(v,max=1e12)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=max?v:0;
 const fields={costReduction:.9,manaRegen:1e12,onCastMana:1e12,cooldownReduction:120,damageBonus:10};
+// Only explicit supported contract commands may affect battle. Flavor text remains inert.
+function contractRules(effect){
+ const text=typeof effect==='string'?effect.trim():'';
+ if(!text)return [];
+ const m=text.match(/^主人释放(主力技能|治疗技能)(后恢复最大魔力的|时，治疗量提高)([0-9]{1,3}(?:\.[0-9]{1,2})?)%。每([1-9][0-9]{0,2})回合最多触发一次。$/);
+ if(!m)return null;
+ const value=Number(m[3])/100,interval=Number(m[4]);
+ if(value<=0||value>1||interval>120)return null;
+ if(m[1]==='主力技能'&&m[2]==='后恢复最大魔力的')return [{kind:'契约物能力',event:'main',effect:'mana',value,interval}];
+ if(m[1]==='治疗技能'&&m[2]==='时，治疗量提高')return [{kind:'契约物能力',event:'heal',effect:'heal',value,interval}];
+ return null;
+}
 function compile(c,snap){
  const cfg=c?.combat?.numericDesign?.cycleV54||{},enabled=cfg.enabled===true&&c.characterType!=='companion',talents=[],pending=[];
  function add(t,x,name){if(!x||x.confirmed!==true||!Object.keys(fields).every(k=>typeof x[k]==='number'&&Number.isFinite(x[k])&&x[k]>=0&&x[k]<=fields[k])||!Number.isInteger(x.cooldownReduction)||!['','0','1','2','3'].includes(String(x.skillId??''))){pending.push(name+'：未确认动态数值');return}
@@ -13,6 +25,12 @@ function compile(c,snap){
  else if((c?.combat?.talents||[]).some(t=>t.active===true))pending.push('动态天赋需启用并确认 V5.6 配置');
  const w=c?.equipment?.exclusive;let weapon={rules:[],inherentBonus:0,element:''};
  if(w&&w.equipped!==false){const p=V.weaponLink(c,{...cfg,enemyHpPercentByTurn:[]});weapon={element:p.element,inherentBonus:num(p.inherentBonus,1000),rules:p.rules.filter(r=>Number.isFinite(r.value)&&r.value>=0&&r.value<=10&&Number.isInteger(r.interval)&&r.interval>0&&r.interval<=120)};pending.push(...p.pending)}
+ const contract=c?.equipment?.contract;
+ if(contract?.ownerBonus2128===true){
+  const rules=contractRules(contract.effect);
+  if(rules===null)pending.push('契约物能力：条件未实现');
+  else weapon.rules.push(...rules);
+ }
  const adv=snap?.advanced||{};
  return {talents,weapon,healingBonus:num(adv.healingBonus,10000),energyEfficiency:typeof adv.energyEfficiency==='number'?num(adv.energyEfficiency,10000):100,pending};
 }
@@ -42,5 +60,5 @@ function weapon(a,b,i,kind,totals,hasHeal,paid,cd){
  }
  return {damage,healMult,gain,cd,state,triggers};
 }
-return Object.freeze({compile,modifiers,cost,weapon});
+return Object.freeze({compile,modifiers,cost,weapon,contractRules});
 });
