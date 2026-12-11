@@ -1,9 +1,10 @@
 name: RC1 isolated HTTPS acceptance
 on:
   push:
-    branches: [integration/ael-v1-rc1]
+    branches: [integration/ael-v1-rc1, integration/ael-v1-rc2]
     paths:
       - 'tests/ael-https-rc1.integration.mjs'
+      - 'astral-rc2-feed.js'
       - '.github/workflows/rc1-https.yml'
   workflow_dispatch:
 permissions:

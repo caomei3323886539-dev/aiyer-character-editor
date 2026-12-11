@@ -1,7 +1,7 @@
 name: RC1 online isolated regression
 on:
   push:
-    branches: [integration/ael-v1-rc1]
+    branches: [integration/ael-v1-rc1, integration/ael-v1-rc2]
     paths:
       - 'backend/astral-online/**'
       - '.github/workflows/astral-online-foundation.yml'
