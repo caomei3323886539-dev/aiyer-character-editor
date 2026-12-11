@@ -1,0 +1,2 @@
+import {createIsolatedEquipmentPublisher} from './equipment-publisher.mjs';import {makeEquipmentDatabase} from './equipment-db-adapter.mjs';import {makeEquipmentArtifacts} from './equipment-artifact-adapter.mjs';
+export function makeIsolatedEquipmentRuntime(config){if(config.mode!=='isolated')throw Error('Production equipment release disabled');return createIsolatedEquipmentPublisher({...config,...makeEquipmentDatabase({...config.db,mode:'isolated'}),...makeEquipmentArtifacts(config.artifacts)})}
