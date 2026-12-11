@@ -76,5 +76,11 @@ async function readCatalogOwnership(){
   return {state:'ready',rows:rows.map(r=>({character_id:r?.character_id,level:r?.level}))};
  }catch{return {state:'unavailable'}}
 }
-window.AstralAccountUI=Object.freeze({open,back:close,state:api.state,readCatalogOwnership});
+async function readWallet(){
+ const s=api.state();if(!s.account)return {state:'guest'};
+ try{const wallet=window.AstralWalletData.parse(await api.wallet());
+  return s.account.user_id===api.state().account?.user_id?{state:'ready',wallet}:{state:'unavailable'};
+ }catch{if(s.account.user_id!==api.state().account?.user_id)announce();return {state:'unavailable'}}
+}
+window.AstralAccountUI=Object.freeze({readWallet,open,back:close,state:api.state,readCatalogOwnership});
 })();

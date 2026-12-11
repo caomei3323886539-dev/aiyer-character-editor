@@ -49,12 +49,16 @@ function paint(node,v){const exact=valueText(v);values.set(node,exact);node.titl
 let fitFrame=0;
 function fitAll(){for(const node of values.keys())fit(node)}
 function scheduleFit(){if(fitFrame)return;fitFrame=requestAnimationFrame(()=>{fitFrame=0;fitAll()})}
-function resource(label,icon){const panel=el('div',top,'at-resource');panel.setAttribute('aria-label',label);if(icon){const im=el('img',panel);im.src='assets/currency/'+icon+'.png';im.alt='';}else el('span',panel,'at-label',label);const value=el('span',panel,'at-value','—');if(icon){panel.tabIndex=0;panel.setAttribute('role','button');const details=()=>{const exact=values.get(value);window.AstralMessage.notice(exact==='—'?'余额尚未同步，独立账号与资源系统尚未接入。':exact,{title:label})};panel.onclick=details;panel.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();details()}}}setArt(panel,'resource-bar');return {panel,value}}
+function resource(label,icon){const panel=el('div',top,'at-resource');panel.setAttribute('aria-label',label);if(icon){const im=el('img',panel);im.src='assets/currency/'+icon+'.png';im.alt='';}else el('span',panel,'at-label',label);const value=el('span',panel,'at-value','—');if(icon){panel.tabIndex=0;panel.setAttribute('role','button');const details=()=>window.AstralWallet?.open();panel.onclick=details;panel.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();details()}}}setArt(panel,'resource-bar');return {panel,value}}
 const count=resource('角色档案'),inmana=resource('因玛那','inmana'),starstone=resource('星石','starstone');
 function refresh(n){if(!Number.isSafeInteger(n)||n<0)n=window.AstralArchiveStore.read().list.length;paint(count.value,n);count.panel.setAttribute('aria-label','角色档案 '+n)}
-// Balances and authority are deliberately unknown until authenticated account data exists.
-paint(inmana.value,null);paint(starstone.value,null);
-inmana.panel.setAttribute('aria-label','因玛那，余额未同步');starstone.panel.setAttribute('aria-label','星石，余额未同步');
+function paintWallet(balances){
+ for(const [key,row,label] of [['inmana',inmana,'因玛那'],['starstone',starstone,'星石']]){
+  const amount=balances?.[key]??null;
+  paint(row.value,amount);row.panel.setAttribute('aria-label',label+'，'+(amount===null?'余额未同步':valueText(amount))+'，打开星界钱包');
+ }
+}
+if(window.AstralWallet)window.AstralWallet.subscribe(paintWallet);else paintWallet(null);
 const actions=el('div',top,'at-actions');actions.append(choose);choose.textContent='🔁';setArt(choose,'switch');
 const mail=el('button',actions,'top-art','✉');mail.id='astralOpenMailbox';mail.type='button';
 const mailDot=el('i',mail,'astral-mail-top-dot');mailDot.setAttribute('aria-hidden','true');

@@ -50,6 +50,20 @@ export function makeHandler({url,publicKey,serviceKey,allowedOrigins=[],fetcher=
     if(a.status!=='active')fail(403,'ACCOUNT_INACTIVE');return send(200,{account:a})
    }
    if(path==='/v1/account'&&req.method==='GET')return send(200,{account:await active(await identity(req))});
+   if(path==='/v1/wallet'&&req.method==='GET'){
+    const who=await identity(req);await active(who);const x=await rpc('astral_wallet',{access:who.access});
+    const amount=/^(0|[1-9][0-9]{0,14})$/, delta=/^-?[1-9][0-9]{0,14}$/;
+    if(x?.schema!==1||!x.balances||!Array.isArray(x.entries)||x.entries.length>20)fail(503,'INVALID_WALLET');
+    const {inmana,starstone}=x.balances;
+    if(typeof inmana!=='string'||!amount.test(inmana)||typeof starstone!=='string'||!amount.test(starstone))fail(503,'INVALID_WALLET');
+    const entries=x.entries.map(e=>{
+     if(!e||!['inmana','starstone'].includes(e.currency)||!['award','spend','adjustment'].includes(e.reason)||
+        typeof e.delta!=='string'||!delta.test(e.delta)||(e.reason==='award'&&e.delta[0]==='-')||(e.reason==='spend'&&e.delta[0]!=='-')||
+        typeof e.createdAt!=='string'||e.createdAt.length>40||!Number.isFinite(Date.parse(e.createdAt)))fail(503,'INVALID_WALLET');
+     const {currency,delta:change,reason,createdAt}=e;return {currency,delta:change,reason,createdAt}
+    });
+    return send(200,{schema:1,balances:{inmana,starstone},entries});
+   }
    if(path==='/v1/collection'&&req.method==='GET'){const who=await identity(req);await active(who);const rows=await rpc('astral_collection',{access:who.access});if(!Array.isArray(rows))fail(503,'INVALID_COLLECTION');return send(200,{characters:rows})}
    fail(404,'NOT_FOUND')
   }catch(e){return send(e instanceof Fault?e.status:500,{error:e instanceof Fault?e.code:'INTERNAL_ERROR'})}

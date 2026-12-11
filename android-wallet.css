@@ -1,0 +1,24 @@
+.astral-wallet{box-sizing:border-box;width:min(620px,92vw);max-height:90dvh;padding:0;border:1px solid #a8cbee;border-radius:15px;color:#214e84;background:#f3f9ff;box-shadow:0 14px 45px #203f744f}
+.astral-wallet:not([open]){display:none!important}
+.astral-wallet[open]{display:flex;flex-direction:column}
+.astral-wallet::backdrop{background:#25497066}
+.astral-wallet header,.astral-wallet footer{flex:none;padding:9px 16px;background:#e7f3ff}
+.astral-wallet h2,.astral-wallet h3,.astral-wallet p{margin:0}
+.astral-wallet h2{font-size:clamp(17px,4.5dvh,22px)}
+.astral-wallet h3{font-size:clamp(13px,3.7dvh,16px)}
+.astral-wallet main{min-height:0;overflow:auto;padding:11px 16px}
+.aw-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.aw-card{display:flex;align-items:center;gap:8px;min-width:0;padding:7px;border:1px solid #b9d7f2;border-radius:10px;background:white;font-variant-numeric:tabular-nums}
+.aw-card img{width:clamp(24px,8dvh,42px);height:auto}
+.aw-card strong{font-size:clamp(10px,3.2dvh,16px);overflow-wrap:anywhere}
+.astral-wallet .aw-note,.astral-wallet .aw-empty{margin:8px 0;color:#41668d;font-size:13px}
+.aw-entries{list-style:none;margin:4px 0;padding:0}
+.aw-entries li{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #d5e7f8;font-size:12px}
+.aw-entries time{color:#557595;white-space:nowrap}
+.aw-entries strong{overflow-wrap:anywhere;text-align:right}
+.astral-wallet footer{display:flex;gap:8px;justify-content:flex-end}
+.astral-wallet footer button{min-height:44px;min-width:72px;margin:0;padding:0 14px;border:1px solid #80b5e4;border-radius:8px;background:#367ac1;color:white;font:inherit;touch-action:manipulation}
+.astral-wallet footer button.aw-secondary{background:white;color:#245487}
+.astral-wallet footer button:disabled{opacity:.55}
+.astral-wallet footer button:active{transform:scale(.96)}
+@media(max-width:420px){.aw-entries li{grid-template-columns:minmax(0,1fr) auto}.aw-entries time{grid-column:1;grid-row:2}.aw-entries strong{grid-column:2;grid-row:1/3}}

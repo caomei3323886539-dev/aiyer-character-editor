@@ -99,6 +99,15 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   }),
   worldCatalog:()=>exclusive(async()=>{const x=await api('/v1/world-catalog');if(x?.schema!==1||!Array.isArray(x.characters)||x.characters.length>1000)fail('INVALID_RESPONSE');return x.characters}),
   catalog:()=>exclusive(async()=>{const x=await api('/v1/catalog');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}),
+  wallet:async()=>{
+   if(!account||!session)fail('ACCOUNT_NOT_PROVISIONED');const before=epoch,id=account.user_id;
+   // Share the existing account operation lock (including refresh rotation).
+   return exclusive(async()=>{
+    try{const x=await protectedCall('/v1/wallet');
+     if(before!==epoch||account?.user_id!==id)fail('INVALID_SESSION');return x;
+    }catch(e){if(e.status===401||e.code==='ACCOUNT_INACTIVE')clear();throw e}
+   });
+  },
   collection:()=>exclusive(async()=>{if(!account)fail('ACCOUNT_NOT_PROVISIONED');try{const x=await protectedCall('/v1/collection');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}catch(e){if(e.status===401||e.status===403)clear();throw e}}),
   logout:()=>exclusive(async()=>{const access=session?.access;clear();if(!access)return {revoked:true};try{await request('/auth/v1/logout?scope=local',{method:'POST',access});return {revoked:true}}catch{return {revoked:false}}})
  })
