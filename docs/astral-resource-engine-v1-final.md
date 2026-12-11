@@ -4,3 +4,6 @@ Build code 131. Prior signed APK succeeded; 134/135 archive checks passed. The s
 ## Android 0.17.6.134 release candidate
 
 Trigger the full same-commit release matrix for the centered title menu, announcements, and foreground update prompts. This checkpoint changes only release documentation; build 134 and the tested client code are unchanged. The signed APK, navigation and resource publishing smoke tests, Android offline resource continuity, and the unified preflight must all pass before any release approval is submitted.
+
+## ACP v0.2 candidate 152
+Trigger the complete same-commit validation matrix for the character resource namespace and manifest tools. No production resource publication or Android OTA approval.
