@@ -17,6 +17,7 @@ const css=document.createElement('style');css.textContent=`
 #lobby .astral-topbar .at-actions{display:flex!important;align-items:center;gap:clamp(2px,.45vw,8px)!important}
 #lobby .astral-topbar .at-actions button.top-art{position:relative;box-sizing:border-box;min-width:44px;width:clamp(44px,9dvh,64px);height:clamp(44px,8.8dvh,58px);border:0!important;border-radius:7px;padding:0!important;background:#f6faff!important;color:#245c9d!important;font-size:22px;box-shadow:none!important;touch-action:manipulation}
 #lobby .astral-topbar .at-actions button.top-art.at-art-ready{background:var(--at-art) center/contain no-repeat!important;color:transparent!important}
+#lobby .astral-topbar .at-recruit img{display:block;width:83%;height:83%;object-fit:contain;margin:auto;pointer-events:none}
 #lobby .astral-topbar .at-actions button.top-art:active{transform:scale(.93);filter:brightness(1.08)}
 #lobby .astral-topbar .at-actions button.top-art.at-bounce{animation:astralTopBounce 210ms ease-out both}
 @keyframes astralTopBounce{0%{transform:scale(.93)}60%{transform:scale(1.025)}100%{transform:scale(1)}}
@@ -60,7 +61,9 @@ const mail=el('button',actions,'top-art','✉');mail.id='astralOpenMailbox';mail
 const mailDot=el('i',mail,'astral-mail-top-dot');mailDot.setAttribute('aria-hidden','true');
 function paintMail(){const n=window.AstralMailbox?.unreadCount()||0;mailDot.hidden=!n;mail.setAttribute('aria-label',n?'邮箱，'+n+' 封未读':'邮箱')}
 mail.onclick=()=>{if(!window.AstralMailbox?.open())window.AstralMessage.notice('暂时无法打开邮箱。',{title:'邮箱'})};setArt(mail,'mail');paintMail();window.addEventListener('astral-mailbox-change',paintMail);
+const recruit=el('button',actions,'top-art at-recruit');recruit.id='astralOpenRecruit';recruit.type='button';recruit.title='招募';recruit.setAttribute('aria-label','招募');
+const recruitArt=el('img',recruit);recruitArt.alt='';recruitArt.src='assets/recruitment/invitation.png';recruit.onclick=()=>location.assign('astral-recruit.html');
 actions.append(settings);setArt(settings,'settings');
-for(const b of [choose,mail,settings]){let pressed=false;const clear=()=>{pressed=false;b.classList.remove('at-bounce')};b.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;clear();pressed=true});b.addEventListener('pointerup',()=>{if(!pressed)return;pressed=false;b.classList.add('at-bounce')});for(const ev of ['pointercancel','pointerleave','lostpointercapture','blur'])b.addEventListener(ev,clear);b.addEventListener('animationend',e=>{if(e.animationName==='astralTopBounce')b.classList.remove('at-bounce')})}
+for(const b of [choose,mail,recruit,settings]){let pressed=false;const clear=()=>{pressed=false;b.classList.remove('at-bounce')};b.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;clear();pressed=true});b.addEventListener('pointerup',()=>{if(!pressed)return;pressed=false;b.classList.add('at-bounce')});for(const ev of ['pointercancel','pointerleave','lostpointercapture','blur'])b.addEventListener(ev,clear);b.addEventListener('animationend',e=>{if(e.animationName==='astralTopBounce')b.classList.remove('at-bounce')})}
 window.AstralLobbyTopbar=Object.freeze({refresh});refresh();window.addEventListener('storage',()=>refresh());window.addEventListener('focus',()=>{refresh();fitAll()});window.addEventListener('resize',scheduleFit);if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(scheduleFit);ro.observe(top)}if(document.fonts){document.fonts.ready.then(scheduleFit);document.fonts.addEventListener('loadingdone',scheduleFit)}document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();fitAll()}});
 })();

@@ -1,0 +1,37 @@
+(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id),tabs=[$('limitedTab'),$('regularTab')],panes=[$('limitedPane'),$('regularPane')];
+ const messages=[
+  '「星庭来信」以斯蕾缇娅为主视觉。该卡池尚未开放，当前无法招募或兑换。',
+  '常驻卡池正在筹备，当前没有可招募角色。'
+ ];
+ const dialog=$('recruitDetails');
+ let active=0,opener;
+ function show(i,focus=false){
+  active=i;
+  for(const [j,tab] of tabs.entries()){
+   const selected=j===active;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;
+   panes[j].hidden=!selected;
+  }
+  if(focus)tabs[i].focus();
+ }
+ for(const [i,tab] of tabs.entries()){
+  tab.onclick=()=>show(i);
+  tab.onkeydown=e=>{
+   const next={ArrowLeft:1-i,ArrowRight:1-i,ArrowUp:1-i,ArrowDown:1-i,Home:0,End:1}[e.key];
+   if(!Number.isInteger(next))return;
+   e.preventDefault();show(next,true);
+  };
+ }
+ function close(){if(!dialog.open)return false;dialog.close();return true}
+ document.querySelectorAll('.recruit-detail').forEach(b=>b.onclick=()=>{
+  opener=b;$('recruitDetailsCopy').textContent=messages[active];dialog.showModal();
+ });
+ dialog.onclose=()=>opener?.focus();
+ $('recruitBack').onclick=e=>{
+  if(close()){e.preventDefault();return}
+  try{if(new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back();return}}catch{}
+  location.replace('index.html');
+ };
+ window.AstralRecruit=Object.freeze({back:close});
+})();
