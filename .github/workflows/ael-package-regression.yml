@@ -1,0 +1,24 @@
+name: AEL equipment package regression
+on:
+  push:
+    branches: [main, 'ael-v0.5-equipment-package']
+    paths:
+      - 'astral-equipment-*.js'
+      - 'tests/ael-*.mjs'
+      - '.github/workflows/ael-package-regression.yml'
+  pull_request:
+    paths:
+      - 'astral-equipment-*.js'
+      - 'tests/ael-*.mjs'
+      - '.github/workflows/ael-package-regression.yml'
+permissions:
+  contents: read
+jobs:
+  equipment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ael-*.test.mjs
