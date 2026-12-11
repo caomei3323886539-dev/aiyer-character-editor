@@ -1,0 +1,6 @@
+{
+  "policy": "astral-rc2-test-feed-v1",
+  "base": "https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/ael-rc2-public-fixture/runs/48729662978-1/feed/",
+  "publicKeySpki": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnavrZAi4DyKMwTJlL9ZuCePUsHD9RsuM5nEAOVZi6qiJOr0Yg++PeupXN8kUD2cPJD8G6j0BPsNqhuzxt5LzORUfKs4Ye7mn3irPjCUCJU4aVZljxiaDrmikN8fNDYFXkP/iuAZS5EjHP6mlyopHohlGru+4PZLqMvjSiM9Pk7XJr8/oxs+qqGNSAnLraqdPqnmOhdgP/a43d4OpNccG4iHb92OCZqS6VF5BGGz4zT5O0BjPng8pv/AeraYGpwletHEdhyLN6P5FKYDdSjgSjY9unaIdc4AfyLq9PRQ4y4OY8b82rhv+FLVJlnjUYwXLT6JmaSdSZ8AW5b6ZLpLKPwIDAQAB",
+  "fingerprint": "5eacdee9ff6c17870acb615375f92519b3d65f0468ba992db7c0ed77163c1c51"
+}
