@@ -5,11 +5,13 @@ on:
     paths:
       - 'astral-equipment-*.js'
       - 'tests/ael-*.mjs'
+      - 'backend/astral-online/equipment-*.mjs'
       - '.github/workflows/ael-package-regression.yml'
   pull_request:
     paths:
       - 'astral-equipment-*.js'
       - 'tests/ael-*.mjs'
+      - 'backend/astral-online/equipment-*.mjs'
       - '.github/workflows/ael-package-regression.yml'
 permissions:
   contents: read
