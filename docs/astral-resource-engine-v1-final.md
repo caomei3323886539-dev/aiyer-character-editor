@@ -12,3 +12,6 @@ Trigger the complete same-commit validation matrix for the character resource na
 Same-commit preflight for ACP web interchange. No OTA approval.
 
 ACP v0.3 companion four-slot exchange guard: complete validation matrix.
+
+## ACP Express v0.4
+Same-commit validation for web-only simplified preparation. No resource publishing or Android OTA approval.
