@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import M from '../astral-archive-migration.js';
+function store(raw,fail){const m=new Map([[M.LEGACY,raw]]);return {getItem:k=>m.get(k)??null,setItem(k,v){if(k===fail)throw Error('quota');m.set(k,v)}}}
+test('migration preserves legacy and exact backup, idempotent',()=>{const raw=' {"list":[{"id":"a","level":90}],"active":"a"} ';const s=store(raw);assert.equal(M.migrate(s).status,'migrated');assert.equal(s.getItem(M.LEGACY),raw);assert.equal(s.getItem(M.BACKUP),raw);assert.equal(JSON.parse(s.getItem(M.ARCHIVE)).list[0].level,undefined);assert.equal(M.migrate(s).status,'already_migrated')});
+test('backup failure prevents archive write',()=>{const raw='{"list":[{"id":"a"}]}';const s=store(raw,M.BACKUP);assert.throws(()=>M.migrate(s));assert.equal(s.getItem(M.ARCHIVE),null);assert.equal(s.getItem(M.LEGACY),raw)});
+test('archive quota failure leaves original and backup intact',()=>{const raw='{"list":[{"id":"a"}]}';const s=store(raw,M.ARCHIVE);assert.throws(()=>M.migrate(s));assert.equal(s.getItem(M.BACKUP),raw);assert.equal(s.getItem(M.LEGACY),raw)});
