@@ -89,18 +89,19 @@ function renderList(root){
  const s=state;s.mode='list';title(root,'角色列表','CHARACTER ROSTER');
  const panel=make('div',root,'acr-roster-panel'),bar=make('div',panel,'acr-toolbar');
  const all=make('div',bar,'acr-count');make('strong',all,'','全部角色');const count=make('span',all,'');
- pill(bar,'返回角色图鉴',()=>window.AstralCatalogHost?.open());
- const searchLabel=make('label',bar,'acr-search');icon(searchLabel,'search');
+ const tools=make('div',bar,'acr-tools');
+ pill(tools,'返回角色图鉴',()=>window.AstralCatalogHost?.open());
+ const searchLabel=make('label',tools,'acr-search');icon(searchLabel,'search');
  const search=make('input',searchLabel);search.type='search';search.placeholder='搜索角色';search.setAttribute('aria-label','搜索角色');search.autocomplete='off';search.value=s.filters.query||'';
- const favorite=toolbarPill(bar,'常用',()=>{s.filters.favOnly=!s.filters.favOnly;favorite.setAttribute('aria-pressed',String(s.filters.favOnly));cards(true)},'favorite');favorite.setAttribute('aria-pressed',String(s.filters.favOnly));
- const filter=toolbarPill(bar,'筛选',()=>{s.showFilters=!s.showFilters;controls.hidden=!s.showFilters;filter.setAttribute('aria-expanded',String(s.showFilters))},'filter');filter.setAttribute('aria-expanded',String(s.showFilters));
- const sort=pill(bar,'等级排序',()=>{s.filters.sort=s.filters.sort==='level'?'name':'level';syncSort();cards(true)});
+ const favorite=toolbarPill(tools,'常用',()=>{s.filters.favOnly=!s.filters.favOnly;favorite.setAttribute('aria-pressed',String(s.filters.favOnly));cards(true)},'favorite');favorite.setAttribute('aria-pressed',String(s.filters.favOnly));
+ const filter=toolbarPill(tools,'筛选',()=>{s.showFilters=!s.showFilters;controls.hidden=!s.showFilters;filter.setAttribute('aria-expanded',String(s.showFilters))},'filter');filter.setAttribute('aria-expanded',String(s.showFilters));
+ const sort=pill(tools,'等级排序',()=>{s.filters.sort=s.filters.sort==='level'?'name':'level';syncSort();cards(true)});
  const sortLabel=sort.firstElementChild;
  const levelIcon=pic(sort,'acr-icon acr-sort-level',ROOT+'toolbar-level.png');
  sort.prepend(levelIcon);
  function syncSort(){const isLevel=s.filters.sort==='level';levelIcon.hidden=!isLevel;sortLabel.textContent=isLevel?'等级':'名称';sort.setAttribute('aria-label',sortLabel.textContent+'排序')}
  syncSort();
- const dir=pill(bar,s.filters.desc?'降序':'升序',()=>{s.filters.desc=!s.filters.desc;dir.lastElementChild.textContent=s.filters.desc?'↓':'↑';dir.setAttribute('aria-label',s.filters.desc?'降序':'升序');cards(true)},'sort');dir.lastElementChild.textContent=s.filters.desc?'↓':'↑';
+ const dir=pill(tools,s.filters.desc?'降序':'升序',()=>{s.filters.desc=!s.filters.desc;dir.lastElementChild.textContent=s.filters.desc?'↓':'↑';dir.setAttribute('aria-label',s.filters.desc?'降序':'升序');cards(true)},'sort');dir.lastElementChild.textContent=s.filters.desc?'↓':'↑';
  const controls=make('div',panel,'acr-filters');controls.hidden=!s.showFilters;
  for(const [key,label] of [['race','种族'],['element','元素'],['role','定位']]){
   const group=make('div',controls,'acr-filter-group');make('strong',group,'',label);
@@ -122,13 +123,16 @@ function renderList(root){
   if(!rows.length){const empty=make('div',grid,'acr-empty',s.list.length?'没有符合条件的角色':'还没有角色档案');if(!s.list.length)pill(empty,'前往角色编辑',s.api.edit);return}
   for(const c of rows.slice(s.page*12,(s.page+1)*12)){
    const b=button(grid,'acr-card',c.name,()=>open(c));b.dataset.id=c.id;
+   const layout=make('span',b,'acr-card-layout');
+   const tags=make('span',layout,'acr-card-tags');
+   if(c.element)elem(make('span',tags,'acr-card-element'),c.element);
+   if(c.role)make('span',tags,'acr-card-role',c.role);
+   if(s.fav.has(c.id))icon(tags,'favorite','acr-card-fav');
+   const media=make('span',layout,'acr-card-media');
    if(c.src){
-    const art=pic(b,'acr-card-art',c.src);art.loading='lazy';art.onerror=()=>art.remove();
+    const art=pic(media,'acr-card-art',c.src);art.loading='lazy';art.onerror=()=>art.remove();
    }
-   if(c.element)elem(make('span',b,'acr-card-element'),c.element);
-   if(c.role)make('span',b,'acr-card-role',c.role);
-   if(s.fav.has(c.id))icon(b,'favorite','acr-card-fav');
-   const cap=make('span',b,'acr-card-caption');if(c.level!==null)make('span',cap,'acr-card-level','Lv.'+c.level);make('strong',cap,'',c.name);
+   const cap=make('span',layout,'acr-card-caption');if(c.level!==null)make('span',cap,'acr-card-level','Lv.'+c.level);make('strong',cap,'',c.name);
   }
  }
  search.oninput=()=>{s.filters.query=search.value;cards(true)};
@@ -138,16 +142,20 @@ function renderList(root){
 function detail(c,root){
  const s=state;s.mode='detail';
  title(root,'角色详情','CHARACTER PROFILE');
- if(c.src){const p=pic(root,'acr-portrait',c.src);p.style.setProperty('--acr-x',c.pos.x+'%');p.style.setProperty('--acr-y',c.pos.y+'%');p.style.setProperty('--acr-zoom',String(c.pos.zoom/100));p.onerror=()=>p.remove();}
- const favor=button(root,'acr-round acr-detail-fav','常用',()=>{toggleFavorite(c);favor.setAttribute('aria-pressed',String(s.fav.has(c.id)))},'favorite');favor.setAttribute('aria-pressed',String(s.fav.has(c.id)));
- const identity=make('div',root,'acr-identity'),plate=make('div',identity,'acr-name-plate');
+ const body=make('div',root,'acr-profile-body');
+ const visual=make('div',body,'acr-profile-visual');
+ const sheet=make('div',body,'acr-profile-sheet');
+ if(c.src){const p=pic(visual,'acr-portrait',c.src);p.style.setProperty('--acr-x',c.pos.x+'%');p.style.setProperty('--acr-y',c.pos.y+'%');p.style.setProperty('--acr-zoom',String(c.pos.zoom/100));p.onerror=()=>p.remove();}
+ const identity=make('div',sheet,'acr-identity');
+ const favor=button(identity,'acr-round acr-detail-fav','常用',()=>{toggleFavorite(c);favor.setAttribute('aria-pressed',String(s.fav.has(c.id)))},'favorite');favor.setAttribute('aria-pressed',String(s.fav.has(c.id)));
+ const plate=make('div',identity,'acr-name-plate');
  if(c.stars){const stars=make('div',plate,'acr-stars');stars.setAttribute('aria-label',c.stars+'星');for(let i=0;i<c.stars;i++)icon(stars,'star')}
  make('h2',plate,'',c.name);if(c.race)make('p',plate,'',c.race);
  const chips=make('div',identity,'acr-chips');
  if(c.element)elem(make('span',chips,'acr-chip acr-chip-element'),c.element);
  if(c.role)make('span',chips,'acr-chip',c.role);
  if(c.region)make('span',chips,'acr-chip',c.region);
- const pane=make('div',root,'acr-detail-pane');pane.setAttribute('role','tabpanel');pane.id='acr-content';
+ const pane=make('div',sheet,'acr-detail-pane');pane.setAttribute('role','tabpanel');pane.id='acr-content';
  const settle=window.aiyerSettlement350;
  const tabs=[];
  const rail=make('div',root,'acr-bottom');const group=make('div',rail,'acr-tabs');group.setAttribute('role','tablist');group.setAttribute('aria-label','角色详情分类');
@@ -177,12 +185,14 @@ function detail(c,root){
     else {space(pane,'角色等级',c.level===null?'—':c.level+' / 90','rank');space(pane,'突破次数',c.stage===null?'—':c.stage+' / 8','rank')}
     return;
    }
-   make('div',pane,'acr-overline','角色等级');
-   const level=make('div',pane,'acr-level-line');make('b',level,'',c.level??'—');make('span',level,'','/ 90');
+   const progress=make('div',pane,'acr-progress');
+   make('div',progress,'acr-overline','角色等级');
+   const level=make('div',progress,'acr-level-line');make('b',level,'',c.level??'—');make('span',level,'','/ 90');
    if(c.stage!==null){const ranks=make('span',level,'acr-ranks');ranks.setAttribute('aria-label','已突破 '+c.stage+' 次');for(let i=0;i<8;i++){const img=icon(ranks,'rank');if(i>=c.stage)img.classList.add('acr-rank-empty')}}
    const header=make('div',pane,'acr-pane-heading');panelTitle(header,c.comp&&c.profile.numericDesign840?.stats?'基础属性 · Lv.1':'基础属性');
    pill(header,'进阶属性',()=>{s.sub='advanced';update()});
-   for(const [k,l] of STATS)space(pane,l,nfmt(metric(c,k,settle)),k);
+   const stats=make('div',pane,'acr-stat-grid');
+   for(const [k,l] of STATS)space(stats,l,nfmt(metric(c,k,settle)),k);
    caption(pane,'档案简介',c.bio||'暂无介绍');
    const grow=button(pane,'acr-action','前往养成',()=>{s.sub='growth';update()},'next');make('span',grow,'','前往养成');
   }else if(s.tab==='skill'){

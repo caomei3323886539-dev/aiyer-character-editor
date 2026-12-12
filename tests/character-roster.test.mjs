@@ -60,7 +60,7 @@ test('only the roster filter and favorite toolbar buttons use the four dedicated
   ['toolbar-filter-active.png',512,512,true],['toolbar-filter-default.png',512,512,true]
  ]);
  const js=read('android-character-roster.js').toString(),css=read('android-character-roster.css').toString();
- assert.match(js,/toolbarPill\(bar,'常用'/);assert.match(js,/toolbarPill\(bar,'筛选'/);assert.match(js,/acr-round acr-detail-fav/);
+ assert.match(js,/toolbarPill\(tools,'常用'/);assert.match(js,/toolbarPill\(tools,'筛选'/);assert.match(js,/acr-round acr-detail-fav/);
  assert.match(js,/showFilters:false/);
  assert.match(js,/favOnly:false/);
  assert.match(css,/\[aria-pressed=true\] \.acr-tool-active/);assert.match(css,/\[aria-expanded=true\] \.acr-tool-active/);
@@ -84,4 +84,12 @@ test('approved level badge is a shared 512 px RGBA PNG visible only for level so
  const js=read('android-character-roster.js').toString(),selector=read('android-character-selector.js').toString();
  assert.match(js,/ROOT\+'toolbar-level.png'/);assert.match(js,/levelIcon.hidden=!isLevel/);
  assert.match(selector,/levelIcon.src=LEVEL_ART/);assert.match(selector,/levelIcon.hidden=value!=='level'/);
+});
+test('local roster puts art and metadata in different rows; profile groups identity and pane',()=>{
+ const js=read('android-character-roster.js').toString(),css=read('astral-sun-systems.css').toString();
+ assert.match(js,/'span',layout,'acr-card-tags'[\s\S]+?'span',layout,'acr-card-media'[\s\S]+?'span',layout,'acr-card-caption'/);
+ assert.match(js,/'div',body,'acr-profile-sheet'[\s\S]+?'div',sheet,'acr-identity'[\s\S]+?'div',sheet,'acr-detail-pane'/);
+ assert.match(css,/\.acr-card-layout\{[^}]*grid-template-rows:auto minmax\(0,1fr\) auto/);
+ assert.doesNotMatch(css,/\.acr-card::after/);
+ assert.match(css,/\.acr-profile-sheet\{[^}]*grid-template-rows:auto minmax\(0,1fr\)/);
 });

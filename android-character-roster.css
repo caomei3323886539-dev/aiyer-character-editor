@@ -33,15 +33,7 @@
 .acr-filters{z-index:3;display:grid;gap:.35em;padding:.42em .65em;background:#f6fbffef;border:1px solid #c1dced;border-radius:.6em;max-height:23dvh;overflow:auto;font-size:var(--ui)}
 .acr-filter-group{display:flex;align-items:center;flex-wrap:wrap;gap:.33em}
 .acr-filter-group .acr-pill{min-height:max(22px,3.7dvh);padding:.2em .56em}
-.acr-grid{background:#e8f2fa;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(107px,1fr));gap:1.7dvh 1.1%;overflow:auto;min-height:0;padding:1.1dvh .45% .6dvh;border-radius:.75em}
-.acr-stage .acr-card{position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:107px;background-image:url('assets/suntrack-systems/cell.png');border-radius:.57em;font-size:var(--ui);box-shadow:0 2px 5px #22476642}
-.acr-card-art{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);object-fit:cover;object-position:center 26%;border-radius:inherit}
-.acr-card-element,.acr-card-role{position:absolute;top:4%;display:flex;align-items:center;gap:.2em;font-size:.79em;padding:.19em .36em;white-space:nowrap;border-radius:.42em}
-.acr-card-element{left:3%;background:#f8fdfff7}
 .acr-element-img{display:block;width:1.1em;height:1.1em;object-fit:contain}
-.acr-card-role{right:3%;background:#356795ed;color:white;max-width:55%;overflow:hidden;text-overflow:ellipsis}
-.acr-card-fav{position:absolute;bottom:23%;left:5%;width:1em;height:1em;border-radius:.25em;background:#f8fdfff7}
-.acr-card-caption{position:absolute;inset:auto 1% 1% 1%;height:21%;display:flex;align-items:center;justify-content:space-between;gap:.28em;padding:0 .48em;background:url('assets/suntrack-systems/pill.png') center/100% 100% no-repeat;white-space:nowrap}
 .acr-card-caption strong{overflow:hidden;text-overflow:ellipsis}
 .acr-card-level{color:var(--blue);font-size:.86em}
 .acr-empty{grid-area:1/1/3/-1;align-self:center;justify-self:center;display:grid;gap:.6em;justify-items:center;color:var(--sub)}
@@ -49,10 +41,7 @@
 .acr-pagination{display:flex;align-items:center;gap:.35em}
 .acr-stage .acr-page{padding:.22em}
 .acr-profile::before{background-image:linear-gradient(90deg,#edf8ff82,transparent 38%,transparent 65%,#edf8ff72),url('assets/suntrack-systems/gallery.png')}
-.acr-portrait{position:absolute;z-index:-1;bottom:0;left:14%;width:61%;height:95%;object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(0 0 2px #fff7)}
-.acr-stage .acr-detail-fav{position:absolute;left:3.2%;top:32%;width:clamp(29px,6.8dvh,61px);height:clamp(29px,6.8dvh,61px)}
 .acr-detail-fav:not([aria-pressed=true]) img{opacity:.5}
-.acr-identity{position:absolute;left:max(3.25%,env(safe-area-inset-left));bottom:12.2%;width:24%;display:grid;gap:.52em}
 .acr-name-plate{background:url('assets/suntrack-systems/title.png') center/100% 100% no-repeat;color:#fff;padding:.8em 1em .95em;min-height:13.2dvh;display:flex;flex-direction:column;justify-content:center;gap:.26em;overflow:hidden}
 .acr-name-plate h2{font-size:clamp(18px,5.1dvh,46px);line-height:1.12;overflow-wrap:anywhere}
 .acr-name-plate p{font-size:.8em;color:#deefff}
@@ -60,7 +49,6 @@
 .acr-stars .acr-icon{width:.95em;height:.95em}
 .acr-chips{display:flex;gap:.32em;flex-wrap:wrap;font-size:var(--ui)}
 .acr-chip{font-weight:bold}
-.acr-detail-pane{position:absolute;top:13.9%;right:max(3.3%,env(safe-area-inset-right));width:24%;min-width:173px;max-height:73%;display:flex;flex-direction:column;align-items:stretch;gap:.33em;padding:.80em .85em 1em;overflow:auto;overscroll-behavior:contain;background:url('assets/suntrack-systems/pill.png') center/100% 100% no-repeat;font-weight:700;color:var(--ink);font-size:var(--ui);scrollbar-width:thin}
 .acr-overline{color:#527798}
 .acr-level-line{display:flex;align-items:baseline;gap:.35em;color:#3f7093;white-space:nowrap;padding-bottom:.32em;border-bottom:1px solid #bcdfee}
 .acr-level-line>b{line-height:1;font-size:3.36em;color:var(--blue)}
@@ -93,12 +81,8 @@
 .acr-tab[aria-selected=true] .acr-icon{filter:brightness(0) invert(1)}
 .acr-stage .acr-other{display:grid;place-items:center;grid-row:1}
 .acr-prev{grid-column:1}.acr-next{grid-column:3}
-@media(max-width:640px){.acr-toolbar{gap:.25em}.acr-card-caption{padding:0 .22em}.acr-profile .acr-chips .acr-chip{padding:.18em .43em}.acr-detail-pane{width:28%}.acr-grid{gap:1dvh .7%}}
-@media(orientation:portrait){.acr-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:24dvh}.acr-toolbar{flex-wrap:wrap}.acr-identity{width:36%}.acr-detail-pane{width:43%;top:17%}.acr-portrait{left:0;width:65%}.acr-detail-fav{top:23%}}
 .acr-toolbar{grid-row:1}.acr-filters{grid-row:2}.acr-grid{grid-row:3}.acr-list-foot{grid-row:4}
 .acr-roster-panel:not(:has(.acr-filters:not([hidden]))){row-gap:0}
-.acr-stage .acr-card:has(.acr-card-art){background-image:url('assets/suntrack-systems/arch.png')}
-.acr-portrait{transform:translate(var(--acr-x,0%),var(--acr-y,0%)) scale(var(--acr-zoom,1));transform-origin:center bottom}
 .acr-list-foot{padding:.15em .22em;color:#385d7d}
 /* Unique roster-toolbar icons; the existing card badges and detail favorite remain unchanged. */
 .acr-tool-icon .acr-tool-active,
