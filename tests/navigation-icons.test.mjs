@@ -1,21 +1,48 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 const get=path=>readFileSync(new URL('../'+path,import.meta.url));
 
-test('front-facing lobby navigation artwork ships as compact transparent PNGs in all five existing slots',()=>{
-  const keys=['lobby','character','backpack','weapon','contract'];
-  const html=get('android-landscape.html').toString();
-  assert.match(html,/\['lobby','character','backpack','weapon','contract','recruit','edit'\]/);
-  const pngSignature=[137,80,78,71,13,10,26,10];
+test('star terrace ships a clean scene and distinct transparent icons',()=>{
+  const keys=['lobby','character','backpack','weapon','contract','recruit','phone','news','task','calendar','star'];
+  const js=get('android-lobby-orbit.js').toString();
+  new vm.Script(js);
   let bytes=0;
   for(const slot of keys){
-    const asset=get('assets/navigation/'+slot+'.png');
-    assert.deepEqual([...asset.subarray(0,8)],pngSignature,slot);
-    assert.equal(asset.readUInt32BE(16),512,slot);
-    assert.equal(asset.readUInt32BE(20),468,slot);
-    assert.equal(asset[25],6,slot+' must include alpha');
+    const asset=get('assets/lobby-orbit/'+slot+'.png');
+    assert.equal(asset.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+    assert.equal(asset.readUInt32BE(16),slot==='star'?80:240,slot);
+    assert.equal(asset.readUInt32BE(16),asset.readUInt32BE(20),slot);
+    assert.ok(asset[25]===6||asset.includes('tRNS'),slot+' must include alpha');
+    if(slot!=='star')assert.ok(js.includes("'"+slot+"'"));
     bytes+=asset.length;
   }
-  assert.ok(bytes < 800_000,'keep the five combined assets below 800 kB');
+  const art=get('assets/lobby-orbit/terrace.png');
+  assert.ok(art.readUInt32BE(16)>=1536);
+  assert.ok(bytes+art.length < 1500000);
+});
+test('lobby launches without the previous rail, plates or baked-in identity',()=>{
+ const html=get('android-landscape.html').toString();
+ for(const m of html.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/gi))new vm.Script(m[1]);
+ for(const file of ['android-launch.js','android-workspace.js','android-landscape.html','android-lobby-topbar.js']){
+  assert.doesNotMatch(get(file).toString(),/astral-nav-|\.artnav|assets\/navigation\/lobby|setArt\(identity|setArt\(panel/);
+ }
+ assert.match(html,/android-lobby-orbit\.css/);
+ assert.match(html,/android-lobby-orbit\.js/);
+ assert.match(html,/showTerrace\(\)/);
+});
+test('nickname is text, rank is live, missing XP clears stale progress',()=>{
+ const js=get('android-lobby-topbar.js').toString();
+ const ctx=vm.createContext({window:{},level:{},nickname:{},bar:{style:{}},identity:{setAttribute(){}}});
+ vm.runInContext(js.slice(js.indexOf('const permission='),js.indexOf("window.addEventListener('astral-account-change'")),ctx);
+ const paint=account=>{
+  ctx.window.AstralAccountUI={state:()=>({account})};
+  ctx.paintAccount();
+  return [ctx.level.textContent,ctx.nickname.textContent,ctx.bar.style.width];
+ };
+ assert.deepEqual(paint({nickname:'<a>',level:8,experience:23,next_level_experience:50}),['Lv. 8','<a>','46%']);
+ assert.equal(paint({experience:100,next_level_experience:1})[2],'100%');
+ assert.deepEqual(paint({authority:'player',nickname:'小羽'}),['Lv. 1','小羽','0%']);
+ assert.deepEqual(paint(null),['Lv. —','访客','0%']);
 });

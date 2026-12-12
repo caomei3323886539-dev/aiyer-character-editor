@@ -47,6 +47,12 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   const a=x?.account;
   if(!a||!UUID.test(a.user_id)||!Number.isSafeInteger(a.uid)||a.uid<10000001||typeof a.nickname!=='string'||!['player','tester','admin','owner'].includes(a.authority)||a.status!=='active')fail('INVALID_ACCOUNT_RESPONSE');
   account={user_id:a.user_id,uid:a.uid,nickname:a.nickname,authority:a.authority,status:a.status};
+  // Optional display values only. The account service owns progression.
+  if(Number.isSafeInteger(a.level)&&a.level>0)account.level=a.level;
+  if(Number.isSafeInteger(a.experience)&&a.experience>=0&&Number.isSafeInteger(a.next_level_experience)&&a.next_level_experience>0){
+   account.experience=a.experience;
+   account.next_level_experience=a.next_level_experience;
+  }
   return state()
  }
  async function loadAccount(){try{return verifyAccount(await protectedCall('/v1/account'))}catch(e){if(e.code==='ACCOUNT_NOT_PROVISIONED'){account=null;return state()}if(e.status===401||e.status===403)clear();throw e}}

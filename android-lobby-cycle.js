@@ -31,6 +31,8 @@ function draw(force=false){
  if(!visible())return;
  const d=new Date(),config=settings(),w=weights(d.getHours()+d.getMinutes()/60+d.getSeconds()/3600),width=lobby.clientWidth,height=lobby.clientHeight,dpr=window.devicePixelRatio||1;
  lobby.style.setProperty('--astral-night-weight',w[2].toFixed(3));
+ lobby.style.setProperty('--astral-sunset-weight',w[1].toFixed(3));
+ if(lobby.classList.contains('orbit-default'))return;
  lobby.style.setProperty('--astral-portrait-light',window.AstralLighting?.portraitShadow(w,config.lighting)||'none');
  const decoded=cache?.current(),images=decoded?.items||fallback;
  const key=[width,height,dpr,config.resolution,config.aa,config.lighting,decoded?.key||'fallback',...w.map(v=>v.toFixed(5))].join('|');
@@ -45,7 +47,7 @@ function draw(force=false){
  lastKey=key
 }
 function ensureTextures(){
- if(!visible())return;
+ if(!visible()||lobby.classList.contains('orbit-default'))return;
  const quality=settings().texture;
  if(!cache||!ctx||failedQuality===quality){if(!cache?.current()&&!fallback&&!fallbackLoading)originalFallback().then(()=>draw(true));return}
  if(cache.current()?.quality===quality&&requestedQuality===quality)return;
@@ -61,6 +63,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)release();e
 window.addEventListener('pageshow',()=>{pageActive=true;sync()});
 window.addEventListener('pagehide',()=>{pageActive=false;release()});
 new MutationObserver(()=>{if(lobby.hidden)release();else sync()}).observe(lobby,{attributes:true,attributeFilter:['hidden']});
-window.AstralLobbyCycle=Object.freeze({isReady:()=>visible()&&(canvas.style.display==='block'||!!fallback?.some(img=>img.style.visibility==='visible'&&Number(img.style.opacity)>0&&img.complete&&img.naturalWidth>0))});
+new MutationObserver(()=>{release();sync()}).observe(lobby,{attributes:true,attributeFilter:['class']});
+function terraceReady(){
+ const img=document.getElementById('portrait');
+ return lobby.classList.contains('orbit-default')&&img.complete&&img.naturalWidth>0
+}
+window.AstralLobbyCycle=Object.freeze({isReady:()=>visible()&&(terraceReady()||canvas.style.display==='block'||!!fallback?.some(img=>img.style.visibility==='visible'&&Number(img.style.opacity)>0&&img.complete&&img.naturalWidth>0))});
 sync();
 })();

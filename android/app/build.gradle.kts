@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 val astralVersion = "0.17.12"
 // Astral Resource Engine V1 RC1 integration candidate; not published.
-val astralBuildCode = 182
+val astralBuildCode = 183
 android {
     namespace = "com.aiyer.astralarchive"
     compileSdk = 35
@@ -34,6 +34,8 @@ val syncWeb by tasks.registering(Sync::class) {
             "assets/landscape/file_00000000cf6c820780363923389c7f99.png",
             "assets/landscape/file_00000000e1dc81fabaf71bbdc49c0bbf.png",
             "assets/landscape/astral-nav-v021-redrawn.png",
+            "assets/landscape/astral-nav-rail-v096.png",
+            "assets/landscape/astral-nav-selected-v096.png",
             "assets/audio/sfx/Astral_V7_Comparison.wav",
             "assets/interaction/data-flow-v3/**",
             "assets/interaction/data-flow-v4/**") }

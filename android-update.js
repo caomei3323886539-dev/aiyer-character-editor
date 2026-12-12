@@ -375,8 +375,8 @@ function mountCenteredTitleMenu(){
  panel.showModal();
  bridge.updateStorage?.();
 }
-const openPanel=kind=>{
- if((resourceRunning&&kind!=='menu')||checking||d.open||panel.open||enter()?.disabled||title?.dataset.phase!=='ready')return;
+const openPanel=(kind,fromLobby=false)=>{
+ if((resourceRunning&&kind!=='menu')||checking||d.open||panel.open||(!fromLobby&&(enter()?.disabled||title?.dataset.phase!=='ready')))return;
  panel.replaceChildren();panel.dataset.kind=kind;
  if(kind==='menu'){mountCenteredTitleMenu();return}
  activeTitleMenu=null;
@@ -384,6 +384,11 @@ const openPanel=kind=>{
  heading.className='title-panel-heading';main.id='astralTitlePanelHeading';main.textContent='通知';sub.textContent='ASTRAL ARCHIVE / NEWS';
  heading.append(sub,main);head.append(heading);exit.textContent='×';exit.setAttribute('aria-label','关闭');exit.onclick=()=>panel.close();
  head.append(exit);panel.append(head,body);renderNews(body);panel.showModal();bridge.refreshAnnouncements?.();
+};
+window.AstralUpdateUI.openNews=()=>{
+ if(document.getElementById('lobby')?.hidden)return false;
+ openPanel('news',true);
+ return panel.open&&panel.dataset.kind==='news';
 };
 panel.addEventListener('cancel',e=>{e.preventDefault();back()});
 tools.querySelectorAll('button').forEach(el=>el.onclick=()=>openPanel(el.dataset.panel));b.style.display='none';badge.style.display='none';resource.style.display='none';

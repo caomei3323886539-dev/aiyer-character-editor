@@ -13,7 +13,9 @@ test('Android nav uses the approved six-item order, single recruit entry and sep
  assert.ok(html.includes("['星辉大厅','角色','背包','武器系统','契约物','招募']"));
  assert.match(html,/b.id='recruitOpen'.+window.AstralRecruit.open/);
  assert.match(src('android-recruit-entry.js'),/frame.src='astral-recruit.html'/);
- assert.match(html,/#terminalOpen\{[^}]*grid-column:8/);
+ assert.match(src('android-lobby-orbit.css'),/#nav #terminalOpen\s*\{[^}]*bottom:var\(--safe-b\)/);
+ assert.match(src('android-lobby-orbit.js'),/AstralRecruit.openFromNav\(stamp.dataset.pool\)/);
+ assert.match(src('astral-recruit.js'),/tabs.find\(tab=>tab.id===location.hash.slice\(1\)\)/);
  assert.doesNotMatch(src('android-lobby-topbar.js'),/astralOpenRecruit|astral-recruit\.html/);
  assert.match(src('navigation800.js'),/role-recruit/);
  for(const p of ['invitation.png']){

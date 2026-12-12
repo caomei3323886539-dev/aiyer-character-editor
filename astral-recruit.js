@@ -121,6 +121,8 @@
       button.onclick = () => { if (host.AstralRecruit.close()) wallet.open(); };
     });
   }
+  const requested=tabs.find(tab=>tab.id===location.hash.slice(1));
+  if(requested)select(requested);
   let unsubscribe;
   if (wallet?.subscribe) unsubscribe = wallet.subscribe(paintWallet);
   else paintWallet({starstone:wallet?.readStarstone?.()});

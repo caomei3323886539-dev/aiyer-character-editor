@@ -1,0 +1,134 @@
+/* Star terrace. Use the whole display for art, and the safe area for controls. */
+#lobby,#nav {
+ --unit:min(1dvh,.55vw);
+ --ink:#065069;
+ --safe-l:max(2vw,env(safe-area-inset-left));
+ --safe-r:max(1.6vw,env(safe-area-inset-right));
+ --safe-b:max(4.5dvh,env(safe-area-inset-bottom));
+}
+#lobby { width:100vw;height:100dvh;isolation:isolate }
+#lobby.orbit-default #portrait {
+ inset:0;width:100%;height:100%;object-fit:cover;object-position:42% 37%;
+ scale:none;translate:none;transform:none;animation:none;filter:none;z-index:1
+}
+#lobby::before,#lobby.orbit-default::after {
+ content:'';position:absolute;inset:0;pointer-events:none;z-index:2
+}
+#lobby::before {background:radial-gradient(ellipse 29% 26% at 5% 1%,#082f51ae,transparent 90%)}
+#lobby.orbit-default::after {
+ background:linear-gradient(145deg,rgba(255,128,47,calc(.21 * var(--astral-sunset-weight,0))),transparent 87%),
+ linear-gradient(155deg,rgba(28,31,112,calc(.24 * var(--astral-night-weight,0))),rgba(24,43,109,calc(.38 * var(--astral-night-weight,0))))
+}
+#lobby .quote {z-index:6;left:30%;right:32%;bottom:16%}
+#lobby .top button,#nav button,#lobby .orbit-tools button,#lobby .orbit-stamp {
+ appearance:none;border:0;padding:0;margin:0;min-height:0;background:transparent;
+ box-shadow:none;touch-action:manipulation;white-space:nowrap;font-weight:700;
+ -webkit-tap-highlight-color:transparent;transition:scale .14s ease-out
+}
+#lobby .top button:active,#nav button:is(:active,.pressed),#lobby .orbit-tools button:active,#lobby .orbit-stamp:active {
+ scale:.93
+}
+#lobby .top.astral-topbar {
+ position:absolute;top:max(1.2dvh,env(safe-area-inset-top));left:var(--safe-l);right:var(--safe-r);
+ display:flex;align-items:center;gap:.75vw;z-index:8;color:var(--ink);pointer-events:none
+}
+#lobby .top.astral-topbar>* {pointer-events:auto}
+#lobby .top .at-identity {
+ display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+ gap:.75dvh 1.25vw;width:14.4vw;margin-right:auto;margin-left:1.7vw;text-align:left;
+ padding:1.3dvh .3vw .8dvh;font-size:max(12px,calc(3.28 * var(--unit)));
+ color:#fff;text-shadow:0 1px 3px #062649,0 0 6px #18446c
+}
+.at-level {font-style:italic;font-variant-numeric:tabular-nums}
+.at-name {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-xp {grid-column:1/-1;display:block;background:#204a6c66;border:1px solid #ffffffe0;
+ height:max(5px,1.15dvh);border-radius:100px;box-shadow:0 1px 4px #17356477;overflow:hidden}
+.at-xp i {display:block;height:100%;background:linear-gradient(90deg,#6effe1,#82f8fb);border-radius:inherit;box-shadow:0 0 5px #6ff}
+#lobby .top .at-resource {
+ display:flex;align-items:center;gap:.3vw;width:11.2vw;height:calc(5.55 * var(--unit));
+ padding:0 .65vw;background:linear-gradient(#fffe,#e8f7ffd9);border:1px solid #fffe;
+ border-radius:99px;box-shadow:0 2px 5px #35618c44;cursor:pointer;font-size:max(11px,calc(2.85 * var(--unit)));
+ font-weight:700
+}
+.at-resource img {height:92%;width:auto;max-width:25%;object-fit:contain;flex:none}
+.at-resource .at-value {flex:1;min-width:0;white-space:nowrap;text-align:center;font-size:var(--at-size,1em);overflow:hidden;text-overflow:ellipsis}
+.at-plus {color:#31bfe3;font-size:1.22em}
+#lobby .top .at-actions {display:flex;align-items:center;gap:.08vw;padding-left:.45vw;position:relative}
+.at-actions::before {content:'';position:absolute;left:0;height:40%;border-left:1px solid white}
+#lobby .top .at-actions button {position:relative;width:calc(8.2 * var(--unit));height:calc(8 * var(--unit));font-size:3.4dvh}
+#lobby .top .at-actions button.at-art-ready {background:var(--at-art) center / 74% auto no-repeat;color:transparent}
+#nav {position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden;isolation:isolate}
+#nav[hidden],#lobby[hidden]~#nav,body.terminal-active :is(#nav,.orbit-tools,.orbit-stamp,#lobby .top) {display:none!important}
+#nav .orbit-rail {
+ position:absolute;top:1.6%;left:calc(73vw - var(--safe-r));width:44vw;height:92dvh;
+ border-radius:50%;border:1px solid #dfb358;outline:1px solid #ffe4a0;outline-offset:calc(1.9 * var(--unit));
+ box-shadow:0 0 3px #fff,inset 0 0 4px #fff;clip-path:inset(9.5% 59% -5% -8%);z-index:-1
+}
+.orbit-rail i {position:absolute;translate:-50% -50%;width:calc(3.7 * var(--unit));aspect-ratio:1;
+ background:url('assets/lobby-orbit/star.png') center/contain no-repeat}
+.orbit-rail i:nth-child(odd){width:calc(5 * var(--unit))}
+#nav button,#lobby .orbit-tools button {
+ display:flex;align-items:center;position:absolute;isolation:isolate;pointer-events:auto;
+ color:var(--ink);text-shadow:0 1px 2px #fff,0 0 4px #fff,0 0 8px #fff;
+ font-size:calc(4.25 * var(--unit));letter-spacing:.055em
+}
+#nav [data-section] {
+ top:var(--row);left:calc(var(--col) - var(--safe-r));translate:0 -50%;
+ height:12.7dvh;width:16.5vw;gap:.38vw
+}
+#nav button[data-section]::before,#lobby .orbit-tools button::before{
+ content:'';position:absolute;inset:22% 0 22% 13%;z-index:-1;
+ background:linear-gradient(92deg,transparent,#fffef5de 38%,#f3fbffbd 67%,transparent) ,linear-gradient(90deg,transparent,#dfbb74,#fff9) 50% 100%/95% 1px no-repeat;
+ border-radius:40%
+}
+#nav button img,#lobby .orbit-tools img {width:calc(15 * var(--unit));height:auto;pointer-events:none;flex:none;filter:drop-shadow(0 2px 2px #38507433)}
+#nav [data-section]:nth-child(1){--col:77.7vw;--row:18%}
+#nav [data-section]:nth-child(2){--col:76.1vw;--row:31.2%}
+#nav [data-section]:nth-child(3){--col:75.45vw;--row:44.6%}
+#nav [data-section]:nth-child(4){--col:76.1vw;--row:58%}
+#nav [data-section]:nth-child(5){--col:79.45vw;--row:71%}
+#nav [data-section]#recruitOpen{
+ --col:80vw;--row:85.3%;width:17vw;color:white;text-shadow:0 2px 3px #163e56;
+ font-size:calc(4.9 * var(--unit));gap:1.2vw
+}
+#nav #recruitOpen img {width:calc(17 * var(--unit))}
+#nav button#recruitOpen::before {
+ inset:19% 0 19% 14%;background:linear-gradient(120deg,#0b7994,#084663 61%,#117d90);
+ border:max(1px,.24dvh) solid #ffdf93;border-radius:99px;box-shadow:inset 0 0 0 1px #fff8,0 1px 3px #17426670
+}
+#nav [data-section]:not(.orbit-ready) {justify-content:center}
+#nav #terminalOpen {left:calc(var(--safe-l) + 21.7vw);bottom:var(--safe-b);width:calc(16.5 * var(--unit));height:calc(16.5 * var(--unit));justify-content:center;font-size:3dvh}
+#nav #terminalOpen.orbit-ready {font-size:0}
+#nav #terminalOpen img {width:110%}
+.orbit-tools {position:absolute;left:var(--safe-l);top:23%;z-index:5;display:grid;gap:.6dvh}
+#lobby .orbit-tools button {position:relative;width:10vw;height:10.2dvh;font-size:calc(3 * var(--unit));gap:.4vw}
+#lobby .orbit-tools button::before {inset:24% -7% 23% 5%}
+#lobby .orbit-tools img {width:calc(10 * var(--unit))}
+#lobby .orbit-tools button:not(.orbit-ready) {justify-content:center}
+#lobby .orbit-stamp {
+ position:absolute;left:calc(var(--safe-l) + 1vw);bottom:calc(var(--safe-b) + 1dvh);
+ width:19.5vw;height:13.4dvh;border-radius:1.3dvh;z-index:5;isolation:isolate;
+ background:linear-gradient(115deg,transparent 17%,#1857a63d 45%,#165295a8),var(--scene) center 37% / cover no-repeat,#19759e;
+ border:.54dvh solid #fff;box-shadow:0 2px 7px #09385987;color:white;
+}
+#lobby .orbit-stamp[data-pool=limitedTab] {background-size:cover,209% auto;background-position:center,left 6%}
+.orbit-stamp::before {content:'';position:absolute;inset:-.9dvh;border:.55dvh dotted #fff;border-radius:1.7dvh;pointer-events:none}
+.orbit-stamp span {position:absolute;right:5%;top:7%;font-size:calc(4.35 * var(--unit));letter-spacing:.045em;text-shadow:0 1px 4px #073b76}
+.orbit-stamp i {position:absolute;bottom:6%;right:4%;background:#fffd;padding:.68dvh 1dvh;display:flex;gap:.7dvh;border-radius:99px}
+.orbit-stamp b {width:1.2dvh;height:1.2dvh;background:#b8c8d3;border-radius:50%}
+.orbit-stamp b.lit {background:#29c0d2}
+@media(max-height:480px) {
+ #lobby .top .at-resource::before {content:'';position:absolute;inset:-2dvh 0}
+ #lobby .top .at-resource {position:relative}
+ #lobby .top .at-actions button {width:min(5.9vw,42px);height:9dvh}
+ #lobby .top .at-actions button.at-art-ready {background-size:auto 68%}
+}
+@media(max-aspect-ratio:16/10) {
+ #lobby .top .at-identity {width:23vw}
+ #lobby .top .at-resource {width:14vw}
+ #nav [data-section]{margin-left:-2vw;width:20vw}
+ #nav [data-section]#recruitOpen{width:20vw}
+}
+@media(prefers-reduced-motion:reduce) {
+ #nav button,#lobby .top button,#lobby .orbit-tools button,#lobby .orbit-stamp {transition:none}
+}
