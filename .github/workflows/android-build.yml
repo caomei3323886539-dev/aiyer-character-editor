@@ -201,7 +201,7 @@ jobs:
               for path in ('assets/lobby-account/nameplate.png','assets/lobby-suntrack/mail.png','assets/lobby-suntrack/settings.png','assets/lobby-suntrack/switch.png','android-lobby-topbar.js','android-lobby-orbit.css','android-four-chrome.js','android-four-chrome.css','assets/suntrack-profile/home.png','assets/contract-confirmed/meeting.png','assets/contract-confirmed/paw.png',*(f'assets/terminal-atlas/{key}.png' for key in ('hunt','story','edit','world','data'))):
                   assert hashlib.sha256(z.read('assets/'+path)).hexdigest()==hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest(), path
               # pack_png.py losslessly repacks plain toolbar PNGs. Compare decoded art.
-              for key, size in [('currency-plate',(768,224))]:
+              for key, size in [('currency-plate',(768,224)), ('action-plate',(512,512))]:
                   path=f'assets/lobby-suntrack/{key}.png'
                   with Image.open(path) as source, Image.open(io.BytesIO(z.read('assets/'+path))) as packed:
                       assert source.size == packed.size == size, path

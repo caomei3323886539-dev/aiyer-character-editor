@@ -127,10 +127,13 @@ test('lobby HUD swaps only the approved actions and keeps live wallet and accoun
  assert.match(text,/nickname\.textContent=a\?\.nickname/);
  assert.match(text,/bar\.style\.width=progress\+'%'/);
  assert.match(css,/\.at-actions \.four-icon\{width:min\(100%,var\(--hud-glyph\)\)/);
- assert.match(css,/grid-template-columns:minmax\(0,1fr\) repeat\(5,var\(--hud-tile-width\)\)/);
+ assert.match(css,/grid-template-columns:minmax\(0,1fr\) repeat\(2,var\(--hud-currency-width\)\) repeat\(3,var\(--hud-action-width\)\)/);
  assert.match(css,/:is\(\.at-resource,\.at-actions button\)::before\{[^}]*assets\/lobby-suntrack\/currency-plate\.png/);
- assert.equal(existsSync(new URL('../assets/lobby-suntrack/action-plate.png',import.meta.url)),false);
- assert.doesNotMatch(get('service-worker.js').toString(),/assets\/lobby-suntrack\/action-plate\.png/);
+ assert.match(css,/:is\(\.at-resource,\.at-actions button\)::before\{[^}]*height:var\(--hud-plate-height\)/);
+ assert.match(css,/\.at-actions button::before\{background-image:url\('assets\/lobby-suntrack\/action-plate\.png'\)/);
+ const action=get('assets/lobby-suntrack/action-plate.png');
+ assert.deepEqual([action.readUInt32BE(16),action.readUInt32BE(20),action[25]],[512,512,6]);
+ assert.match(get('service-worker.js').toString(),/assets\/lobby-suntrack\/action-plate\.png/);
 });
 
 test('lobby removes the top archive shortcut and uses matching dual wallet art',()=>{

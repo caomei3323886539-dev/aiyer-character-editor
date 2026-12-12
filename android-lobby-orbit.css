@@ -3,7 +3,7 @@
 #lobby.four-lobby #portrait{z-index:1}
 #lobby.four-lobby.suntrack-default #portrait{left:8vw;bottom:0;width:72vw;height:96dvh;object-position:center bottom;transform-origin:49% 95%;translate:none;scale:none}
 #lobby.four-lobby .quote{left:11vw;right:auto;bottom:auto;top:20%;width:min(29vw,22em);z-index:4;padding:.55em .7em;color:#263c6e;background:#f8fcfff1;border:1px solid #fff;border-radius:1em;box-shadow:0 3px 8px #315b8544;font-size:clamp(10px,2.4dvh,22px)}
-#lobby.four-lobby .top.astral-topbar{position:absolute;z-index:9;top:max(3px,env(safe-area-inset-top));left:var(--four-safe-left);right:var(--four-safe-right);--hud-tile-width:clamp(44px,13.2vw,160px);--hud-plate-height:clamp(38px,9.2dvh,54px);--hud-glyph:clamp(42px,10dvh,64px);display:grid;grid-template-columns:minmax(0,1fr) repeat(5,var(--hud-tile-width));align-items:center;gap:var(--four-lobby-gap);color:var(--four-ink);pointer-events:none}
+#lobby.four-lobby .top.astral-topbar{position:absolute;z-index:9;top:max(3px,env(safe-area-inset-top));left:var(--four-safe-left);right:var(--four-safe-right);--hud-currency-width:clamp(44px,13.2vw,160px);--hud-plate-height:clamp(38px,9.2dvh,54px);--hud-action-width:calc(var(--hud-plate-height) + 8px);--hud-glyph:clamp(42px,10dvh,64px);display:grid;grid-template-columns:minmax(0,1fr) repeat(2,var(--hud-currency-width)) repeat(3,var(--hud-action-width));align-items:center;gap:var(--four-lobby-gap);color:var(--four-ink);pointer-events:none}
 #lobby.four-lobby .top>*{pointer-events:auto}
 /* Approved StarTrack plate. Values are live layers; the PNG has no text or XP baked in. */
 #lobby.four-lobby .at-identity{position:relative;flex:0 1 auto;width:clamp(120px,26vw,380px);max-width:100%;min-width:0;aspect-ratio:16/5;margin-right:auto;border:0;box-shadow:none;background:transparent url('assets/lobby-account/nameplate.png') center/100% 100% no-repeat;color:#152d57;container-type:inline-size;pointer-events:none}
@@ -13,7 +13,7 @@
 .four-lobby .at-xp{position:absolute;left:34%;width:54%;top:66.5%;height:7%;display:block;border-radius:99px;background:#b8c6ee}
 .four-lobby .at-xp i{position:relative;display:block;height:100%;border-radius:inherit;background:#19a9ee}
 .four-lobby .at-xp-filled i::after{content:'';position:absolute;right:0;top:50%;width:1.22em;height:1.22em;transform:translate(50%,-50%);font-size:clamp(3px,3.1cqw,12px);background:#74e9fb;filter:drop-shadow(0 0 .6px #176ca1);clip-path:polygon(50% 0%,66% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0% 50%,35% 35%)}
-/* Five equal grid slots and one raster silhouette for every right-side control. */
+/* Equal plate height and centerline; keep the three icon-only buttons compact. */
 #lobby.four-lobby .top.astral-topbar>.at-actions{display:contents}
 #lobby.four-lobby .top.astral-topbar :is(.at-resource,.at-actions button){width:100%;height:var(--four-head);min-width:0}
 #lobby.four-lobby .top.astral-topbar :is(.at-resource,.at-actions button)::before{inset:50% 0 auto;height:var(--hud-plate-height);transform:translateY(-50%);background:transparent url('assets/lobby-suntrack/currency-plate.png') center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none}
@@ -21,6 +21,7 @@
 #lobby.four-lobby .at-resource .four-icon{flex:none;width:clamp(19px,5.3dvh,36px);height:clamp(19px,5.3dvh,36px)}
 #lobby.four-lobby .at-resource .at-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #lobby.four-lobby .at-value{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;font-size:var(--at-size,1em);font-variant-numeric:tabular-nums}
+#lobby.four-lobby .top.astral-topbar .at-actions button::before{background-image:url('assets/lobby-suntrack/action-plate.png')}
 #lobby.four-lobby .at-actions button{padding:0}
 #lobby.four-lobby .at-actions .four-icon{width:min(100%,var(--hud-glyph));height:var(--hud-glyph)}
 #lobby.four-lobby .astral-mail-top-dot{z-index:1;right:calc(50% - var(--hud-glyph)*.40);top:calc(50% - var(--hud-glyph)*.38)}
