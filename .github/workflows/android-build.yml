@@ -199,6 +199,9 @@ jobs:
                   assert 'assets/assets/lobby-suntrack/'+f+'.png' in z.namelist(), f
               for path in ('android-four-chrome.js','android-four-chrome.css','assets/suntrack-profile/home.png','assets/contract-confirmed/meeting.png','assets/contract-confirmed/paw.png',*(f'assets/terminal-atlas/{key}.png' for key in ('hunt','story','edit','world','data'))):
                   assert hashlib.sha256(z.read('assets/'+path)).hexdigest()==hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest(), path
+              for item in json.loads(pathlib.Path('assets/lobby-startrack-nav/manifest.json').read_text()):
+                  path='assets/assets/lobby-startrack-nav/'+item['file']
+                  assert hashlib.sha256(z.read(path)).hexdigest()==item['sha256'], path
               for path in json.loads(pathlib.Path('assets/ui-four-193-retired.json').read_text()):
                   assert 'assets/'+path not in z.namelist(), path
               for f in ('lobby','character','backpack','weapon','contract','recruit','phone','news','task','calendar','star'):

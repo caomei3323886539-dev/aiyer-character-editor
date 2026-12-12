@@ -90,5 +90,17 @@ test('confirmed lobby uses separate white buttons, no legacy composite wallet pl
  assert.match(css,/--four-hit:44px/);
  const lobby=get('android-lobby-topbar.js').toString();
  assert.match(lobby,/el\('button',top,'at-resource four-button'\)/);
- assert.doesNotMatch(get('android-lobby-orbit.css').toString(),/glass-plate|nav-rail|terminal-plate/);
+ assert.doesNotMatch(get('android-lobby-orbit.css').toString(),/lobby-suntrack\/(?:glass-plate|nav-rail|terminal-plate)/);
+});
+
+test('startrack nav ships approved separate PNGs on every live lobby entry',()=>{
+ const files=JSON.parse(get('assets/lobby-startrack-nav/manifest.json'));
+ const js=get('android-lobby-orbit.js').toString(), css=get('android-lobby-orbit.css').toString();
+ assert.equal(files.length,8);
+ for(const {file,size} of files){
+  const data=get('assets/lobby-startrack-nav/'+file);
+  assert.equal(data[25],6,file);assert.deepEqual([data.readUInt32BE(16),data.readUInt32BE(20)],size);
+  if(file.startsWith('00'))assert.ok(css.includes(file));else assert.ok(js.includes(file.replace(/\.png$/,'')),file);
+ }
+ assert.match(css,/pointer-events:none;background:url\('assets\/lobby-startrack-nav\/00-nav-rail.png'/);
 });

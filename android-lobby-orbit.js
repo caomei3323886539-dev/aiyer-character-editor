@@ -2,8 +2,8 @@
 (()=>{
  'use strict';
  const lobby=document.getElementById('lobby'),nav=document.getElementById('nav'),top=lobby.querySelector('.top');
- const base='assets/lobby-suntrack/';
- const navIcons={'角色':'character','背包':'backpack','武器系统':'weapon','契约物':'contract','招募':'recruit'};
+ const base='assets/lobby-suntrack/',navArt='assets/lobby-startrack-nav/';
+ const navIcons={'角色':'01-character','背包':'02-backpack','武器系统':'03-weapon','契约物':'04-contract','招募':'05-recruit'};
  lobby.classList.add('four-lobby');
  lobby.append(nav);
  function pic(parent,src){const im=new Image();im.alt='';im.draggable=false;im.src=src;parent.prepend(im);return im}
@@ -12,9 +12,9 @@
   if(art)pic(b,art);parent.append(b);return b
  }
  const hiddenHome=nav.querySelector('[data-section="星辉大厅"]');if(hiddenHome)hiddenHome.hidden=true;
- for(const b of nav.querySelectorAll('[data-section]')){const icon=navIcons[b.dataset.section];if(icon)pic(b,base+icon+'.png')}
- const terminal=document.getElementById('terminalOpen');pic(terminal,base+'terminal.png');
- const edit=make(nav,'角色编辑',()=>openWorkspace('角色编辑'),'four-lobby-edit',base+'character.png');edit.append('角色编辑');
+ for(const b of nav.querySelectorAll('[data-section]')){const icon=navIcons[b.dataset.section];if(icon){b.classList.add('four-nav-item');pic(b,navArt+icon+'.png')}}
+ const terminal=document.getElementById('terminalOpen');terminal.classList.add('four-nav-item');pic(terminal,navArt+'06-u-terminal.png');
+ const edit=make(nav,'角色编辑',()=>openWorkspace('角色编辑'),'four-lobby-edit four-nav-item',navArt+'07-character-editor.png');edit.append('角色编辑');
  const tools=document.createElement('aside');tools.className='four-lobby-tools';tools.setAttribute('aria-label','大厅显示工具');lobby.append(tools);
  const choose=document.getElementById('choose');choose.classList.add('four-button');tools.append(choose);
  choose.replaceChildren();pic(choose,base+'switch.png').className='four-icon';

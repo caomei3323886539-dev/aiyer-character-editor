@@ -1,0 +1,74 @@
+[
+  {
+    "file": "00-nav-rail.png",
+    "size": [
+      2048,
+      107
+    ],
+    "alpha": true,
+    "sha256": "34b8cb10502c11b74db6b99bc793cd32254c2702b5f4679da59ce4f0a7b30759"
+  },
+  {
+    "file": "01-character.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true,
+    "sha256": "77165e92e92ac8cbaef3be96ff2fd899811bdefe694d1c027d351f30be52e096"
+  },
+  {
+    "file": "02-backpack.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true,
+    "sha256": "1ba8158328b9962c1eebd51117046b8ca0a9929c55fe847331024c563744ab35"
+  },
+  {
+    "file": "03-weapon.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true,
+    "sha256": "db19efeb0ddbccdc8f31bbd84d5b98da6cade4cc913fa176bd6f5c1622033528"
+  },
+  {
+    "file": "04-contract.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true,
+    "sha256": "4b7f8d8cb34419ba461ab3aac5b6a629f75a0d78bf164ea23bbcf97919202fb4"
+  },
+  {
+    "file": "05-recruit.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true,
+    "sha256": "eeeabcc34a9d37cdc1165591257d4292da3bc24fcf70bd716a4e2c6260e631aa"
+  },
+  {
+    "file": "06-u-terminal.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true,
+    "sha256": "52db3a6ee81803f9fee02e41549ce6e70ab5d2f9b739c56ae207dbba3e0b53f8"
+  },
+  {
+    "file": "07-character-editor.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true,
+    "sha256": "8aeaf81f3c2462c5034be96a6cf457fa4e11bf7e75ff14b9da76f1c4d8293c3c"
+  }
+]

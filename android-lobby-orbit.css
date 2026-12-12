@@ -1,5 +1,5 @@
 /* 98331 · clear blue lobby. Runtime art and wallet values remain independent. */
-#lobby.four-lobby{width:100vw;height:100dvh;isolation:isolate;--four-lobby-gap:clamp(3px,.65vw,12px);--four-safe-left:max(.85vw,env(safe-area-inset-left));--four-safe-right:max(.85vw,env(safe-area-inset-right));--four-nav-height:clamp(58px,10dvh,105px);--four-nav-bottom:max(0px,env(safe-area-inset-bottom))}
+#lobby.four-lobby{width:100vw;height:100dvh;isolation:isolate;--four-lobby-gap:clamp(3px,.65vw,12px);--four-safe-left:max(.85vw,env(safe-area-inset-left));--four-safe-right:max(.85vw,env(safe-area-inset-right));--four-nav-height:clamp(62px,11dvh,112px);--four-nav-rail:clamp(31px,5vw,88px);--four-nav-bottom:max(0px,env(safe-area-inset-bottom))}
 #lobby.four-lobby #portrait{z-index:1}
 #lobby.four-lobby.suntrack-default #portrait{left:8vw;bottom:0;width:72vw;height:96dvh;object-position:center bottom;transform-origin:49% 95%;translate:none;scale:none}
 #lobby.four-lobby .quote{left:11vw;right:auto;bottom:auto;top:20%;width:min(29vw,22em);z-index:4;padding:.55em .7em;color:#263c6e;background:#f8fcfff1;border:1px solid #fff;border-radius:1em;box-shadow:0 3px 8px #315b8544;font-size:clamp(10px,2.4dvh,22px)}
@@ -21,14 +21,13 @@
 #lobby.four-lobby .four-lobby-tools{position:absolute;top:max(calc(var(--four-head) + 6px),11dvh);left:var(--four-safe-left);display:grid;gap:clamp(0px,.8dvh,8px);z-index:6}
 #lobby.four-lobby .four-lobby-tools button{font-style:normal;font-size:clamp(17px,4.3dvh,35px)}
 #lobby.four-lobby .four-lobby-tools #choose .four-icon{width:55%;height:48%}
-#lobby.four-lobby #nav{position:absolute;display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.65fr);align-items:stretch;gap:0;inset:auto 0 var(--four-nav-bottom);height:var(--four-nav-height);padding:0 var(--four-safe-right) 0 var(--four-safe-left);z-index:10;box-sizing:border-box;background:linear-gradient(145deg,#ffffffee,#e9f3ffed);border-top:1px solid #fff;pointer-events:auto}
+#lobby.four-lobby #nav{position:absolute;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch;gap:0;inset:auto 0 var(--four-nav-bottom);height:var(--four-nav-height);padding:0 var(--four-safe-right) 0 var(--four-safe-left);z-index:10;box-sizing:border-box;isolation:isolate;background:none;border:0;pointer-events:auto}
+#lobby.four-lobby #nav::before{content:'';position:absolute;inset:auto var(--four-safe-right) 0 var(--four-safe-left);height:var(--four-nav-rail);z-index:-1;pointer-events:none;background:url('assets/lobby-startrack-nav/00-nav-rail.png') center/100% 100% no-repeat}
 #lobby.four-lobby #nav [hidden],#lobby.four-lobby #nav[hidden],body.terminal-active #lobby.four-lobby :is(#nav,.top,.four-lobby-tools,.four-world,.four-hunt,.quote,.four-restore),#lobby.four-clean :is(#nav,.top,.four-lobby-tools,.four-world,.four-hunt,.quote),#lobby .four-restore[hidden]{display:none!important}
-#lobby.four-lobby #nav button{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.2em;height:100%;min-height:44px;min-width:0;color:var(--four-ink);font-weight:850;font-size:clamp(10px,3dvh,26px);border:0;border-radius:0;box-shadow:none;background:none;white-space:nowrap;touch-action:manipulation;cursor:pointer;padding:0 .1em}
+#lobby.four-lobby #nav button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;height:100%;min-height:44px;min-width:0;color:var(--four-ink);font-weight:850;font-size:clamp(10px,3dvh,26px);border:0;border-radius:0;box-shadow:none;background:none;white-space:nowrap;touch-action:manipulation;cursor:pointer;padding:0 .1em clamp(5px,1.25dvh,13px);line-height:1.15}
 #lobby.four-lobby #nav button:active{transform:scale(.96)}
-#lobby.four-lobby #nav button+button::after{content:'';position:absolute;top:24%;bottom:17%;left:0;width:1px;background:#a1b9dd;transform:skewX(-12deg);pointer-events:none}
-#lobby.four-lobby #nav img{width:clamp(35px,9.5dvh,86px);height:clamp(33px,8.2dvh,76px);object-fit:contain;pointer-events:none}
-#lobby.four-lobby #nav .four-lobby-edit{flex-direction:row;font-style:italic;background:#ffffffa3}
-#lobby.four-lobby #nav .four-lobby-edit img{width:clamp(16px,4dvh,45px)}
+#lobby.four-lobby #nav .four-nav-item:not([data-section="角色"])::after{content:'';position:absolute;top:auto;height:calc(var(--four-nav-rail) * .52);bottom:12%;left:0;width:1px;background:#a1b9dd;transform:skewX(-12deg);pointer-events:none}
+#lobby.four-lobby #nav img{width:clamp(34px,12dvh,88px);height:clamp(34px,12dvh,88px);object-fit:contain;pointer-events:none}
 #lobby.four-lobby :is(.four-world,.four-hunt,.four-restore){position:absolute}
 #lobby.four-lobby :is(.four-world,.four-hunt){bottom:calc(var(--four-nav-height) + var(--four-nav-bottom) + 1.2dvh);z-index:6;justify-content:center;align-items:flex-start;flex-direction:column;gap:.14em;padding-inline:clamp(12px,2.2vw,40px);font-style:italic;overflow:visible}
 #lobby.four-lobby .four-world{left:var(--four-safe-left);width:24vw;height:clamp(50px,13dvh,130px)}
@@ -42,4 +41,4 @@
 .four-hunt-glyph{position:absolute;top:13%;left:15%;font-style:normal;font-size:clamp(22px,7.4dvh,80px)}
 .four-tip{position:absolute;right:11%;bottom:18%;font-size:1.4em;color:#1778b5}.four-hunt .four-tip{color:#ffee54}
 #lobby.four-lobby .four-restore{left:var(--four-safe-left);bottom:9px;z-index:11;font-size:22px}
-@media(max-width:560px){#lobby.four-lobby .four-files{padding-inline:.35em}.four-files .four-files-glyph{display:none}#lobby.four-lobby .at-resource{width:clamp(43px,12vw,100px)}#lobby.four-lobby #nav .four-lobby-edit img{display:none}}
+@media(max-width:560px){#lobby.four-lobby .four-files{padding-inline:.35em}.four-files .four-files-glyph{display:none}#lobby.four-lobby .at-resource{width:clamp(43px,12vw,100px)}#lobby.four-lobby #nav button{font-size:clamp(9px,2.8dvh,20px)}}

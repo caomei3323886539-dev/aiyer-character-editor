@@ -13,7 +13,7 @@ test('Android nav uses the confirmed lobby navigation keeps a single recruit ent
  assert.ok(html.includes("['星辉大厅','角色','背包','武器系统','契约物','招募']"));
  assert.match(html,/b.id='recruitOpen'.+window.AstralRecruit.open/);
  assert.match(src('android-recruit-entry.js'),/frame.src='astral-recruit.html'/);
- assert.match(src('android-lobby-orbit.css'),/grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+ assert.match(src('android-lobby-orbit.css'),/grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
  assert.match(src('android-lobby-orbit.js'),/openWorkspace\('世界记录'\)/);
  assert.match(src('android-lobby-orbit.js'),/openWorkspace\('角色编辑'\)/);
  assert.match(src('astral-recruit.js'),/tabs.find\(tab=>tab.id===location.hash.slice\(1\)\)/);

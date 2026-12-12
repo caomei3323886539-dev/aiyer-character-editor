@@ -6,6 +6,11 @@ const p=await b.newPage({viewport:{width,height},hasTouch:true,isMobile:true});c
 await p.goto((process.env.ASTRAL_TEST_ORIGIN || "http://localhost:8768")+"/android-landscape.html");await p.locator('#launchEnter').tap({timeout:30000});
 await p.waitForFunction(()=>!document.querySelector('#launchTitle') && !document.querySelector('#lobby').inert);
 await p.waitForFunction(()=>!window.AstralTransition?.isBusy());
+const nav=p.locator('#nav .four-nav-item');
+assert.equal(await nav.count(),7);
+const files=await nav.locator('img').evaluateAll(async images=>Promise.all(images.map(async img=>{await img.decode();return [img.getAttribute('src'),img.naturalWidth]})));
+assert(files.every(([path,size])=>/^assets\/lobby-startrack-nav\//.test(path)&&size===512),JSON.stringify(files));
+assert(await p.locator('#nav').evaluate(async el=>{const url=getComputedStyle(el,'::before').backgroundImage.match(/url\("([^"]+)"\)/)?.[1];if(!url || !url.includes('00-nav-rail.png'))return false;const image=new Image();image.src=url;await image.decode();return image.naturalWidth===2048&&getComputedStyle(el,'::before').pointerEvents==='none';}));
 const dimensions=await p.locator('.four-lobby').evaluate(e=>Array.from(e.querySelectorAll('.top button,.four-lobby-tools button,#nav button,.four-world,.four-hunt')).filter(n=>n.getClientRects().length).map(n=>{const q=n.getBoundingClientRect(),label=n.getAttribute('aria-label')||n.textContent;return [label,q.x,q.y,q.width,q.height,q.right,q.bottom,n.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height/2))]}));
 console.log(width,dimensions);
 for(const [label,x,y,w,h,right,bottom,hit] of dimensions)assert(w>=43&&h>=43&&x>=0&&y>=0&&right<=width+1&&bottom<=height+1&&hit,label+' bounds');
