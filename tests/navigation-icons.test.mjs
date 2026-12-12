@@ -18,9 +18,16 @@ test('star terrace ships a clean scene and distinct transparent icons',()=>{
     if(slot!=='star')assert.ok(js.includes("'"+slot+"'"));
     bytes+=asset.length;
   }
-  const art=get('assets/lobby-orbit/terrace.png');
-  assert.ok(art.readUInt32BE(16)>=1536);
-  assert.ok(bytes+art.length < 1500000);
+  for(const phase of ['day','sunset','night']){
+    const art=get('assets/lobby-orbit/terrace-'+phase+'.webp');
+    const T=vm.createContext({module:{exports:{}}});
+    vm.runInContext(get('android-texture.js').toString(),T);
+    const header=art.buffer.slice(art.byteOffset,art.byteOffset+30);
+    const size=T.module.exports.imageDimensions(header);
+    assert.equal(size.width,1843);assert.equal(size.height,853);
+    bytes+=art.length;
+  }
+  assert.ok(bytes < 1850000);
 });
 test('lobby launches without the previous rail, plates or baked-in identity',()=>{
  const html=get('android-landscape.html').toString();
@@ -55,4 +62,20 @@ test('retired lobby artwork stays out of current assets and startup routes',()=>
   for(const source of sources)assert.ok(!get(source).toString().includes(f),source+': '+f);
  }
  for(const f of ['hall_bg_day.png','hall_bg_sunset.png','hall_bg_night.png','metatelon-lobby.png'])assert.ok(get('assets/landscape/'+f).length>0,f);
+});
+
+test('terrace lighting uses real time, keeps the original fade schedule and stays independent of the portrait',()=>{
+  const ctx=vm.createContext({module:{exports:{}}});
+  const cycle=get('android-lobby-cycle.js').toString();
+  vm.runInContext(cycle,ctx);
+  const {weights,preloadPaths}=ctx.module.exports;
+  const p=phase=>'assets/lobby-orbit/terrace-'+phase+'.webp';
+  for(const [hour,phase] of [[12,'day'],[18,'sunset'],[23,'night']])assert.deepEqual(Array.from(preloadPaths(hour)),[p(phase)]);
+  assert.deepEqual(Array.from(weights(17)),[.5,.5,0]);
+  assert.deepEqual(Array.from(preloadPaths(5.5)),[p('sunset'),p('night')]);
+  assert.doesNotMatch(cycle,/getElementById\('portrait'\)|orbit-default/);
+  const html=get('android-landscape.html').toString();
+  assert.doesNotMatch(html,/orbit-default|terrace\.png/);
+  assert.match(html,/function showTerrace\(\)\{\s*const img=\$\('portrait'\);img.hidden=true;img.removeAttribute\('src'\)/);
+  assert.match(html,/android-lobby-cycle\.js[\s\S]*android-launch\.js/);
 });

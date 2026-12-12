@@ -7,17 +7,9 @@
  --safe-b:max(4.5dvh,env(safe-area-inset-bottom));
 }
 #lobby { width:100vw;height:100dvh;isolation:isolate }
-#lobby.orbit-default #portrait {
- inset:0;width:100%;height:100%;object-fit:cover;object-position:42% 37%;
- scale:none;translate:none;transform:none;animation:none;filter:none;z-index:1
-}
-#lobby::before,#lobby.orbit-default::after {
- content:'';position:absolute;inset:0;pointer-events:none;z-index:2
-}
-#lobby::before {background:radial-gradient(ellipse 29% 26% at 5% 1%,#082f51ae,transparent 90%)}
-#lobby.orbit-default::after {
- background:linear-gradient(145deg,rgba(255,128,47,calc(.21 * var(--astral-sunset-weight,0))),transparent 87%),
- linear-gradient(155deg,rgba(28,31,112,calc(.24 * var(--astral-night-weight,0))),rgba(24,43,109,calc(.38 * var(--astral-night-weight,0))))
+#lobby::before {
+ content:'';position:absolute;inset:0;pointer-events:none;z-index:2;
+ background:radial-gradient(ellipse 29% 26% at 5% 1%,#082f51ae,transparent 90%)
 }
 #lobby .quote {z-index:6;left:30%;right:32%;bottom:16%}
 #lobby .top button,#nav button,#lobby .orbit-tools button,#lobby .orbit-stamp {

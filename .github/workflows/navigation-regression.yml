@@ -9,6 +9,8 @@ on:
       - 'android-workspace.js'
       - 'android-launch.js'
       - 'assets/lobby-orbit/*.png'
+      - 'assets/lobby-orbit/terrace-*.webp'
+      - 'android-texture.js'
       - 'tests/navigation-icons.test.mjs'
       - 'assets/navigation/*.png'
       - 'assets/recruitment/invitation.png'
@@ -27,16 +29,17 @@ jobs:
           from PIL import Image
           from pathlib import Path
           base=Path('assets/lobby-orbit')
-          for key in ['lobby','character','backpack','weapon','contract','recruit','phone','news','task','calendar','star','terrace']:
+          for key in ['lobby','character','backpack','weapon','contract','recruit','phone','news','task','calendar','star']:
               path=base/(key+'.png')
               with Image.open(path) as im:
                   im.verify()
               with Image.open(path) as im:
-                  if key=='terrace':
-                      assert im.width>=1536 and im.height>=711
-                  else:
-                      lo,hi=im.convert('RGBA').getchannel('A').getextrema()
-                      assert lo==0 and hi>=250, key
+                  lo,hi=im.convert('RGBA').getchannel('A').getextrema()
+                  assert lo==0 and hi>=250, key
+          for phase in ('day','sunset','night'):
+              with Image.open(base/('terrace-'+phase+'.webp')) as im:
+                  im.load()
+                  assert im.format=='WEBP' and im.size==(1843,853), phase
           html=Path('android-landscape.html').read_text()
           css=Path('android-lobby-orbit.css').read_text()
           js=Path('android-lobby-orbit.js').read_text()
