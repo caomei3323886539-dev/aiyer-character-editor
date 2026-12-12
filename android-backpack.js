@@ -37,12 +37,14 @@
     read(record(bag)?bag.categories??bag.items??bag:bag);
     return {items,currency:scalar(bag?.currency)};
   }
-  function mount(root,{read,leave,preferred}){
+  let cleanup=null;
+  function unmount(){if(cleanup){cleanup();cleanup=null}}
+  function mount(root,{read,leave,preferred}){unmount();
     root.classList.add('abp-workspace');
     const {list,active}=read();
     const profiles=list.filter(record);
     let profile=profiles.find(c=>preferred!=null&&String(c.id)===String(preferred))??profiles.find(c=>active!=null&&String(c.id)===String(active))??profiles[0];
-    let data={items:[],currency:''},tab='全部',selected=null,loading=true,failed=false,disposed=false;
+    let data={items:[],currency:''},tab='全部',selected=null,loading=true,failed=false,disposed=false,requestId=0,catalog=null;
     const node=(tag,cls,txt,parent)=>{const el=document.createElement(tag);el.className=cls;if(txt!=null)el.textContent=txt;parent?.append(el);return el;};
     const button=(cls,label,parent,click)=>{const el=node('button',cls,label,parent);el.type='button';el.onclick=click;return el;};
     const icon=(item,parent,cls)=>{
@@ -56,7 +58,7 @@
     const back=button('abp-back astral-back-button',null,head,leave);back.setAttribute('aria-label','返回星辉大厅');
     node('h1','abp-title','背包',head);
     const currency=node('span','abp-currency',null,head);
-    node('span','abp-catalog-status','材料图鉴 · 库存暂未接入',head);
+    const status=node('span','abp-catalog-status','正在读取材料图鉴',head);const refresh=button('abp-catalog-status','同步库存',head,()=>sync());
     const body=node('div','abp-body',null,stage);
     const left=node('section','abp-panel abp-left',null,body);
     const filters=node('div','abp-tabs',null,left);filters.setAttribute('aria-label','物品分类');
@@ -81,7 +83,7 @@
       node('h2','abp-name',selected.name,detail);
       node('span','abp-type',selected.quality+' · '+selected.category,detail);
       const stock=node('div','abp-stock',null,detail);
-      node('span','','持有数量',stock);node('strong','',selected.catalogOnly?'未同步':selected.qty||'未记录',stock);
+      node('span','','持有数量',stock);node('strong','',selected.qty||'未同步',stock);
       if(selected.kind==='reserved-cap')node('p','abp-reserved','等级扩展功能暂未开放；保留原始物品说明。',detail);
       node('p','abp-note',selected.note||'暂无用途说明',detail);
     }
@@ -109,7 +111,26 @@
       select(selected);
     }
     render(true);
-    window.AstralMaterials.load().then(rows=>{if(!stage.isConnected||disposed)return;loading=false;data={items:window.AstralMaterials.catalogItems(rows),currency:''};render(true);}).catch(()=>{if(!stage.isConnected||disposed)return;loading=false;failed=true;render(true);});
+    const active=()=>!disposed&&stage.isConnected&&!root.closest('.work')?.hidden;
+    function reset(){if(!catalog)return;const id=selected?.materialId;data={items:window.AstralMaterials.catalogItems(catalog),currency:''};selected=data.items.find(m=>m.materialId===id)||null;render(false)}
+    async function sync(){
+      const token=++requestId;reset();
+      if(!catalog||!active())return;
+      const api=window.AstralAccountUI,actor=api?.state()?.account?.user_id;
+      if(!actor||document.hidden||navigator.onLine===false){status.textContent='材料图鉴 · 未登录或离线';return}
+      status.textContent='正在同步正式库存';
+      try{const rows=await api.materialInventory();if(token!==requestId||!active()||document.hidden||navigator.onLine===false||api.state()?.account?.user_id!==actor)return;
+       const map=new Map(rows.map(m=>[m.id,String(m.amount)]));for(const m of data.items)m.qty=map.get(m.materialId)||'';status.textContent='正式账号库存 · 已同步';render(false)
+      }catch{if(token===requestId&&active()){reset();status.textContent='库存同步失败 · 请重试'}}
+    }
+    function invalidate(){++requestId;reset();status.textContent='库存未同步'}
+    function visibility(){if(document.hidden)invalidate();else sync()}
+    const listeners=[['astral-account-change',sync],['offline',invalidate],['online',sync],['focus',sync]];
+    for(const [event,fn] of listeners)window.addEventListener(event,fn);document.addEventListener('visibilitychange',visibility);
+    const timer=setInterval(()=>{if(active()&&!document.hidden)sync()},45000);
+    cleanup=()=>{disposed=true;invalidate();clearInterval(timer);for(const [event,fn] of listeners)window.removeEventListener(event,fn);document.removeEventListener('visibilitychange',visibility)};
+    window.AstralMaterials.load().then(rows=>{if(!stage.isConnected||disposed)return;loading=false;catalog=rows;reset();sync()}).catch(()=>{if(!stage.isConnected||disposed)return;loading=false;failed=true;status.textContent='材料图鉴读取失败';render(true)});
+
   }
-  window.AstralBackpack=Object.freeze({mount,inventory});
+  window.AstralBackpack=Object.freeze({mount,unmount,inventory});
 })();

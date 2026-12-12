@@ -67,5 +67,5 @@ async function run(fn,success){if(busy)return;busy=true;notice='正在连接星�
  try{const out=await fn();notice=typeof out==='string'?out:(success||'操作完成。');if(out?.mode==='verification_pending')tab='login'}catch(e){notice=msg[e?.code]||'操作未完成，请检查网络或账号状态。'}finally{busy=false;announce();render()}
 }
 function open(){if(dialog?.open)return true;dialog=node('dialog',document.body,null,'astral-account-dialog');dialog.setAttribute('aria-label','星界账号');dialog.addEventListener('cancel',e=>{e.preventDefault();close()});render();dialog.showModal();return true}
-window.AstralAccountUI=Object.freeze({open,back:close,state:api.state,refreshOfficial:()=>registry.refresh(),readOfficial:()=>registry.read()});
+window.AstralAccountUI=Object.freeze({open,back:close,state:api.state,refreshOfficial:()=>registry.refresh(),readOfficial:()=>registry.read(),materialInventory:()=>api.materialInventory()});
 })();

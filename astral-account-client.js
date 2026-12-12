@@ -99,6 +99,16 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   }),
   catalog:()=>exclusive(async()=>{const x=await api('/v1/catalog');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}),
   collection:()=>exclusive(async()=>{if(!account)fail('ACCOUNT_NOT_PROVISIONED');try{const x=await protectedCall('/v1/collection');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}catch(e){if(e.status===401||e.status===403)clear();throw e}}),
+  materialInventory:()=>exclusive(async()=>{
+   if(!account||!session)fail('AUTH_REQUIRED');
+   const actor=account.user_id,startEpoch=epoch;
+   try{
+    if(session.expires-now()<60000)await refresh();
+    const x=await request('/rest/v1/rpc/astral_material_inventory',{method:'POST',data:{},access:session.access});
+    if(epoch!==startEpoch||account?.user_id!==actor||x?.user_id!==actor||x.schemaVersion!==1||!Array.isArray(x.materials)||x.materials.length!==13||x.materials.some((m,i)=>m?.id!==String(i+1).padStart(3,'0')||!Number.isSafeInteger(m.amount)||m.amount<0))fail('INVALID_RESPONSE');
+    return x.materials.map(m=>({id:m.id,amount:m.amount}));
+   }catch(e){if(e.status===401||e.status===403)clear();throw e}
+  }),
   logout:()=>exclusive(async()=>{const access=session?.access;clear();if(!access)return {revoked:true};try{await request('/auth/v1/logout?scope=local',{method:'POST',access});return {revoked:true}}catch{return {revoked:false}}})
  })
 }

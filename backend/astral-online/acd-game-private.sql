@@ -1,7 +1,6 @@
 -- ACD RC2 isolated migration candidate. Do not apply to production before review.
 begin;
-create schema astral_game_private;
-revoke all on schema astral_game_private from public,anon,authenticated,service_role;
+-- Requires AMI inventory migration first.
 create table astral_game_private.growth_policy (
  operation text not null check(operation in ('level','breakthrough')),
  level integer not null check(level between 1 and 90),
@@ -10,11 +9,7 @@ create table astral_game_private.growth_policy (
  amount bigint not null check(amount>0),
  primary key(operation,level,breakthrough)
 );
-create table astral_game_private.material_balance (
- user_id uuid not null references astral_online.accounts(user_id),
- material_id text not null, amount bigint not null check(amount>=0),
- primary key(user_id,material_id)
-);
+-- Reuse AMI material_balance.
 create table astral_game_private.battle_ticket (
  ticket uuid primary key, user_id uuid not null references astral_online.accounts(user_id),
  snapshot jsonb not null check(jsonb_typeof(snapshot)='object'),
@@ -47,7 +42,7 @@ begin
  b:=o.breakthrough+case when p_operation='breakthrough' then 1 else 0 end;
  if l not between 1 and 90 or b not between 0 and 8 or l>10*(b+1) or l<greatest(1,10*b) then raise exception 'growth gate'; end if;
  select * into strict c from astral_game_private.growth_policy where operation=p_operation and level=o.level and breakthrough=o.breakthrough;
- update astral_game_private.material_balance set amount=amount-c.amount where user_id=p_user and material_id=c.material_id and amount>=c.amount;
+ update astral_game_private.material_balance set amount=amount-c.amount,updated_at=now() where user_id=p_user and material_id=c.material_id and amount>=c.amount;
  if not found then raise exception 'insufficient materials'; end if;
  update astral_online.player_characters set level=l,breakthrough=b where user_id=p_user and character_id=p_character;
  return jsonb_build_object('level',l,'breakthrough',b);
