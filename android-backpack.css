@@ -134,3 +134,22 @@
 .abp-stage.abp-confirmed .abp-detail .abp-empty{min-height:0;background:none;border:0}
 .abp-stage.abp-confirmed .abp-cell .abp-qty{bottom:8%}
 .abp-stage.abp-confirmed .abp-tabs .abp-tab[aria-pressed=true]{color:white;background:none}
+
+.abp-stage .ami-btn,.abp-stage button.abp-catalog-status{flex:none;border:1px solid #a4ccef;background:#f5fbff;color:#165788;font-weight:700;border-radius:1.4em;padding:.35em .8em;min-height:clamp(28px,7dvh,52px);margin:0;font-size:clamp(12px,2.9dvh,22px)}
+.abp-stage .ami-status{margin-left:auto;white-space:nowrap;color:#326388;font-weight:700;font-size:clamp(11px,2.8dvh,20px)}
+.abp-stage .ami-panel{width:min(78vw,600px);max-height:85dvh;overflow:auto;background:#f3faff;color:#164271;border:2px solid white;border-radius:18px;padding:0 1.3em 1em;font-size:clamp(14px,3.2dvh,23px);box-shadow:0 10px 40px #15487755}
+.abp-stage .ami-panel::backdrop{background:#12386570}
+.ami-bar{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;padding:.75em 0;background:#f3faff;border-bottom:1px solid #c1dcf3}
+.ami-list{padding:.9em 0;overflow-wrap:anywhere}
+.ami-list h3{font-size:1em;margin:.45em 0;color:#1876a7}
+.ami-row{background:white;padding:.65em .8em;border-radius:.65em;line-height:1.55;margin:.5em 0}
+.ami-row small{color:#53728d}
+.abp-stage .ami-row .ami-btn{background:#137eb5;color:white;margin-top:.35em}
+.abp-stage .abp-cell .abp-qty{font-size:clamp(10px,2.75dvh,21px);background:#163e73d9;border-radius:.5em;padding:.05em .4em;color:white;text-shadow:none}
+@media(max-width:720px){.abp-stage .ami-btn{padding:.25em .55em}.abp-stage .abp-summary{gap:4px}.abp-stage .abp-summary .asu-section{display:none}}
+.work .abp-confirmed .abp-panel.abp-left{grid-template-rows:auto minmax(0,1fr);gap:clamp(3px,1dvh,9px)}
+.abp-stage.abp-confirmed .abp-summary{display:flex;align-items:center;position:static;clip-path:none;width:100%;height:auto;gap:clamp(3px,.55vw,9px);overflow:visible}
+.abp-stage.abp-confirmed .abp-summary :is(h3,strong,.abp-currency){display:none}
+.abp-stage.abp-confirmed .ami-status{margin:0 auto 0 .55em}
+.abp-stage.abp-confirmed .ami-btn{cursor:pointer;font-family:inherit}
+.abp-stage.abp-confirmed .abp-reserved{color:#80611f}

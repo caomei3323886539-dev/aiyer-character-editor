@@ -82,5 +82,9 @@ async function readWallet(){
   return s.account.user_id===api.state().account?.user_id?{state:'ready',wallet}:{state:'unavailable'};
  }catch{if(s.account.user_id!==api.state().account?.user_id)announce();return {state:'unavailable'}}
 }
-window.AstralAccountUI=Object.freeze({readWallet,open,back:close,state:api.state,readCatalogOwnership});
+async function materials(fn){
+ const actor=api.state().account?.user_id;
+ try{return await fn()}finally{if(actor&&actor!==api.state().account?.user_id)announce()}
+}
+window.AstralAccountUI=Object.freeze({materialInventory:()=>materials(api.materialInventory),materialActions:()=>materials(api.materialActions),materialExecute:id=>materials(()=>api.materialExecute(id)),readWallet,open,back:close,state:api.state,readCatalogOwnership});
 })();
