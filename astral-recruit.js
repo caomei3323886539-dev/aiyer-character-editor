@@ -11,12 +11,24 @@
     } catch { /* Standalone preview, no access to the host. */ }
   })();
 
-  // The menu and the illustration share one local image per preview.
-  function fallback() {
-    if (art.getAttribute('src') !== art.dataset.fallback) art.src = art.dataset.fallback;
+  // Only show decoded art for the selected pool. Missing art is not a reason
+  // to show another pool's illustration or revive a retired visual.
+  const artStatus = pane.querySelector('.recruit-art-empty');
+  function updateArtState() {
+    if (!art.complete) return;
+    const ready = art.naturalWidth > 0 && art.currentSrc === art.src;
+    art.hidden = !ready;
+    artStatus.hidden = ready;
   }
-  art.addEventListener('error', fallback);
-  if (art.complete && !art.naturalWidth) fallback();
+  art.addEventListener('load', updateArtState);
+  art.addEventListener('error', updateArtState);
+  tabs.forEach(tab => {
+    const thumb = tab.querySelector('img');
+    const hide = () => { thumb.hidden = true; };
+    thumb.addEventListener('error', hide);
+    if (thumb.complete && !thumb.naturalWidth) hide();
+  });
+  updateArtState();
   function select(tab, focus = false) {
     if (focus) tab.focus({preventScroll:true});
     if (active === tab) return;
@@ -30,7 +42,10 @@
     $('hero').textContent = active.dataset.hero;
     $('kind').textContent = active.dataset.kind;
     $('stars').hidden = !active.dataset.stars;
-    art.src = active.querySelector('img').src;
+    art.hidden = true;
+    artStatus.hidden = true;
+    const src = active.querySelector('img').src;
+    art.src = src;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       art.animate([{opacity:0.45, transform:'scale(1.035)'}, {opacity:1, transform:'none'}],
         {duration:350, easing:'ease-out'});

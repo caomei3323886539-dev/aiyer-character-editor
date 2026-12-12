@@ -16,7 +16,7 @@ test('Android nav uses the approved six-item order, single recruit entry and sep
  assert.match(html,/#terminalOpen\{[^}]*grid-column:8/);
  assert.doesNotMatch(src('android-lobby-topbar.js'),/astralOpenRecruit|astral-recruit\.html/);
  assert.match(src('navigation800.js'),/role-recruit/);
- for(const p of ['invitation.png','star-court.png']){
+ for(const p of ['invitation.png']){
   const b=fs.readFileSync('assets/recruitment/'+p);
   assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   if(p==='invitation.png'){assert.equal(b.readUInt32BE(16),512);assert.equal(b.readUInt32BE(20),512);assert.equal(b[25],6)}
@@ -26,7 +26,7 @@ test('Android nav uses the approved six-item order, single recruit entry and sep
 test('PWA keeps recruit and official catalog navigations out of the index cache',()=>{
  const sw=src('service-worker.js');
  for(const file of ['astral-recruit.html','astral-official-catalog.html'])assert.ok(sw.includes("endsWith('/"+file+"')?'./"+file+"'"));
- for(const file of ['astral-recruit.js','astral-recruit.css','invitation.png','star-court.png'])assert.ok(sw.split("self.addEventListener('install'")[0].includes(file));
+ for(const file of ['astral-recruit.js','astral-recruit.css','invitation.png'])assert.ok(sw.split("self.addEventListener('install'")[0].includes(file));
 });
 
 test('Star Orbit uses four independent offline illustrations and distinct stationery',()=>{
@@ -47,4 +47,19 @@ test('Star Orbit uses four independent offline illustrations and distinct statio
   assert.ok(sw.includes("'"+path.split('/').pop().split('.')[0]+"'"));
  }
  assert.doesNotMatch(page,/1,268,500|8,640|42\s*\/\s*100|剩余\s*10\s*天|概率提升/);
+});
+
+test('recruit never ships retired banners or reverts to old chroming',()=>{
+ const retired=['recruitment/star-court.png','system-ui-v2/clearblue-recruit.png','system-ui-v2/star-court-approved.png'];
+ for(const p of retired){
+  assert.equal(fs.existsSync('assets/'+p),false,p);
+  for(const file of ['astral-recruit.html','astral-recruit.js','astral-recruit.css','astral-system-ui.css','service-worker.js'])assert.equal(src(file).includes(p),false,file);
+ }
+ const html=src('astral-recruit.html'),shared=src('astral-system-ui.css'),js=src('astral-recruit.js');
+ assert.doesNotMatch(html,/astral-system-ui\.css|data-fallback/);
+ assert.doesNotMatch(shared,/recruit-/);
+ assert.match(html,/class="recruit-art-empty" hidden role="status">卡面暂不可用/);
+ assert.match(js,/artStatus\.hidden = ready/);
+ assert.match(js,/art\.currentSrc === art\.src/);
+ assert.match(src('service-worker.js'),/orbit181-clean/);
 });

@@ -171,6 +171,10 @@ jobs:
                   assert hashlib.sha256(z.read('assets/assets/resource-center-v1/'+f['name'])).hexdigest()==f['sha256']
               for f in ('android-contract-box.js','android-data-management.js','android-weapon-roster.js','android-character-roster.js','android-u-idle.js','android-update.js','assets/astral-race-talents.json'):
                   assert 'assets/'+f in z.namelist(),f
+              for f in ('promise','letter','flowers','standard','single','stack','bookmark'):
+                  assert 'assets/assets/recruitment/star-orbit/'+f+'.png' in z.namelist(), f
+              for f in ('recruitment/star-court.png','system-ui-v2/clearblue-recruit.png','system-ui-v2/star-court-approved.png'):
+                  assert 'assets/assets/'+f not in z.namelist(), f
           PY
       - name: Generate packaged resource inventory
         run: |

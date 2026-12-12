@@ -193,3 +193,12 @@ html:root .recruit :is(h1,h2,h3,.recruit-tabs span,.recruit-pull span) {
 @media (prefers-reduced-motion:reduce) {
   .recruit-tabs button {transition:none}
 }
+
+/* No previous-version art behind a pool whose current illustration failed. */
+.recruit-art-empty {
+  position:absolute;inset:23% 7% 20% 17%;z-index:0;display:grid;place-items:center;
+  color:#edf8ff;font-size:clamp(14px,3.6vmin,30px);font-weight:750;pointer-events:none;
+}
+#poolPane:has(.recruit-art-empty:not([hidden])) {
+  background:radial-gradient(ellipse at 70% 36%,#5675ad,#253e77 58%,#183365);
+}
