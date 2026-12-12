@@ -48,3 +48,6 @@
 @media (max-width:600px){.abp-body{grid-template-columns:1.66fr 1fr}.abp-tabs{gap:3px}.abp-grid{gap:4px}.abp-stage .abp-tab{font-size:.88em}.abp-cell-caption{font-size:.62em}}
 
 @media (max-width:480px){.abp-stage .abp-tab{gap:.17em;font-size:.78em}.abp-tab-icon{width:.93em;height:.93em}}
+
+/* AMI catalog: quality tint is UI decoration; all material artwork is PNG. */
+.abp-stage .abp-gold{background-image:url('assets/backpack-v1/slot-blue.png');background-color:#f4dc9d;border:1px solid #c1a05d;border-radius:8px;background-blend-mode:multiply}.abp-stage .abp-red{background-image:url('assets/backpack-v1/slot-blue.png');background-color:#efb0b8;border:1px solid #c66e80;border-radius:8px;background-blend-mode:multiply}.abp-quality{position:absolute;left:7%;top:3%;font-size:.57em;color:#183c78;text-shadow:0 0 3px white;pointer-events:none}.abp-catalog-status{margin-left:auto;font-size:.8em;background:#f8fcff;padding:.4em .8em;border-radius:1em}.abp-reserved{font-size:.8em;color:#765420;margin:.5em 0!important}.abp-cell[data-image-error]::before,.abp-hero[data-image-error]::before{content:attr(data-image-error);position:absolute;inset:30% 0 auto;text-align:center;color:#795044}
