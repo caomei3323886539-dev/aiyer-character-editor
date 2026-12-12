@@ -250,7 +250,7 @@ test('Android backpack reads archive items by category without writing to storag
  assert.match(get('android-workspace.js'),/section==='背包'[^}]+AstralBackpack\.mount/);
  assert.match(get('android-landscape.html'),/android-backpack\.js.*android-workspace\.js/);
  const first=JSON.parse(get('assets/backpack-v1/manifest.json'));
- assert.equal(first.assets.length,10);
+ assert.equal(first.assets.length,9);
  for(const {file,width,height} of first.assets){
   const im=readFileSync(new URL('../assets/backpack-v1/'+file,import.meta.url));
   assert.equal(im.readUInt32BE(0),0x89504e47);
@@ -269,8 +269,8 @@ test('Backpack category tabs use four independent inks and two shared raster sta
   assert.ok(icon?.alpha);assert.equal(icon.width,512);assert.equal(icon.height,512);
  }
  assert.match(js,/img\.alt=''; img\.draggable=false/);
- assert.match(css,/suntrack-systems\/pill\.png.*0 56 fill stretch/);
- assert.match(css,/abp-tab\[aria-pressed=true\].*suntrack-systems\/selected\.png/);
+ assert.doesNotMatch(css,/border-image:/);
+ assert.match(css,/abp-tab\[aria-pressed=true\]::before[^}]*border-bottom:3px solid/);
  assert.equal(manifest.assets.some(row=>row.file.startsWith('category-pill')),false);
 });
 

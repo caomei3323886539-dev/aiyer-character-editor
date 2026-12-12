@@ -1,46 +1,45 @@
-/* 晴空星轨：art is independent PNG; controls remain native buttons and live labels. */
-#lobby,#nav{--unit:min(1dvh,.51vw);--ink:#17355f;--safe-l:max(3.4vw,env(safe-area-inset-left));--safe-r:max(2.3vw,env(safe-area-inset-right));--safe-b:max(2.7dvh,env(safe-area-inset-bottom))}
-#lobby{width:100vw;height:100dvh;isolation:isolate}
-#lobby::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 25% 16% at 9% 5%,#092b4d60,transparent 100%)}
-#lobby #portrait{z-index:1}
-#lobby.suntrack-default #portrait{left:24vw;bottom:-1dvh;width:76vw;height:92dvh;object-position:center bottom;translate:none;scale:none;transform-origin:60% 95%}
-#lobby .quote{z-index:6;left:32%;right:24%;bottom:20%}
-#lobby .top button,#nav button,#lobby .orbit-tools button,#lobby .orbit-stamp{appearance:none;border:0;padding:0;margin:0;min-height:0;background:transparent;box-shadow:none;touch-action:manipulation;white-space:nowrap;font-weight:700;-webkit-tap-highlight-color:transparent;transition:scale .14s ease-out}
-#lobby .top button:active,#nav button:is(:active,.pressed),#lobby .orbit-tools button:active,#lobby .orbit-stamp:active{scale:.93}
-#lobby .top.astral-topbar{position:absolute;top:max(2.6dvh,env(safe-area-inset-top));left:var(--safe-l);right:var(--safe-r);display:flex;align-items:flex-start;gap:.55vw;z-index:8;color:var(--ink);pointer-events:none}
-#lobby .top.astral-topbar>*{pointer-events:auto}
-#lobby .top .at-identity{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:.45dvh 1.1vw;width:24.7vw;height:10.5dvh;margin-right:auto;padding:0 4.2vw 0 2.5vw;text-align:left;font-size:max(12px,calc(3.75 * var(--unit)));color:#fff;background:transparent url('assets/lobby-suntrack/profile-plate.png') center/100% 100% no-repeat;clip-path:polygon(6% 0,100% 0,95% 100%,0 100%);text-shadow:0 1px 2px #092850}
-.at-level{font-style:italic;font-variant-numeric:tabular-nums}
-.at-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.at-xp{grid-column:1/-1;display:block;background:#6b8bac55;height:max(3px,1.18dvh);transform:skewX(-20deg);overflow:hidden}
-.at-xp i{display:block;height:100%;background:linear-gradient(90deg,#75fff1,#24d7f8)}
-/* Let the independent PNG define the contour. A backing fill exposes a second edge around its alpha. */
-#lobby .top .at-resource,#lobby .top .at-actions{background:transparent url('assets/lobby-suntrack/glass-plate.png') center/100% 100% no-repeat}
-#lobby .top .at-resource{position:relative;display:flex;align-items:center;gap:.4vw;width:13vw;height:max(25px,6.2dvh);padding:0 1vw;cursor:pointer;font-size:max(9px,calc(2.6 * var(--unit)));font-weight:700;white-space:nowrap}
-.at-resource img{height:71%;width:auto;max-width:25%;object-fit:contain;flex:none}
-.at-resource .at-value{flex:1;min-width:0;white-space:nowrap;text-align:right;font-size:var(--at-size,1em);overflow:hidden;text-overflow:ellipsis}
-#lobby .top .at-actions{display:flex;align-items:center;gap:.35vw;padding:0 .62vw}
-#lobby .top .at-actions button{position:relative;width:clamp(26px,4.1vw,88px);height:max(25px,6.2dvh);font-size:3.1dvh}
-#lobby .top .at-actions button.at-art-ready{background:var(--at-art) center / auto 56% no-repeat;color:transparent}
-#nav{position:fixed;inset:auto var(--safe-r) var(--safe-b) var(--safe-l);display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.55fr);gap:.7vw;grid-template-rows:minmax(0,1fr);height:17dvh;align-items:end;pointer-events:none;z-index:20;isolation:isolate}
-#nav[hidden],#lobby[hidden]~#nav,body.terminal-active :is(#nav,.orbit-tools,.orbit-stamp,#lobby .top){display:none!important}
-#nav .orbit-rail{position:absolute;inset:auto 20% 0 0;height:8.0dvh;pointer-events:none;z-index:-1;background:url('assets/lobby-suntrack/nav-rail.png') center/100% 100% no-repeat}
-#nav button,#lobby .orbit-tools button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:.4dvh;pointer-events:auto;color:var(--ink);text-shadow:0 1px 2px #fff,0 0 4px #fff;font-size:max(10px,calc(3.3 * var(--unit)));letter-spacing:.035em}
-#nav button[data-section]{height:17dvh;min-width:0;padding:0 0 1.9dvh}
-#nav button[data-section] img{width:min(6.3vw,11.6dvh);height:10.4dvh;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 1px #254a782e)}
-#nav button[data-section][aria-current=page]::after{content:'';position:absolute;left:23%;right:23%;bottom:.7dvh;height:.66dvh;border-radius:9px;background:#14aff1}
-#nav button[data-section][aria-current=page]::before{content:'';position:absolute;left:11%;bottom:2.8dvh;width:2.7dvh;aspect-ratio:1;background:url('assets/lobby-suntrack/selected-star.png') center/contain no-repeat}
-#nav #terminalOpen{height:23.6dvh;isolation:isolate;align-self:end;width:100%;padding:0 0 1.2dvh;color:white;font-size:max(12px,calc(3.6 * var(--unit)));text-shadow:0 1px 1px #142853}
-#nav #terminalOpen::before{content:'';position:absolute;bottom:0;left:7%;right:1%;height:6.5dvh;background:url('assets/lobby-suntrack/terminal-plate.png') center/100% 100% no-repeat;z-index:-1}
-#nav #terminalOpen img{position:absolute;z-index:-2;bottom:3.5dvh;width:109%;height:21dvh;object-fit:contain;pointer-events:none}
-.orbit-tools{position:absolute;left:calc(var(--safe-l) + .9vw);top:20%;z-index:5;display:flex;gap:1.2vw}
-#lobby .orbit-tools button{width:6.1vw;min-width:40px;height:13dvh;gap:0;font-size:max(9px,calc(2.8 * var(--unit)))}
-#lobby .orbit-tools img{width:min(5.7vw,10.3dvh);height:8.5dvh;object-fit:contain;pointer-events:none}
-#lobby .orbit-tools span{padding:.35dvh .45vw;background:url('assets/lobby-suntrack/glass-plate.png') center/100% 100% no-repeat}
-#lobby .orbit-stamp{position:absolute;left:var(--safe-l);bottom:20dvh;width:min(22vw,48dvh);height:17.5dvh;border-radius:1.45dvh;z-index:5;isolation:isolate;background:var(--scene) center center/cover no-repeat,#1766a8;border:1px solid #f4cf8b;color:white;box-shadow:0 2px 5px #21466a56}
-.orbit-stamp span{position:absolute;right:6%;top:40%;font-size:max(12px,calc(4.7 * var(--unit)));letter-spacing:.06em;text-shadow:0 1px 4px #073b76}
-.orbit-stamp i{position:absolute;bottom:-2.6dvh;left:50%;translate:-50%;background:#fffd;padding:.5dvh .8dvh;display:flex;gap:.7dvh;border-radius:99px}
-.orbit-stamp b{width:1.0dvh;height:1.0dvh;border:.2dvh solid #96bce7;border-radius:50%}
-.orbit-stamp b.lit{background:#2385d7;border-color:#2385d7}
-@media(max-aspect-ratio:16/10){#lobby .top .at-identity{width:30vw}#lobby .top .at-resource{width:15vw}#nav .orbit-rail{right:19.5%}#lobby.suntrack-default #portrait{left:16vw;width:84vw}#lobby .orbit-stamp{bottom:21dvh}}
-@media(prefers-reduced-motion:reduce){#nav button,#lobby .top button,#lobby .orbit-tools button,#lobby .orbit-stamp{transition:none}}
+/* 98331 · clear blue lobby. Runtime art and wallet values remain independent. */
+#lobby.four-lobby{width:100vw;height:100dvh;isolation:isolate;--four-lobby-gap:clamp(3px,.65vw,12px);--four-safe-left:max(.85vw,env(safe-area-inset-left));--four-safe-right:max(.85vw,env(safe-area-inset-right));--four-nav-height:clamp(58px,10dvh,105px);--four-nav-bottom:max(0px,env(safe-area-inset-bottom))}
+#lobby.four-lobby #portrait{z-index:1}
+#lobby.four-lobby.suntrack-default #portrait{left:8vw;bottom:0;width:72vw;height:96dvh;object-position:center bottom;transform-origin:49% 95%;translate:none;scale:none}
+#lobby.four-lobby .quote{left:11vw;right:auto;bottom:auto;top:20%;width:min(29vw,22em);z-index:4;padding:.55em .7em;color:#263c6e;background:#f8fcfff1;border:1px solid #fff;border-radius:1em;box-shadow:0 3px 8px #315b8544;font-size:clamp(10px,2.4dvh,22px)}
+#lobby.four-lobby .top.astral-topbar{position:absolute;z-index:9;top:max(3px,env(safe-area-inset-top));left:var(--four-safe-left);right:var(--four-safe-right);display:flex;align-items:center;gap:var(--four-lobby-gap);color:var(--four-ink);pointer-events:none}
+#lobby.four-lobby .top>*{pointer-events:auto}
+#lobby.four-lobby .at-identity{position:relative;display:grid;flex:0 1 min(26vw,480px);min-width:0;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:.12em .55em;padding:.25em 1.4em .25em 1.1em;margin-right:auto;min-height:var(--four-hit);isolation:isolate;border:0;box-shadow:none;border-radius:0;background:none;color:white;text-align:left;font-size:clamp(10px,3dvh,28px);font-style:italic;cursor:pointer}
+#lobby.four-lobby .at-identity::before{content:'';position:absolute;z-index:-1;inset:2px 5px;transform:skewX(-15deg);border-radius:7px;background:linear-gradient(125deg,#395787,#233b67);border:1px solid #eff8ff90}
+.four-lobby .at-level{font-variant-numeric:tabular-nums;padding:.18em .4em;background:#00c4ef;border-radius:4px}
+.four-lobby .at-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.four-lobby .at-xp{grid-column:1/-1;display:block;height:clamp(2px,.58dvh,5px);margin-top:.14em;background:#7496c1;transform:skewX(-16deg);overflow:hidden}
+.four-lobby .at-xp i{display:block;height:100%;background:#83ecff}
+#lobby.four-lobby .at-resource{width:clamp(50px,13.2vw,230px);justify-content:space-between;flex:none;padding-inline:clamp(5px,1.05vw,18px)}
+#lobby.four-lobby .at-resource .at-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#lobby.four-lobby .at-value{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;font-size:var(--at-size,1em);font-variant-numeric:tabular-nums}
+#lobby.four-lobby .at-actions{display:flex;align-items:center;gap:var(--four-lobby-gap);background:none}
+#lobby.four-lobby :is(.at-actions button,.four-lobby-tools button){padding:0;width:clamp(44px,5.4vw,92px);height:var(--four-head)}
+#lobby.four-lobby .astral-mail-top-dot{z-index:1}
+.four-lobby .four-files{flex:none}.four-files .four-files-glyph{font-style:normal;font-size:1.35em}
+#lobby.four-lobby .four-lobby-tools{position:absolute;top:max(calc(var(--four-head) + 6px),11dvh);left:var(--four-safe-left);display:grid;gap:clamp(0px,.8dvh,8px);z-index:6}
+#lobby.four-lobby .four-lobby-tools button{font-style:normal;font-size:clamp(17px,4.3dvh,35px)}
+#lobby.four-lobby .four-lobby-tools #choose .four-icon{width:55%;height:48%}
+#lobby.four-lobby #nav{position:absolute;display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.65fr);align-items:stretch;gap:0;inset:auto 0 var(--four-nav-bottom);height:var(--four-nav-height);padding:0 var(--four-safe-right) 0 var(--four-safe-left);z-index:10;box-sizing:border-box;background:linear-gradient(145deg,#ffffffee,#e9f3ffed);border-top:1px solid #fff;pointer-events:auto}
+#lobby.four-lobby #nav [hidden],#lobby.four-lobby #nav[hidden],body.terminal-active #lobby.four-lobby :is(#nav,.top,.four-lobby-tools,.four-world,.four-hunt,.quote,.four-restore),#lobby.four-clean :is(#nav,.top,.four-lobby-tools,.four-world,.four-hunt,.quote),#lobby .four-restore[hidden]{display:none!important}
+#lobby.four-lobby #nav button{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.2em;height:100%;min-height:44px;min-width:0;color:var(--four-ink);font-weight:850;font-size:clamp(10px,3dvh,26px);border:0;border-radius:0;box-shadow:none;background:none;white-space:nowrap;touch-action:manipulation;cursor:pointer;padding:0 .1em}
+#lobby.four-lobby #nav button:active{transform:scale(.96)}
+#lobby.four-lobby #nav button+button::after{content:'';position:absolute;top:24%;bottom:17%;left:0;width:1px;background:#a1b9dd;transform:skewX(-12deg);pointer-events:none}
+#lobby.four-lobby #nav img{width:clamp(35px,9.5dvh,86px);height:clamp(33px,8.2dvh,76px);object-fit:contain;pointer-events:none}
+#lobby.four-lobby #nav .four-lobby-edit{flex-direction:row;font-style:italic;background:#ffffffa3}
+#lobby.four-lobby #nav .four-lobby-edit img{width:clamp(16px,4dvh,45px)}
+#lobby.four-lobby :is(.four-world,.four-hunt,.four-restore){position:absolute}
+#lobby.four-lobby :is(.four-world,.four-hunt){bottom:calc(var(--four-nav-height) + var(--four-nav-bottom) + 1.2dvh);z-index:6;justify-content:center;align-items:flex-start;flex-direction:column;gap:.14em;padding-inline:clamp(12px,2.2vw,40px);font-style:italic;overflow:visible}
+#lobby.four-lobby .four-world{left:var(--four-safe-left);width:24vw;height:clamp(50px,13dvh,130px)}
+#lobby.four-lobby .four-world::before{background:linear-gradient(90deg,#eff8ffe0,#c4eaff3d),url('assets/suntrack-systems/gallery.png') center 42%/cover}
+.four-world strong{font-size:clamp(14px,4.8dvh,46px)}
+.four-world-label{color:#126397;font-size:clamp(9px,2.32dvh,21px)}
+#lobby.four-lobby .four-hunt{right:var(--four-safe-right);width:27vw;height:clamp(54px,14.5dvh,143px);padding-left:12%;color:white}
+#lobby.four-lobby .four-hunt::before{background:linear-gradient(135deg,#24d0f9,#088cef 58%,#1267bd)}
+.four-hunt strong{font-size:clamp(20px,6.7dvh,67px);line-height:1}
+.four-hunt small{font-size:clamp(9px,2.35dvh,22px)}
+.four-hunt-glyph{position:absolute;top:13%;left:15%;font-style:normal;font-size:clamp(22px,7.4dvh,80px)}
+.four-tip{position:absolute;right:11%;bottom:18%;font-size:1.4em;color:#1778b5}.four-hunt .four-tip{color:#ffee54}
+#lobby.four-lobby .four-restore{left:var(--four-safe-left);bottom:9px;z-index:11;font-size:22px}
+@media(max-width:560px){#lobby.four-lobby .four-files{padding-inline:.35em}.four-files .four-files-glyph{display:none}#lobby.four-lobby .at-resource{width:clamp(43px,12vw,100px)}#lobby.four-lobby #nav .four-lobby-edit img{display:none}}

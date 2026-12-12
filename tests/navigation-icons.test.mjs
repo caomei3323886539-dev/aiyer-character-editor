@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const get=path=>readFileSync(new URL('../'+path,import.meta.url));
 
 test('star terrace ships a clean scene and distinct transparent icons',()=>{
-  const keys=['lobby', 'character', 'backpack', 'weapon', 'contract', 'recruit', 'news', 'task', 'calendar', 'terminal', 'switch', 'mail', 'settings', 'profile-plate', 'nav-rail', 'glass-plate', 'terminal-plate', 'selected-star', 'postcard', 'slaytia'];
+  const keys=['lobby','character','backpack','weapon','contract','recruit','terminal','switch','mail','settings','slaytia','four-view','four-full'];
   const js=get('android-lobby-orbit.js').toString();
   new vm.Script(js);
   let bytes=0;
@@ -40,19 +40,20 @@ test('lobby launches without the previous rail, plates or baked-in identity',()=
  assert.match(html,/android-lobby-orbit\.js/);
  assert.match(html,/showTerrace\(\)/);
 });
-test('nickname is text, rank is live, missing XP clears stale progress',()=>{
+test('lobby title stays fixed while account name, level and XP stay accessible',()=>{
  const js=get('android-lobby-topbar.js').toString();
- const ctx=vm.createContext({window:{},level:{},nickname:{},bar:{style:{}},identity:{setAttribute(){}}});
+ const ctx=vm.createContext({window:{},level:{},nickname:{},bar:{style:{}},identity:{setAttribute(_key,value){this.label=value}}});
  vm.runInContext(js.slice(js.indexOf('const permission='),js.indexOf("window.addEventListener('astral-account-change'")),ctx);
  const paint=account=>{
   ctx.window.AstralAccountUI={state:()=>({account})};
   ctx.paintAccount();
   return [ctx.level.textContent,ctx.nickname.textContent,ctx.bar.style.width];
  };
- assert.deepEqual(paint({nickname:'<a>',level:8,experience:23,next_level_experience:50}),['Lv. 8','<a>','46%']);
+ assert.deepEqual(paint({nickname:'<a>',level:8,experience:23,next_level_experience:50}),['Lv. 8','主页大厅','46%']
+ ); assert.match(ctx.identity.label,/<a>/);
  assert.equal(paint({experience:100,next_level_experience:1})[2],'100%');
- assert.deepEqual(paint({authority:'player',nickname:'小羽'}),['Lv. 1','小羽','0%']);
- assert.deepEqual(paint(null),['Lv. —','访客','0%']);
+ assert.deepEqual(paint({authority:'player',nickname:'小羽'}),['Lv. 1','主页大厅','0%']);
+ assert.deepEqual(paint(null),['Lv. —','主页大厅','0%']);
 });
 
 test('retired lobby artwork stays out of current assets and startup routes',()=>{
@@ -83,10 +84,11 @@ test('terrace lighting uses real time, keeps the original fade schedule and stay
   assert.match(html,/android-lobby-cycle\.js[\s\S]*android-launch\.js/);
 });
 
-test('lobby wallet and utility bar use only the glass plate alpha silhouette',()=>{
- const css=get('android-lobby-orbit.css').toString();
- const rule=css.match(/#lobby \.top \.at-resource,#lobby \.top \.at-actions\{([^}]+)\}/)?.[1];
- assert.ok(rule,'shared upper right glass plate rule');
- assert.match(rule,/background:transparent url\('assets\/lobby-suntrack\/glass-plate\.png'\)/);
- assert.doesNotMatch(rule,/clip-path|background-color|border|box-shadow/);
+test('confirmed lobby uses separate white buttons, no legacy composite wallet plate',()=>{
+ const css=get('android-four-chrome.css').toString();
+ assert.match(css,/\.four-button::before\{[^}]*transform:skewX/);
+ assert.match(css,/--four-hit:44px/);
+ const lobby=get('android-lobby-topbar.js').toString();
+ assert.match(lobby,/el\('button',top,'at-resource four-button'\)/);
+ assert.doesNotMatch(get('android-lobby-orbit.css').toString(),/glass-plate|nav-rail|terminal-plate/);
 });

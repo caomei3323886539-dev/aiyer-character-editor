@@ -8,13 +8,14 @@ test('recruit is informational: both pulls are disabled, no transactional APIs o
  assert.match(html,/role="tablist"/);
  assert.match(html,/id="recruitDetails"/);
 });
-test('Android nav uses the approved six-item order, single recruit entry and separate U phone',()=>{
+test('Android nav uses the confirmed lobby navigation keeps a single recruit entry and access to U and character editing',()=>{
  const html=src('android-landscape.html');
  assert.ok(html.includes("['星辉大厅','角色','背包','武器系统','契约物','招募']"));
  assert.match(html,/b.id='recruitOpen'.+window.AstralRecruit.open/);
  assert.match(src('android-recruit-entry.js'),/frame.src='astral-recruit.html'/);
- assert.match(src('android-lobby-orbit.css'),/#nav #terminalOpen\s*\{[^}]*height:23\.6dvh/);
- assert.match(src('android-lobby-orbit.js'),/AstralRecruit.openFromNav\(stamp.dataset.pool\)/);
+ assert.match(src('android-lobby-orbit.css'),/grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+ assert.match(src('android-lobby-orbit.js'),/openWorkspace\('世界记录'\)/);
+ assert.match(src('android-lobby-orbit.js'),/openWorkspace\('角色编辑'\)/);
  assert.match(src('astral-recruit.js'),/tabs.find\(tab=>tab.id===location.hash.slice\(1\)\)/);
  assert.doesNotMatch(src('android-lobby-topbar.js'),/astralOpenRecruit|astral-recruit\.html/);
  assert.match(src('navigation800.js'),/role-recruit/);

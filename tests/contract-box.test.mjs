@@ -41,10 +41,22 @@ test('Android wires the independent page, shared navigation and small raster ass
   const css=get('android-contract-box.css').toString();
   assert.match(css,/\.acb-sprite\{[^}]*image-rendering:pixelated/);
   assert.match(css,/\.acb-art,.+object-fit:contain/);
-  assert.match(get('android-contract-box.js').toString(),/astral-back-button/);
-  for(const name of ['archive-egg','white-feather','page-button','page-chevron','filter']){
+  const js=get('android-contract-box.js').toString();
+  assert.match(js,/AstralFourChrome\?\.mount/);
+  assert.match(js,/独立契约库/);
+  assert.doesNotMatch(js,/acb-detail-nav|acb-head/);
+  for(const name of ['archive-egg','white-feather','filter']){
     const png=get('assets/contract-box-v1/'+name+'.png');
     assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);assert.ok(png.length<2048);
     if(name==='white-feather'){assert.equal(png.readUInt32BE(16),32);assert.equal(png.readUInt32BE(20),32);}
   }
+});
+test('confirmed contract slot layout retains accessible controls and distinct artwork',()=>{
+ const css=get('android-contract-box.css').toString();
+ assert.match(css,/grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+ assert.match(css,/\.acb-grid\.has-records\{grid-template-rows:repeat\(5,minmax\(44px,1fr\)\)/);
+ for(const icon of ['paw','meeting']){
+  const png=get('assets/contract-confirmed/'+icon+'.png');
+  assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);assert.equal(png.readUInt32BE(16),96);assert.equal(png[25],6);
+ }
 });

@@ -1,0 +1,20 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || "playwright");
+const assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_BIN,args:['--no-sandbox']});
+try{await Promise.all([[590,336],[740,312],[915,422]].map(async ([width,height])=>{
+const p=await b.newPage({viewport:{width,height},hasTouch:true,isMobile:true});const errors=[];p.on('pageerror',e=>errors.push(e.message));
+await p.goto((process.env.ASTRAL_TEST_ORIGIN || "http://localhost:8768")+"/android-landscape.html");await p.locator('#launchEnter').tap({timeout:30000});
+await p.waitForFunction(()=>!document.querySelector('#launchTitle') && !document.querySelector('#lobby').inert);
+await p.waitForFunction(()=>!window.AstralTransition?.isBusy());
+const dimensions=await p.locator('.four-lobby').evaluate(e=>Array.from(e.querySelectorAll('.top button,.four-lobby-tools button,#nav button,.four-world,.four-hunt')).filter(n=>n.getClientRects().length).map(n=>{const q=n.getBoundingClientRect(),label=n.getAttribute('aria-label')||n.textContent;return [label,q.x,q.y,q.width,q.height,q.right,q.bottom,n.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height/2))]}));
+console.log(width,dimensions);
+for(const [label,x,y,w,h,right,bottom,hit] of dimensions)assert(w>=43&&h>=43&&x>=0&&y>=0&&right<=width+1&&bottom<=height+1&&hit,label+' bounds');
+if(process.env.ASTRAL_QA_SCREENSHOTS)await p.screenshot({path:process.env.ASTRAL_QA_SCREENSHOTS+"/four193-lobby-"+width+".png"});
+await p.getByRole('button',{name:'隐藏大厅界面',exact:true}).tap();assert(!await p.locator('#nav').isVisible());
+await p.getByRole('button',{name:'显示大厅界面',exact:true}).tap();assert(await p.locator('#nav').isVisible());
+await p.getByRole('button',{name:/打开档案/}).tap();await p.locator('.adm-stage').waitFor({timeout:12000});
+await p.locator('.adm-stage button.astral-back-button').tap();await p.locator('#lobby:not([hidden])').waitFor();
+await p.getByRole('button',{name:'打开讨伐',exact:true}).tap();await p.getByText('星桥演练').first().waitFor({timeout:12000});
+assert.deepEqual(errors,[]);
+await p.close();
+}));}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,15 @@
+/* Unified slanted white/ink buttons; unskewed live labels and full hit areas. */
+:root{--four-head:clamp(44px,8.1dvh,82px);--four-hit:44px;--four-ink:#283c69;--four-tile:linear-gradient(140deg,#fbfdff,#e7f0ff);--four-cyan:#04cde9}
+.four-screen{--four-content-top:calc(var(--four-head) + 1.6dvh)}
+.four-header{position:absolute;z-index:12;inset:0 0 auto;height:var(--four-head);display:flex;align-items:center;gap:clamp(3px,1vw,18px);padding:0 max(6px,1vw,env(safe-area-inset-right)) 0 max(6px,1vw,env(safe-area-inset-left));background:linear-gradient(90deg,#f6faffec,#e4efffae);box-shadow:inset 0 -1px #fff9;color:var(--four-ink);box-sizing:border-box}
+.four-header .four-title{position:relative;margin:0;color:var(--four-ink);white-space:nowrap;line-height:1.05;font-size:clamp(14px,4.2dvh,37px);font-style:italic;font-weight:850;padding:0 .2em .16em .38em;text-shadow:none}
+.four-header .four-title::after{content:'';position:absolute;height:.15em;background:#ffda3b;bottom:0;left:.33em;right:.1em;border-radius:4px;transform:skewX(-17deg)}
+.four-resources{display:flex;align-items:center;gap:clamp(2px,.5vw,10px);margin-left:auto;min-width:0}
+.four-screen button.four-button,.four-lobby button.four-button{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.35em;min-width:var(--four-hit);min-height:var(--four-hit);padding:0 .65em;background:none;border:0;border-radius:0;color:var(--four-ink);font-style:italic;font-size:clamp(11px,3dvh,28px);font-weight:850;box-shadow:none;touch-action:manipulation;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.four-button::before{content:'';position:absolute;z-index:-1;inset:4px;transform:skewX(-15deg);background:var(--four-tile);border:1px solid #fff;border-radius:clamp(4px,.9dvh,9px);box-shadow:0 2px 4px #284c8050;pointer-events:none}
+.four-button:focus-visible{outline:2px solid #087fc1;outline-offset:-2px}
+.four-button:active:not(:disabled){transform:scale(.97)}
+.four-button .four-icon{width:clamp(18px,4.25dvh,37px);height:clamp(18px,4.25dvh,37px);object-fit:contain;pointer-events:none}
+.four-header .four-button{height:var(--four-head)}
+.four-header .four-back-glyph{font-style:normal;font-size:clamp(20px,5.4dvh,46px);line-height:1}
+.four-header .four-currency .four-value{display:block;max-width:18vw;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}

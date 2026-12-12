@@ -63,13 +63,6 @@
       "height": 256,
       "alpha": true,
       "sha256": "9204fa0675e644895156beb5bec453f4078dc6701a4ac0c319a9eb3535f403a8"
-    },
-    {
-      "file": "tab.png",
-      "width": 360,
-      "height": 96,
-      "alpha": true,
-      "sha256": "6456d39f0b55fcd0839a6d83e7744025b7ef7ef0edab8966e65955e304e0778e"
     }
   ]
 }

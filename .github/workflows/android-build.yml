@@ -169,8 +169,12 @@ jobs:
                   assert hashlib.sha256(z.read('assets/assets/resource-center-v1/'+f['name'])).hexdigest()==f['sha256']
               for f in ('android-contract-box.js','android-data-management.js','android-weapon-roster.js','android-character-roster.js','android-u-idle.js','android-update.js','assets/astral-race-talents.json'):
                   assert 'assets/'+f in z.namelist(),f
-              for f in ('lobby', 'character', 'backpack', 'weapon', 'contract', 'recruit', 'news', 'task', 'calendar', 'terminal', 'switch', 'mail', 'settings', 'profile-plate', 'nav-rail', 'glass-plate', 'terminal-plate', 'selected-star', 'postcard', 'slaytia'):
+              for f in ('lobby', 'character', 'backpack', 'weapon', 'contract', 'recruit', 'terminal', 'switch', 'mail', 'settings', 'slaytia','four-view','four-full'):
                   assert 'assets/assets/lobby-suntrack/'+f+'.png' in z.namelist(), f
+              for path in ('android-four-chrome.js','android-four-chrome.css','assets/suntrack-profile/home.png','assets/contract-confirmed/meeting.png','assets/contract-confirmed/paw.png',*(f'assets/terminal-atlas/{key}.png' for key in ('hunt','story','edit','world','data'))):
+                  assert hashlib.sha256(z.read('assets/'+path)).hexdigest()==hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest(), path
+              for path in json.loads(pathlib.Path('assets/ui-four-193-retired.json').read_text()):
+                  assert 'assets/'+path not in z.namelist(), path
               for f in ('lobby','character','backpack','weapon','contract','recruit','phone','news','task','calendar','star'):
                   assert 'assets/assets/lobby-orbit/'+f+'.png' not in z.namelist(), f
               for f in ('landscape/lobby-collection.png','landscape/lobby-combat.png','landscape/lobby-data.png','landscape/lobby-edit.png','landscape/lobby-settings.png','landscape/lobby-switch.png','landscape/astral-nav-rail-v025.png','landscape/astral-nav-rail-v096.png','landscape/astral-nav-selected-v096.png','landscape/astral-nav-v023.png','lobby-topbar/identity.png','lobby-topbar/resource-bar.png'):

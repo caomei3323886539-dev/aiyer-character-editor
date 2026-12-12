@@ -1,80 +1,38 @@
-/* The art is decorative. Every destination keeps its native button and route. */
+/* Reference 98331: each feature still uses real routing and independent art. */
 (()=>{
  'use strict';
- const lobby=document.getElementById('lobby'),nav=document.getElementById('nav');
+ const lobby=document.getElementById('lobby'),nav=document.getElementById('nav'),top=lobby.querySelector('.top');
  const base='assets/lobby-suntrack/';
- const navIcons={'星辉大厅':'lobby','角色':'character','背包':'backpack','武器系统':'weapon','契约物':'contract','招募':'recruit'};
- function icon(button,key){
-  const image=new Image();
-  image.alt='';
-  image.onload=()=>{button.prepend(image);button.classList.add('orbit-ready')};
-  image.src=base+key+'.png';
+ const navIcons={'角色':'character','背包':'backpack','武器系统':'weapon','契约物':'contract','招募':'recruit'};
+ lobby.classList.add('four-lobby');
+ lobby.append(nav);
+ function pic(parent,src){const im=new Image();im.alt='';im.draggable=false;im.src=src;parent.prepend(im);return im}
+ function make(parent,label,fn,cls,art){
+  const b=document.createElement('button');b.type='button';b.className=cls;b.setAttribute('aria-label',label);b.onclick=fn;
+  if(art)pic(b,art);parent.append(b);return b
  }
- for(const button of nav.querySelectorAll('[data-section]'))icon(button,navIcons[button.dataset.section]);
- const terminal=document.getElementById('terminalOpen');
- icon(terminal,'terminal');
- const rail=document.createElement('div');
- rail.className='orbit-rail';
- rail.setAttribute('aria-hidden','true');
- nav.append(rail);
-
- const tools=document.createElement('aside');
- tools.className='orbit-tools';
- tools.setAttribute('aria-label','日常');
- lobby.append(tools);
- function shortcut(key,title,onclick){
-  const button=document.createElement('button');
-  button.type='button';
-  const label=document.createElement('span');label.textContent=title;button.append(label);
-  button.onclick=onclick;
-  icon(button,key);
-  tools.append(button);
- }
- const notice=(title,body)=>window.AstralMessage.notice(body,{title});
- shortcut('news','公告',()=>{
-  if(!window.AstralUpdateUI?.openNews?.())notice('公告','暂时无法打开公告，请稍后重试。');
- });
- shortcut('task','任务',()=>notice('任务','任务中心尚未开放。'));
- shortcut('calendar','签到',()=>notice('签到','每日签到尚未开放。'));
-
- const events=[
-  ['星巡之约','limitedTab',base+'postcard.png'],
-  ['晴空来信','letterTab','assets/recruitment/star-orbit/letter.png'],
-  ['花间絮语','flowersTab','assets/recruitment/star-orbit/flowers.png']
- ];
- const stamp=document.createElement('button');
- stamp.type='button';
- stamp.className='orbit-stamp';
- const label=document.createElement('span'),dots=document.createElement('i');
- dots.setAttribute('aria-hidden','true');
- for(const event of events)dots.append(document.createElement('b'));
- stamp.append(label,dots);
- lobby.append(stamp);
- let current=0,timer;
- function render(){
-  const [name,id,image]=events[current];
-  label.textContent=name;
-  stamp.dataset.pool=id;
-  stamp.style.setProperty('--scene','url("'+image+'")');
-  stamp.setAttribute('aria-label','查看招募 · '+name);
-  [...dots.children].forEach((dot,i)=>dot.classList.toggle('lit',i===current));
- }
- stamp.onclick=()=>window.AstralRecruit.openFromNav(stamp.dataset.pool);
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- function schedule(){
-  clearInterval(timer);
-  if(reduced.matches||document.hidden||lobby.hidden||document.body.classList.contains('terminal-active'))return;
-  timer=setInterval(()=>{
-   if(document.querySelector('dialog[open],#launchTitle')||stamp.matches(':active,:focus-visible,:hover'))return;
-   current=(current+1)%events.length;
-   render();
-  },4500);
- }
- document.addEventListener('visibilitychange',schedule);
- reduced.addEventListener('change',schedule);
- const watch=new MutationObserver(schedule);
- watch.observe(lobby,{attributes:true,attributeFilter:['hidden']});
- watch.observe(document.body,{attributes:true,attributeFilter:['class']});
- render();
- schedule();
+ const hiddenHome=nav.querySelector('[data-section="星辉大厅"]');if(hiddenHome)hiddenHome.hidden=true;
+ for(const b of nav.querySelectorAll('[data-section]')){const icon=navIcons[b.dataset.section];if(icon)pic(b,base+icon+'.png')}
+ const terminal=document.getElementById('terminalOpen');pic(terminal,base+'terminal.png');
+ const edit=make(nav,'角色编辑',()=>openWorkspace('角色编辑'),'four-lobby-edit',base+'character.png');edit.append('角色编辑');
+ const tools=document.createElement('aside');tools.className='four-lobby-tools';tools.setAttribute('aria-label','大厅显示工具');lobby.append(tools);
+ const choose=document.getElementById('choose');choose.classList.add('four-button');tools.append(choose);
+ choose.replaceChildren();pic(choose,base+'switch.png').className='four-icon';
+ const view=make(tools,'隐藏大厅界面',()=>setClean(true),'four-button four-view');pic(view,base+'four-view.png').className='four-icon';
+ const full=make(tools,'全屏',()=>document.getElementById('full').click(),'four-button four-full');pic(full,base+'four-full.png').className='four-icon';
+ const restore=make(lobby,'显示大厅界面',()=>setClean(false),'four-button four-restore');pic(restore,base+'four-view.png').className='four-icon';restore.hidden=true;
+ function setClean(on){lobby.classList.toggle('four-clean',on);restore.hidden=!on;(on?restore:view).focus({preventScroll:true})}
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lobby.classList.contains('four-clean'))setClean(false)});
+ const stamp=make(lobby,'打开世界记录',()=>openWorkspace('世界记录'),'four-world four-button');
+ stamp.innerHTML='<span class="four-world-label">世界记录</span><strong>神之谷</strong><span class="four-tip" aria-hidden="true">›</span>';
+ const hunt=make(lobby,'打开讨伐',()=>openWorkspace('讨伐'),'four-hunt four-button');
+ hunt.innerHTML='<span class="four-hunt-glyph" aria-hidden="true">⚑</span><strong>讨伐</strong><small>选择关卡</small><span class="four-tip" aria-hidden="true">›</span>';
+ const file=make(top,'打开档案',()=>openWorkspace('数据管理'),'four-files four-button');
+ file.innerHTML='<span aria-hidden="true" class="four-files-glyph">▱</span><span>档案</span><b>—</b>';
+ const count=file.querySelector('b');
+ function syncCount(){const n=window.AstralArchiveStore?.read?.()?.list?.length;count.textContent=Number.isInteger(n)?String(n).padStart(2,'0'):'—';file.setAttribute('aria-label',Number.isInteger(n)?'打开档案，共 '+n+' 份':'打开档案')}
+ window.addEventListener('storage',syncCount);window.addEventListener('focus',syncCount);
+ new MutationObserver(syncCount).observe(lobby,{attributes:true,attributeFilter:['hidden']});
+ syncCount();
+ const identity=top.querySelector('.at-identity');if(identity)identity.after(file);
 })();

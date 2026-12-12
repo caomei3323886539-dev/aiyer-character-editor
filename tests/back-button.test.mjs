@@ -14,12 +14,13 @@ test('Android return controls share the white tile and common blue raster arrow'
   assert.match(source('android-landscape.html'),/id="back"[^>]+class="astral-back-button"[^>]+aria-label=/);
   for(const [file, control] of Object.entries({
     'android-workspace.js':'class="astral-back-button"',
-    'android-terminal.js':'u-back astral-back-button',
-    'android-backpack.js':'abp-back astral-back-button',
     'android-data-management.js':'adm-back astral-back-button',
     'android-character-roster.js':'acr-back astral-back-button',
     'android-weapon-roster.js':'awr-back astral-back-button'
   })) assert.ok(source(file).includes(control),file);
+  for(const file of ['android-terminal.js','android-backpack.js','android-contract-box.js']) assert.match(source(file),/AstralFourChrome/);
+  assert.match(source('android-four-chrome.js'),/button\(head,'返回',back/);
+  assert.match(source('android-four-chrome.js'),/assets\/suntrack-profile\/home.png/);
   assert.match(source('android-character-roster.js'),/acr-sub-back astral-back-button/);
   assert.doesNotMatch(source('android-world.js'),/aw-art-back|readyArt\(\['button-back'/);
   assert.doesNotMatch(source('android-terminal.js'),/back\.append\(image/);

@@ -4,7 +4,6 @@
   const ART='assets/contract-box-v1/';
   const SIZE=30;
   const ELEMENTS=['火','水','风','雷','冰','草','地','光','暗','空数'];
-  const COLORS=['#ffe7e5','#e1f2ff','#d7f4ff','#f0e6ff','#e2efff','#e3f5e9','#faedde','#fff3d9','#eee5fa','#e8e7fc'];
   const scalar=x=>typeof x==='string'||typeof x==='number'?String(x).trim():'';
   const first=(...x)=>x.map(scalar).find(Boolean)||'';
   const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
@@ -121,15 +120,13 @@
       add(empty,'h2','',s.items.length?'当前箱没有符合条件的契约物':'暂无契约物');
       add(empty,'p','',s.items.length?'试试切换收纳箱，或清除元素筛选。':'在契约档案中查看资料；有记录时会显示在收纳格。');
       if(s.element)button(empty,'acb-detail-choice','清除筛选',()=>{s.element='';s.open=false;render('filter')});
-      else if(!s.items.length)button(empty,'acb-detail-choice','查看契约档案',()=>s.host.querySelector('.acb-head .ael-entry')?.click());
+      else if(!s.items.length)button(empty,'acb-detail-choice','查看契约档案',()=>s.host.querySelector('.acb-library')?.click());
       return;
     }
     const stage=add(panel,'div','acb-portrait');panel.classList.toggle('acb-detail-no-art',!record.artwork);
     if(record?.artwork){
-      const backdrop=image(stage,'acb-artfill',record.artwork);
-      backdrop.setAttribute('aria-hidden','true');
       const main=image(stage,'acb-art',record.artwork,record.name+'原画');
-      main.onerror=()=>{main.remove();backdrop.remove();panel.classList.add('acb-detail-no-art');image(stage,'acb-art-empty',ART+'archive-egg.png');add(stage,'span','acb-empty-art-note','立绘暂不可用');};
+      main.onerror=()=>{main.remove();panel.classList.add('acb-detail-no-art');image(stage,'acb-art-empty',ART+'archive-egg.png');add(stage,'span','acb-empty-art-note','立绘暂不可用');};
     }else{
       image(stage,'acb-art-empty',ART+'archive-egg.png');
       add(stage,'span','acb-empty-art-note','尚未配置立绘');
@@ -146,37 +143,31 @@
       const text=add(dd,'span','',value||'—');if(value)text.title=value;
     }
     const story=add(info,'div','acb-story');
-    if(record.personality){const p=add(story,'p');add(p,'b','','性格：');p.append(record.personality);}
     const meeting=add(story,'p','acb-meeting');
-    image(meeting,'acb-meeting-icon','assets/character-roster-v1/icon-star.png');
+    image(meeting,'acb-mini','assets/contract-confirmed/meeting.png');
     add(meeting,'b','','相遇记录');add(meeting,'span','',record.meeting||'待填写');
+    if(record.personality){const p=add(story,'p');add(p,'b','','性格：');p.append(record.personality);}
     if(record.description&&record.description!==record.meeting){const p=add(story,'p');add(p,'b','','说明：');p.append(record.description);}
-    const nav=add(info,'div','acb-detail-nav');
-    nav.setAttribute('role','group');nav.setAttribute('aria-label','契约物资料分类');
-    const buttons=['基本资料','相遇记录'].map((label,i)=>button(nav,'acb-detail-choice',label,()=>show(i)));
-    function show(index){fields.hidden=index!==0;story.hidden=index!==1;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));}
-    show(0);
   }
   function render(focus){
     const v=view(s.items,s);
     s.box=v.page;
     if(!v.slots.some(r=>r&&r.id===s.selected))s.selected=v.slots.find(Boolean)?.id||'';
-    const root=s.host;root.replaceChildren();
-    const stage=add(root,'section','acb-stage');stage.setAttribute('aria-label','契约物');
-    const head=add(stage,'header','acb-head');
-    button(head,'astral-back-button',null,()=>s.leave(),'返回星辉大厅');
-    const title=add(head,'div','acb-title');window.AstralSystemUI?.title(add(title,'h1','','契约物'),'contract');
-    add(head,'i','acb-rule').setAttribute('aria-hidden','true');
-    const entry=button(head,'ael-entry','契约档案',()=>window.AstralEquipmentGallery.open(entry,{type:'contract',onChange:()=>{if(s){s.items=records(s.read());s.previews.clear();render()}}}));
-    window.AstralSystemUI?.home(head,()=>s.leave());
+    const root=s.host,scroll=root.querySelector('.acb-grid')?.scrollTop||0;
+    root.replaceChildren();
+    const stage=add(root,'section','acb-stage acb-confirmed');stage.setAttribute('aria-label','契约物');
+    window.AstralFourChrome?.mount(stage,{title:'契约物',back:()=>{if(!back())s.leave()},home:()=>{s.open=false;s.leave()}});
+
     const layout=add(stage,'div','acb-layout');
     const list=add(layout,'section','acb-panel acb-list');
     const bar=add(list,'div','acb-bar');
     const previous=button(bar,'acb-flip acb-prev',null,()=>turn(-1),'上一箱');
+    add(previous,'span','acb-arrow','◀').setAttribute('aria-hidden','true');
     previous.disabled=v.page===0;
     const heading=add(bar,'div','acb-box-title');
     add(heading,'h2','','收纳箱');add(heading,'b','acb-page',number(v.page+1)).setAttribute('aria-live','polite');
     const next=button(bar,'acb-flip acb-next',null,()=>turn(1),'下一箱');
+    add(next,'span','acb-arrow','▶').setAttribute('aria-hidden','true');
     next.disabled=v.page+1===v.pages;
     const filter=button(bar,'acb-filter',null,()=>{s.open=!s.open;render(s.open?'filter-first':'filter');});
     image(filter,'acb-mini',ART+'filter.png');
@@ -192,24 +183,21 @@
       }
     }
     const vault=add(list,'div','acb-vault');
-    const grid=add(vault,'div','acb-grid');grid.setAttribute('aria-label','契约物收纳格');
+    const grid=add(vault,'div','acb-grid'+(v.slots.some(Boolean)?' has-records':''));grid.setAttribute('aria-label','契约物收纳格，共 '+SIZE+' 格，已使用 '+v.occupied+' 格');
     for(const r of v.slots){
       if(!r){add(grid,'div','acb-slot-empty').setAttribute('aria-hidden','true');continue;}
       const sel=s.selected===r.id;
       const cell=button(grid,'acb-slot',null,()=>{s.selected=r.id;render('slot');},r.name+(r.owner?' · '+r.owner:''));
       cell.setAttribute('aria-pressed',String(sel));
-      const c=COLORS[ELEMENTS.indexOf(r.element)];if(c)cell.style.setProperty('--slot-color',c);
       showPixel(cell,r);
       if(elementIcon(r.element))image(cell,'acb-element',elementIcon(r.element),r.element+'元素');
     }
-    const count=add(vault,'div','acb-count');
-    add(count,'span','','当前箱占用');add(count,'b','',number(v.occupied)+' / '+SIZE);
-    const foot=add(list,'footer','acb-list-foot');
-    add(foot,'span','',s.element?'当前箱符合筛选：'+v.slots.filter(Boolean).length+' 只':'点击格子查看契约物');
-    add(foot,'span','',number(v.page+1)+' 号箱');
+    if(focus==='slot'||focus==='filter-first')grid.scrollTop=scroll;
     const panel=add(layout,'section','acb-panel acb-detail');panel.setAttribute('aria-label','契约物详情');
+    const entry=button(panel,'ael-entry acb-library',null,()=>window.AstralEquipmentGallery.open(entry,{type:'contract',onChange:()=>{if(s){s.items=records(s.read());s.previews.clear();render()}}}));
+    image(entry,'acb-mini','assets/contract-confirmed/paw.png');
+    add(entry,'span','','独立契约库');
     drawDetail(panel,v.slots.find(r=>r&&r.id===s.selected));
-    const footer=add(stage,'footer','acb-foot');add(footer,'span','','✦　星界档案');add(footer,'span','','本地契约档案');
     const target={'filter':filter,'filter-first':root.querySelector('.acb-chip[aria-pressed="true"]'),'slot':root.querySelector('.acb-slot[aria-pressed="true"]'),
       'previous':previous.disabled?next:previous,'next':next.disabled?previous:next}[focus];
     target?.focus({preventScroll:true});
@@ -231,3 +219,4 @@
     unmount(){s=null;}
   });
 })();
+
