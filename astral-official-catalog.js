@@ -73,7 +73,7 @@
   let epoch=0,list=[],openId=null,limit=12,owned=ownership(),observer=null,rememberId=null,closeListPopup=null;
   const urls=new Set();
   let levelDescending=true;
-  const filter={query:'',element:'',role:''};
+  const filter={query:'',element:'',role:'',ownership:'all'};
   const iconPath='assets/character-roster-v1/';
   const e=(tag,label,parent=host)=>{const el=doc.createElement(tag);if(label!=null)el.textContent=label;parent.append(el);return el};
   function btn(label,action,parent,cls){const b=e('button',label,parent);b.type='button';b.onclick=action;if(cls)b.className=cls;return b}
@@ -180,7 +180,7 @@
   }
   function listState(title,copy,action){
    const panel=e('section',null);panel.className='catalog-state';panel.setAttribute('role','status');
-   const image=e('img',null,panel);image.src='assets/navigation/character.png';image.alt='';
+   const image=e('img',null,panel);image.src='assets/suntrack-systems/atlas.png';image.alt='';
    e('h2',title,panel);if(copy)e('p',copy,panel);
    if(action)btn(action,refresh,panel,'asu-action');
   }
@@ -188,6 +188,14 @@
    openId=null;clear();route(null);onScreen('list');
    if(!list.length){listState('暂无已发布角色。','官方角色发布后会显示在图鉴；你的本地档案仍可使用。','重新同步');return}
    const toolbar=e('div',null,topControls||host);toolbar.className='catalog-tools';
+   const ownBar=e('div',null,toolbar);ownBar.className='catalog-ownership';ownBar.setAttribute('aria-label','持有状态筛选');
+   if(owned.state==='unavailable')filter.ownership='all';
+   const ownButtons=[];
+   for(const [mode,label] of [['all','全部'],['owned','已持有'],['unowned','未持有']]){
+    const b=btn(label,()=>{filter.ownership=mode;limit=12;for(const [v,el] of ownButtons)el.setAttribute('aria-pressed',String(v===mode));paint()},ownBar);
+    b.setAttribute('aria-pressed',String(mode===filter.ownership));b.disabled=mode!=='all'&&owned.state==='unavailable';
+    ownButtons.push([mode,b])
+   }
    const controls=e('div',null,toolbar);controls.className='catalog-shortcuts';
    const fly=e('div',null,toolbar);fly.className='catalog-flyout';fly.hidden=true;
    const tabs=e('div',null,fly);tabs.className='asu-tabs catalog-role-filters';tabs.setAttribute('aria-label','战斗定位');
@@ -234,7 +242,7 @@
    const more=btn('显示更多',()=>{limit+=12;paint()},listing,'catalog-more');
    function paint(){
     stopArt();const rev=epoch;
-    const matched=filterRows(list,filter),have=matched.filter(c=>owned.levels.has(c.id)).sort((a,b)=>(owned.levels.get(a.id)-owned.levels.get(b.id))*(levelDescending?-1:1)),rest=matched.filter(c=>!owned.levels.has(c.id)),all=have.concat(rest);
+    const matched=filterRows(list,filter),have=matched.filter(c=>owned.levels.has(c.id)).sort((a,b)=>(owned.levels.get(a.id)-owned.levels.get(b.id))*(levelDescending?-1:1)),rest=matched.filter(c=>!owned.levels.has(c.id)),all=filter.ownership==='owned'?have:filter.ownership==='unowned'?rest:have.concat(rest);
     const shown=all.slice(0,limit),shownIds=new Set(shown.map(c=>c.id)),navIds=all.map(c=>c.id);
     featured.replaceChildren();
     const primary=all.find(c=>c.id===rememberId)||all[0];
@@ -254,11 +262,11 @@
     if(!all.length){
      const empty=e('section',null,groups);empty.className='catalog-state catalog-filter-state';empty.setAttribute('role','status');
      e('h2','没有符合条件的角色。',empty);
-     btn('清除筛选',()=>{filter.query=filter.element=filter.role='';show();topControls?.querySelector('input[type=search]')?.focus()},empty,'asu-action');
+     btn('清除筛选',()=>{filter.query=filter.element=filter.role='';filter.ownership='all';show();topControls?.querySelector('input[type=search]')?.focus()},empty,'asu-action');
     }
     if(win.IntersectionObserver)observer=new win.IntersectionObserver(entries=>{for(const x of entries)if(x.isIntersecting){observer?.unobserve(x.target);const c=list.find(c=>c.id===x.target.dataset.characterId);if(c?.assets.avatar?.bytes<=4*1024*1024)void picture(x.target,c.assets.avatar,rev)}},{rootMargin:'100px'});
     for(const [label,source,unowned] of [['已持有',have,false],[owned.state==='unavailable'?'持有状态未同步':'未持有',rest,true]]){
-     if(!source.length)continue;
+     if(!source.some(c=>shownIds.has(c.id)))continue;
      const group=e('section',null,groups);group.className='catalog-group';
      e('h2',label+' '+String(source.length).padStart(2,'0'),group).className='asu-section';
      const cards=e('div',null,group);cards.className='cards';

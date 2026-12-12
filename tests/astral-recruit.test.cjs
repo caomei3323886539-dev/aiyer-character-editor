@@ -39,10 +39,10 @@ test('Star Orbit uses four independent offline illustrations and distinct statio
  assert.equal(new Set(tabs.map(m=>m[1])).size,4);
  assert.equal(tabs.filter(m=>m[0].includes('aria-selected="true"')).length,1);
  const papers=[...page.matchAll(/class="paper" src="([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(papers,[base+'single.png',base+'stack.png']);
+ assert.deepEqual(papers,['assets/suntrack-systems/single.png','assets/suntrack-systems/stack.png']);
  assert.notDeepEqual(fs.readFileSync(papers[0]),fs.readFileSync(papers[1]));
  assert.match(css,/prefers-reduced-motion/);
- for(const path of [...tabs.map(m=>m[1]),...papers,base+'bookmark.png']){
+ for(const path of [...tabs.map(m=>m[1]),...papers,'assets/suntrack-systems/star.png']){
   const png=fs.readFileSync(path);
   assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   if(tabs.some(m=>m[1]===path))assert.ok(png.readUInt32BE(16)/png.readUInt32BE(20)>1.7);

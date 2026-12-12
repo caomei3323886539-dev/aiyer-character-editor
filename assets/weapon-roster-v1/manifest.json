@@ -1,19 +1,4 @@
 {
   "version": 1,
-  "assets": [
-    {
-      "file": "card-matte.png",
-      "width": 512,
-      "height": 512,
-      "alpha": true,
-      "sha256": "c557a5e6dc7440533438ee5c6352456ad170711df16ab61c4f6590b8dbc4279f"
-    },
-    {
-      "file": "title-rail.png",
-      "width": 512,
-      "height": 105,
-      "alpha": true,
-      "sha256": "9ed3433c7b4152aeed55e07ee0f2cc60044b866dc3b071f09d9a05e0aac51360"
-    }
-  ]
+  "assets": []
 }

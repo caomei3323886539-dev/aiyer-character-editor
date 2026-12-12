@@ -131,7 +131,7 @@
         if(item.qty)node('span','abp-qty',item.qty,cell);
         node('span','abp-cell-caption',item.name,cell);
       }
-      for(let i=visible.length;i<18;i++){const cell=node('div','abp-cell abp-slot-empty',null,grid);cell.setAttribute('aria-hidden','true');}
+      for(let i=visible.length;i<15;i++){const cell=node('div','abp-cell abp-slot-empty',null,grid);cell.setAttribute('aria-hidden','true');}
       if(reset)grid.scrollTop=0;
       select(selected);
     }

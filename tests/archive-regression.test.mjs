@@ -250,7 +250,7 @@ test('Android backpack reads archive items by category without writing to storag
  assert.match(get('android-workspace.js'),/section==='背包'[^}]+AstralBackpack\.mount/);
  assert.match(get('android-landscape.html'),/android-backpack\.js.*android-workspace\.js/);
  const first=JSON.parse(get('assets/backpack-v1/manifest.json'));
- assert.equal(first.assets.length,22);
+ assert.equal(first.assets.length,10);
  for(const {file,width,height} of first.assets){
   const im=readFileSync(new URL('../assets/backpack-v1/'+file,import.meta.url));
   assert.equal(im.readUInt32BE(0),0x89504e47);
@@ -269,9 +269,9 @@ test('Backpack category tabs use four independent inks and two shared raster sta
   assert.ok(icon?.alpha);assert.equal(icon.width,512);assert.equal(icon.height,512);
  }
  assert.match(js,/img\.alt=''; img\.draggable=false/);
- assert.match(css,/category-pill\.png.*0 56 fill stretch/);
- assert.match(css,/abp-tab\[aria-pressed=true\].*category-pill-selected\.png/);
- assert.ok(manifest.assets.filter(row=>row.file.startsWith('category-pill')).every(row=>row.alpha&&row.width===360&&row.height===112));
+ assert.match(css,/suntrack-systems\/pill\.png.*0 56 fill stretch/);
+ assert.match(css,/abp-tab\[aria-pressed=true\].*suntrack-systems\/selected\.png/);
+ assert.equal(manifest.assets.some(row=>row.file.startsWith('category-pill')),false);
 });
 
 test('Weapon roster reads existing archive objects and reuses canonical element art',()=>{
@@ -294,7 +294,7 @@ test('Weapon roster reads existing archive objects and reuses canonical element 
   const data=readFileSync(new URL('../'+expected,import.meta.url));
   assert.equal(data.toString('ascii',8,12),'WEBP');
  }
- assert.equal(api.elementIcon('未知'),'');assert.match(get('android-back-button.css'),/assets\/system-ui-v2\/back\.png/);assert.match(get('android-weapon-roster.js'),/awr-back astral-back-button/);
+ assert.equal(api.elementIcon('未知'),'');assert.match(get('android-back-button.css'),/assets\/suntrack-systems\/back\.png/);assert.match(get('android-weapon-roster.js'),/awr-back astral-back-button/);
  assert.match(get('android-workspace.js'),/AstralWeaponRoster\.mount/);
  assert.match(get('android-landscape.html'),/android-weapon-roster\.js.*android-workspace\.js/);
 });

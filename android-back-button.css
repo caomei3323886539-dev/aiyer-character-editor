@@ -5,8 +5,8 @@ button.astral-back-button{
   display:inline-grid;place-items:center;flex:none;box-sizing:border-box;vertical-align:middle;
   width:var(--astral-back-size)!important;height:var(--astral-back-size)!important;
   min-width:0!important;min-height:0!important;max-width:none;aspect-ratio:1;
-  padding:0!important;border:1px solid #d8e7f8!important;border-radius:clamp(9px,1.4dvh,15px)!important;box-shadow:0 2px 4px #6092bf38!important;
-  background:#fff url('assets/system-ui-v2/back.png') center/48% auto no-repeat!important;
+  padding:0!important;border:0!important;border-radius:clamp(7px,1.4dvh,13px)!important;box-shadow:none!important;
+  background:transparent url('assets/suntrack-systems/back.png') center/100% 78% no-repeat!important;
   cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 }
 button.astral-back-button:focus-visible{outline:2px solid #175dbe;outline-offset:2px}

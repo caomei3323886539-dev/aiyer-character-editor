@@ -42,7 +42,7 @@ test('Android wires the independent page, shared navigation and small raster ass
   assert.match(css,/\.acb-sprite\{[^}]*image-rendering:pixelated/);
   assert.match(css,/\.acb-art,.+object-fit:contain/);
   assert.match(get('android-contract-box.js').toString(),/astral-back-button/);
-  for(const name of ['archive-egg','white-feather','box-rail','page-button','page-chevron','filter','selection-corner','slot-diamond']){
+  for(const name of ['archive-egg','white-feather','page-button','page-chevron','filter']){
     const png=get('assets/contract-box-v1/'+name+'.png');
     assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);assert.ok(png.length<2048);
     if(name==='white-feather'){assert.equal(png.readUInt32BE(16),32);assert.equal(png.readUInt32BE(20),32);}

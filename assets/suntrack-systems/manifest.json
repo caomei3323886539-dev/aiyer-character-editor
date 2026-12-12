@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "theme": "晴空星轨",
+  "files": [
+    {
+      "name": "arch.png",
+      "width": 200,
+      "height": 231,
+      "alpha": true,
+      "sha256": "ec433158c41dad76926eb6d25c570d94e50e92c444834c0d1af226db49674147"
+    },
+    {
+      "name": "atlas.png",
+      "width": 240,
+      "height": 180,
+      "alpha": true,
+      "sha256": "4f76a5df491ecfcf37afdca79fac904af49180617d668e50659e9a3924c3ebfb"
+    },
+    {
+      "name": "back.png",
+      "width": 210,
+      "height": 112,
+      "alpha": true,
+      "sha256": "8a7b72cfc50ae56fdb0abbc5bea7c63ee965fecadc6ce5bcc347a073c0be2eef"
+    },
+    {
+      "name": "cell.png",
+      "width": 150,
+      "height": 143,
+      "alpha": true,
+      "sha256": "40a8cbc451c70a2c76d0ed3d0d023cd002b7004ea383d1b18632c84260c1fde3"
+    },
+    {
+      "name": "desk.png",
+      "width": 1024,
+      "height": 512,
+      "alpha": false,
+      "sha256": "6c2aa35f265c51051d9722e2849349cee4159440223ceb590145f227e370df99"
+    },
+    {
+      "name": "footer.png",
+      "width": 400,
+      "height": 79,
+      "alpha": true,
+      "sha256": "0f8208b21f5cb60aa1a691e79f0ee524fc263fbc406a5902424f6d43505a84cd"
+    },
+    {
+      "name": "gallery.png",
+      "width": 1120,
+      "height": 498,
+      "alpha": false,
+      "sha256": "9728f8d176a75e4f1e9bad577a7b110437643748610a2956b923eb70528bf205"
+    },
+    {
+      "name": "garden.png",
+      "width": 1024,
+      "height": 512,
+      "alpha": false,
+      "sha256": "81a6bf93a805c512ad386977c48f0e6531c5c909ba6e10f8fa8dc547e7b91c6c"
+    },
+    {
+      "name": "pedestal.png",
+      "width": 1024,
+      "height": 512,
+      "alpha": false,
+      "sha256": "cbcb56f9426b147acdd63162895ad6928d5e8b57bcd59938503d9884316ac420"
+    },
+    {
+      "name": "pill.png",
+      "width": 340,
+      "height": 96,
+      "alpha": true,
+      "sha256": "aa8a2b7e23c91088498155bdb056d73e1ccc21564d46faf1808d2fd55a222f43"
+    },
+    {
+      "name": "recruit-sky.png",
+      "width": 1024,
+      "height": 512,
+      "alpha": false,
+      "sha256": "df8a023e6f058a4af6e9a7f76fcc053724ecdd0d780bfac43993a67e4afd2db8"
+    },
+    {
+      "name": "selected.png",
+      "width": 340,
+      "height": 97,
+      "alpha": true,
+      "sha256": "214134c6d9e67fe848680fdf74aa5ee4ed142de885c14e5585e49a07b6fa76f1"
+    },
+    {
+      "name": "single.png",
+      "width": 248,
+      "height": 245,
+      "alpha": true,
+      "sha256": "95d4ca2cc8e2144b6a377034d361d9e5bdc8db95a326055ed1fdc4821192b505"
+    },
+    {
+      "name": "stack.png",
+      "width": 282,
+      "height": 247,
+      "alpha": true,
+      "sha256": "b2cf873508e4596af56ad1f776f030fdc1db6962377bbcd79d66595acac4f513"
+    },
+    {
+      "name": "star.png",
+      "width": 104,
+      "height": 103,
+      "alpha": true,
+      "sha256": "a7bc7e493cbffa6e583ac25e4d425b7d98db3a42a81aa582691a5002a3e299a1"
+    },
+    {
+      "name": "title.png",
+      "width": 360,
+      "height": 100,
+      "alpha": true,
+      "sha256": "796ce5c285ff507d3c9112a367607fbbb754b488281270f3a08b3fcf9a24e50f"
+    }
+  ],
+  "retired": [
+    "assets/backpack-v1/back.png",
+    "assets/backpack-v1/category-pill-selected.png",
+    "assets/backpack-v1/category-pill.png",
+    "assets/backpack-v1/observatory.png",
+    "assets/backpack-v1/orbit.png",
+    "assets/backpack-v1/panel-detail.png",
+    "assets/backpack-v1/slot-blue.png",
+    "assets/backpack-v1/slot-empty.png",
+    "assets/backpack-v1/slot-selected.png",
+    "assets/backpack-v1/slot-teal.png",
+    "assets/backpack-v1/slot-violet.png",
+    "assets/backpack-v1/tab-active.png",
+    "assets/character-roster-v1/action-button.png",
+    "assets/character-roster-v1/bottom-rail.png",
+    "assets/character-roster-v1/capsule-active.png",
+    "assets/character-roster-v1/capsule.png",
+    "assets/character-roster-v1/card-caption.png",
+    "assets/character-roster-v1/card-frame.png",
+    "assets/character-roster-v1/card-placeholder.png",
+    "assets/character-roster-v1/corridor.png",
+    "assets/character-roster-v1/detail-panel.png",
+    "assets/character-roster-v1/name-plate.png",
+    "assets/character-roster-v1/roster-panel.png",
+    "assets/character-roster-v1/round-button.png",
+    "assets/character-roster-v1/section-ribbon.png",
+    "assets/character-roster-v1/stat-row.png",
+    "assets/character-roster-v1/tab-active.png",
+    "assets/character-roster-v1/tab.png",
+    "assets/character-roster-v1/title-ribbon.png",
+    "assets/contract-box-v1/box-rail.png",
+    "assets/contract-box-v1/selection-corner.png",
+    "assets/contract-box-v1/slot-diamond.png",
+    "assets/recruitment/star-orbit/bookmark.png",
+    "assets/recruitment/star-orbit/single.png",
+    "assets/recruitment/star-orbit/stack.png",
+    "assets/system-ui-v2/back.png",
+    "assets/weapon-roster-v1/card-matte.png",
+    "assets/weapon-roster-v1/title-rail.png"
+  ]
+}

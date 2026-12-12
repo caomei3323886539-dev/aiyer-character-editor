@@ -6,10 +6,10 @@ const source=path=>get(path).toString();
 
 test('Android return controls share the white tile and common blue raster arrow',()=>{
   const css=source('android-back-button.css');
-  const original=get('assets/system-ui-v2/back.png');
+  const original=get('assets/suntrack-systems/back.png');
   assert.deepEqual([...original.subarray(0,8)],[137,80,78,71,13,10,26,10]);
   assert.ok(original.readUInt32BE(16)>0 && original.readUInt32BE(20)>0);
-  assert.match(css,/button\.astral-back-button[\s\S]*url\('assets\/system-ui-v2\/back\.png'\) center\/48% auto/);
+  assert.match(css,/button\.astral-back-button[\s\S]*url\('assets\/suntrack-systems\/back\.png'\) center\/100% 78%/);
   assert.match(source('android-landscape.html'),/href="android-back-button.css"/);
   assert.match(source('android-landscape.html'),/id="back"[^>]+class="astral-back-button"[^>]+aria-label=/);
   for(const [file, control] of Object.entries({

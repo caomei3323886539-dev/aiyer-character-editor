@@ -1,7 +1,7 @@
 .work.acb-work:not([hidden]){display:block;padding:0;background:#d7ebff}
 .work.acb-work>header{display:none}
 #workspace.acb-workspace,.work>.acb-workspace{display:block;position:relative;width:100%;height:100dvh;padding:0;overflow:hidden}
-.acb-stage{position:absolute;inset:0;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:2dvh;padding:max(3dvh,env(safe-area-inset-top)) max(3.6vw,env(safe-area-inset-right)) max(2.1dvh,env(safe-area-inset-bottom)) max(3.6vw,env(safe-area-inset-left));background:linear-gradient(100deg,#e3f2ffbb,#f1f9ff55),url('assets/backpack-v1/observatory.png') center/cover;color:#143c70;font-size:clamp(10px,2.08dvh,20px);line-height:1.28}
+.acb-stage{position:absolute;inset:0;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:2dvh;padding:max(3dvh,env(safe-area-inset-top)) max(3.6vw,env(safe-area-inset-right)) max(2.1dvh,env(safe-area-inset-bottom)) max(3.6vw,env(safe-area-inset-left));background:linear-gradient(100deg,#e3f2ffbb,#f1f9ff55),url('assets/suntrack-systems/gallery.png') center/cover;color:#143c70;font-size:clamp(10px,2.08dvh,20px);line-height:1.28}
 .acb-stage :is(p,h1,h2,dl,dd){margin:0}
 .acb-stage button{min-height:0;border:0;margin:0;padding:0;background:none;box-shadow:none;color:inherit;font:inherit;touch-action:manipulation}
 .acb-stage button:focus-visible{outline:2px solid #2178ca;outline-offset:1px}
@@ -12,15 +12,15 @@
 .acb-title>span{display:block;margin-top:.8dvh;font:800 clamp(8px,1.4dvh,15px) Arial,sans-serif;letter-spacing:.22em;color:#3b6a9c}
 .acb-rule{height:1px;flex:1;background:linear-gradient(90deg,#69a7d6a0,#ffffffc0)}
 .acb-kicker,.acb-detail-tag{flex:none;border:1px solid #a6cae8;border-radius:999px;background:#f8fcffed;padding:.7em .9em;font-weight:850;color:#315d8a;white-space:nowrap}
-.acb-kicker::before{content:'';display:inline-block;width:.9em;height:.9em;vertical-align:-.1em;margin-right:.45em;background:url('assets/contract-box-v1/slot-diamond.png') center/contain no-repeat}
+.acb-kicker::before{content:'';display:inline-block;width:.9em;height:.9em;vertical-align:-.1em;margin-right:.45em;background:url('assets/suntrack-systems/star.png') center/contain no-repeat}
 .acb-layout{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:1.35vw;min-height:0}
 .acb-panel{min-width:0;min-height:0;border:1px solid #87b6e4;background:#f7fbfff2;border-radius:clamp(10px,2.7dvh,30px);box-shadow:0 7px 22px #17629226,inset 0 0 0 3px #fff8;overflow:hidden}
 .acb-list{position:relative;display:grid;grid-template-rows:clamp(27px,7.5dvh,72px) minmax(0,1fr) auto;gap:1.45dvh;padding:2.2dvh 1.4vw 1.7dvh}
 .acb-bar{display:grid;grid-template-columns:clamp(26px,6.4dvh,65px) minmax(0,1fr) clamp(26px,6.4dvh,65px) auto;gap:.62vw;min-width:0}
-.acb-stage .acb-flip{border-radius:.7em;background:url('assets/contract-box-v1/page-button.png') center/100% 100% no-repeat;display:grid;place-items:center}
+.acb-stage .acb-flip{border-radius:.7em;background:url('assets/suntrack-systems/pill.png') center/100% 100% no-repeat;display:grid;place-items:center}
 .acb-flip::before{content:'';width:1em;height:1em;background:url('assets/contract-box-v1/page-chevron.png') center/contain no-repeat}
 .acb-next::before{transform:scaleX(-1)}
-.acb-box-title{display:flex;align-items:center;justify-content:center;gap:.65vw;white-space:nowrap;overflow:hidden;border-radius:.65em;color:#fff;background:url('assets/contract-box-v1/box-rail.png') center/100% 100% no-repeat}
+.acb-box-title{display:flex;align-items:center;justify-content:center;gap:.65vw;white-space:nowrap;overflow:hidden;border-radius:.65em;color:#fff;background:url('assets/suntrack-systems/pill.png') center/100% 100% no-repeat}
 .acb-box-title h2{font-size:1.44em;font-weight:900;letter-spacing:.035em}
 .acb-page{padding:.2em .45em;border-radius:.35em;background:#e7f7ff;color:#1663a8;font:800 1.16em Arial,sans-serif;letter-spacing:.07em}
 .acb-stage .acb-filter{display:flex;align-items:center;justify-content:center;gap:.35em;max-width:12vw;overflow:hidden;border:1px solid #a6c9ea;border-radius:.65em;background:#fff;padding:0 .75em;font-weight:850;white-space:nowrap}
@@ -31,11 +31,11 @@
 .acb-stage .acb-chip[aria-pressed=true]{background:#d9edff;border-color:#4e9fdf;font-weight:850}
 .acb-vault{display:grid;min-height:0;grid-template-rows:minmax(0,1fr) auto;gap:.6dvh;padding:1dvh .75vw .6dvh;border:1px solid #b0d6f3;border-radius:.8em;background:linear-gradient(160deg,#dff2ff,#f1f9ff 73%,#e6f4ff)}
 .acb-grid{min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:.5vw}
-.acb-slot-empty{border:1px dashed #a5cce9;border-radius:.55em;background:#f4faff80 url('assets/contract-box-v1/slot-diamond.png') center/.64em no-repeat}
+.acb-slot-empty{border:1px dashed #a5cce9;border-radius:.55em;background:#f4faff80 url('assets/suntrack-systems/star.png') center/.64em no-repeat}
 .acb-stage .acb-slot{position:relative;isolation:isolate;min-width:0;min-height:0;border:1px solid #b2d3ee;border-radius:.6em;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#fff 8%,var(--slot-color,#e8f6ff) 74%,#d5ebfb)}
 .acb-slot::before{content:'';position:absolute;inset:5%;border:1px solid #fff9;border-radius:.46em;pointer-events:none}
 .acb-stage .acb-slot[aria-pressed=true]{border-color:#148eeb;box-shadow:0 0 0 1px #b4e8ff,inset 0 0 0 1px #148eeb,inset 0 0 11px #96ddff}
-.acb-slot[aria-pressed=true]::after{content:'';position:absolute;top:0;right:0;width:1em;height:1em;background:url('assets/contract-box-v1/selection-corner.png') center/contain no-repeat;pointer-events:none}
+.acb-slot[aria-pressed=true]::after{content:'';position:absolute;top:0;right:0;width:1em;height:1em;background:url('assets/suntrack-systems/star.png') center/contain no-repeat;pointer-events:none}
 .acb-sprite{position:absolute;inset:3% 0;margin:auto;width:84%;height:94%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
 .acb-element{position:absolute;top:5%;left:4%;width:min(23%,1.18em);height:auto;object-fit:contain}
 .acb-count,.acb-list-foot,.acb-foot{display:flex;align-items:center;justify-content:space-between;gap:.5em;color:#416d98;font-size:.88em;font-weight:750}

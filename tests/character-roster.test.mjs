@@ -32,7 +32,7 @@ test('mana observes the same settlement as Web, including equipped gear and mean
  assert.equal(metric(record({id:'b',characterType:'companion',companionProfile472:{numericDesign840:{stats:{mp:{base:245}}}}}),'mp',context.window.aiyerSettlement350),245);
 });
 test('roster asset manifest verifies PNG format, dimensions, alpha type and exact bytes',()=>{
- const base='assets/character-roster-v1/',m=JSON.parse(read(base+'manifest.json'));assert.equal(m.files.length,39);
+ const base='assets/character-roster-v1/',m=JSON.parse(read(base+'manifest.json'));assert.equal(m.files.length,22);
  for(const f of m.files){
   const b=read(base+f.name);assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   assert.equal(b.readUInt32BE(16),f.width);assert.equal(b.readUInt32BE(20),f.height);

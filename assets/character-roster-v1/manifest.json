@@ -2,69 +2,6 @@
   "schema": 1,
   "files": [
     {
-      "name": "action-button.png",
-      "width": 388,
-      "height": 54,
-      "alpha": true,
-      "sha256": "68daf46099b36d67b4a48b5c8055a53fdb8911cad11dc48e92634a81664cafe2"
-    },
-    {
-      "name": "bottom-rail.png",
-      "width": 860,
-      "height": 72,
-      "alpha": true,
-      "sha256": "04350e934691d2ab736e9b286ec2c4e1c9b768aacff8ce6c54126f95065e5e30"
-    },
-    {
-      "name": "capsule-active.png",
-      "width": 240,
-      "height": 50,
-      "alpha": true,
-      "sha256": "d91982c11514e05ff78299937d4bde7a05b235aee509ba3e10c57cb812dc9fd4"
-    },
-    {
-      "name": "capsule.png",
-      "width": 240,
-      "height": 50,
-      "alpha": true,
-      "sha256": "e3a22425afba88517c0b86645ea36dd27511f0c7af15a8e598d2c18e27f43447"
-    },
-    {
-      "name": "card-caption.png",
-      "width": 264,
-      "height": 60,
-      "alpha": true,
-      "sha256": "2076e7b5b70891e809c34ae42c5aa4069cc0f3b292c1c988380aa41666f70ab5"
-    },
-    {
-      "name": "card-frame.png",
-      "width": 264,
-      "height": 302,
-      "alpha": true,
-      "sha256": "3d07c8883a280c9423a97e3c64dd90018d1e77857470256ea7b1f0623e5569cd"
-    },
-    {
-      "name": "card-placeholder.png",
-      "width": 264,
-      "height": 302,
-      "alpha": true,
-      "sha256": "464603ab5c3a4f72f17d032d97a7a439b77942b243da12f58aa14b9b8d883ba6"
-    },
-    {
-      "name": "corridor.png",
-      "width": 1120,
-      "height": 525,
-      "alpha": false,
-      "sha256": "1bc6ceb5c62c562a84f1a61a409c8edb37361791087ab48185c3f379a9b6e23b"
-    },
-    {
-      "name": "detail-panel.png",
-      "width": 336,
-      "height": 500,
-      "alpha": true,
-      "sha256": "aaeb985c937a67445aeb903af8474a7cde0d37791728c3a24759f2cbe0c8cc18"
-    },
-    {
       "name": "icon-attack.png",
       "width": 64,
       "height": 64,
@@ -182,62 +119,6 @@
       "height": 64,
       "alpha": true,
       "sha256": "b2af08070751433cc36bb26dc04a83b905053b87ecb31b141f46355480acff46"
-    },
-    {
-      "name": "name-plate.png",
-      "width": 386,
-      "height": 172,
-      "alpha": true,
-      "sha256": "d59f5797b58ea7c38b5fbbc9af1000a7500941b677e9d57460be94e0af9b4aeb"
-    },
-    {
-      "name": "roster-panel.png",
-      "width": 192,
-      "height": 192,
-      "alpha": true,
-      "sha256": "63673a875b9a19ba43dd1360474f564d714228181876256a367a4b940c942821"
-    },
-    {
-      "name": "round-button.png",
-      "width": 82,
-      "height": 82,
-      "alpha": true,
-      "sha256": "031797dd15ec80c4d2c34f0d11d57d197aba752ec4512d1a453b99afac4c67fd"
-    },
-    {
-      "name": "section-ribbon.png",
-      "width": 320,
-      "height": 52,
-      "alpha": true,
-      "sha256": "b8849cc968ae7d34f16d27f6432cb16ea3ff040319e1a4a9370488680d593623"
-    },
-    {
-      "name": "stat-row.png",
-      "width": 388,
-      "height": 42,
-      "alpha": true,
-      "sha256": "3fc34bf749e0a31396f82ec4d837b42c7beec3b76c34cbec50696db66fed7713"
-    },
-    {
-      "name": "tab-active.png",
-      "width": 400,
-      "height": 64,
-      "alpha": true,
-      "sha256": "04660c7ecdcd28773fa1e557cb32bef399b5bf48285d260169cfe187adc61ec5"
-    },
-    {
-      "name": "tab.png",
-      "width": 400,
-      "height": 64,
-      "alpha": true,
-      "sha256": "94078fa2849ae35a51ddd5359ad28f4355443b5e6103af3604d30e3f3896df11"
-    },
-    {
-      "name": "title-ribbon.png",
-      "width": 432,
-      "height": 62,
-      "alpha": true,
-      "sha256": "4d17a9b9cb63357e8b49dcae717bc398ed5117ec5cbe54be9fb9276119184ccc"
     },
     {
       "name": "toolbar-favorite-active.png",

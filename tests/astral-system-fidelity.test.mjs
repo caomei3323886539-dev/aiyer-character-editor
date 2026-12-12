@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const get=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('approved limited banner art is separate from live currency and controllers',()=>{
  const page=get('astral-recruit.html'),runtime=get('astral-recruit.js');
- assert.match(page,/class="recruit-art" src="assets\/recruitment\/star-orbit\/promise.png"/);
+ assert.match(page,/class="recruit-art" src="assets\/lobby-suntrack\/slaytia\.png"/);
  assert.match(page,/recruit-currency.*<strong>—<\/strong>/);
  assert.equal((page.match(/class="recruit-pull[^"]*" disabled/g)||[]).length,2);
  assert.match(runtime,/querySelectorAll\('\.recruit-detail'\)/);
@@ -53,4 +53,30 @@ test('Clearblue full-screen workspaces are independent of archive item count',()
  assert.match(contracts,/acb-empty-center/);
  assert.match(contracts,/const SIZE=30/);
  assert.match(catalog,/listState\('暂无已发布角色。'/);
+});
+
+test('all five systems use independent approved raster assets and no retired chrome',async()=>{
+ const {existsSync}=await import('node:fs');
+ const {createHash}=await import('node:crypto');
+ const manifest=JSON.parse(get('assets/suntrack-systems/manifest.json'));
+ assert.equal(manifest.files.length,16);
+ assert.ok(manifest.retired.length>=30);
+ for(const entry of manifest.files){
+   const data=readFileSync(new URL('../assets/suntrack-systems/'+entry.name,import.meta.url));
+   assert.equal(data.readUInt32BE(0),0x89504e47,entry.name);
+   assert.equal(data.readUInt32BE(16),entry.width,entry.name);
+   assert.equal(data.readUInt32BE(20),entry.height,entry.name);
+   assert.equal(createHash('sha256').update(data).digest('hex'),entry.sha256,entry.name);
+ }
+ const sources=['android-landscape.html','android-backpack.css','android-character-roster.css','android-weapon-roster.css','android-contract-box.css','astral-system-ui.css','astral-recruit.css','astral-recruit.html','service-worker.js'];
+ for(const f of manifest.retired){
+   assert.equal(existsSync(new URL('../'+f,import.meta.url)),false,f);
+   for(const path of sources)assert.ok(!get(path).includes(f),path+': '+f);
+ }
+ for(const page of ['android-landscape.html','astral-official-catalog.html','astral-recruit.html']){
+   assert.match(get(page),/astral-sun-systems\.css/);
+   assert.match(get(page),/android-back-button\.css/);
+ }
+ assert.match(get('astral-official-catalog.js'),/持有状态筛选/);
+ assert.match(get('astral-sun-systems.css'),/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 });

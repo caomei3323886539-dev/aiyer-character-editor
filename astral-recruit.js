@@ -44,7 +44,9 @@
     $('stars').hidden = !active.dataset.stars;
     art.hidden = true;
     artStatus.hidden = true;
-    const src = active.querySelector('img').src;
+    const featured=active.id==='limitedTab';
+    $('poolPane').classList.toggle('sun-featured-pool',featured);
+    const src=featured?new URL('assets/lobby-suntrack/slaytia.png',document.baseURI).href:active.querySelector('img').src;
     art.src = src;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       art.animate([{opacity:0.45, transform:'scale(1.035)'}, {opacity:1, transform:'none'}],

@@ -6,10 +6,10 @@
   <title>招募 · 星界档案</title>
   <link rel="stylesheet" href="android-fonts.css">
   <link rel="stylesheet" href="android-back-button.css">
-  <link rel="stylesheet" href="astral-recruit.css">
+  <link rel="stylesheet" href="astral-recruit.css"><link rel="stylesheet" href="astral-sun-systems.css">
   <script defer src="astral-recruit.js"></script>
 </head>
-<body>
+<body class="sun-recruit">
 <main class="recruit">
   <header class="recruit-head">
     <button type="button" id="recruitBack" class="astral-back-button" aria-label="返回"></button>
@@ -42,8 +42,8 @@
       <button class="recruit-detail" data-info="history">记录</button>
     </nav>
   </aside>
-  <section id="poolPane" role="tabpanel" tabindex="0" aria-labelledby="limitedTab">
-    <img class="recruit-art" src="assets/recruitment/star-orbit/promise.png" alt="" fetchpriority="high">
+  <section id="poolPane" class="sun-featured-pool" role="tabpanel" tabindex="0" aria-labelledby="limitedTab">
+    <img class="recruit-art" src="assets/lobby-suntrack/slaytia.png" alt="" fetchpriority="high">
     <div class="recruit-art-empty" hidden role="status">卡面暂不可用</div>
     <div class="starlight" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="headline">
@@ -58,11 +58,11 @@
     <div class="actions">
       <p id="recruitStatus">招募尚未开放</p>
       <button type="button" class="recruit-pull" disabled aria-describedby="recruitStatus">
-        <img class="paper" src="assets/recruitment/star-orbit/single.png" alt="">
+        <img class="paper" src="assets/suntrack-systems/single.png" alt="">
         <span>招募1次<small><img src="assets/currency/starstone.png" alt="星石">120</small></span>
       </button>
       <button type="button" class="recruit-pull recruit-pull-many" disabled aria-describedby="recruitStatus">
-        <img class="paper" src="assets/recruitment/star-orbit/stack.png" alt="">
+        <img class="paper" src="assets/suntrack-systems/stack.png" alt="">
         <span>招募10次<small><img src="assets/currency/starstone.png" alt="星石">1,200</small></span>
       </button>
     </div>

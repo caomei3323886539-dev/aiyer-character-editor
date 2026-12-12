@@ -180,7 +180,13 @@ jobs:
               for phase in ('day','sunset','night'):
                   assert 'assets/assets/lobby-orbit/terrace-'+phase+'.webp' in z.namelist(), phase
               assert 'assets/assets/lobby-orbit/terrace.png' not in z.namelist()
-              for f in ('promise','letter','flowers','standard','single','stack','bookmark'):
+              sun=json.loads(pathlib.Path('assets/suntrack-systems/manifest.json').read_text())
+              for entry in sun['files']:
+                  src='assets/assets/suntrack-systems/'+entry['name']
+                  assert hashlib.sha256(z.read(src)).hexdigest()==entry['sha256'], src
+              for path in sun['retired']:
+                  assert 'assets/'+path not in z.namelist(), path
+              for f in ('promise','letter','flowers','standard'):
                   assert 'assets/assets/recruitment/star-orbit/'+f+'.png' in z.namelist(), f
               for f in ('recruitment/star-court.png','system-ui-v2/clearblue-recruit.png','system-ui-v2/star-court-approved.png'):
                   assert 'assets/assets/'+f not in z.namelist(), f

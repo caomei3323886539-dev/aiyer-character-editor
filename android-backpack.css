@@ -1,7 +1,7 @@
 #work.abp-work:not([hidden]),.work.abp-work:not([hidden]){display:block;background:#d4e8ff}
 .work.abp-work>header{display:none}
 #workspace.abp-workspace,.work>.abp-workspace{display:block;position:relative;width:100%;height:100dvh;padding:0;overflow:hidden}
-.abp-stage{--ink:#183c78;--bright:#154fbd;--text:clamp(12px,2.5dvh,23px);--gap:clamp(5px,1.2dvh,12px);position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:1.5dvh;padding:max(2.1dvh,env(safe-area-inset-top)) max(1.5vw,env(safe-area-inset-right)) max(3dvh,env(safe-area-inset-bottom)) max(1.5vw,env(safe-area-inset-left));background:#d9ecff url('assets/backpack-v1/observatory.png') center / cover no-repeat;color:var(--ink);font-size:var(--text);line-height:1.25;box-sizing:border-box}
+.abp-stage{--ink:#183c78;--bright:#154fbd;--text:clamp(12px,2.5dvh,23px);--gap:clamp(5px,1.2dvh,12px);position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:1.5dvh;padding:max(2.1dvh,env(safe-area-inset-top)) max(1.5vw,env(safe-area-inset-right)) max(3dvh,env(safe-area-inset-bottom)) max(1.5vw,env(safe-area-inset-left));background:#d9ecff url('assets/suntrack-systems/gallery.png') center / cover no-repeat;color:var(--ink);font-size:var(--text);line-height:1.25;box-sizing:border-box}
 .abp-stage *{box-sizing:border-box}
 .abp-stage [hidden]{display:none!important}
 .abp-stage :is(h1,h2,p){margin:0}
@@ -16,30 +16,30 @@
 .abp-currency[hidden]+:is(.abp-profile,.astral-select-trigger),.abp-currency[hidden]~.astral-select-trigger{margin-left:auto}
 .abp-body{min-height:0;display:grid;grid-template-columns:1.74fr 1fr;gap:.8vw}
 .abp-panel{position:relative;isolation:isolate;min-height:0;min-width:0}
-.abp-panel::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;border:clamp(9px,2.1dvh,21px) solid transparent;border-image:url('assets/backpack-v1/panel.png') 36 fill stretch}
+.abp-panel::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;border:clamp(9px,2.1dvh,21px) solid transparent;border-image:url('assets/suntrack-systems/pill.png') 36 fill stretch}
 .abp-left{display:grid;grid-template-rows:auto minmax(0,1fr);padding:1.6dvh 1.25vw var(--gap);gap:1.6dvh}
 .abp-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7vw;padding:0 .3vw}
 /* 56 px endcaps are sliced separately so the rounded ends do not stretch. */
-.abp-stage .abp-tab{--pill-h:clamp(30px,6.25dvh,60px);--pill-cap:clamp(15px,3.125dvh,30px);display:flex;align-items:center;justify-content:center;gap:.31em;min-height:var(--pill-h);min-width:0;border-inline:var(--pill-cap) solid transparent;border-image:url('assets/backpack-v1/category-pill.png') 0 56 fill stretch;border-radius:99px;font-weight:850;white-space:nowrap;color:#172f54}
-.abp-stage .abp-tab[aria-pressed=true]{border-image-source:url('assets/backpack-v1/category-pill-selected.png')}
+.abp-stage .abp-tab{--pill-h:clamp(30px,6.25dvh,60px);--pill-cap:clamp(15px,3.125dvh,30px);display:flex;align-items:center;justify-content:center;gap:.31em;min-height:var(--pill-h);min-width:0;border-inline:var(--pill-cap) solid transparent;border-image:url('assets/suntrack-systems/pill.png') 0 56 fill stretch;border-radius:99px;font-weight:850;white-space:nowrap;color:#172f54}
+.abp-stage .abp-tab[aria-pressed=true]{border-image-source:url('assets/suntrack-systems/selected.png')}
 .abp-tab-icon{display:block;width:1.07em;height:1.07em;flex:none;object-fit:contain;pointer-events:none}
 .abp-tab-label{flex:none}
 .abp-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:max(54px,21dvh);align-content:start;gap:var(--gap);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:3px}
-.abp-stage .abp-cell{position:relative;isolation:isolate;min-width:0;overflow:hidden;background:center / 100% 100% no-repeat url('assets/backpack-v1/slot-blue.png')}
-.abp-stage .abp-violet{background-image:url('assets/backpack-v1/slot-violet.png')}
-.abp-stage .abp-teal{background-image:url('assets/backpack-v1/slot-teal.png')}
-.abp-stage .abp-slot-empty{background-image:url('assets/backpack-v1/slot-empty.png')}
-.abp-cell[aria-pressed=true]::after{content:"";position:absolute;inset:0;pointer-events:none;background:url('assets/backpack-v1/slot-selected.png') center / 100% 100% no-repeat}
+.abp-stage .abp-cell{position:relative;isolation:isolate;min-width:0;overflow:hidden;background:center / 100% 100% no-repeat url('assets/suntrack-systems/cell.png')}
+.abp-stage .abp-violet{background-image:url('assets/suntrack-systems/cell.png')}
+.abp-stage .abp-teal{background-image:url('assets/suntrack-systems/cell.png')}
+.abp-stage .abp-slot-empty{background-image:url('assets/suntrack-systems/cell.png')}
+.abp-cell[aria-pressed=true]::after{content:"";position:absolute;inset:0;pointer-events:none;background:url('assets/suntrack-systems/selected.png') center / 100% 100% no-repeat}
 .abp-cell-icon{position:absolute;inset:3% 9% auto;width:82%;height:76%;object-fit:contain;pointer-events:none}
 .abp-qty{position:absolute;right:8%;bottom:18%;font-weight:900;color:#102c76;text-shadow:0 0 3px white,0 0 5px white;max-width:84%;overflow:hidden;text-overflow:ellipsis}
 .abp-cell-caption{position:absolute;bottom:4%;left:8%;right:8%;font-size:.66em;font-weight:700;color:#183c78;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .abp-detail{overflow:auto;scrollbar-width:thin;padding:2dvh 2.5vw 3.2dvh}
 .abp-detail::before{display:none}
-.abp-panel.abp-detail{border:clamp(9px,2.1dvh,21px) solid transparent;border-image:url('assets/backpack-v1/panel-detail.png') 36 fill stretch;padding:0 1.35vw 1.1dvh}
-.abp-hero{height:38dvh;max-height:49%;min-height:72px;display:grid;place-items:center;background:url('assets/backpack-v1/orbit.png') center / auto 100% no-repeat}
+.abp-panel.abp-detail{border:clamp(9px,2.1dvh,21px) solid transparent;border-image:url('assets/suntrack-systems/desk.png') 36 fill stretch;padding:0 1.35vw 1.1dvh}
+.abp-hero{height:38dvh;max-height:49%;min-height:72px;display:grid;place-items:center;background:url('assets/suntrack-systems/star.png') center / auto 100% no-repeat}
 .abp-hero-icon{width:77%;height:89%;min-height:0;object-fit:contain}
 .abp-name{font-size:clamp(21px,4.8dvh,47px);font-weight:900;color:#11378b;overflow-wrap:anywhere;margin:.24em 0 .28em!important}
-.abp-type{display:inline-block;background:url('assets/backpack-v1/tab-active.png') center / 100% 100% no-repeat;color:white;font-weight:700;padding:.13em .95em;font-size:.85em;overflow-wrap:anywhere;max-width:100%}
+.abp-type{display:inline-block;background:url('assets/suntrack-systems/selected.png') center / 100% 100% no-repeat;color:white;font-weight:700;padding:.13em .95em;font-size:.85em;overflow-wrap:anywhere;max-width:100%}
 .abp-stock{display:flex;align-items:center;justify-content:space-between;gap:1em;margin:.7em 0 .8em;background:#ddebff;border-radius:.52em;padding:.35em .6em;font-size:.9em;overflow-wrap:anywhere}
 .abp-note{padding-top:.7em;border-top:1px solid #a5c9f6;white-space:pre-wrap;overflow-wrap:anywhere}
 .abp-empty{height:100%;min-height:120px;display:grid;align-content:center;justify-items:center;gap:1em;text-align:center;color:#315c96}
