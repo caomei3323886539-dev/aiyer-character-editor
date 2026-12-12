@@ -51,3 +51,16 @@
 
 /* AMI catalog: quality tint is UI decoration; all material artwork is PNG. */
 .abp-stage .abp-gold{background-image:url('assets/backpack-v1/slot-blue.png');background-color:#f4dc9d;border:1px solid #c1a05d;border-radius:8px;background-blend-mode:multiply}.abp-stage .abp-red{background-image:url('assets/backpack-v1/slot-blue.png');background-color:#efb0b8;border:1px solid #c66e80;border-radius:8px;background-blend-mode:multiply}.abp-quality{position:absolute;left:7%;top:3%;font-size:.57em;color:#183c78;text-shadow:0 0 3px white;pointer-events:none}.abp-catalog-status{margin-left:auto;font-size:.8em;background:#f8fcff;padding:.4em .8em;border-radius:1em}.abp-reserved{font-size:.8em;color:#765420;margin:.5em 0!important}.abp-cell[data-image-error]::before,.abp-hero[data-image-error]::before{content:attr(data-image-error);position:absolute;inset:30% 0 auto;text-align:center;color:#795044}
+
+.abp-stage .ami-btn,.abp-stage button.abp-catalog-status{flex:none;border:1px solid #a4ccef;background:#f5fbff;color:#165788;font-weight:700;border-radius:1.4em;padding:.35em .8em;min-height:clamp(28px,7dvh,52px);margin:0;font-size:clamp(12px,2.9dvh,22px)}
+.abp-stage .ami-status{margin-left:auto;white-space:nowrap;color:#326388;font-weight:700;font-size:clamp(11px,2.8dvh,20px)}
+.abp-stage .ami-panel{width:min(78vw,600px);max-height:85dvh;overflow:auto;background:#f3faff;color:#164271;border:2px solid white;border-radius:18px;padding:0 1.3em 1em;font-size:clamp(14px,3.2dvh,23px);box-shadow:0 10px 40px #15487755}
+.abp-stage .ami-panel::backdrop{background:#12386570}
+.ami-bar{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;padding:.75em 0;background:#f3faff;border-bottom:1px solid #c1dcf3}
+.ami-list{padding:.9em 0;overflow-wrap:anywhere}
+.ami-list h3{font-size:1em;margin:.45em 0;color:#1876a7}
+.ami-row{background:white;padding:.65em .8em;border-radius:.65em;line-height:1.55;margin:.5em 0}
+.ami-row small{color:#53728d}
+.abp-stage .ami-row .ami-btn{background:#137eb5;color:white;margin-top:.35em}
+.abp-stage .abp-cell .abp-qty{font-size:clamp(10px,2.75dvh,21px);background:#163e73d9;border-radius:.5em;padding:.05em .4em;color:white;text-shadow:none}
+@media(max-width:720px){.abp-stage .ami-btn{padding:.25em .55em}.abp-stage .abp-summary{gap:4px}.abp-stage .abp-summary .asu-section{display:none}}

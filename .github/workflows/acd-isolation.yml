@@ -14,3 +14,31 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/acd-*.test.mjs
+  ami-postgres:
+    runs-on: ubuntu-latest
+    services:
+      pg:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ami_disposable
+          POSTGRES_PASSWORD: disposable
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: disposable
+      PGDATABASE: ami_disposable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test AMI migrations and simultaneous retries on a disposable database
+        run: |
+          set -euo pipefail
+          for file in tests/ami-disposable.sql backend/astral-online/ami-{inventory,transactions,gateway}.sql tests/ami-gateway.sql; do
+            psql -v ON_ERROR_STOP=1 -f "$file"
+          done
+          seq 12 | xargs -P 12 -I% psql -XAtq -v ON_ERROR_STOP=1 -c "select public.test_session('1');select public.astral_material_execute(action_id) from astral_game_private.ami_action where source_id='concurrent'" > receipts.txt
+          test "$(grep -c 'concurrent' receipts.txt)" = 12
+          test "$(grep 'concurrent' receipts.txt | sort -u | wc -l)" = 1
+          test "$(psql -XAtqc "select amount from astral_game_private.material_balance where material_id='003'")" = 1

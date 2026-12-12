@@ -50,6 +50,34 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   return state()
  }
  async function loadAccount(){try{return verifyAccount(await protectedCall('/v1/account'))}catch(e){if(e.code==='ACCOUNT_NOT_PROVISIONED'){account=null;return state()}if(e.status===401||e.status===403)clear();throw e}}
+ // Serialize AMI with account token rotation. Never transfer a queued action to another session.
+ async function materialCall(route,id){
+  if(!account||!session)fail('AUTH_REQUIRED');
+  const actor=account.user_id,start=epoch;
+  const current=()=>epoch===start&&account?.user_id===actor&&session;
+  if(route==='execute'&&!UUID.test(id))fail('INVALID_ACTION');
+  for(let retry=0;working&&retry<100&&current();retry++)await new Promise(resolve=>setTimeout(resolve,80));
+  if(!current())fail('INVALID_SESSION');
+  return exclusive(async()=>{
+   try{
+    if(session.expires-now()<60000)await refresh();
+    if(!current())fail('INVALID_SESSION');
+    const x=await request('/rest/v1/rpc/astral_material_'+route,{method:'POST',data:route==='execute'?{p_action:id}:{},access:session.access});
+    if(!current()||x?.user_id!==actor||x.schemaVersion!==1)fail('INVALID_RESPONSE');
+    if(route==='inventory'){
+     if(!Array.isArray(x.materials)||x.materials.length!==13||x.materials.some((m,i)=>m?.id!==String(i+1).padStart(3,'0')||!Number.isSafeInteger(m.amount)||m.amount<0))fail('INVALID_RESPONSE');
+     return x.materials.map(({id,amount})=>({id,amount}));
+    }
+    const row=r=>r&&UUID.test(r.id)&&typeof r.kind==='string'&&typeof r.label==='string'&&r.label.length<=160&&r.changes&&typeof r.changes==='object'&&!Array.isArray(r.changes)&&Object.keys(r.changes).length>0&&Object.entries(r.changes).every(([k,v])=>/^(00[1-9]|01[0-3])$/.test(k)&&Number.isSafeInteger(v)&&v!==0);
+    if(route==='execute'){
+     if(!row(x.receipt)||x.receipt.id!==id)fail('INVALID_RESPONSE');
+     return x.receipt;
+    }
+    if(typeof x.enabled!=='boolean'||![x.actions,x.history].every(a=>Array.isArray(a)&&a.length<=100&&a.every(row)))fail('INVALID_RESPONSE');
+    return {enabled:x.enabled,actions:x.enabled?x.actions:[],history:x.history};
+   }catch(e){if(e.status===401||e.status===403)clear();throw e}
+  });
+ }
  async function exclusive(fn){if(working)fail('BUSY');working=true;try{return await fn()}finally{working=false}}
  return Object.freeze({
   state,
@@ -99,16 +127,9 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   }),
   catalog:()=>exclusive(async()=>{const x=await api('/v1/catalog');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}),
   collection:()=>exclusive(async()=>{if(!account)fail('ACCOUNT_NOT_PROVISIONED');try{const x=await protectedCall('/v1/collection');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}catch(e){if(e.status===401||e.status===403)clear();throw e}}),
-  materialInventory:()=>exclusive(async()=>{
-   if(!account||!session)fail('AUTH_REQUIRED');
-   const actor=account.user_id,startEpoch=epoch;
-   try{
-    if(session.expires-now()<60000)await refresh();
-    const x=await request('/rest/v1/rpc/astral_material_inventory',{method:'POST',data:{},access:session.access});
-    if(epoch!==startEpoch||account?.user_id!==actor||x?.user_id!==actor||x.schemaVersion!==1||!Array.isArray(x.materials)||x.materials.length!==13||x.materials.some((m,i)=>m?.id!==String(i+1).padStart(3,'0')||!Number.isSafeInteger(m.amount)||m.amount<0))fail('INVALID_RESPONSE');
-    return x.materials.map(m=>({id:m.id,amount:m.amount}));
-   }catch(e){if(e.status===401||e.status===403)clear();throw e}
-  }),
+  materialInventory:()=>materialCall('inventory'),
+  materialActions:()=>materialCall('actions'),
+  materialExecute:id=>materialCall('execute',id),
   logout:()=>exclusive(async()=>{const access=session?.access;clear();if(!access)return {revoked:true};try{await request('/auth/v1/logout?scope=local',{method:'POST',access});return {revoked:true}}catch{return {revoked:false}}})
  })
 }

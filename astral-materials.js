@@ -15,6 +15,6 @@ function validate(doc){
  return Object.freeze(rows);
 }
 async function load(fetcher=globalThis.fetch){const response=await fetcher('assets/materials/materials.json',{cache:'no-store'});if(!response.ok)throw Error('AMI resource unavailable');return validate(await response.json())}
-function catalogItems(rows){return rows.map(m=>({name:m.name,category:'材料',tab:'材料',qty:'',note:m.effect+'\n\n'+m.description+'\n\n获取途径：'+m.source,image:m.icon,quality:m.quality,materialId:m.id,kind:m.kind,catalogOnly:true}))}
+function catalogItems(rows){return rows.map(m=>({name:m.name,category:'材料',tab:'材料',qty:'',source:m.source,note:m.effect+'\n\n'+m.description+'\n\n获取途径：'+m.source,image:m.icon,quality:m.quality,materialId:m.id,kind:m.kind,catalogOnly:true}))}
 return Object.freeze({validate,load,catalogItems});
 });
