@@ -16,13 +16,9 @@
  const terminal=document.getElementById('terminalOpen');terminal.classList.add('four-nav-item');pic(terminal,navArt+'06-u-terminal.png');
  const edit=make(nav,'角色编辑',()=>openWorkspace('角色编辑'),'four-lobby-edit four-nav-item',navArt+'07-character-editor.png');edit.append('角色编辑');
  nav.append(terminal); // Keep DOM, keyboard focus, art, and action in the same order.
- const tools=document.createElement('aside');tools.className='four-lobby-tools';tools.setAttribute('aria-label','大厅显示工具');lobby.append(tools);
- const choose=document.getElementById('choose');choose.classList.add('four-button');tools.append(choose);
- choose.replaceChildren();pic(choose,base+'switch.png').className='four-icon';
- const view=make(tools,'隐藏大厅界面',()=>setClean(true),'four-button four-view');pic(view,base+'four-view.png').className='four-icon';
- const full=make(tools,'全屏',()=>document.getElementById('full').click(),'four-button four-full');pic(full,base+'four-full.png').className='four-icon';
  const restore=make(lobby,'显示大厅界面',()=>setClean(false),'four-button four-restore');pic(restore,base+'four-view.png').className='four-icon';restore.hidden=true;
- function setClean(on){lobby.classList.toggle('four-clean',on);restore.hidden=!on;(on?restore:view).focus({preventScroll:true})}
+ function setClean(on){lobby.classList.toggle('four-clean',on);restore.hidden=!on;(on?restore:document.getElementById('settings')).focus({preventScroll:true})}
+ document.getElementById('hideLobbyUI').onclick=()=>{document.getElementById('dialog').close();setClean(true)};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lobby.classList.contains('four-clean'))setClean(false)});
  const stamp=make(lobby,'打开世界记录',()=>openWorkspace('世界记录'),'four-world four-button');
  stamp.innerHTML='<span class="four-world-label">世界记录</span><strong>神之谷</strong><span class="four-tip" aria-hidden="true">›</span>';

@@ -38,7 +38,15 @@ for(const x of alignment)assert(x.slot<=1&&x.image<=1&&x.text<=2&&x.bottom>=7,JS
 const dimensions=await p.locator('.four-lobby').evaluate(e=>Array.from(e.querySelectorAll('.top button,.four-lobby-tools button,#nav button,.four-world,.four-hunt')).filter(n=>n.getClientRects().length).map(n=>{const q=n.getBoundingClientRect(),label=n.getAttribute('aria-label')||n.textContent;return [label,q.x,q.y,q.width,q.height,q.right,q.bottom,n.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height/2))]}));
 console.log(width,dimensions);
 for(const [label,x,y,w,h,right,bottom,hit] of dimensions)assert(w>=43&&h>=43&&x>=0&&y>=0&&right<=width+1&&bottom<=height+1&&hit,label+' bounds');
-if(process.env.ASTRAL_QA_SCREENSHOTS)await p.screenshot({path:process.env.ASTRAL_QA_SCREENSHOTS+"/nav198-lobby-"+width+".png"});
+if(process.env.ASTRAL_QA_SCREENSHOTS)await p.screenshot({path:process.env.ASTRAL_QA_SCREENSHOTS+"/acct199-lobby-"+width+".png"});
+assert.equal(await p.locator('#lobby .four-lobby-tools,#lobby #choose,#lobby button.at-identity').count(),0);
+assert.equal(await p.locator('#lobby .at-name').textContent(),'访客');
+assert(await p.locator('#lobby .at-identity').evaluate(async el=>{const url=getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];if(!url)return false;const img=new Image();img.src=url;await img.decode();return img.naturalWidth===1024;}));
+await p.locator('#settings').tap();await p.locator('#lobbyOpenAccount').tap();
+await p.locator('#astral-account-dialog[open]').waitFor();await p.evaluate(()=>window.AstralAccountUI.back());
+await p.locator('#settings').tap();await p.locator('#choose').tap();await p.waitForFunction(()=>[...document.querySelectorAll('dialog[open]')].some(d=>d.id!=='dialog'));
+await p.evaluate(()=>window.AstralCharacterSelector.back());
+await p.locator('#settings').tap();await p.locator('[data-setting="1"]').tap();
 await p.getByRole('button',{name:'隐藏大厅界面',exact:true}).tap();assert(!await p.locator('#nav').isVisible());
 await p.getByRole('button',{name:'显示大厅界面',exact:true}).tap();assert(await p.locator('#nav').isVisible());
 await p.getByRole('button',{name:/打开档案/}).tap();await p.locator('.adm-stage').waitFor({timeout:12000});

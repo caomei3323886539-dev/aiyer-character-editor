@@ -40,7 +40,7 @@ test('lobby launches without the previous rail, plates or baked-in identity',()=
  assert.match(html,/android-lobby-orbit\.js/);
  assert.match(html,/showTerrace\(\)/);
 });
-test('lobby title stays fixed while account name, level and XP stay accessible',()=>{
+test('redrawn account plate exposes live nickname, level and XP',()=>{
  const js=get('android-lobby-topbar.js').toString();
  const ctx=vm.createContext({window:{},level:{},nickname:{},bar:{style:{}},identity:{setAttribute(_key,value){this.label=value}}});
  vm.runInContext(js.slice(js.indexOf('const permission='),js.indexOf("window.addEventListener('astral-account-change'")),ctx);
@@ -49,11 +49,11 @@ test('lobby title stays fixed while account name, level and XP stay accessible',
   ctx.paintAccount();
   return [ctx.level.textContent,ctx.nickname.textContent,ctx.bar.style.width];
  };
- assert.deepEqual(paint({nickname:'<a>',level:8,experience:23,next_level_experience:50}),['Lv. 8','主页大厅','46%']
+ assert.deepEqual(paint({nickname:'<a>',level:8,experience:23,next_level_experience:50}),['Lv. 8','<a>','46%']
  ); assert.match(ctx.identity.label,/<a>/);
  assert.equal(paint({experience:100,next_level_experience:1})[2],'100%');
- assert.deepEqual(paint({authority:'player',nickname:'小羽'}),['Lv. 1','主页大厅','0%']);
- assert.deepEqual(paint(null),['Lv. —','主页大厅','0%']);
+ assert.deepEqual(paint({authority:'player',nickname:'小羽'}),['Lv. 1','小羽','0%']);
+ assert.deepEqual(paint(null),['Lv. —','访客','0%']);
 });
 
 test('retired lobby artwork stays out of current assets and startup routes',()=>{
@@ -103,4 +103,12 @@ test('startrack nav ships approved separate PNGs on every live lobby entry',()=>
   if(file.startsWith('00'))assert.ok(css.includes(file));else assert.ok(js.includes(file.replace(/\.png$/,'')),file);
  }
  assert.match(css,/pointer-events:none;background:url\('assets\/lobby-startrack-nav\/00-nav-rail.png'/);
+});
+
+test('lobby displays account information without a left-side button group',()=>{
+ const js=get('android-lobby-topbar.js').toString(), html=get('android-landscape.html').toString();
+ assert.match(js,/el\('div',top,'at-identity'\)/);
+ assert.match(html,/id="lobbyOpenAccount"/);
+ assert.doesNotMatch(get('android-lobby-orbit.js').toString(),/four-lobby-tools/);
+ const art=get('assets/lobby-account/nameplate.png');assert.deepEqual([art.readUInt32BE(16),art.readUInt32BE(20),art[25]],[1024,144,6]);
 });

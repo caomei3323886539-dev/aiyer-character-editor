@@ -1,11 +1,10 @@
 (()=>{'use strict';
-const base='assets/lobby-suntrack/',top=document.querySelector('#lobby .top'),choose=document.getElementById('choose'),settings=document.getElementById('settings');if(!top||!choose||!settings)return;
+const base='assets/lobby-suntrack/',top=document.querySelector('#lobby .top'),settings=document.getElementById('settings');if(!top||!settings)return;
 function el(tag,parent,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;parent.append(e);return e}
 function setArt(node,file){const image=new Image();image.alt='';image.className='four-icon';image.src=base+file+'.png';image.onload=()=>{for(const child of [...node.childNodes])if(child.nodeType===3)child.remove();node.prepend(image)}}
 top.classList.add('astral-topbar');top.replaceChildren();
-const identity=el('button',top,'at-identity');
-identity.type='button';
-identity.onclick=()=>window.AstralAccountUI?.open();
+const identity=el('div',top,'at-identity');
+identity.setAttribute('role','group');
 const level=el('span',identity,'at-level');
 const nickname=el('span',identity,'at-name');
 const xp=el('span',identity,'at-xp');
@@ -17,10 +16,10 @@ function paintAccount(){
  const current=a?.experience,limit=a?.next_level_experience;
  const known=Number.isSafeInteger(current)&&current>=0&&Number.isSafeInteger(limit)&&limit>0;
  level.textContent='Lv. '+rank;
- nickname.textContent='主页大厅';
+ nickname.textContent=a?.nickname||'访客';
  bar.style.width=(known?Math.min(100,current/limit*100):0)+'%';
  const description=known?'经验 '+current+' / '+limit:'经验未同步';
- identity.setAttribute('aria-label',(a?.nickname||'访客')+'，'+(a?.level?'等级':'权限等级')+rank+'，'+description+'，打开账号');
+ identity.setAttribute('aria-label',(a?.nickname||'访客')+'，'+(a?.level?'等级':'权限等级')+rank+'，'+description);
 }
 window.addEventListener('astral-account-change',paintAccount);paintAccount();
 
@@ -43,13 +42,13 @@ function paintWallet(balances){
  }
 }
 if(window.AstralWallet)window.AstralWallet.subscribe(paintWallet);else paintWallet(null);
-const actions=el('div',top,'at-actions');actions.append(choose);choose.textContent='↻';
+const actions=el('div',top,'at-actions');
 const mail=el('button',actions,'top-art','✉');mail.id='astralOpenMailbox';mail.type='button';
 const mailDot=el('i',mail,'astral-mail-top-dot');mailDot.setAttribute('aria-hidden','true');
 function paintMail(){const n=window.AstralMailbox?.unreadCount()||0;mailDot.hidden=!n;mail.setAttribute('aria-label',n?'邮箱，'+n+' 封未读':'邮箱')}
 mail.onclick=()=>{if(!window.AstralMailbox?.open())window.AstralMessage.notice('暂时无法打开邮箱。',{title:'邮箱'})};setArt(mail,'mail');paintMail();window.addEventListener('astral-mailbox-change',paintMail);
 actions.append(settings);setArt(settings,'settings');
 for(const b of [mail,settings])b.classList.add('four-button');
-for(const b of [choose,mail,settings]){let pressed=false;const clear=()=>{pressed=false;b.classList.remove('at-bounce')};b.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;clear();pressed=true});b.addEventListener('pointerup',()=>{if(!pressed)return;pressed=false;b.classList.add('at-bounce')});for(const ev of ['pointercancel','pointerleave','lostpointercapture','blur'])b.addEventListener(ev,clear);b.addEventListener('animationend',e=>{if(e.animationName==='astralTopBounce')b.classList.remove('at-bounce')})}
+for(const b of [mail,settings]){let pressed=false;const clear=()=>{pressed=false;b.classList.remove('at-bounce')};b.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;clear();pressed=true});b.addEventListener('pointerup',()=>{if(!pressed)return;pressed=false;b.classList.add('at-bounce')});for(const ev of ['pointercancel','pointerleave','lostpointercapture','blur'])b.addEventListener(ev,clear);b.addEventListener('animationend',e=>{if(e.animationName==='astralTopBounce')b.classList.remove('at-bounce')})}
 window.AstralLobbyTopbar=Object.freeze({refresh});refresh();window.addEventListener('storage',()=>refresh());window.addEventListener('focus',()=>{refresh();fitAll()});window.addEventListener('resize',scheduleFit);if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(scheduleFit);ro.observe(top)}if(document.fonts){document.fonts.ready.then(scheduleFit);document.fonts.addEventListener('loadingdone',scheduleFit)}document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();fitAll()}});
 })();

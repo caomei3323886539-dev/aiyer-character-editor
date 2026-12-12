@@ -10,6 +10,7 @@ on:
       - 'android-workspace.js'
       - 'android-launch.js'
       - 'assets/lobby-suntrack/*.png'
+      - 'assets/lobby-account/*.png'
       - 'assets/lobby-orbit/terrace-*.webp'
       - 'android-texture.js'
       - 'tests/navigation-icons.test.mjs'
@@ -46,7 +47,7 @@ jobs:
           js=Path('android-lobby-orbit.js').read_text()
           for marker in ['android-lobby-orbit.css','android-lobby-orbit.js','recruitOpen','terminalOpen','openFromNav','data-open']:
               assert marker in html, marker
-          for marker in ['four-lobby-tools','four-world','four-hunt']:
+          for marker in ['four-world','four-hunt']:
               assert marker in css and marker in js, marker
           assert 'lobby.append(nav)' in js and 'four-lobby-edit four-nav-item' in js
           assert 'assets/lobby-startrack-nav/' in js and '00-nav-rail.png' in css
