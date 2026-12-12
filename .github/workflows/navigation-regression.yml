@@ -6,6 +6,7 @@ on:
       - 'android-landscape.html'
       - 'android-lobby-*.js'
       - 'android-lobby-orbit.css'
+      - 'android-four-chrome.*'
       - 'android-workspace.js'
       - 'android-launch.js'
       - 'assets/lobby-suntrack/*.png'
@@ -29,14 +30,13 @@ jobs:
           from PIL import Image
           from pathlib import Path
           base=Path('assets/lobby-orbit')
-          for key in ['lobby', 'character', 'backpack', 'weapon', 'contract', 'recruit', 'news', 'task', 'calendar', 'terminal', 'switch', 'mail', 'settings', 'profile-plate', 'nav-rail', 'glass-plate', 'terminal-plate', 'selected-star', 'postcard', 'slaytia']:
+          for key in ['lobby','character','backpack','weapon','contract','recruit','terminal','switch','mail','settings','slaytia','four-view','four-full']:
               path=Path('assets/lobby-suntrack')/(key+'.png')
               with Image.open(path) as im:
                   im.verify()
               with Image.open(path) as im:
                   lo,hi=im.convert('RGBA').getchannel('A').getextrema()
-                  if key!='postcard':
-                      assert lo==0 and hi>=250, key
+                  assert lo==0 and hi>=250, key
           for phase in ('day','sunset','night'):
               with Image.open(base/('terrace-'+phase+'.webp')) as im:
                   im.load()
@@ -46,11 +46,11 @@ jobs:
           js=Path('android-lobby-orbit.js').read_text()
           for marker in ['android-lobby-orbit.css','android-lobby-orbit.js','recruitOpen','terminalOpen','openFromNav','data-open']:
               assert marker in html, marker
-          for marker in ['orbit-rail','orbit-stamp','orbit-tools']:
+          for marker in ['four-lobby-tools','four-world','four-hunt','four-lobby-edit']:
               assert marker in css and marker in js, marker
-          assert 'orbit-ready' in js
+          assert 'lobby.append(nav)' in js and 'assets/lobby-suntrack/' in js
           assert 'aria-current' in Path('android-workspace.js').read_text()
-          assert 'scale:.93' in css and 'prefers-reduced-motion' in css
+          assert 'min-height:44px' in css and 'scale(.96)' in css
           for marker in ['astral-nav-', 'nav-rebound', 'astralNavRebound', 'u-edit-label', 'astral-navigation-v096']:
               assert marker not in html+css+js, marker
           # Shared catalog and transition assets are still consumed outside the lobby.
