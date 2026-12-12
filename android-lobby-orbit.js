@@ -1,7 +1,7 @@
 /* Reference 98331: each feature still uses real routing and independent art. */
 (()=>{
  'use strict';
- const lobby=document.getElementById('lobby'),nav=document.getElementById('nav'),top=lobby.querySelector('.top');
+ const lobby=document.getElementById('lobby'),nav=document.getElementById('nav');
  const base='assets/lobby-suntrack/',navArt='assets/lobby-startrack-nav/';
  const navIcons={'角色':'01-character','背包':'02-backpack','武器系统':'03-weapon','契约物':'04-contract','招募':'05-recruit'};
  lobby.classList.add('four-lobby');
@@ -24,12 +24,4 @@
  stamp.innerHTML='<span class="four-world-label">世界记录</span><strong>神之谷</strong><span class="four-tip" aria-hidden="true">›</span>';
  const hunt=make(lobby,'打开讨伐',()=>openWorkspace('讨伐'),'four-hunt four-button');
  hunt.innerHTML='<span class="four-hunt-glyph" aria-hidden="true">⚑</span><strong>讨伐</strong><small>选择关卡</small><span class="four-tip" aria-hidden="true">›</span>';
- const file=make(top,'打开档案',()=>openWorkspace('数据管理'),'four-files four-button');
- file.innerHTML='<span aria-hidden="true" class="four-files-glyph">▱</span><span>档案</span><b>—</b>';
- const count=file.querySelector('b');
- function syncCount(){const n=window.AstralArchiveStore?.read?.()?.list?.length;count.textContent=Number.isInteger(n)?String(n).padStart(2,'0'):'—';file.setAttribute('aria-label',Number.isInteger(n)?'打开档案，共 '+n+' 份':'打开档案')}
- window.addEventListener('storage',syncCount);window.addEventListener('focus',syncCount);
- new MutationObserver(syncCount).observe(lobby,{attributes:true,attributeFilter:['hidden']});
- syncCount();
- const identity=top.querySelector('.at-identity');if(identity)identity.after(file);
 })();

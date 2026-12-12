@@ -132,3 +132,13 @@ test('lobby HUD swaps only the approved actions and keeps live wallet and accoun
  assert.deepEqual([plate.readUInt32BE(16),plate.readUInt32BE(20),plate[25]],[512,512,6]);
  assert.match(get('service-worker.js').toString(),/assets\/lobby-suntrack\/action-plate\.png/);
 });
+
+test('lobby removes the top archive shortcut and uses matching dual wallet art',()=>{
+ const js=get('android-lobby-orbit.js').toString(), css=get('android-lobby-orbit.css').toString();
+ assert.doesNotMatch(js+css,/four-files|打开档案|syncCount/);
+ assert.match(css,/\.at-resource::before\{[^}]*assets\/lobby-suntrack\/currency-plate\.png/);
+ const plate=get('assets/lobby-suntrack/currency-plate.png');
+ assert.deepEqual([plate.readUInt32BE(16),plate.readUInt32BE(20),plate[25]],[768,224,6]);
+ assert.match(get('service-worker.js').toString(),/assets\/lobby-suntrack\/currency-plate\.png/);
+ assert.match(get('android-lobby-topbar.js').toString(),/panel\.onclick=\(\)=>window\.AstralWallet\?\.open\(\)/);
+});
