@@ -74,13 +74,6 @@
 .acr-gear-art{width:2.5em;height:2.5em;object-fit:contain}
 .acr-panel-empty{padding:1.4em 0;color:var(--sub)}
 .acr-legend strong{color:#7e489c;background:linear-gradient(90deg,#a94888,#237eaf,#7e53b0);background-clip:text;-webkit-text-fill-color:transparent}
-.acr-bottom{position:absolute;inset:auto max(3%,env(safe-area-inset-right)) max(1.8%,env(safe-area-inset-bottom)) max(3%,env(safe-area-inset-left));height:max(35px,7.6%);background:url('assets/suntrack-systems/footer.png') center/100% 100% no-repeat;display:grid;grid-template-columns:5.3% 1fr 5.3%;font-weight:700}
-.acr-tabs{grid-column:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
-.acr-stage .acr-tab{display:flex;align-items:center;justify-content:center;gap:.34em;background-image:url('assets/suntrack-systems/pill.png')}
-.acr-stage .acr-tab[aria-selected=true]{background-image:url('assets/suntrack-systems/selected.png');color:white}
-.acr-tab[aria-selected=true] .acr-icon{filter:brightness(0) invert(1)}
-.acr-stage .acr-other{display:grid;place-items:center;grid-row:1}
-.acr-prev{grid-column:1}.acr-next{grid-column:3}
 .acr-toolbar{grid-row:1}.acr-filters{grid-row:2}.acr-grid{grid-row:3}.acr-list-foot{grid-row:4}
 .acr-roster-panel:not(:has(.acr-filters:not([hidden]))){row-gap:0}
 .acr-list-foot{padding:.15em .22em;color:#385d7d}

@@ -21,7 +21,7 @@ try{for(const [width,height] of [[915,422],[740,312],[590,336]]){
  const inspect=()=>p.evaluate(()=>{
   const by=s=>document.querySelector(s);const r=s=>{const b=by(s).getBoundingClientRect();return {x:b.x,y:b.y,bottom:b.bottom,h:b.height,right:b.right,w:b.width}};
   const hit=s=>{const e=by(s),b=e.getBoundingClientRect();return [b.x+10,b.x+b.width/2,b.right-10].every(x=>[b.y+9,b.y+b.height/2,b.bottom-9].every(y=>e.contains(document.elementFromPoint(x,y))))};
-  if(by('.acr-profile'))return {head:r('.acr-head'),body:r('.acr-profile-body'),visual:r('.acr-profile-visual'),portrait:r('.acr-portrait'),identity:r('.acr-identity'),chips:r('.acr-chips'),pane:r('.acr-detail-pane'),rail:r('.acr-bottom'),tabRect:r('.acr-tabs button:nth-child(2)'),tab:hit('.acr-tabs button:nth-child(2)'),fav:hit('.acr-detail-fav'),back:hit('.acr-head .acr-back')};
+  if(by('.acr-profile'))return {head:r('.acr-head'),body:r('.acr-profile-body'),visual:r('.acr-profile-visual'),portrait:r('.acr-portrait'),identity:r('.acr-identity'),chips:r('.acr-chips'),pane:r('.acr-detail-pane'),rail:r('.acr-tabs'),tabRect:r('.acr-tabs button:nth-child(2)'),tab:hit('.acr-tabs button:nth-child(2)'),fav:hit('.acr-detail-fav'),back:hit('.acr-head .acr-back')};
   return {head:r('.acr-head'),tools:r('.acr-tools'),tag:r('.acr-card-tags'),art:r('.acr-card-media'),caption:r('.acr-card-caption'),card:r('.acr-card'),count:document.querySelectorAll('.acr-card').length,nameFit:by('.acr-card-caption strong').scrollWidth<=by('.acr-card-caption strong').clientWidth+1,overpaint:getComputedStyle(by('.acr-card'),'::after').content,hit:hit('.acr-card')};
  });
  let m=await inspect(); console.log(width,"list",JSON.stringify(m));
@@ -30,15 +30,18 @@ try{for(const [width,height] of [[915,422],[740,312],[590,336]]){
  await p.locator('.acr-card[data-id=sample]').tap();
  await p.getByRole('tab',{name:'详情',exact:true}).waitFor();
  m=await inspect();console.log(width,'detail',JSON.stringify(m));
- assert(m.body.y>=m.head.bottom&&m.body.bottom<=m.rail.y&&m.chips.bottom<m.pane.y&&m.identity.right<=m.body.right+1&&m.portrait.y>=m.visual.y&&m.portrait.bottom<=m.visual.bottom+1&&m.tab&&m.fav&&m.back);
+ assert(m.body.y>=m.head.bottom&&m.rail.bottom<=m.pane.y+1&&m.visual.right<=m.pane.x&&m.identity.right<=m.visual.right+1&&m.portrait.y>=m.visual.y&&m.portrait.bottom<=m.visual.bottom+1&&m.tab&&m.fav&&m.back);
  assert(await p.locator(".acr-stat-grid").evaluate(e=>e.getBoundingClientRect().bottom<=e.closest(".acr-detail-pane").getBoundingClientRect().bottom+1),"all five primary stats must fit");
  await p.getByRole('button',{name:'进阶属性',exact:true}).tap();await p.locator('.acr-detail-pane h3').filter({hasText:'进阶属性'}).waitFor();
  await p.locator('.acr-sub-back').tap();
  for(const n of ['技能','天赋','魔装','详情']){await p.getByRole('tab',{name:n,exact:true}).tap();assert.equal(await p.getByRole('tab',{name:n,exact:true}).getAttribute('aria-selected'),'true')}
- await p.locator('.acr-detail-pane').evaluate(e=>e.scrollTop=e.scrollHeight);
+ assert.equal(await p.locator('.acr-currency').count(),2);
+ await p.screenshot({path:'/tmp/profile191-'+width+'.png'});
  await p.getByRole('button',{name:'前往养成',exact:true}).tap();
  await p.locator('.acr-sub-back').tap();
+ if(width===740){await p.getByRole('button',{name:'下一名角色'}).tap();await p.getByRole('button',{name:'上一名角色'}).tap();}
  await p.locator('.acr-head .acr-back').tap();await p.locator('.acr-card[data-id=sample]').waitFor();
+ if(width===590){await p.locator('.acr-card[data-id=sample]').tap();await p.getByRole('button',{name:'返回大厅',exact:true}).tap();await p.locator('#lobby:not([hidden])').waitFor();}
  assert.deepEqual(errors,[]);
  await p.close();
 }}finally{await b.close()}

@@ -28,7 +28,7 @@ test('Android return controls share the white tile and common blue raster arrow'
 test('modal dismiss buttons and carousel previous buttons are not page return controls',()=>{
   assert.doesNotMatch(source('android-mailbox.js'),/astral-back-button/);
   assert.doesNotMatch(source('android-character-selector.js'),/astral-back-button/);
-  assert.match(source('android-character-roster.js'),/button\(rail,'acr-other acr-prev','上一名角色'/);
+  assert.match(source('android-character-roster.js'),/button\(visual,'acr-other acr-tile acr-prev','上一名角色'/);
   assert.match(source('android-landscape.html'),/id="close" aria-label="关闭"/);
   assert.doesNotMatch(source('index.html'),/android-back-button/);
 });
