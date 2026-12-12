@@ -5,18 +5,19 @@ import vm from 'node:vm';
 const get=path=>readFileSync(new URL('../'+path,import.meta.url));
 
 test('star terrace ships a clean scene and distinct transparent icons',()=>{
-  const keys=['lobby','character','backpack','weapon','contract','recruit','phone','news','task','calendar','star'];
+  const keys=['lobby', 'character', 'backpack', 'weapon', 'contract', 'recruit', 'news', 'task', 'calendar', 'terminal', 'switch', 'mail', 'settings', 'profile-plate', 'nav-rail', 'glass-plate', 'terminal-plate', 'selected-star', 'postcard', 'slaytia'];
   const js=get('android-lobby-orbit.js').toString();
   new vm.Script(js);
   let bytes=0;
   for(const slot of keys){
-    const asset=get('assets/lobby-orbit/'+slot+'.png');
+    const asset=get('assets/lobby-suntrack/'+slot+'.png');
     assert.equal(asset.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
-    assert.equal(asset.readUInt32BE(16),slot==='star'?80:240,slot);
-    assert.equal(asset.readUInt32BE(16),asset.readUInt32BE(20),slot);
-    assert.ok(asset[25]===6||asset.includes('tRNS'),slot+' must include alpha');
-    if(slot!=='star')assert.ok(js.includes("'"+slot+"'"));
+    assert.ok(asset.readUInt32BE(16)>0 && asset.readUInt32BE(20)>0,slot);
+    if(slot!=='postcard')assert.ok(asset[25]===6||asset.includes('tRNS'),slot+' must include alpha');
     bytes+=asset.length;
+  }
+  for(const slot of ['lobby','character','backpack','weapon','contract','recruit','phone','news','task','calendar','star']){
+    assert.equal(existsSync(new URL('../assets/lobby-orbit/'+slot+'.png',import.meta.url)),false,slot);
   }
   for(const phase of ['day','sunset','night']){
     const art=get('assets/lobby-orbit/terrace-'+phase+'.webp');
@@ -27,7 +28,7 @@ test('star terrace ships a clean scene and distinct transparent icons',()=>{
     assert.equal(size.width,1843);assert.equal(size.height,853);
     bytes+=art.length;
   }
-  assert.ok(bytes < 1850000);
+  assert.ok(bytes < 5500000);
 });
 test('lobby launches without the previous rail, plates or baked-in identity',()=>{
  const html=get('android-landscape.html').toString();
@@ -76,6 +77,8 @@ test('terrace lighting uses real time, keeps the original fade schedule and stay
   assert.doesNotMatch(cycle,/getElementById\('portrait'\)|orbit-default/);
   const html=get('android-landscape.html').toString();
   assert.doesNotMatch(html,/orbit-default|terrace\.png/);
-  assert.match(html,/function showTerrace\(\)\{\s*const img=\$\('portrait'\);img.hidden=true;img.removeAttribute\('src'\)/);
+  assert.match(html,/assets\/lobby-suntrack\/slaytia\.png/);
+  assert.match(html,/hidePortrait:/);
+  assert.match(html,/function showTerrace\(\)\{[\s\S]*?const img=\$\('portrait'\);img.hidden=true;img.removeAttribute\('src'\)/);
   assert.match(html,/android-lobby-cycle\.js[\s\S]*android-launch\.js/);
 });

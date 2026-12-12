@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const base='assets/lobby-topbar/',top=document.querySelector('#lobby .top'),choose=document.getElementById('choose'),settings=document.getElementById('settings');if(!top||!choose||!settings)return;
+const base='assets/lobby-suntrack/',top=document.querySelector('#lobby .top'),choose=document.getElementById('choose'),settings=document.getElementById('settings');if(!top||!choose||!settings)return;
 function el(tag,parent,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;parent.append(e);return e}
 function setArt(node,file){const image=new Image();const src=base+file+'.png';image.onload=()=>{node.style.setProperty('--at-art','url("'+src+'")');node.classList.add('at-art-ready')};image.src=src}
 top.classList.add('astral-topbar');top.replaceChildren();
@@ -32,9 +32,9 @@ function paint(node,v){const exact=valueText(v);values.set(node,exact);node.titl
 let fitFrame=0;
 function fitAll(){for(const node of values.keys())fit(node)}
 function scheduleFit(){if(fitFrame)return;fitFrame=requestAnimationFrame(()=>{fitFrame=0;fitAll()})}
-function resource(label,icon){const panel=el('div',top,'at-resource');panel.setAttribute('aria-label',label);if(icon){const im=el('img',panel);im.src='assets/currency/'+icon+'.png';im.alt='';}else el('span',panel,'at-label',label);const value=el('span',panel,'at-value','—');if(icon){panel.tabIndex=0;panel.setAttribute('role','button');const details=()=>window.AstralWallet?.open();panel.onclick=details;panel.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();details()}}}return {panel,value}}
+function resource(label,icon){const panel=el('div',top,'at-resource');panel.setAttribute('aria-label',label);if(icon){const im=el('img',panel);im.src='assets/currency/'+icon+'.png';im.alt='';}el('span',panel,'at-label',label);const value=el('span',panel,'at-value','—');if(icon){panel.tabIndex=0;panel.setAttribute('role','button');const details=()=>window.AstralWallet?.open();panel.onclick=details;panel.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();details()}}}return {panel,value}}
 const inmana=resource('因玛那','inmana'),starstone=resource('星石','starstone');
-el('span',starstone.panel,'at-plus','+').setAttribute('aria-hidden','true');
+
 function refresh(){paintAccount();scheduleFit()}
 function paintWallet(balances){
  for(const [key,row,label] of [['inmana',inmana,'因玛那'],['starstone',starstone,'星石']]){

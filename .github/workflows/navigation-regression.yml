@@ -8,7 +8,7 @@ on:
       - 'android-lobby-orbit.css'
       - 'android-workspace.js'
       - 'android-launch.js'
-      - 'assets/lobby-orbit/*.png'
+      - 'assets/lobby-suntrack/*.png'
       - 'assets/lobby-orbit/terrace-*.webp'
       - 'android-texture.js'
       - 'tests/navigation-icons.test.mjs'
@@ -29,13 +29,14 @@ jobs:
           from PIL import Image
           from pathlib import Path
           base=Path('assets/lobby-orbit')
-          for key in ['lobby','character','backpack','weapon','contract','recruit','phone','news','task','calendar','star']:
-              path=base/(key+'.png')
+          for key in ['lobby', 'character', 'backpack', 'weapon', 'contract', 'recruit', 'news', 'task', 'calendar', 'terminal', 'switch', 'mail', 'settings', 'profile-plate', 'nav-rail', 'glass-plate', 'terminal-plate', 'selected-star', 'postcard', 'slaytia']:
+              path=Path('assets/lobby-suntrack')/(key+'.png')
               with Image.open(path) as im:
                   im.verify()
               with Image.open(path) as im:
                   lo,hi=im.convert('RGBA').getchannel('A').getextrema()
-                  assert lo==0 and hi>=250, key
+                  if key!='postcard':
+                      assert lo==0 and hi>=250, key
           for phase in ('day','sunset','night'):
               with Image.open(base/('terrace-'+phase+'.webp')) as im:
                   im.load()

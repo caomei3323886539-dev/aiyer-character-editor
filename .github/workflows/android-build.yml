@@ -118,7 +118,7 @@ jobs:
           for font in rounded-regular.ttf rounded-bold.ttf OFL-License.txt; do
             unzip -Z1 "$APK" | grep -Fx "assets/assets/fonts/$font"
           done
-          for art in switch mail settings; do
+          for art in settings; do
             unzip -Z1 "$APK" | grep -Fx "assets/assets/lobby-topbar/$art.png"
           done
           for art in inmana starstone; do
@@ -169,10 +169,14 @@ jobs:
                   assert hashlib.sha256(z.read('assets/assets/resource-center-v1/'+f['name'])).hexdigest()==f['sha256']
               for f in ('android-contract-box.js','android-data-management.js','android-weapon-roster.js','android-character-roster.js','android-u-idle.js','android-update.js','assets/astral-race-talents.json'):
                   assert 'assets/'+f in z.namelist(),f
+              for f in ('lobby', 'character', 'backpack', 'weapon', 'contract', 'recruit', 'news', 'task', 'calendar', 'terminal', 'switch', 'mail', 'settings', 'profile-plate', 'nav-rail', 'glass-plate', 'terminal-plate', 'selected-star', 'postcard', 'slaytia'):
+                  assert 'assets/assets/lobby-suntrack/'+f+'.png' in z.namelist(), f
               for f in ('lobby','character','backpack','weapon','contract','recruit','phone','news','task','calendar','star'):
-                  assert 'assets/assets/lobby-orbit/'+f+'.png' in z.namelist(), f
+                  assert 'assets/assets/lobby-orbit/'+f+'.png' not in z.namelist(), f
               for f in ('landscape/lobby-collection.png','landscape/lobby-combat.png','landscape/lobby-data.png','landscape/lobby-edit.png','landscape/lobby-settings.png','landscape/lobby-switch.png','landscape/astral-nav-rail-v025.png','landscape/astral-nav-rail-v096.png','landscape/astral-nav-selected-v096.png','landscape/astral-nav-v023.png','lobby-topbar/identity.png','lobby-topbar/resource-bar.png'):
                   assert 'assets/assets/'+f not in z.namelist(), f
+              for f in ('switch','mail'):
+                  assert 'assets/assets/lobby-topbar/'+f+'.png' not in z.namelist(), f
               for phase in ('day','sunset','night'):
                   assert 'assets/assets/lobby-orbit/terrace-'+phase+'.webp' in z.namelist(), phase
               assert 'assets/assets/lobby-orbit/terrace.png' not in z.namelist()

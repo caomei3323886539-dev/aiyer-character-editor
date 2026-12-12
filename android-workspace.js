@@ -30,7 +30,7 @@ let spare=standby;
 function swapWorkspace(){const active=$('work');active.removeAttribute('id');active.querySelector('#back').removeAttribute('id');active.querySelector('#heading').removeAttribute('id');active.querySelector('#workspace').removeAttribute('id');spare.id='work';spare.querySelector('button').id='back';spare.querySelector('button').onclick=returnLobby;spare.querySelector('strong').id='heading';spare.querySelector('.workspace-grid').id='workspace';spare=active;return active}
 $('workspace').classList.add('workspace-grid');
 const nextFrame=()=>new Promise(r=>requestAnimationFrame(r));
-const warmImages=['assets/lobby-orbit/lobby.png','assets/lobby-orbit/character.png'].map(src=>{const img=new Image();img.src=src;img.decode?.().catch(()=>{});return img});
+const warmImages=['assets/lobby-suntrack/lobby.png','assets/lobby-suntrack/character.png'].map(src=>{const img=new Image();img.src=src;img.decode?.().catch(()=>{});return img});
 const warm=()=>{if(!document.hidden)readWorkspaceList()};if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1500});else setTimeout(warm,500);
 // Developer-only performance diagnostics, not a normal user preference.
 const perfEnabled=new URLSearchParams(location.search).get('perf')==='1';

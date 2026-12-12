@@ -2,24 +2,20 @@
 (()=>{
  'use strict';
  const lobby=document.getElementById('lobby'),nav=document.getElementById('nav');
- const keys=['lobby','character','backpack','weapon','contract','recruit','phone'];
+ const base='assets/lobby-suntrack/';
+ const navIcons={'星辉大厅':'lobby','角色':'character','背包':'backpack','武器系统':'weapon','契约物':'contract','招募':'recruit'};
  function icon(button,key){
   const image=new Image();
   image.alt='';
   image.onload=()=>{button.prepend(image);button.classList.add('orbit-ready')};
-  image.src='assets/lobby-orbit/'+key+'.png';
+  image.src=base+key+'.png';
  }
- [...nav.children].forEach((button,i)=>icon(button,keys[i]));
+ for(const button of nav.querySelectorAll('[data-section]'))icon(button,navIcons[button.dataset.section]);
+ const terminal=document.getElementById('terminalOpen');
+ icon(terminal,'terminal');
  const rail=document.createElement('div');
  rail.className='orbit-rail';
  rail.setAttribute('aria-hidden','true');
- for(const angle of [-52,-38,-23,-5,13,31,44,60,75]){
-  const star=document.createElement('i');
-  const radians=angle*Math.PI/180;
-  star.style.left=(50-50*Math.cos(radians))+'%';
-  star.style.top=(50+50*Math.sin(radians))+'%';
-  rail.append(star);
- }
  nav.append(rail);
 
  const tools=document.createElement('aside');
@@ -29,7 +25,7 @@
  function shortcut(key,title,onclick){
   const button=document.createElement('button');
   button.type='button';
-  button.textContent=title;
+  const label=document.createElement('span');label.textContent=title;button.append(label);
   button.onclick=onclick;
   icon(button,key);
   tools.append(button);
@@ -42,9 +38,9 @@
  shortcut('calendar','签到',()=>notice('签到','每日签到尚未开放。'));
 
  const events=[
-  ['星巡之约','limitedTab','letter'],
-  ['晴空来信','letterTab','letter'],
-  ['花间絮语','flowersTab','flowers']
+  ['星巡之约','limitedTab',base+'postcard.png'],
+  ['晴空来信','letterTab','assets/recruitment/star-orbit/letter.png'],
+  ['花间絮语','flowersTab','assets/recruitment/star-orbit/flowers.png']
  ];
  const stamp=document.createElement('button');
  stamp.type='button';
@@ -59,7 +55,7 @@
   const [name,id,image]=events[current];
   label.textContent=name;
   stamp.dataset.pool=id;
-  stamp.style.setProperty('--scene','url("assets/recruitment/star-orbit/'+image+'.png")');
+  stamp.style.setProperty('--scene','url("'+image+'")');
   stamp.setAttribute('aria-label','查看招募 · '+name);
   [...dots.children].forEach((dot,i)=>dot.classList.toggle('lit',i===current));
  }
