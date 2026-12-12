@@ -499,3 +499,89 @@ body.asu-catalog[data-screen=detail]{overflow:hidden}
 .awr-stage .awr-hero-info .awr-effect summary{min-height:clamp(27px,5.6dvh,51px)}
 .awr-stage .awr-hero-info .awr-equipped{margin-top:.25em;padding-top:.35em;gap:.28em}
 .awr-stage .awr-hero-info .awr-equipped button.asu-action{min-height:clamp(31px,7.5dvh,64px);white-space:nowrap}
+
+/* 179 · Full-screen workspace sizing must not depend on loaded records.
+   The isolated stage rule in 175 also matched the catalog descendant and
+   therefore had higher specificity than the old position:absolute override. */
+.work:is(.abp-work,.awr-work,.acb-work,.acr-work):not([hidden]){padding:0;overflow:hidden;background:var(--cb-paper)}
+.work>#workspace:is(.abp-workspace,.awr-workspace,.acb-workspace,.acr-workspace),.work>.workspace-grid:is(.abp-workspace,.awr-workspace,.acb-workspace,.acr-workspace){position:absolute;inset:0;width:100%;height:100%;min-height:0}
+.work :is(.abp-stage,.awr-stage,.acb-stage,.acr-stage){position:absolute;inset:0;width:100%;height:100%;min-height:0}
+.work :is(.abp-body,.awr-split,.acb-layout){min-height:0;min-width:0}
+.work :is(.abp-head,.awr-head,.acb-head){min-width:0}
+.work .abp-stage .abp-grid{
+ grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(3,minmax(36px,1fr));
+ grid-auto-rows:max(58px,17dvh);align-content:stretch;min-height:0
+}
+.abp-stage .abp-empty-copy{max-width:27ch;color:#395681;line-height:1.5}
+.abp-stage .abp-empty{height:auto;min-height:100%;gap:.64em;padding:min(4dvh,20px) 2vw}
+.awr-stage .awr-split.awr-is-empty{grid-template-columns:minmax(0,1fr)}
+.awr-stage .awr-is-empty .awr-list{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:auto}
+.awr-stage .awr-is-empty .awr-list:has(.awr-filterbox){grid-template-rows:auto auto minmax(0,1fr)}
+.awr-stage .awr-is-empty .awr-grid[hidden]{display:none!important}
+.awr-stage .awr-is-sparse .awr-grid{
+ grid-template-columns:repeat(var(--awr-visible-columns,1),minmax(0,1fr));grid-auto-rows:clamp(82px,33dvh,250px);
+ width:min(100%,calc(var(--awr-visible-columns,1) * 25dvh));align-content:start
+}
+.awr-stage .awr-split-detail{border-radius:clamp(10px,1.5vw,26px)}
+.awr-stage .awr-hero-info{min-height:100%;align-items:center}
+.awr-stage .awr-hero-info .awr-info{align-self:center}
+.awr-stage .awr-hero-info .awr-hero{height:clamp(76px,58dvh,490px);min-height:0}
+.awr-empty-center,.acb-empty-center,.catalog-state{
+ display:grid;place-content:center;justify-items:center;align-content:center;text-align:center;
+ gap:.62em;min-height:0;padding:clamp(8px,1.45vw,24px);color:#233c65
+}
+.awr-empty-center img,.acb-empty-center img,.catalog-state img{
+ width:clamp(36px,14dvh,94px);height:clamp(36px,14dvh,94px);object-fit:contain
+}
+:is(.awr-empty-center,.acb-empty-center,.catalog-state) h2{
+ margin:0;font-size:clamp(17px,4.7dvh,39px);line-height:1.15;overflow-wrap:anywhere
+}
+:is(.awr-empty-center,.acb-empty-center,.catalog-state) p{
+ max-width:37ch;margin:0;color:#405b86;font-size:clamp(11px,2.9dvh,22px);line-height:1.45;overflow-wrap:anywhere
+}
+.acb-stage .acb-detail.acb-detail-empty{grid-template-rows:minmax(0,1fr);overflow:auto}
+.acb-stage .acb-detail.acb-detail-no-art{grid-template-rows:minmax(66px,37fr) minmax(0,63fr)}
+.acb-empty-center .acb-detail-choice{min-height:36px;padding:.35em 1.1em}
+.acb-stage .acb-detail-nav{position:sticky;bottom:0;margin-top:auto;background:var(--cb-paper);z-index:2}
+.asu-catalog .catalog-state{min-height:100%;width:100%;box-sizing:border-box}
+.asu-catalog .catalog-filter-state{min-height:60dvh}
+.asu-catalog .detail-visual:not(:has(.art-ready)){background:radial-gradient(ellipse at 55% 48%,#d7e9ff,transparent 77%)}
+.asu-catalog .detail-portrait:not(.art-ready) .art-empty{justify-self:center;text-align:center}
+.recruit .recruit-currency{max-width:42%;min-width:0}
+.recruit .recruit-currency strong{overflow:hidden;text-overflow:ellipsis}
+:is(.recruit,.asu-catalog main){padding-inline:max(1.55vw,env(safe-area-inset-left)) max(1.55vw,env(safe-area-inset-right))}
+@media(max-width:760px){
+ .abp-head .abp-tabs{max-width:none;min-width:0;margin-inline:.2vw}
+ .abp-head .abp-tabs .abp-tab{font-size:clamp(9px,2.75dvh,16px);padding-inline:.31em!important}
+ .awr-stage .awr-head{flex-wrap:wrap}
+ .awr-stage .awr-head .asu-tabs{flex:1 0 auto;max-width:100%;min-width:0}
+ .awr-stage .awr-head .asu-tabs button{padding-inline:.36em!important}
+ .awr-stage .awr-head .ael-entry{font-size:clamp(9px,2.5dvh,17px);padding-inline:.45em;min-height:34px}
+ .awr-stage .awr-toolbar{gap:2px}
+ .acb-stage .acb-filter span{display:none}
+ .acb-stage .acb-filter{justify-content:center;min-width:28px;padding-inline:.35em}
+ .recruit .recruit-footer button{padding-inline:.4em}
+}
+@media(max-height:350px) and (orientation:landscape){
+ .work :is(.abp-stage,.awr-stage,.acb-stage){gap:4px}
+ .abp-stage .abp-left{gap:4px}
+ .abp-stage .abp-detail .abp-hero{height:26dvh;min-height:52px}
+ .abp-stage .abp-detail .abp-name{font-size:clamp(15px,4.8dvh,33px)}
+ .acb-stage .acb-list{padding-block:4px}
+ .acb-stage .acb-vault{padding-block:3px}
+ .awr-stage .awr-hero-info .awr-hero{height:49dvh}
+ .awr-stage .awr-hero-info .awr-info{padding:3px}
+ .awr-stage .awr-hero-info .awr-info h2{font-size:clamp(15px,5.15dvh,35px);margin-bottom:3px}
+ .awr-stage .awr-hero-info .awr-effect summary{min-height:24px}
+ .awr-stage .awr-equipped button.asu-action{padding-inline:.45em!important}
+}
+@media(orientation:portrait){
+ .work .abp-stage .abp-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(6,minmax(34px,1fr))}
+ .awr-stage .awr-is-sparse .awr-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,54px),1fr));width:100%}
+}
+
+@media(orientation:landscape){
+ .work .abp-stage .abp-grid:has(>:nth-child(19)){
+  grid-template-rows:none;grid-auto-rows:max(39px,calc((100% - 2 * clamp(4px,.74vw,15px))/3));align-content:start
+ }
+}

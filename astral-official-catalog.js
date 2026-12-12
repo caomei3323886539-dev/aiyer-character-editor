@@ -178,9 +178,15 @@
    void picture(portrait,c.assets.portrait||c.assets['battle-portrait'],rev,{preview:isolated&&!!previewPortrait});
    return true;
   }
+  function listState(title,copy,action){
+   const panel=e('section',null);panel.className='catalog-state';panel.setAttribute('role','status');
+   const image=e('img',null,panel);image.src='assets/navigation/character.png';image.alt='';
+   e('h2',title,panel);if(copy)e('p',copy,panel);
+   if(action)btn(action,refresh,panel,'asu-action');
+  }
   function show(){
    openId=null;clear();route(null);onScreen('list');
-   if(!list.length){e('p','暂无已发布角色。');btn('重新同步',refresh);return}
+   if(!list.length){listState('暂无已发布角色。','官方角色发布后会显示在图鉴；你的本地档案仍可使用。','重新同步');return}
    const toolbar=e('div',null,topControls||host);toolbar.className='catalog-tools';
    const controls=e('div',null,toolbar);controls.className='catalog-shortcuts';
    const fly=e('div',null,toolbar);fly.className='catalog-flyout';fly.hidden=true;
@@ -245,7 +251,11 @@
     }
     groups.replaceChildren();more.hidden=shown.length===all.length;
     count.textContent='已显示 '+shown.length+' / '+all.length+' 位角色'+(owned.state==='guest'?' · 游客浏览':owned.state==='unavailable'?' · 持有状态未同步':'');
-    if(!all.length)e('p','没有符合条件的角色。',groups);
+    if(!all.length){
+     const empty=e('section',null,groups);empty.className='catalog-state catalog-filter-state';empty.setAttribute('role','status');
+     e('h2','没有符合条件的角色。',empty);
+     btn('清除筛选',()=>{filter.query=filter.element=filter.role='';show();topControls?.querySelector('input[type=search]')?.focus()},empty,'asu-action');
+    }
     if(win.IntersectionObserver)observer=new win.IntersectionObserver(entries=>{for(const x of entries)if(x.isIntersecting){observer?.unobserve(x.target);const c=list.find(c=>c.id===x.target.dataset.characterId);if(c?.assets.avatar?.bytes<=4*1024*1024)void picture(x.target,c.assets.avatar,rev)}},{rootMargin:'100px'});
     for(const [label,source,unowned] of [['已持有',have,false],[owned.state==='unavailable'?'持有状态未同步':'未持有',rest,true]]){
      if(!source.length)continue;
@@ -271,13 +281,13 @@
   async function refresh(){
    clear();const rev=epoch;let requested=win.location.hash.slice(1);
    if(!/^CHR-[0-9]{6}$/.test(requested))requested=null;
-   const status=e('p','正在同步角色图鉴…');status.setAttribute('role','status');
+   listState('正在同步角色图鉴…');
    try{
     const [rows,ownedRows]=await Promise.all([load(),Promise.resolve().then(loadOwned).catch(()=>({state:'unavailable'}))]);
     if(epoch!==rev)return;
     list=readRows(rows);owned=ownership(ownedRows);
     if(!(requested&&go(requested)))show();
-   }catch(err){if(epoch===rev){list=[];owned=ownership();status.textContent=err?.status===404?'当前服务器尚未开放全服图鉴。':'暂时无法同步角色图鉴。私人档案不受影响。';btn('重试',refresh)}}
+   }catch(err){if(epoch===rev){list=[];owned=ownership();host.replaceChildren();listState(err?.status===404?'当前服务器尚未开放全服图鉴。':'暂时无法同步角色图鉴。','本地档案不受影响。','重试')}}
   }
   function back(){if(!openId)return closeListPopup?.()??false;show();return true}
   void refresh();

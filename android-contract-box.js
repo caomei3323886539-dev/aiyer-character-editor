@@ -114,24 +114,30 @@
     s.previews.get(record.id).then(src=>{if(img.isConnected)img.src=src;});
   }
   function drawDetail(panel,record){
-    const stage=add(panel,'div','acb-portrait');
+    if(!record){
+      panel.classList.add('acb-detail-empty');
+      const empty=add(panel,'div','acb-empty-center');
+      image(empty,'acb-empty-emblem',ART+'archive-egg.png');
+      add(empty,'h2','',s.items.length?'当前箱没有符合条件的契约物':'暂无契约物');
+      add(empty,'p','',s.items.length?'试试切换收纳箱，或清除元素筛选。':'在契约档案中查看资料；有记录时会显示在收纳格。');
+      if(s.element)button(empty,'acb-detail-choice','清除筛选',()=>{s.element='';s.open=false;render('filter')});
+      else if(!s.items.length)button(empty,'acb-detail-choice','查看契约档案',()=>s.host.querySelector('.acb-head .ael-entry')?.click());
+      return;
+    }
+    const stage=add(panel,'div','acb-portrait');panel.classList.toggle('acb-detail-no-art',!record.artwork);
     if(record?.artwork){
       const backdrop=image(stage,'acb-artfill',record.artwork);
       backdrop.setAttribute('aria-hidden','true');
       const main=image(stage,'acb-art',record.artwork,record.name+'原画');
-      main.onerror=()=>{main.remove();backdrop.remove();image(stage,'acb-art-empty',ART+'archive-egg.png');};
-    }else if(record){
+      main.onerror=()=>{main.remove();backdrop.remove();panel.classList.add('acb-detail-no-art');image(stage,'acb-art-empty',ART+'archive-egg.png');add(stage,'span','acb-empty-art-note','立绘暂不可用');};
+    }else{
       image(stage,'acb-art-empty',ART+'archive-egg.png');
       add(stage,'span','acb-empty-art-note','尚未配置立绘');
-    }else image(stage,'acb-art-empty',ART+'archive-egg.png');
+    }
 
     const info=add(panel,'section','acb-info');
     const title=add(info,'div','acb-info-head');
-    add(title,'h2','',record?.name||(s.items.length?'没有符合筛选的契约物':'暂无契约物'));
-    if(!record){
-      add(info,'p','acb-story',s.items.length?'可切换收纳箱或清除元素筛选。':'导入包含契约物资料的角色档案后，契约物会显示在这里。');
-      return;
-    }
+    add(title,'h2','',record.name);
     const fields=add(info,'dl','acb-fields');
     for(const [label,value] of [['契约类型',record.type],['属性',record.element],['主人',record.owner],['编号',record.number]]){
       const row=add(fields,'div');add(row,'dt','',label);

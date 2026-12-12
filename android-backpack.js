@@ -81,7 +81,7 @@
       const control=button('abp-tab',null,filters,()=>{tab=label;render(true);});
       const img=node('img','abp-tab-icon',null,control);
       img.alt=''; img.draggable=false; img.src=base+'category-'+tabIcons[i]+'.png';
-      node('span','abp-tab-label',label==='任务物品'?'任务物':label,control);
+      node('span','abp-tab-label',label,control);
       return control;
     });
     function showDetail(){
@@ -89,7 +89,10 @@
       if(!selected){
         const empty=node('div','abp-empty',null,detail);
         icon({tab:'全部'},empty,'abp-empty-art');
-        node('h2','',!profile?'暂无角色档案':tab==='全部'?'背包暂无物品':'此分类暂无物品',empty);
+        const filtering=tab!=='全部'||Boolean(qualityKey);
+        node('h2','',!profile?'暂无角色档案':filtering?'没有符合条件的物品':'背包暂无物品',empty);
+        node('p','abp-empty-copy',!profile?'导入角色档案后，可在这里查看随档案保存的物品。':filtering?'清除筛选后，可查看背包中的其他物品。':'来自现有角色档案的物品会在左侧格子显示。',empty);
+        if(profile&&filtering)button('asu-action','清除筛选',empty,()=>{tab='全部';qualityKey='';render(true);controls[0].focus({preventScroll:true})});
         return;
       }
       const hero=node('div','abp-hero',null,detail);icon(selected,hero,'abp-hero-icon');

@@ -44,3 +44,13 @@ test('clearblue detail navigation and ownership labels are live and scoped',()=>
  assert.match(recruit,/招募尚未开放/);
  assert.doesNotMatch(recruit,/recruit-reference-ready|recruit-approved-art/);
 });
+test('Clearblue full-screen workspaces are independent of archive item count',()=>{
+ const css=get('astral-system-ui.css'),weapons=get('android-weapon-roster.js'),contracts=get('android-contract-box.js'),catalog=get('astral-official-catalog.js');
+ assert.match(css,/\.work :is\(\.abp-stage,\.awr-stage,\.acb-stage,\.acr-stage\)\{position:absolute;inset:0;width:100%;height:100%/);
+ assert.match(css,/\.abp-grid:has\(>:nth-child\(19\)\)/);
+ assert.match(weapons,/if\(shown\)paintDetails/);
+ assert.match(weapons,/没有符合筛选的武器/);
+ assert.match(contracts,/acb-empty-center/);
+ assert.match(contracts,/const SIZE=30/);
+ assert.match(catalog,/listState\('暂无已发布角色。'/);
+});

@@ -98,7 +98,18 @@
     node('h2','asu-section','武器列表',summary);
     node('strong','awr-summary-count',String(items.length),summary).setAttribute('aria-live','polite');
     const grid=node('div','awr-grid',null,panel);grid.setAttribute('aria-label','武器列表');
-    if(!items.length)node('p','awr-empty',s.items.length?'没有符合筛选的武器':'暂无武器档案',grid);
+    stage.classList.toggle('awr-is-empty',items.length===0);
+    stage.classList.toggle('awr-is-sparse',items.length>0&&items.length<=3);
+    grid.style.setProperty('--awr-visible-columns',String(Math.max(1,Math.min(4,items.length))));
+    if(!items.length){
+      grid.hidden=true;
+      const empty=node('div','awr-empty-center',null,panel);
+      image(empty,'awr-empty-icon',fallback);
+      node('h2','',s.items.length?'没有符合筛选的武器':'暂无武器档案',empty);
+      node('p','',s.items.length?'清除筛选可恢复当前档案中的武器。':'武器库或角色档案有武器资料后，会显示在这里。',empty);
+      if(s.items.length)button('asu-action','清除筛选',empty,()=>{s.group='';s.filters.type='';s.filters.element='';s.open=false;s.scroll=0;render();s.host.querySelector('.awr-toolbar button')?.focus({preventScroll:true})});
+      else {const open=button('asu-action','打开独立武器库',empty,()=>openLibrary(open));}
+    }
     for(const w of items){
       const el=button('awr-card',null,grid,()=>showCard(w));
       el.dataset.weapon=w.id;el.setAttribute('aria-pressed',String(w.id===s.selected));el.setAttribute('aria-label',w.name+' · '+w.owner);
@@ -108,7 +119,7 @@
       if(w.level!==null)node('span','awr-level','Lv.'+w.level,frame);
       node('span','awr-card-name',w.name,el);
     }
-    paintDetails(node('section','awr-panel awr-split-detail',null,stage),shown);
+    if(shown)paintDetails(node('section','awr-panel awr-split-detail',null,stage),shown);
     grid.scrollTop=s.scroll;grid.onscroll=()=>{if(s&&grid.isConnected)s.scroll=grid.scrollTop;};
   }
   function paintDetails(pane,w){
