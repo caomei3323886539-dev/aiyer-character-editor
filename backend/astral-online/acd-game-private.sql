@@ -28,10 +28,11 @@ alter table astral_game_private.battle_ticket enable row level security;
 alter table astral_game_private.reward_ledger enable row level security;
 revoke all on all tables in schema astral_game_private from public,anon,authenticated,service_role;
 -- Internal transaction primitive, deliberately not granted to any application role.
-create function astral_game_private.grow(p_user uuid,p_character text,p_operation text)
+create function astral_game_private.grow(p_user uuid,p_character text,p_operation text,p_transaction uuid)
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare o astral_online.player_characters%rowtype; c astral_game_private.growth_policy%rowtype; l integer; b integer;
 begin
+ if p_transaction is null then raise exception 'transaction required'; end if;
  if p_operation not in ('level','breakthrough') or p_operation is null then raise exception 'invalid operation'; end if;
  perform 1 from astral_online.accounts where user_id=p_user and status='active' for update;
  if not found then raise exception 'inactive account'; end if;
@@ -41,11 +42,12 @@ begin
  l:=o.level+case when p_operation='level' then 1 else 0 end;
  b:=o.breakthrough+case when p_operation='breakthrough' then 1 else 0 end;
  if l not between 1 and 90 or b not between 0 and 8 or l>10*(b+1) or l<greatest(1,10*b) then raise exception 'growth gate'; end if;
+ -- Reject replays before changing progression. A trusted endpoint must return its saved receipt.
+ if exists(select 1 from astral_game_private.material_transaction where transaction_id=p_transaction) then raise exception 'growth transaction already used';end if;
  select * into strict c from astral_game_private.growth_policy where operation=p_operation and level=o.level and breakthrough=o.breakthrough;
- update astral_game_private.material_balance set amount=amount-c.amount,updated_at=now() where user_id=p_user and material_id=c.material_id and amount>=c.amount;
- if not found then raise exception 'insufficient materials'; end if;
+ perform astral_game_private.apply_material_transaction(p_user,p_transaction,case when p_operation='level' then 'CHARACTER_EXP' else 'CHARACTER_ASCENSION' end,jsonb_build_object(c.material_id,-c.amount));
  update astral_online.player_characters set level=l,breakthrough=b where user_id=p_user and character_id=p_character;
  return jsonb_build_object('level',l,'breakthrough',b);
 end $$;
-revoke all on function astral_game_private.grow(uuid,text,text) from public,anon,authenticated,service_role;
+revoke all on function astral_game_private.grow(uuid,text,text,uuid) from public,anon,authenticated,service_role;
 commit;
