@@ -4,11 +4,11 @@ import {readFileSync} from 'node:fs';
 const get=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('approved limited banner art is separate from live currency and controllers',()=>{
  const page=get('astral-recruit.html'),runtime=get('astral-recruit.js');
- assert.match(page,/class="recruit-art" src="assets\/system-ui-v2\/clearblue-recruit.png"/);
+ assert.match(page,/class="recruit-art" src="assets\/recruitment\/star-orbit\/promise.png"/);
  assert.match(page,/recruit-currency.*<strong>—<\/strong>/);
  assert.equal((page.match(/class="recruit-pull[^"]*" disabled/g)||[]).length,2);
  assert.match(runtime,/querySelectorAll\('\.recruit-detail'\)/);
- const b=readFileSync(new URL('../assets/system-ui-v2/clearblue-recruit.png',import.meta.url));
+ const b=readFileSync(new URL('../assets/recruitment/star-orbit/promise.png',import.meta.url));
  assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
  assert.ok(b.readUInt32BE(16)/b.readUInt32BE(20)>1.7);
 });

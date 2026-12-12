@@ -1,49 +1,78 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>招募 · 星界档案</title>
-<link rel="stylesheet" href="android-fonts.css">
-<link rel="stylesheet" href="android-back-button.css">
-<link rel="stylesheet" href="astral-recruit.css"><link rel="stylesheet" href="astral-system-ui.css">
-<script defer src="astral-system-ui.js"></script><script defer src="astral-recruit.js"></script>
-</head><body>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>招募 · 星界档案</title>
+  <link rel="stylesheet" href="android-fonts.css">
+  <link rel="stylesheet" href="android-back-button.css">
+  <link rel="stylesheet" href="astral-recruit.css">
+  <script defer src="astral-recruit.js"></script>
+</head>
+<body>
 <main class="recruit">
- <header class="recruit-head">
-  <button type="button" id="recruitBack" class="astral-back-button" aria-label="返回"></button>
-  <h1 class="recruit-title">招募</h1>
-  <p class="recruit-currency" aria-label="星石，余额未同步"><img src="assets/currency/starstone.png" alt=""><span>星石</span><strong>—</strong></p>
- </header>
- <div class="recruit-body">
-  <section id="limitedPane" class="recruit-banner" role="tabpanel" aria-labelledby="limitedTab" tabindex="0">
-   <img class="recruit-art" src="assets/system-ui-v2/clearblue-recruit.png" alt="" data-fallback="assets/recruitment/star-court.png">
-   <div class="recruit-banner-copy">
-    <div class="recruit-pool-name"><h2>星巡之约</h2><span class="recruit-badge">限时招募</span><p class="recruit-name">斯蕾缇娅</p><p class="recruit-element">空数 · 输出</p></div>
-   </div>
+  <header class="recruit-head">
+    <button type="button" id="recruitBack" class="astral-back-button" aria-label="返回"></button>
+    <h1>招募</h1>
+    <div class="resources">
+      <button class="recruit-currency" data-wallet="inmana" aria-label="因玛那，余额未同步" disabled><img src="assets/currency/inmana.png" alt=""><strong>—</strong></button>
+      <button class="recruit-currency" data-wallet="starstone" aria-label="星石，余额未同步" disabled><img src="assets/currency/starstone.png" alt=""><strong>—</strong></button>
+      <button id="recruitSettings" aria-label="设置" hidden><img src="assets/lobby-topbar/settings.png" alt=""></button>
+      <button id="recruitHome" aria-label="返回大厅"><img src="assets/system-ui-v2/home.png" alt=""></button>
+    </div>
+  </header>
+  <aside class="directory" aria-label="招募目录">
+    <div class="recruit-tabs" role="tablist" aria-label="卡池" aria-orientation="vertical">
+      <button id="limitedTab" role="tab" aria-selected="true" aria-controls="poolPane" data-hero="斯蕾缇娅" data-kind="限时招募" data-stars="5">
+        <img src="assets/recruitment/star-orbit/promise.png" alt="" fetchpriority="high"><span>星巡之约</span>
+      </button>
+      <button id="letterTab" role="tab" aria-selected="false" aria-controls="poolPane" tabindex="-1" data-hero="菲莉娅" data-kind="限时招募">
+        <img src="assets/recruitment/star-orbit/letter.png" alt=""><span>晴空来信</span>
+      </button>
+      <button id="flowersTab" role="tab" aria-selected="false" aria-controls="poolPane" tabindex="-1" data-hero="莉莉" data-kind="限时招募">
+        <img src="assets/recruitment/star-orbit/flowers.png" alt=""><span>花间絮语</span>
+      </button>
+      <button id="regularTab" role="tab" aria-selected="false" aria-controls="poolPane" tabindex="-1" data-hero="常驻招募" data-kind="常驻卡池">
+        <img src="assets/recruitment/star-orbit/standard.png" alt=""><span>常驻招募</span>
+      </button>
+    </div>
+    <nav aria-label="卡池信息">
+      <button class="recruit-detail" data-info="rates">概率</button>
+      <button class="recruit-detail" data-info="details">详情</button>
+      <button class="recruit-detail" data-info="history">记录</button>
+    </nav>
+  </aside>
+  <section id="poolPane" role="tabpanel" tabindex="0" aria-labelledby="limitedTab">
+    <img class="recruit-art" src="assets/recruitment/star-orbit/promise.png" alt="" data-fallback="assets/recruitment/star-court.png" fetchpriority="high">
+    <div class="starlight" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="headline">
+      <p id="kind">限时招募</p>
+      <h2 id="poolName">星巡之约</h2>
+    </div>
+    <div class="featured">
+      <div id="stars" aria-label="五星">★★★★★</div>
+      <h3 id="hero">斯蕾缇娅</h3>
+      <div class="milestone"><img src="assets/mailbox-v1/gift-icon.png" alt="">累计招募 <span>—</span></div>
+    </div>
+    <div class="actions">
+      <p id="recruitStatus">招募尚未开放</p>
+      <button type="button" class="recruit-pull" disabled aria-describedby="recruitStatus">
+        <img class="paper" src="assets/recruitment/star-orbit/single.png" alt="">
+        <span>招募1次<small><img src="assets/currency/starstone.png" alt="星石">120</small></span>
+      </button>
+      <button type="button" class="recruit-pull recruit-pull-many" disabled aria-describedby="recruitStatus">
+        <img class="paper" src="assets/recruitment/star-orbit/stack.png" alt="">
+        <span>招募10次<small><img src="assets/currency/starstone.png" alt="星石">1,200</small></span>
+      </button>
+    </div>
   </section>
-  <section id="regularPane" class="recruit-banner recruit-regular" role="tabpanel" aria-labelledby="regularTab" tabindex="0" hidden>
-   <div class="recruit-banner-copy">
-    <div class="recruit-pool-name"><h2>常驻招募</h2><p class="recruit-summary">目前没有开放的常驻卡池。</p></div>
-   </div>
-   <img class="recruit-regular-art" src="assets/recruitment/invitation.png" alt="">
-  </section>
- </div>
- <footer class="recruit-footer">
-  <div class="recruit-tabs" role="tablist" aria-label="招募类型">
-   <button id="limitedTab" type="button" role="tab" aria-selected="true" aria-controls="limitedPane">限定</button>
-   <button id="regularTab" type="button" role="tab" aria-selected="false" aria-controls="regularPane" tabindex="-1">常驻</button>
-  </div>
-  <button type="button" class="recruit-detail" aria-label="招募详情">详情 <span aria-hidden="true">›</span></button>
-  <span id="recruitStatus">招募尚未开放</span>
-  <button type="button" class="recruit-pull" disabled aria-describedby="recruitStatus"><img src="assets/recruitment/invitation.png" alt="">招募 1 次</button>
-  <button type="button" class="recruit-pull recruit-pull-many" disabled aria-describedby="recruitStatus"><span class="recruit-two-mail" aria-hidden="true"><img src="assets/recruitment/invitation.png" alt=""><img src="assets/recruitment/invitation.png" alt=""></span>招募 10 次</button>
- </footer>
 </main>
-<dialog id="recruitDetails" aria-labelledby="recruitDetailsTitle">
- <form method="dialog">
-  <h2 id="recruitDetailsTitle">招募详情</h2>
-  <p id="recruitDetailsCopy"></p>
-  <button type="submit">关闭</button>
- </form>
+<dialog id="recruitDetails" aria-labelledby="recruitDetailsTitle" aria-describedby="recruitDetailsCopy">
+  <form method="dialog">
+    <h2 id="recruitDetailsTitle">招募详情</h2>
+    <p id="recruitDetailsCopy"></p>
+    <button type="submit" autofocus>关闭</button>
+  </form>
 </dialog>
-</body></html>
+</body>
+</html>

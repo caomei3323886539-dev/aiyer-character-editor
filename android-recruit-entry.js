@@ -12,6 +12,7 @@
  let frame=null;
  function close(){
   if(!overlay.open)return false;
+  frame?.contentWindow?.AstralRecruit?.dispose?.();
   overlay.close();frame?.remove();frame=null;launcher.focus({preventScroll:true});return true;
  }
  function back(){

@@ -28,3 +28,23 @@ test('PWA keeps recruit and official catalog navigations out of the index cache'
  for(const file of ['astral-recruit.html','astral-official-catalog.html'])assert.ok(sw.includes("endsWith('/"+file+"')?'./"+file+"'"));
  for(const file of ['astral-recruit.js','astral-recruit.css','invitation.png','star-court.png'])assert.ok(sw.split("self.addEventListener('install'")[0].includes(file));
 });
+
+test('Star Orbit uses four independent offline illustrations and distinct stationery',()=>{
+ const page=src('astral-recruit.html'),css=src('astral-recruit.css'),sw=src('service-worker.js');
+ const base='assets/recruitment/star-orbit/';
+ const tabs=[...page.matchAll(/<button [^>]*role="tab"[^>]*>\s*<img src="([^"]+)"[^>]*><span>([^<]+)<\/span>/g)];
+ assert.deepEqual(tabs.map(m=>m[2]),['星巡之约','晴空来信','花间絮语','常驻招募']);
+ assert.equal(new Set(tabs.map(m=>m[1])).size,4);
+ assert.equal(tabs.filter(m=>m[0].includes('aria-selected="true"')).length,1);
+ const papers=[...page.matchAll(/class="paper" src="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(papers,[base+'single.png',base+'stack.png']);
+ assert.notDeepEqual(fs.readFileSync(papers[0]),fs.readFileSync(papers[1]));
+ assert.match(css,/prefers-reduced-motion/);
+ for(const path of [...tabs.map(m=>m[1]),...papers,base+'bookmark.png']){
+  const png=fs.readFileSync(path);
+  assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  if(tabs.some(m=>m[1]===path))assert.ok(png.readUInt32BE(16)/png.readUInt32BE(20)>1.7);
+  assert.ok(sw.includes("'"+path.split('/').pop().split('.')[0]+"'"));
+ }
+ assert.doesNotMatch(page,/1,268,500|8,640|42\s*\/\s*100|剩余\s*10\s*天|概率提升/);
+});

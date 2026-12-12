@@ -1,54 +1,115 @@
-(()=>{
- 'use strict';
- const $=id=>document.getElementById(id),tabs=[$('limitedTab'),$('regularTab')],panes=[$('limitedPane'),$('regularPane')];
- const messages=[
-  '「星巡之约」以斯蕾缇娅为主视觉。该卡池尚未开放，当前无法招募或兑换。',
-  '常驻卡池正在筹备，当前没有可招募角色。'
- ];
- const dialog=$('recruitDetails');
- const art=document.querySelector('.recruit-art');
- if(art)art.addEventListener('error',()=>{art.src=art.dataset.fallback},{once:true});
- let active=0,opener;
- function show(i,focus=false){
-  active=i;
-  for(const [j,tab] of tabs.entries()){
-   const selected=j===active;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;
-   panes[j].hidden=!selected;
-  }
-  if(focus)tabs[i].focus();
- }
- for(const [i,tab] of tabs.entries()){
-  tab.onclick=()=>show(i);
-  tab.onkeydown=e=>{
-   const next={ArrowLeft:1-i,ArrowRight:1-i,ArrowUp:1-i,ArrowDown:1-i,Home:0,End:1}[e.key];
-   if(!Number.isInteger(next))return;
-   e.preventDefault();show(next,true);
-  };
- }
- function close(){if(!dialog.open)return false;dialog.close();return true}
- document.querySelectorAll('.recruit-detail').forEach(b=>b.onclick=()=>{
-  opener=b;$('recruitDetailsCopy').textContent=messages[active];dialog.showModal();
- });
- dialog.onclose=()=>opener?.focus();
- $('recruitBack').onclick=e=>{
-  if(close()){e.preventDefault();return}
-  if(window.parent!==window){
-   try{if(window.parent.location.origin===location.origin&&window.parent.AstralRecruit?.close()){e.preventDefault();return}}catch{}
-  }
-  try{if(new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back();return}}catch{}
-  location.replace('index.html');
- };
- window.AstralSystemUI?.title(document.querySelector('.recruit-title'),'recruit');
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const tabs = [...document.querySelectorAll('.recruit-tabs [role="tab"]')];
+  const pane = $('poolPane'), art = pane.querySelector('.recruit-art');
+  const dialog = $('recruitDetails');
+  let active = tabs[0], opener;
+  const host = (() => {
+    try {
+      if (parent !== window && parent.location.origin === location.origin) return parent;
+    } catch { /* Standalone preview, no access to the host. */ }
+  })();
 
- try{
-  if(window.parent!==window&&window.parent.location.origin===location.origin){
-   const balance=window.parent.AstralWallet?.readStarstone?.();
-   if(typeof balance==='string'&&/^(0|[1-9][0-9]{0,14})$/.test(balance)){
-    const currency=document.querySelector('.recruit-currency');
-    const text=balance.replace(/\B(?=(\d{3})+(?!\d))/g,',');
-    currency.querySelector('strong').textContent=text;currency.setAttribute('aria-label','星石 '+text);
-   }
+  // The menu and the illustration share one local image per preview.
+  function fallback() {
+    if (art.getAttribute('src') !== art.dataset.fallback) art.src = art.dataset.fallback;
   }
- }catch{}
- window.AstralRecruit=Object.freeze({back:close});
+  art.addEventListener('error', fallback);
+  if (art.complete && !art.naturalWidth) fallback();
+  function select(tab, focus = false) {
+    if (focus) tab.focus({preventScroll:true});
+    if (active === tab) return;
+    active.tabIndex = -1;
+    active.setAttribute('aria-selected','false');
+    active = tab;
+    active.tabIndex = 0;
+    active.setAttribute('aria-selected','true');
+    pane.setAttribute('aria-labelledby', active.id);
+    $('poolName').textContent = active.textContent.trim();
+    $('hero').textContent = active.dataset.hero;
+    $('kind').textContent = active.dataset.kind;
+    $('stars').hidden = !active.dataset.stars;
+    art.src = active.querySelector('img').src;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      art.animate([{opacity:0.45, transform:'scale(1.035)'}, {opacity:1, transform:'none'}],
+        {duration:350, easing:'ease-out'});
+    }
+  }
+  tabs.forEach((tab, i) => {
+    tab.onclick = () => select(tab);
+    tab.onkeydown = e => {
+      const n = tabs.length;
+      const next = {ArrowUp:(i+n-1)%n, ArrowLeft:(i+n-1)%n,
+        ArrowDown:(i+1)%n, ArrowRight:(i+1)%n, Home:0, End:n-1}[e.key];
+      if (!Number.isInteger(next)) return;
+      e.preventDefault();
+      select(tabs[next], true);
+    };
+  });
+
+  function closeInfo() {
+    if (!dialog.open) return false;
+    dialog.close();
+    return true;
+  }
+  document.querySelectorAll('.recruit-detail').forEach(button => {
+    button.onclick = () => {
+      opener = button;
+      const title = $('poolName').textContent;
+      $('recruitDetailsTitle').textContent = title + ' · ' + button.textContent;
+      const feature = active.id === 'regularTab' ? '常驻卡池正在筹备。' :
+        '本期展示角色为' + active.dataset.hero + '。';
+      $('recruitDetailsCopy').textContent = {
+        details:feature + '当前仅供预览，星石消耗为示例。招募与兑换尚未开放。',
+        rates:'该卡池尚未公布招募概率及保底规则。',
+        history:'该卡池尚未开放，暂不提供招募记录查询。'
+      }[button.dataset.info];
+      dialog.showModal();
+    };
+  });
+  dialog.onclose = () => opener?.focus({preventScroll:true});
+
+  function leave(home) {
+    if (closeInfo() || host?.AstralRecruit?.close()) return;
+    if (!home && document.referrer && new URL(document.referrer).origin === location.origin &&
+        history.length > 1) history.back();
+    else location.replace('index.html');
+  }
+  $('recruitBack').onclick = () => leave(false);
+  $('recruitHome').onclick = () => leave(true);
+  // Leave the modal before opening another lobby overlay so hardware Back stays ordered.
+  const settings = host?.document.getElementById('settings');
+  if (settings && host.AstralRecruit) {
+    $('recruitSettings').hidden = false;
+    $('recruitSettings').onclick = () => {
+      if (host.AstralRecruit.close()) settings.click();
+    };
+  }
+
+  const wallet = host?.AstralWallet;
+  const currencies = document.querySelectorAll('[data-wallet]');
+  function paintWallet(balances) {
+    for (const button of currencies) {
+      const key = button.dataset.wallet;
+      const value = balances?.[key];
+      const valid = typeof value === 'string' && /^(0|[1-9][0-9]{0,14})$/.test(value);
+      const amount = valid ? value.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '—';
+      button.querySelector('strong').textContent = amount;
+      button.setAttribute('aria-label', (key === 'inmana' ? '因玛那' : '星石') +
+        (valid ? ' ' + amount : '，余额未同步'));
+    }
+  }
+  if (wallet?.open && host.AstralRecruit) {
+    currencies.forEach(button => {
+      button.disabled = false;
+      button.onclick = () => { if (host.AstralRecruit.close()) wallet.open(); };
+    });
+  }
+  let unsubscribe;
+  if (wallet?.subscribe) unsubscribe = wallet.subscribe(paintWallet);
+  else paintWallet({starstone:wallet?.readStarstone?.()});
+  function dispose() { unsubscribe?.(); unsubscribe = null; }
+  window.addEventListener('pagehide', dispose, {once:true});
+  window.AstralRecruit = Object.freeze({back:closeInfo, dispose});
 })();
