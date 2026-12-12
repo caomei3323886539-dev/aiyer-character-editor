@@ -42,7 +42,7 @@ test('lobby launches without the previous rail, plates or baked-in identity',()=
 });
 test('redrawn account plate exposes live nickname, level and XP',()=>{
  const js=get('android-lobby-topbar.js').toString();
- const ctx=vm.createContext({window:{},level:{},nickname:{},bar:{style:{}},identity:{setAttribute(_key,value){this.label=value}}});
+ const ctx=vm.createContext({window:{},level:{},nickname:{},bar:{style:{}},xp:{classList:{toggle(){}}},identity:{setAttribute(_key,value){this.label=value}}});
  vm.runInContext(js.slice(js.indexOf('const permission='),js.indexOf("window.addEventListener('astral-account-change'")),ctx);
  const paint=account=>{
   ctx.window.AstralAccountUI={state:()=>({account})};
@@ -110,5 +110,21 @@ test('lobby displays account information without a left-side button group',()=>{
  assert.match(js,/el\('div',top,'at-identity'\)/);
  assert.match(html,/id="lobbyOpenAccount"/);
  assert.doesNotMatch(get('android-lobby-orbit.js').toString(),/four-lobby-tools/);
- const art=get('assets/lobby-account/nameplate.png');assert.deepEqual([art.readUInt32BE(16),art.readUInt32BE(20),art[25]],[1024,144,6]);
+ const art=get('assets/lobby-account/nameplate.png');assert.deepEqual([art.readUInt32BE(16),art.readUInt32BE(20),art[25]],[1024,320,6]);
+});
+
+test('lobby HUD swaps only the approved actions and keeps live wallet and account layers',()=>{
+ const text=get('android-lobby-topbar.js').toString(), css=get('android-lobby-orbit.css').toString();
+ for(const [node,slot] of [['mail','mail'],['settings','settings'],['switchBoard','switch']]){
+  assert.ok(text.includes(`setArt(${node},'${slot}')`));
+  const art=get('assets/lobby-suntrack/'+slot+'.png');
+  assert.deepEqual([art.readUInt32BE(16),art.readUInt32BE(20),art[25]],[512,512,6]);
+ }
+ assert.match(text,/resource\('因玛那','inmana'\),starstone=resource\('星石','starstone'\)/);
+ assert.match(text,/im\.src='assets\/currency\/'\+icon/);
+ assert.match(text,/switchBoard\.onclick=\(\)=>document\.getElementById\('choose'\)\?\.click\(\)/);
+ assert.match(text,/level\.textContent='Lv\. '\+rank/);
+ assert.match(text,/nickname\.textContent=a\?\.nickname/);
+ assert.match(text,/bar\.style\.width=progress\+'%'/);
+ assert.match(css,/\.at-actions button::before\{content:none\}/);
 });

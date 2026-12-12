@@ -5,16 +5,21 @@
 #lobby.four-lobby .quote{left:11vw;right:auto;bottom:auto;top:20%;width:min(29vw,22em);z-index:4;padding:.55em .7em;color:#263c6e;background:#f8fcfff1;border:1px solid #fff;border-radius:1em;box-shadow:0 3px 8px #315b8544;font-size:clamp(10px,2.4dvh,22px)}
 #lobby.four-lobby .top.astral-topbar{position:absolute;z-index:9;top:max(3px,env(safe-area-inset-top));left:var(--four-safe-left);right:var(--four-safe-right);display:flex;align-items:center;gap:var(--four-lobby-gap);color:var(--four-ink);pointer-events:none}
 #lobby.four-lobby .top>*{pointer-events:auto}
-#lobby.four-lobby .at-identity{position:relative;display:grid;flex:0 1 min(26vw,480px);min-width:0;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:.12em .55em;padding:.35em clamp(18px,4.25vw,72px) .42em clamp(10px,1.8vw,30px);margin-right:auto;min-height:var(--four-hit);isolation:isolate;border:0;box-shadow:none;border-radius:0;background:transparent url('assets/lobby-account/nameplate.png') center/100% 100% no-repeat;color:white;text-align:left;font-size:clamp(10px,3dvh,28px);font-style:italic}
-.four-lobby .at-level{font-variant-numeric:tabular-nums;padding:.18em .4em;background:#00c4ef;border-radius:4px}
-.four-lobby .at-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.four-lobby .at-xp{grid-column:1/-1;display:block;height:clamp(2px,.58dvh,5px);margin-top:.14em;background:#7496c1;transform:skewX(-16deg);overflow:hidden}
-.four-lobby .at-xp i{display:block;height:100%;background:#83ecff}
+/* Approved StarTrack plate. Values are live layers; the PNG has no text or XP baked in. */
+#lobby.four-lobby .at-identity{position:relative;flex:0 1 auto;width:clamp(134px,26vw,380px);min-width:0;aspect-ratio:16/5;margin-right:auto;border:0;box-shadow:none;background:transparent url('assets/lobby-account/nameplate.png') center/100% 100% no-repeat;color:#152d57;container-type:inline-size;pointer-events:none}
+.four-lobby .at-level,.four-lobby .at-name{position:absolute;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;font-weight:900}
+.four-lobby .at-level{left:5.4%;width:22.5%;top:49.5%;transform:translateY(-50%);text-align:center;font-size:clamp(9px,7.25cqw,29px);font-variant-numeric:tabular-nums}
+.four-lobby .at-name{left:37%;width:49%;top:39%;transform:translateY(-50%);font-size:clamp(10px,7cqw,28px)}
+.four-lobby .at-xp{position:absolute;left:34%;width:54%;top:66.5%;height:7%;display:block;border-radius:99px;background:#b8c6ee}
+.four-lobby .at-xp i{position:relative;display:block;height:100%;border-radius:inherit;background:#19a9ee}
+.four-lobby .at-xp-filled i::after{content:'';position:absolute;right:0;top:50%;width:1.22em;height:1.22em;transform:translate(50%,-50%);font-size:clamp(3px,3.1cqw,12px);background:#74e9fb;filter:drop-shadow(0 0 .6px #176ca1);clip-path:polygon(50% 0%,66% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0% 50%,35% 35%)}
 #lobby.four-lobby .at-resource{width:clamp(50px,13.2vw,230px);justify-content:space-between;flex:none;padding-inline:clamp(5px,1.05vw,18px)}
 #lobby.four-lobby .at-resource .at-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #lobby.four-lobby .at-value{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;font-size:var(--at-size,1em);font-variant-numeric:tabular-nums}
 #lobby.four-lobby .at-actions{display:flex;align-items:center;gap:var(--four-lobby-gap);background:none}
 #lobby.four-lobby .at-actions button{padding:0;width:clamp(44px,5.4vw,92px);height:var(--four-head)}
+#lobby.four-lobby .at-actions button::before{content:none}
+#lobby.four-lobby .at-actions .four-icon{width:clamp(34px,7.1dvh,62px);height:clamp(34px,7.1dvh,62px)}
 #lobby.four-lobby .astral-mail-top-dot{z-index:1}
 .four-lobby .four-files{flex:none}.four-files .four-files-glyph{font-style:normal;font-size:1.35em}
 #lobby.four-lobby #nav{position:absolute;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch;gap:0;inset:auto 0 var(--four-nav-bottom);height:var(--four-nav-height);padding:0 var(--four-safe-right) 0 var(--four-safe-left);z-index:10;box-sizing:border-box;isolation:isolate;background:none;border:0;pointer-events:auto}
