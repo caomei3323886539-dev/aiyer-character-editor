@@ -14,7 +14,8 @@
 .at-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .at-xp{grid-column:1/-1;display:block;background:#6b8bac55;height:max(3px,1.18dvh);transform:skewX(-20deg);overflow:hidden}
 .at-xp i{display:block;height:100%;background:linear-gradient(90deg,#75fff1,#24d7f8)}
-#lobby .top .at-resource,#lobby .top .at-actions{background:#edf7ff url('assets/lobby-suntrack/glass-plate.png') center/100% 100% no-repeat;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)}
+/* Let the independent PNG define the contour. A backing fill exposes a second edge around its alpha. */
+#lobby .top .at-resource,#lobby .top .at-actions{background:transparent url('assets/lobby-suntrack/glass-plate.png') center/100% 100% no-repeat}
 #lobby .top .at-resource{position:relative;display:flex;align-items:center;gap:.4vw;width:13vw;height:max(25px,6.2dvh);padding:0 1vw;cursor:pointer;font-size:max(9px,calc(2.6 * var(--unit)));font-weight:700;white-space:nowrap}
 .at-resource img{height:71%;width:auto;max-width:25%;object-fit:contain;flex:none}
 .at-resource .at-value{flex:1;min-width:0;white-space:nowrap;text-align:right;font-size:var(--at-size,1em);overflow:hidden;text-overflow:ellipsis}

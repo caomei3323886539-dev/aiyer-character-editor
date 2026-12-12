@@ -82,3 +82,11 @@ test('terrace lighting uses real time, keeps the original fade schedule and stay
   assert.match(html,/function showTerrace\(\)\{[\s\S]*?const img=\$\('portrait'\);img.hidden=true;img.removeAttribute\('src'\)/);
   assert.match(html,/android-lobby-cycle\.js[\s\S]*android-launch\.js/);
 });
+
+test('lobby wallet and utility bar use only the glass plate alpha silhouette',()=>{
+ const css=get('android-lobby-orbit.css').toString();
+ const rule=css.match(/#lobby \.top \.at-resource,#lobby \.top \.at-actions\{([^}]+)\}/)?.[1];
+ assert.ok(rule,'shared upper right glass plate rule');
+ assert.match(rule,/background:transparent url\('assets\/lobby-suntrack\/glass-plate\.png'\)/);
+ assert.doesNotMatch(rule,/clip-path|background-color|border|box-shadow/);
+});
