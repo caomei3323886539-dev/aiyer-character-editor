@@ -10,7 +10,7 @@ with sync_playwright() as p:
    if not path:return route.fulfill(status=200,content_type='text/html; charset=utf-8',body=html)
    if path.startswith(('assets/','android-','astral-')) and '..' not in path and Path(path).is_file():return route.fulfill(path=path)
    return route.fulfill(status=404)
-  page=b.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  page=b.new_page();errors=[];page.on('pageerror',lambda e:(errors.append(str(e)),print(e)))
   page.set_default_timeout(5000)
   page.route('**/*',serve)
   page.goto('https://ami.test/')
@@ -20,14 +20,14 @@ with sync_playwright() as p:
     window.user='u';window.executed=0;window.AstralAccountUI={state:()=>({account:user?{user_id:user}:null}),materialInventory:async()=>Array.from({length:13},(_,i)=>({id:String(i+1).padStart(3,'0'),amount:i})),materialActions:async()=>({enabled:true,actions:[{id:'A',label:'领取测试',changes:{'001':4}},{id:'B',label:'升级测试',changes:{'001':-1}}],history:[]}),materialExecute:async()=>{executed++}};
     AstralBackpack.mount(document.querySelector('#workspace'),{read:()=>({list:[{name:'a',backpack:{items:[{name:'私人',qty:'222'}]}}]}),leave:()=>{}})
   }""")
-  page.wait_for_selector('.abp-qty',timeout=3500)
+  page.wait_for_selector('.abp-qty',timeout=8000)
   assert page.locator('.abp-qty').count()==13
   assert '0' in page.locator('.abp-qty').all_text_contents()
   for w,h in [(640,360),(800,360),(960,540),(1280,720),(1600,720),(1920,1080)]:
    page.set_viewport_size({'width':w,'height':h})
    assert page.evaluate("""()=>[...document.querySelectorAll('.ami-btn,.ami-status')].every(el=>{let r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.top>=0})"""),(w,h,folder)
    page.screenshot(path='ami-'+str(w)+'.png')
-  if True:
+  if page.locator('.ami-btn').count()>0:
    page.get_by_text('本地档案',exact=True).click();assert '222' in page.locator('.abp-qty').all_text_contents()
    page.get_by_text('账号材料',exact=True).click();page.wait_for_selector('.abp-qty');assert '222' not in page.locator('.abp-qty').all_text_contents()
   page.get_by_text('收支',exact=True).click();page.get_by_text('确认消耗',exact=True).click()

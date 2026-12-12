@@ -132,8 +132,6 @@
       addRow('持有者',!local?(actor()?'星界账号':'未登录'):scalar(profile?.name??profile?.companionProfile472?.name));
       if(selected.kind==='reserved-cap')node('p','abp-reserved','等级扩展暂未开放',metadata);
       node('p','abp-note',selected.note||'暂无用途说明',metadata);
-      if(selected.kind==='reserved-cap')node('p','abp-reserved','等级扩展暂未开放',detail);
-      if(selected.catalogOnly)detail.insertBefore(stock,detail.querySelector('.abp-note'));
       const route=button('abp-obtain','获取途径',metadata,()=>window.AstralMessage?.notice(selected.source||'该物品未配置获取途径。',{title:'获取途径'}));
       route.setAttribute('aria-label','获取途径');
     }
