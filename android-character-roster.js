@@ -153,7 +153,7 @@ function detail(c,root){
   for(const [key,value] of currency)value.textContent=nfmt(balances?.[key]);
  });
  const home=button(resources,'acr-tile acr-home','返回大厅',()=>s.api.home());
- pic(home,'acr-icon','assets/navigation/lobby.png');
+ pic(home,'acr-icon acr-home-icon','assets/suntrack-profile/home.png');
  const body=make('div',root,'acr-profile-body');
  const visual=make('div',body,'acr-profile-visual');
  const sheet=make('div',body,'acr-profile-sheet');

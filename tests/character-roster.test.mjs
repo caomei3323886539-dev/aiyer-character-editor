@@ -93,3 +93,11 @@ test('local roster puts art and metadata in different rows; profile groups ident
  assert.doesNotMatch(css,/\.acr-card::after/);
  assert.match(css,/\.acr-profile-sheet\{[^}]*grid-template-rows:auto minmax\(0,1fr\) auto/);
 });
+test('profile home uses its own transparent raster rather than the lobby navigation artwork',()=>{
+ const js=read('android-character-roster.js').toString();
+ const art=read('assets/suntrack-profile/home.png');
+ assert.match(js,/pic\(home,'acr-icon acr-home-icon','assets\/suntrack-profile\/home\.png'\)/);
+ assert.doesNotMatch(js,/assets\/navigation\/lobby\.png/);
+ assert.equal(art.readUInt32BE(16),128);assert.equal(art.readUInt32BE(20),128);assert.equal(art[25],6);
+ assert.match(read('service-worker.js').toString(),/\.\/assets\/suntrack-profile\/home\.png/);
+});

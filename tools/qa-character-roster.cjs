@@ -41,7 +41,7 @@ try{for(const [width,height] of [[915,422],[740,312],[590,336]]){
  await p.locator('.acr-sub-back').tap();
  if(width===740){await p.getByRole('button',{name:'下一名角色'}).tap();await p.getByRole('button',{name:'上一名角色'}).tap();}
  await p.locator('.acr-head .acr-back').tap();await p.locator('.acr-card[data-id=sample]').waitFor();
- if(width===590){await p.locator('.acr-card[data-id=sample]').tap();await p.getByRole('button',{name:'返回大厅',exact:true}).tap();await p.locator('#lobby:not([hidden])').waitFor();}
+ if(width===590){await p.locator('.acr-card[data-id=sample]').tap();const home=p.getByRole('button',{name:'返回大厅',exact:true}); assert(await home.locator('img').evaluate(async img=>{await img.decode();const b=img.getBoundingClientRect();return img.getAttribute('src')==='assets/suntrack-profile/home.png'&&img.naturalWidth===128&&b.width>=22})); await home.tap();await p.locator('#lobby:not([hidden])').waitFor();}
  assert.deepEqual(errors,[]);
  await p.close();
 }}finally{await b.close()}
