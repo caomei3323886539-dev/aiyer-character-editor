@@ -22,6 +22,4 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lobby.classList.contains('four-clean'))setClean(false)});
  const stamp=make(lobby,'打开世界记录',()=>openWorkspace('世界记录'),'four-world four-button');
  stamp.innerHTML='<span class="four-world-label">世界记录</span><strong>神之谷</strong><span class="four-tip" aria-hidden="true">›</span>';
- const hunt=make(lobby,'打开讨伐',()=>openWorkspace('讨伐'),'four-hunt four-button');
- hunt.innerHTML='<span class="four-hunt-glyph" aria-hidden="true">⚑</span><strong>讨伐</strong><small>选择关卡</small><span class="four-tip" aria-hidden="true">›</span>';
 })();

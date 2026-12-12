@@ -126,19 +126,25 @@ test('lobby HUD swaps only the approved actions and keeps live wallet and accoun
  assert.match(text,/level\.textContent='Lv\. '\+rank/);
  assert.match(text,/nickname\.textContent=a\?\.nickname/);
  assert.match(text,/bar\.style\.width=progress\+'%'/);
- assert.match(css,/\.at-actions button::before\{[^}]*assets\/lobby-suntrack\/action-plate\.png/);
- assert.match(css,/\.at-actions \.four-icon\{width:92%;height:92%\}/);
- const plate=get('assets/lobby-suntrack/action-plate.png');
- assert.deepEqual([plate.readUInt32BE(16),plate.readUInt32BE(20),plate[25]],[512,512,6]);
- assert.match(get('service-worker.js').toString(),/assets\/lobby-suntrack\/action-plate\.png/);
+ assert.match(css,/\.at-actions \.four-icon\{width:min\(100%,var\(--hud-glyph\)\)/);
+ assert.match(css,/grid-template-columns:minmax\(0,1fr\) repeat\(5,var\(--hud-tile-width\)\)/);
+ assert.match(css,/:is\(\.at-resource,\.at-actions button\)::before\{[^}]*assets\/lobby-suntrack\/currency-plate\.png/);
+ assert.equal(existsSync(new URL('../assets/lobby-suntrack/action-plate.png',import.meta.url)),false);
+ assert.doesNotMatch(get('service-worker.js').toString(),/assets\/lobby-suntrack\/action-plate\.png/);
 });
 
 test('lobby removes the top archive shortcut and uses matching dual wallet art',()=>{
  const js=get('android-lobby-orbit.js').toString(), css=get('android-lobby-orbit.css').toString();
  assert.doesNotMatch(js+css,/four-files|打开档案|syncCount/);
- assert.match(css,/\.at-resource::before\{[^}]*assets\/lobby-suntrack\/currency-plate\.png/);
+ assert.match(css,/:is\(\.at-resource,\.at-actions button\)::before\{[^}]*assets\/lobby-suntrack\/currency-plate\.png/);
  const plate=get('assets/lobby-suntrack/currency-plate.png');
  assert.deepEqual([plate.readUInt32BE(16),plate.readUInt32BE(20),plate[25]],[768,224,6]);
  assert.match(get('service-worker.js').toString(),/assets\/lobby-suntrack\/currency-plate\.png/);
  assert.match(get('android-lobby-topbar.js').toString(),/panel\.onclick=\(\)=>window\.AstralWallet\?\.open\(\)/);
+});
+
+test('lobby has no hunt shortcut while U Terminal retains the hunt card',()=>{
+ const lobby=get('android-lobby-orbit.js').toString()+get('android-lobby-orbit.css').toString();
+ assert.doesNotMatch(lobby,/four-hunt|打开讨伐/);
+ assert.match(get('android-terminal.js').toString(),/\['讨伐','hunt','讨伐'\]/);
 });

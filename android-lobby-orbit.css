@@ -3,31 +3,30 @@
 #lobby.four-lobby #portrait{z-index:1}
 #lobby.four-lobby.suntrack-default #portrait{left:8vw;bottom:0;width:72vw;height:96dvh;object-position:center bottom;transform-origin:49% 95%;translate:none;scale:none}
 #lobby.four-lobby .quote{left:11vw;right:auto;bottom:auto;top:20%;width:min(29vw,22em);z-index:4;padding:.55em .7em;color:#263c6e;background:#f8fcfff1;border:1px solid #fff;border-radius:1em;box-shadow:0 3px 8px #315b8544;font-size:clamp(10px,2.4dvh,22px)}
-#lobby.four-lobby .top.astral-topbar{position:absolute;z-index:9;top:max(3px,env(safe-area-inset-top));left:var(--four-safe-left);right:var(--four-safe-right);display:flex;align-items:center;gap:var(--four-lobby-gap);color:var(--four-ink);pointer-events:none}
+#lobby.four-lobby .top.astral-topbar{position:absolute;z-index:9;top:max(3px,env(safe-area-inset-top));left:var(--four-safe-left);right:var(--four-safe-right);--hud-tile-width:clamp(44px,13.2vw,160px);--hud-plate-height:clamp(38px,9.2dvh,54px);--hud-glyph:clamp(42px,10dvh,64px);display:grid;grid-template-columns:minmax(0,1fr) repeat(5,var(--hud-tile-width));align-items:center;gap:var(--four-lobby-gap);color:var(--four-ink);pointer-events:none}
 #lobby.four-lobby .top>*{pointer-events:auto}
 /* Approved StarTrack plate. Values are live layers; the PNG has no text or XP baked in. */
-#lobby.four-lobby .at-identity{position:relative;flex:0 1 auto;width:clamp(134px,26vw,380px);min-width:0;aspect-ratio:16/5;margin-right:auto;border:0;box-shadow:none;background:transparent url('assets/lobby-account/nameplate.png') center/100% 100% no-repeat;color:#152d57;container-type:inline-size;pointer-events:none}
+#lobby.four-lobby .at-identity{position:relative;flex:0 1 auto;width:clamp(120px,26vw,380px);max-width:100%;min-width:0;aspect-ratio:16/5;margin-right:auto;border:0;box-shadow:none;background:transparent url('assets/lobby-account/nameplate.png') center/100% 100% no-repeat;color:#152d57;container-type:inline-size;pointer-events:none}
 .four-lobby .at-level,.four-lobby .at-name{position:absolute;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;font-weight:900}
 .four-lobby .at-level{left:5.4%;width:22.5%;top:49.5%;transform:translateY(-50%);text-align:center;font-size:clamp(9px,7.25cqw,29px);font-variant-numeric:tabular-nums}
 .four-lobby .at-name{left:37%;width:49%;top:39%;transform:translateY(-50%);font-size:clamp(10px,7cqw,28px)}
 .four-lobby .at-xp{position:absolute;left:34%;width:54%;top:66.5%;height:7%;display:block;border-radius:99px;background:#b8c6ee}
 .four-lobby .at-xp i{position:relative;display:block;height:100%;border-radius:inherit;background:#19a9ee}
 .four-lobby .at-xp-filled i::after{content:'';position:absolute;right:0;top:50%;width:1.22em;height:1.22em;transform:translate(50%,-50%);font-size:clamp(3px,3.1cqw,12px);background:#74e9fb;filter:drop-shadow(0 0 .6px #176ca1);clip-path:polygon(50% 0%,66% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0% 50%,35% 35%)}
-/* Identical separate raster plates; both currency sprites and all values stay live. */
-#lobby.four-lobby .at-resource{width:clamp(72px,18vw,184px);height:var(--four-head);justify-content:space-between;flex:none;padding-inline:clamp(8px,1.3vw,19px)}
-#lobby.four-lobby .at-resource::before{inset:50% 0 auto;height:clamp(34px,8.9dvh,54px);transform:translateY(-50%);background:transparent url('assets/lobby-suntrack/currency-plate.png') center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none}
-#lobby.four-lobby .at-resource .four-icon{flex:none;width:clamp(21px,5.3dvh,36px);height:clamp(21px,5.3dvh,36px)}
+/* Five equal grid slots and one raster silhouette for every right-side control. */
+#lobby.four-lobby .top.astral-topbar>.at-actions{display:contents}
+#lobby.four-lobby .top.astral-topbar :is(.at-resource,.at-actions button){width:100%;height:var(--four-head);min-width:0}
+#lobby.four-lobby .top.astral-topbar :is(.at-resource,.at-actions button)::before{inset:50% 0 auto;height:var(--hud-plate-height);transform:translateY(-50%);background:transparent url('assets/lobby-suntrack/currency-plate.png') center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none}
+#lobby.four-lobby .at-resource{justify-content:space-between;gap:clamp(2px,.45vw,8px);padding-inline:clamp(6px,1.12vw,17px)}
+#lobby.four-lobby .at-resource .four-icon{flex:none;width:clamp(19px,5.3dvh,36px);height:clamp(19px,5.3dvh,36px)}
 #lobby.four-lobby .at-resource .at-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #lobby.four-lobby .at-value{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;font-size:var(--at-size,1em);font-variant-numeric:tabular-nums}
-#lobby.four-lobby .at-actions{--at-action-size:clamp(46px,max(5.4vw,11.3dvh),78px);display:flex;flex:none;align-items:center;gap:var(--four-lobby-gap);background:none}
-#lobby.four-lobby .at-actions button{flex:none;padding:0;width:var(--at-action-size);height:var(--at-action-size)}
-/* Each live control owns one independent transparent raster plate and icon. */
-#lobby.four-lobby .at-actions button::before{content:'';inset:1px;transform:none;background:transparent url('assets/lobby-suntrack/action-plate.png') center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none}
-#lobby.four-lobby .at-actions .four-icon{width:92%;height:92%}
-#lobby.four-lobby .astral-mail-top-dot{z-index:1}
+#lobby.four-lobby .at-actions button{padding:0}
+#lobby.four-lobby .at-actions .four-icon{width:min(100%,var(--hud-glyph));height:var(--hud-glyph)}
+#lobby.four-lobby .astral-mail-top-dot{z-index:1;right:calc(50% - var(--hud-glyph)*.40);top:calc(50% - var(--hud-glyph)*.38)}
 #lobby.four-lobby #nav{position:absolute;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch;gap:0;inset:auto 0 var(--four-nav-bottom);height:var(--four-nav-height);padding:0 var(--four-safe-right) 0 var(--four-safe-left);z-index:10;box-sizing:border-box;isolation:isolate;background:none;border:0;pointer-events:auto}
 #lobby.four-lobby #nav::before{content:'';position:absolute;inset:auto var(--four-safe-right) 0 var(--four-safe-left);height:var(--four-nav-rail);z-index:-1;pointer-events:none;background:url('assets/lobby-startrack-nav/00-nav-rail.png') center/100% 100% no-repeat}
-#lobby.four-lobby #nav [hidden],#lobby.four-lobby #nav[hidden],body.terminal-active #lobby.four-lobby :is(#nav,.top,.four-world,.four-hunt,.quote,.four-restore),#lobby.four-clean :is(#nav,.top,.four-world,.four-hunt,.quote),#lobby .four-restore[hidden]{display:none!important}
+#lobby.four-lobby #nav [hidden],#lobby.four-lobby #nav[hidden],body.terminal-active #lobby.four-lobby :is(#nav,.top,.four-world,.quote,.four-restore),#lobby.four-clean :is(#nav,.top,.four-world,.quote),#lobby .four-restore[hidden]{display:none!important}
 #lobby.four-lobby #nav button{position:relative;box-sizing:border-box;width:100%;justify-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;height:100%;min-height:44px;min-width:0;color:var(--four-ink);font-weight:850;font-size:clamp(10px,3dvh,26px);border:0;border-radius:0;box-shadow:none;background:none;white-space:nowrap;touch-action:manipulation;cursor:pointer;padding:0 .1em clamp(10px,2.45dvh,22px);line-height:1.15}
 #lobby.four-lobby #nav button:active{transform:scale(.96)}
 #lobby.four-lobby #nav .four-nav-item:not([data-section="角色"])::after{content:'';position:absolute;top:auto;height:calc(var(--four-nav-rail) * .52);bottom:12%;left:0;width:1px;background:#a1b9dd;transform:skewX(-12deg);pointer-events:none}
@@ -36,17 +35,12 @@
    button boxes and labels stay precisely on the unshifted seven-column grid. */
 #lobby.four-lobby #nav [data-section="角色"] img{transform:translateX(1.28%)}
 #lobby.four-lobby #nav .four-lobby-edit img{transform:translateX(-2.48%)}
-#lobby.four-lobby :is(.four-world,.four-hunt,.four-restore){position:absolute}
-#lobby.four-lobby :is(.four-world,.four-hunt){bottom:calc(var(--four-nav-height) + var(--four-nav-bottom) + 1.2dvh);z-index:6;justify-content:center;align-items:flex-start;flex-direction:column;gap:.14em;padding-inline:clamp(12px,2.2vw,40px);font-style:italic;overflow:visible}
+#lobby.four-lobby :is(.four-world,.four-restore){position:absolute}
+#lobby.four-lobby .four-world{bottom:calc(var(--four-nav-height) + var(--four-nav-bottom) + 1.2dvh);z-index:6;justify-content:center;align-items:flex-start;flex-direction:column;gap:.14em;padding-inline:clamp(12px,2.2vw,40px);font-style:italic;overflow:visible}
 #lobby.four-lobby .four-world{left:var(--four-safe-left);width:24vw;height:clamp(50px,13dvh,130px)}
 #lobby.four-lobby .four-world::before{background:linear-gradient(90deg,#eff8ffe0,#c4eaff3d),url('assets/suntrack-systems/gallery.png') center 42%/cover}
 .four-world strong{font-size:clamp(14px,4.8dvh,46px)}
 .four-world-label{color:#126397;font-size:clamp(9px,2.32dvh,21px)}
-#lobby.four-lobby .four-hunt{right:var(--four-safe-right);width:27vw;height:clamp(54px,14.5dvh,143px);padding-left:12%;color:white}
-#lobby.four-lobby .four-hunt::before{background:linear-gradient(135deg,#24d0f9,#088cef 58%,#1267bd)}
-.four-hunt strong{font-size:clamp(20px,6.7dvh,67px);line-height:1}
-.four-hunt small{font-size:clamp(9px,2.35dvh,22px)}
-.four-hunt-glyph{position:absolute;top:13%;left:15%;font-style:normal;font-size:clamp(22px,7.4dvh,80px)}
-.four-tip{position:absolute;right:11%;bottom:18%;font-size:1.4em;color:#1778b5}.four-hunt .four-tip{color:#ffee54}
+.four-tip{position:absolute;right:11%;bottom:18%;font-size:1.4em;color:#1778b5}
 #lobby.four-lobby .four-restore{left:var(--four-safe-left);bottom:9px;z-index:11;font-size:22px}
 @media(max-width:560px){#lobby.four-lobby #nav button{font-size:clamp(9px,2.8dvh,20px)}}
