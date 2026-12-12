@@ -36,7 +36,7 @@ try{for(const [width,height] of [[915,422],[740,312],[590,336]]){
  await p.locator('.acr-sub-back').tap();
  for(const n of ['技能','天赋','魔装','详情']){await p.getByRole('tab',{name:n,exact:true}).tap();assert.equal(await p.getByRole('tab',{name:n,exact:true}).getAttribute('aria-selected'),'true')}
  assert.equal(await p.locator('.acr-currency').count(),2);
- await p.screenshot({path:'/tmp/profile191-'+width+'.png'});
+ if(process.env.ASTRAL_QA_SCREENSHOTS){await p.waitForTimeout(580);await p.screenshot({path:process.env.ASTRAL_QA_SCREENSHOTS+'/profile191-'+width+'.png'}); }
  await p.getByRole('button',{name:'前往养成',exact:true}).tap();
  await p.locator('.acr-sub-back').tap();
  if(width===740){await p.getByRole('button',{name:'下一名角色'}).tap();await p.getByRole('button',{name:'上一名角色'}).tap();}

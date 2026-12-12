@@ -405,3 +405,11 @@ body.asu-catalog{background:linear-gradient(112deg,#ddecfc30,#edf8ff66),var(--ss
  .acr-profile .acr-profile-sheet{margin:2px 5px 6px}
  .acr-profile .acr-portrait{object-fit:contain;object-position:center 25%}
 }
+@media(orientation:landscape) and (max-height:365px){
+ .acr-profile .acr-profile-sheet{gap:1px}
+ .acr-profile .acr-progress{padding:2px .55em 3px}
+ .acr-profile .acr-level-line>b{font-size:1.45em}
+ .acr-profile .acr-level-track{height:4px;margin-top:2px}
+ .acr-profile .acr-stat{padding-block:1px;line-height:1.1}
+ .acr-profile .acr-stat-grid{gap:0}
+}
