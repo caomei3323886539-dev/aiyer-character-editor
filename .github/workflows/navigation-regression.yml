@@ -4,6 +4,12 @@ on:
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
       - 'android-landscape.html'
+      - 'android-lobby-*.js'
+      - 'android-lobby-orbit.css'
+      - 'android-workspace.js'
+      - 'android-launch.js'
+      - 'assets/lobby-orbit/*.png'
+      - 'tests/navigation-icons.test.mjs'
       - 'assets/navigation/*.png'
       - 'assets/recruitment/invitation.png'
       - 'assets/landscape/astral-nav-*.png'
@@ -14,27 +20,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: node --test tests/navigation-icons.test.mjs
       - run: python -m pip install Pillow
       - run: |
           python - <<'PY'
           from PIL import Image
           from pathlib import Path
-          for name in ['rail']:
-              p=Path('assets/landscape/astral-nav-'+name+'-v096.png')
-              with Image.open(p) as im:
+          base=Path('assets/lobby-orbit')
+          for key in ['lobby','character','backpack','weapon','contract','recruit','phone','news','task','calendar','star','terrace']:
+              path=base/(key+'.png')
+              with Image.open(path) as im:
                   im.verify()
-              with Image.open(p) as im:
-                  assert im.mode=='RGBA', (name,im.mode)
-                  assert im.getchannel('A').getextrema()[0]==0
-                  print(name,im.size)
+              with Image.open(path) as im:
+                  if key=='terrace':
+                      assert im.width>=1536 and im.height>=711
+                  else:
+                      lo,hi=im.convert('RGBA').getchannel('A').getextrema()
+                      assert lo==0 and hi>=250, key
           html=Path('android-landscape.html').read_text()
-          for marker in ['astral-navigation-v096','astral-nav-independent-icons','nav-icon-ready','astral-navigation-v098-independent','11dvh','astral-nav-rail-v096.png','astral-nav-elastic-feedback','transform:scale(.90)','u-edit-label','height:330%','left:-39.42%;right:-39.42%;background-size:contain','grid-column:8','recruitOpen','assets/recruitment/invitation.png','aria-current']:
+          css=Path('android-lobby-orbit.css').read_text()
+          js=Path('android-lobby-orbit.js').read_text()
+          for marker in ['android-lobby-orbit.css','android-lobby-orbit.js','recruitOpen','terminalOpen','openFromNav','data-open']:
               assert marker in html, marker
-          assert 'astralNavRebound' not in html
-          assert 'nav-rebound' not in html
-          assert 'astral-nav-selected-v096.png' not in html
-          assert 'astral-nav-v023.png' not in html
-          assert 'astral-nav-icon-extract' not in html
+          for marker in ['orbit-rail','orbit-stamp','orbit-tools','orbit-ready']:
+              assert marker in css and marker in js, marker
+          assert 'aria-current' in Path('android-workspace.js').read_text()
+          assert 'scale:.93' in css and 'prefers-reduced-motion' in css
+          for marker in ['astral-nav-', 'nav-rebound', 'astralNavRebound', 'u-edit-label', 'astral-navigation-v096']:
+              assert marker not in html+css+js, marker
+          # Shared catalog and transition assets are still consumed outside the lobby.
           for key in ['lobby','character','backpack','weapon','contract','edit']:
               p=Path('assets/navigation')/(key+'.png')
               assert p.is_file(), key
