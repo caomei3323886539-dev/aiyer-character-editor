@@ -16,18 +16,20 @@
   if(frame?.contentWindow?.AstralCatalogPage?.back())return true;
   return close();
  }
- function open(){
-  if(dialog.open||window.AstralTransition?.isBusy())return false;
+ function mount(onReady){
   epoch++;launcher=document.activeElement;frame=document.createElement('iframe');
   frame.title='星界档案 · 官方图鉴';frame.style.cssText='display:block;border:0;width:100%;height:100%';
-  frame.src='astral-official-catalog.html';dialog.append(frame);dialog.showModal();return true;
+  if(onReady)frame.addEventListener('load',onReady,{once:true});
+  frame.src='astral-official-catalog.html';dialog.append(frame);dialog.showModal();return frame;
  }
  async function readOwnership(){
   if(!dialog.open)return {state:'unavailable'};
   const revision=epoch;const value=await window.AstralAccountUI?.readCatalogOwnership?.();
   return dialog.open&&epoch===revision?value??{state:'guest'}:{state:'unavailable'};
  }
+ function open(){return dialog.open||window.AstralTransition?.isBusy()?false:!!mount()}
+ function openFromNav(){return window.AstralTransition?.openModal('角色',dialog,mount)??open()}
  dialog.addEventListener('cancel',e=>{e.preventDefault();back()});
  function openLocal(){if(!close())return;openWorkspace('角色')}
- window.AstralCatalogHost=Object.freeze({open,close,back,readOwnership,openLocal,toLobby(){if(!close())return false;if(!document.getElementById('work').hidden)openWorkspace(null);return true}});
+ window.AstralCatalogHost=Object.freeze({open,openFromNav,close,back,readOwnership,openLocal,toLobby(){if(!close())return false;if(!document.getElementById('work').hidden)openWorkspace(null);return true}});
 })();

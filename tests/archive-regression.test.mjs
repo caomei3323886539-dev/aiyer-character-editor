@@ -157,7 +157,29 @@ test('Astral Loading driver waits for readiness, finishes once, and recovers on 
 
 test('Astral Loading V5.9.1 finishes smoothly and preserves reference geometry across landscape ratios',()=>{const get=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');const ctx=vm.createContext({module:{exports:{}}});vm.runInContext(get('android-loading.js'),ctx);const L=ctx.module.exports;for(const hz of [60,90,120]){let prev=.32;for(let t=0;t<=L.COMPLETE;t+=1000/hz){const v=L.completeProgress(.32,t);assert.ok(v>=prev&&v<=1);prev=v}assert.equal(L.completeProgress(.32,L.COMPLETE),1);const report=L.summarize(Array.from({length:hz},()=>1000/hz),1000,'ready');assert.ok(Math.abs(report.rafHz-hz)<1e-8)}for(const [w,h] of [[1536,709],[1920,1080],[2340,1080],[2400,1080],[2520,1080]]){const g=L.layout(w,h,32,20);assert.ok(g.width+g.right<w&&g.height+g.bottom<h);assert.ok(Math.abs(g.width/g.height-364/107)<1e-8);assert.ok(g.right>=32&&g.bottom>=20)}assert.match(get('android-loading.css'),/clip-path:inset\(0 var\(--loading-progress,100%\) 0 0 round 999px\)/);assert.match(get('android-lobby-cycle.js'),/generation!==fallbackGeneration/);assert.match(get('android-lobby-cycle.js'),/Number\(img.style.opacity\)>0/);for(const path of ['android-loading.js','android-transition.js','android-lobby-cycle.js'])assert.doesNotMatch(get(path),/AstralTitleMusic\?*\./);assert.match(get('.github/workflows/android-build.yml'),/verify_loading_art\.py "\$APK"/)});
 
-test('V5.9.3 restores four independent system badge entries without changing lobby return or U entry',()=>{const get=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');const ctx=vm.createContext({module:{exports:{}}});vm.runInContext(get('android-loading.js'),ctx);const L=ctx.module.exports;for(const s of ['角色','背包','武器系统','武器','契约物'])assert.equal(L.mode(s),'badge');assert.equal(L.mode(null),'loading');assert.equal(L.mode(null,'terminal'),'direct');assert.equal(L.mode('U终端'),'hexa');assert.equal(L.mode('角色编辑'),'direct');const js=get('android-transition.js');assert.match(js,/if\(mode==='hexa'\)\{[\s\S]*?AstralHexaMotion\?\.play\(change\)[\s\S]*?\n\}/);assert.match(js,/const entry=legacyEntry\(section\)/);for(const key of ['character','backpack','weapon','contract']){assert.ok(readFileSync(new URL('../assets/navigation/'+key+'.png',import.meta.url)).length>1000);assert.match(js,new RegExp("'"+key+"'"))}assert.match(js,/clipPath:diamond/);assert.match(js,/badge\.src=entry\.i/);assert.match(js,/stopLegacy/);assert.match(js,/AstralLoading\?\.finish/);});
+test('All bottom navigation system entries use black loading, not the old badge or curtain',()=>{
+ const get=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const ctx=vm.createContext({module:{exports:{}}});
+ vm.runInContext(get('android-loading.js'),ctx);
+ const L=ctx.module.exports;
+ for(const s of ['角色','背包','武器系统','武器','契约物','招募'])assert.equal(L.mode(s),'loading');
+ assert.equal(L.mode(null),'loading');
+ assert.equal(L.mode(null,'terminal'),'direct');
+ assert.equal(L.mode('U终端'),'hexa');
+ assert.equal(L.mode('角色编辑'),'direct');
+ const js=get('android-transition.js'),html=get('android-landscape.html');
+ assert.doesNotMatch(js,/legacyEntry|curtain|clipPath:diamond/);
+ assert.doesNotMatch(html,/android-transition\.css/);
+ assert.match(html,/AstralCatalogHost\.openFromNav\(\)/);
+ assert.match(html,/AstralRecruit\.openFromNav\(\)/);
+ for(const [file,name] of [['android-official-catalog-entry.js','角色'],['android-recruit-entry.js','招募']]){
+  const entry=get(file);
+  assert.ok(entry.includes("openModal('"+name+"'"));
+  assert.match(entry,/frame\.addEventListener\('load',onReady,\{once:true\}\)/);
+ }
+ assert.match(get('android-loading.css'),/dialog\[data-astral-loading\]::backdrop/);
+ for(const key of ['character','backpack','weapon','contract'])assert.ok(readFileSync(new URL('../assets/navigation/'+key+'.png',import.meta.url)).length>1000);
+});
 test('V5.9.3 Hexa avoids transform magnification and limits peak projected size',()=>{const get=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');const ctx=vm.createContext({module:{exports:{}}});vm.runInContext(get('android-hexa-motion.js'),ctx);const H=ctx.module.exports;for(let t=0;t<=H.DURATION;t+=8.333){const f=H.frameAt(t);for(const x of [...f.hex,...f.stars])assert.ok(x.scale<=H.RASTER_SCALE);for(const x of f.hex)assert.ok(x.size*x.scale*2772<=1320)}assert.equal(H.frameAt(1100).background,1);assert.equal(H.frameAt(1820).background,0);assert.match(get('android-hexa-art.js'),/load\(hdBase\+src\.slice\(BASE\.length\)\)\.catch\(\(\)=>load\(src\)\)/);assert.match(get('.github/workflows/android-build.yml'),/prepare_hexa_hd\.py --verify-apk/);});
 
 test('V6 staged transition stays inert without all six exact approved raster assets',async()=>{const get=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');const ctx=vm.createContext({module:{exports:{}}});vm.runInContext(get('android-hexa-v6.js'),ctx);const H=ctx.module.exports,m=JSON.parse(get('assets/transition-v6/manifest.json'));assert.equal(m.enabled,true);assert.equal(H.FILES.length,6);assert.equal(H.validManifest(m),true);let loads=0;const inactive=H.createLoader(async()=>({...m,enabled:false}),async()=>{loads++;return null});assert.equal(await inactive.ready(),null);assert.equal(loads,0);const enabled={schema:1,enabled:true,files:H.FILES.map(([name,width,height,alpha])=>({name,width,height,alpha,sha256:'a'.repeat(64)}))};assert.equal(H.validManifest(enabled),true);const good=H.createLoader(async()=>enabled,async src=>{const f=enabled.files.find(f=>src.endsWith(f.name));return {naturalWidth:f.width,naturalHeight:f.height}});assert.equal(Object.keys(await good.ready()).length,6);const wrong=H.createLoader(async()=>enabled,async()=>({naturalWidth:256,naturalHeight:256}));assert.equal(await wrong.ready(),null);assert.equal(wrong.get(),null);const js=get('android-transition.js');assert.match(js,/if\(mode==='hexa'\)\{[\s\S]*?const v6=window.AstralHexaV6\?\.isReady/);assert.match(js,/AstralHexaV6\?\.finish/);assert.match(get('android-landscape.html'),/android-hexa-v6\.js/);});

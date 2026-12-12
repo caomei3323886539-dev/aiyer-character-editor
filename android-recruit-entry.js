@@ -20,12 +20,14 @@
   if(frame?.contentWindow?.AstralRecruit?.back())return true;
   return close();
  }
- function open(){
-  if(overlay.open||window.AstralTransition?.isBusy())return false;
+ function mount(onReady){
   frame=document.createElement('iframe');frame.title='星界档案 · 招募';
   frame.style.cssText='display:block;border:0;width:100%;height:100%;background:#e9f2ff';
-  frame.src='astral-recruit.html';overlay.append(frame);overlay.showModal();return true;
+  if(onReady)frame.addEventListener('load',onReady,{once:true});
+  frame.src='astral-recruit.html';overlay.append(frame);overlay.showModal();return frame;
  }
+ function open(){return overlay.open||window.AstralTransition?.isBusy()?false:!!mount()}
+ function openFromNav(){return window.AstralTransition?.openModal('招募',overlay,mount)??open()}
  overlay.addEventListener('cancel',e=>{e.preventDefault();back()});
- window.AstralRecruit=Object.freeze({open,close,back});
+ window.AstralRecruit=Object.freeze({open,openFromNav,close,back});
 })();

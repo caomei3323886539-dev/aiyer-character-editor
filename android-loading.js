@@ -1,10 +1,10 @@
-/* Astral Loading V5.9.1: approved U raster art, bounded readiness-driven lobby return. */
+/* Astral Loading V5.9.1: approved U raster art, bounded readiness-driven navigation. */
 (function(){
 'use strict';
 const MIN=480,MAX=2100,COMPLETE=140,HOLD=130,WATCHDOG=2750;
 const NAMES=Object.freeze(['u-avatar','loading-label','progress-track','progress-fill']);
-const BADGES=Object.freeze(['角色','背包','武器系统','武器','契约物']);
-function mode(section,destination){return section==='U终端'?'hexa':section==null&&destination!=='terminal'?'loading':BADGES.includes(section)?'badge':'direct'}
+const SYSTEMS=Object.freeze(['角色','背包','武器系统','武器','契约物','招募']);
+function mode(section,destination){return section==='U终端'?'hexa':section==null&&destination!=='terminal'?'loading':SYSTEMS.includes(section)?'loading':'direct'}
 function target(changed,background,portrait){return changed ? .32+(background ? .30 : 0)+(portrait ? .30 : 0) : .12}
 function easeOut(v){v=Math.max(0,Math.min(1,v));return 1-Math.pow(1-v,3)}
 function completeProgress(from,elapsed){return from+(1-from)*easeOut(elapsed/COMPLETE)}
@@ -23,7 +23,7 @@ function lobbyReady(){
  const background=window.AstralLobbyCycle?.isReady()??(()=>{const bg=document.getElementById('bg');return !bg||bg.complete&&bg.naturalWidth>0})();
  return {background:!!background,portrait:!portrait||portrait.hidden||!portrait.getAttribute('src')||portrait.complete&&portrait.naturalWidth>0}
 }
-function play(change){
+function play(change,readiness=lobbyReady){
  if(active||document.hidden)return null;
  return new Promise((resolve,reject)=>{
   let raf=0,watchdog=0,changed=false,ended=false,covered=false,fullAt=null,completeAt=null,completeFrom=0,reason='ready',progress=0,last=performance.now(),start=last;const intervals=[];
@@ -38,7 +38,7 @@ function play(change){
    try{
     if(covered)swap();covered=true;
     const elapsed=now-start,delta=now-last,dt=Math.max(0,Math.min(64,delta));if(diagnostic&&delta>0&&intervals.length<600)intervals.push(delta);last=now;
-    const ready=changed?lobbyReady():{background:false,portrait:false};
+    const ready=changed?readiness():{background:false,portrait:false};
     if(completeAt===null&&changed&&(elapsed>=MAX||(elapsed>=MIN&&ready.background&&ready.portrait))){completeAt=now;completeFrom=progress;reason=ready.background&&ready.portrait?'ready':'timeout'}
     if(completeAt!==null){if(fullAt===null){update(completeProgress(completeFrom,now-completeAt));if(now-completeAt>=COMPLETE){fullAt=now;update(1)}}}
     else{const goal=target(changed,ready.background,ready.portrait);update(Math.max(progress,progress+(goal-progress)*(1-Math.exp(-dt/90))))}

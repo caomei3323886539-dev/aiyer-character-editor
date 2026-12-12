@@ -132,9 +132,9 @@ test('entry abort, background, reduced motion and watchdog cannot strand menu or
  assert.equal(h.api.play(h.swap),null);h.assertClean();assert.equal(h.swaps(),0);
 });
 
-test('only U entry takes the new route; prior system badges and black loading remain',()=>{
+test('only U entry takes the new route; bottom navigation and lobby return use black loading',()=>{
  const code=read('android-transition.js');
  assert.match(code,/if\(mode==='hexa'\)\{\s*if\(section==='U终端'\)\{const entrance=window\.AstralUEntrance\?\.play\(change\)/);
- assert.match(code,/mode==='loading'\).*AstralLoading\?\.play\(change\)/);
+ assert.match(code,/mode==='loading'\).*AstralLoading\?\.play\(change,ready\)/);
  assert.match(code,/AstralUEntrance\?\.finish\(\).*AstralHexaV6\?\.finish/);
 });
