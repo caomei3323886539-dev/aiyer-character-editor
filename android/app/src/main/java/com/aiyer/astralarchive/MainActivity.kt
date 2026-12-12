@@ -128,6 +128,7 @@ class MainActivity : Activity() {
     }
     private var chooser: ValueCallback<Array<Uri>>? = null
     private val host = "appassets.androidplatform.net"
+    private lateinit var accountSessionVault: AccountSessionVault
     private val prefs by lazy { getSharedPreferences("display", MODE_PRIVATE) }
     private var frameCount = 0L
     private var slowCount = 0L
@@ -182,6 +183,7 @@ class MainActivity : Activity() {
         }
     }
     override fun onDestroy() {
+        if (::accountSessionVault.isInitialized) accountSessionVault.close()
         if (metricsThread.isAlive) window.removeOnFrameMetricsAvailableListener(metricsListener)
         metricsThread.quitSafely()
         super.onDestroy()
@@ -212,6 +214,8 @@ class MainActivity : Activity() {
         } catch (e: Exception) { Log.e("AstralArchive", "Cutout", e) }
         try {
         web = WebView(this)
+        accountSessionVault = AccountSessionVault(applicationContext, host)
+        accountSessionVault.install(web)
         setContentView(web)
         web.addJavascriptInterface(DisplayBridge(), "AstralDisplay")
         web.addJavascriptInterface(DeviceBridge(), "AstralDevice")

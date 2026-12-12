@@ -1,4 +1,4 @@
-/* Astral Online Alpha 2.1. Memory-only user session; no secret key in client. */
+/* Astral Account. Access credentials stay in memory; durable refresh uses an optional platform vault. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AstralAccountClient=api})(globalThis,function(){
 'use strict';
 const URL_BASE='https://pzpqkcaqqkkglvbatosc.supabase.co',PUBLIC_KEY='sb_publishable_XsYhfKarMl3cM2W6SvuMbw_WSDR8R98';
@@ -6,15 +6,27 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 class AccountError extends Error{constructor(code,status=0){super(code);this.code=code;this.status=status}}
 const fail=(code,status)=>{throw new AccountError(code,status)};
 const known=new Set(['AUTH_REQUIRED','INVALID_SESSION','VERIFIED_ACCOUNT_REQUIRED','ACCOUNT_NOT_PROVISIONED','ACCOUNT_INACTIVE','INVALID_NICKNAME','RATE_LIMITED','UPSTREAM_UNAVAILABLE','ORIGIN_DENIED']);
-function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.crypto}={}){
- let session=null,account=null,working=false,epoch=0;
+function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.crypto,vault=null}={}){
+ let session=null,account=null,working=false,epoch=0,restoring=false,rememberedUser=null;
  const state=()=>({mode:account?'account':session?'provision':'guest',account:account?{...account}:null,busy:working});
- function clear(){session=null;account=null;epoch++}
+ function clear(){session=null;account=null;rememberedUser=null;epoch++}
+ const eligible=()=>account&&['player','tester'].includes(account.authority);
+ async function forget(){rememberedUser=null;if(!vault)return true;try{await vault.clear();return true}catch{return false}}
+ async function persist(uid){if(!vault||!session||!uid)return false;try{await vault.save({uid,refresh:session.refresh});return true}catch{return false}}
+ async function enrollRemember(){
+  if(!vault||!eligible()){await forget();return false}
+  // Rotate or replace any prior account atomically; if the write fails, remove the stale login.
+  if(!await persist(account.user_id)){await forget();return false}
+  rememberedUser=account.user_id;return true;
+ }
+ const permanentRefresh=e=>[400,401,403].includes(e?.status);
+ const transient=e=>e?.code==='NETWORK_ERROR'||e?.status===429||e?.status>=500;
+
  function credentials(email,password,signup){email=String(email||'').trim();if(email.length>254||!/^\S+@\S+\.\S+$/.test(email))fail('INVALID_EMAIL');if(typeof password!=='string'||password.length<1||password.length>128||(signup&&password.length<8))fail('INVALID_PASSWORD');return {email,password}}
  function nicknameValue(v){v=String(v||'').trim();if([...v].length<1||[...v].length>40||/[\u0000-\u001f\u007f]/.test(v))fail('INVALID_NICKNAME');return v}
  async function request(path,{method='GET',data,access}={}){
   const headers={apikey:PUBLIC_KEY,Accept:'application/json'};if(data!==undefined)headers['Content-Type']='application/json';if(access)headers.Authorization='Bearer '+access;
-  let res;try{res=await fetcher(URL_BASE+path,{method,headers,body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)})}catch{fail('NETWORK_ERROR')}
+  let res;try{res=await fetcher(URL_BASE+path,{method,headers,body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(restoring?6000:15000)})}catch{fail('NETWORK_ERROR')}
   if(!res.ok){let j={};try{j=await res.json()}catch{}const code=j?.error_code||j?.code||j?.error;const map={invalid_credentials:'INVALID_CREDENTIALS',email_not_confirmed:'EMAIL_NOT_CONFIRMED',over_email_send_rate_limit:'RATE_LIMITED',over_request_rate_limit:'RATE_LIMITED',email_address_not_authorized:'EMAIL_DELIVERY_RESTRICTED',weak_password:'INVALID_PASSWORD',signup_disabled:'SIGNUP_DISABLED'};
    fail(map[code]||(known.has(code)?code:res.status===429?'RATE_LIMITED':res.status===401?'INVALID_SESSION':'REQUEST_FAILED'),res.status)}
   if(res.status===204)return null;const raw=await res.text();if(!raw)return null;try{return JSON.parse(raw)}catch{fail('INVALID_RESPONSE')}
@@ -24,7 +36,14 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   session={access:x.access_token,refresh:x.refresh_token,expires:now()+x.expires_in*1000};
  }
  const api=(p,o)=>request('/functions/v1/astral-account'+p,o);
- async function refresh(){if(!session)fail('AUTH_REQUIRED');try{adopt(await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',data:{refresh_token:session.refresh}}))}catch(e){if(e.status===400||e.status===401||e.status===403)clear();throw e}}
+ async function refreshToken(refresh){adopt(await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',data:{refresh_token:refresh}}))}
+ async function refresh(){if(!session)fail('AUTH_REQUIRED');try{
+  await refreshToken(session.refresh);
+  if(rememberedUser&&(!account||eligible())){
+   if(!await persist(rememberedUser))await forget();
+  }
+ }catch(e){if(permanentRefresh(e)){clear();await forget()}throw e}}
+
  async function protectedCall(p,method='GET',data){
   if(!session)fail('AUTH_REQUIRED');if(session.expires-now()<60000)await refresh();
   try{return await api(p,{method,data,access:session.access})}catch(e){if(e.status!==401)throw e;await refresh();return api(p,{method,data,access:session.access})}
@@ -55,7 +74,28 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   }
   return state()
  }
- async function loadAccount(){try{return verifyAccount(await protectedCall('/v1/account'))}catch(e){if(e.code==='ACCOUNT_NOT_PROVISIONED'){account=null;return state()}if(e.status===401||e.status===403)clear();throw e}}
+ async function loadAccount(){try{return verifyAccount(await protectedCall('/v1/account'))}catch(e){if(e.code==='ACCOUNT_NOT_PROVISIONED'){account=null;return state()}if(e.status===401||e.status===403){clear();await forget()}throw e}}
+ async function restoreAccount(){
+  if(!vault||session)return {outcome:'empty'};
+  let saved;try{saved=await vault.read()}catch{return {outcome:'unavailable'}}
+  if(!saved)return {outcome:'empty'};
+  if(!UUID.test(saved.uid)||typeof saved.refresh!=='string'||!saved.refresh){await forget();return {outcome:'invalid'}}
+  restoring=true;
+  try{
+   await refreshToken(saved.refresh);
+   // Write rotated token before fetching the profile, so a transient profile outage can be retried.
+   if(await persist(saved.uid))rememberedUser=saved.uid;
+   await loadAccount();
+   if(!eligible()||account.user_id!==saved.uid){await forget();clear();return {outcome:'invalid'}}
+   if(!rememberedUser)await enrollRemember();
+   return {outcome:'restored'};
+  }catch(e){
+   if(!transient(e))await forget();
+   clear();
+   return {outcome:transient(e)?'offline':'invalid'};
+  }finally{restoring=false}
+ }
+
  // Serialize AMI with account token rotation. Never transfer a queued action to another session.
  async function materialCall(route,id){
   if(!account||!session)fail('AUTH_REQUIRED');
@@ -87,6 +127,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
  async function exclusive(fn){if(working)fail('BUSY');working=true;try{return await fn()}finally{working=false}}
  return Object.freeze({
   state,
+  restore:()=>exclusive(restoreAccount),
   signup:(email,password)=>exclusive(async()=>{
    if(session)fail('LOGOUT_FIRST');
    const data=credentials(email,password,true);
@@ -100,8 +141,8 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
    // Never adopt a signup response session; require an explicit verified login.
    return {mode:'verification_pending'}
   }),
-  login:(email,password)=>exclusive(async()=>{if(session)fail('LOGOUT_FIRST');const data=credentials(email,password,false);try{adopt(await request('/auth/v1/token?grant_type=password',{method:'POST',data}));return await loadAccount()}catch(e){clear();throw e}}),
-  provision:nickname=>exclusive(async()=>{if(account)fail('ALREADY_PROVISIONED');try{return verifyAccount(await protectedCall('/v1/account','POST',{nickname:nicknameValue(nickname)}))}catch(e){if(e.status===401||e.status===403)clear();throw e}}),
+  login:(email,password)=>exclusive(async()=>{if(session)fail('LOGOUT_FIRST');const data=credentials(email,password,false);try{adopt(await request('/auth/v1/token?grant_type=password',{method:'POST',data}));const out=await loadAccount();await enrollRemember();return {...out,remembered:!!rememberedUser}}catch(e){clear();throw e}}),
+  provision:nickname=>exclusive(async()=>{if(account)fail('ALREADY_PROVISIONED');try{const out=verifyAccount(await protectedCall('/v1/account','POST',{nickname:nicknameValue(nickname)}));await enrollRemember();return {...out,remembered:!!rememberedUser}}catch(e){if(e.status===401||e.status===403)clear();throw e}}),
   sync:()=>exclusive(loadAccount),
   mfaStatus:()=>exclusive(mfaInfo),
   operatorStatus:()=>exclusive(async()=>{
@@ -119,6 +160,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
    return {id:out.id,secret:out.totp.secret};
   }),
   mfaVerify:(factorId,code)=>exclusive(async()=>{
+   await forget();
    if(!UUID.test(factorId)||typeof code!=='string'||!/^\d{6}$/.test(code))fail('MFA_INVALID_CODE');
    const info=await mfaInfo();if(!info.factors.some(f=>f.id===factorId))fail('MFA_FACTOR_UNKNOWN');
    const ch=await mfaRequest('factors/'+factorId+'/challenge','POST',{});
@@ -146,7 +188,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   materialInventory:()=>materialCall('inventory'),
   materialActions:()=>materialCall('actions'),
   materialExecute:id=>materialCall('execute',id),
-  logout:()=>exclusive(async()=>{const access=session?.access;clear();if(!access)return {revoked:true};try{await request('/auth/v1/logout?scope=local',{method:'POST',access});return {revoked:true}}catch{return {revoked:false}}})
+  logout:()=>exclusive(async()=>{const access=session?.access;clear();const savedCleared=await forget();if(!access)return {revoked:true,savedCleared};try{await request('/auth/v1/logout?scope=local',{method:'POST',access});return {revoked:true,savedCleared}}catch{return {revoked:false,savedCleared}}})
  })
 }
 return Object.freeze({create,projectUrl:URL_BASE});

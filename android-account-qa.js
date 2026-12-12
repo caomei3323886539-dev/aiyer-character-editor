@@ -1,16 +1,17 @@
 (()=>{'use strict';
-const api=window.AstralAccountClient?.create();if(!api)return;
+const api=window.AstralAccountClient?.create({vault:window.AstralAccountVault});if(!api)return;
 const msg={MFA_ADMIN_REQUIRED:'仅管理员及所有者可使用发行安全设置。',MFA_PENDING_EXISTS:'存在未完成的绑定，请先验证或取消。',MFA_CHALLENGE_REQUIRED:'请先验证已有验证器。',MFA_INVALID_CODE:'请输入六位数字验证码。',MFA_FACTOR_UNKNOWN:'验证器状态已变化，请重新同步。',MFA_SESSION_INVALID:'二次认证会话无效，请重新登录。',INVALID_EMAIL:'请输入有效邮箱。',INVALID_PASSWORD:'密码无效；注册至少需要8个字符。',INVALID_CREDENTIALS:'邮箱或密码不正确。',EMAIL_NOT_CONFIRMED:'请先完成邮箱验证。',EMAIL_DELIVERY_RESTRICTED:'认证邮件发送受项目配置限制，请联系管理员。',RATE_LIMITED:'请求过于频繁，请稍后再试。',NETWORK_ERROR:'无法连接星界服务器，离线档案仍可使用。',ACCOUNT_INACTIVE:'该账号当前不可用。',VERIFIED_ACCOUNT_REQUIRED:'请使用已验证的正式邮箱账号。',INVALID_NICKNAME:'昵称需为1至40个字符。',INVALID_SESSION:'会话已失效，请重新登录。',REQUEST_FAILED:'账号服务暂不可用，请重试。',LOGOUT_FIRST:'请先退出当前账号。',ORIGIN_DENIED:'当前客户端来源未获许可。'};
-let dialog=null,busy=false,notice='',tab='login',mfa=null,pendingSecret=null,operatorOpen=false,operator=null;
+let dialog=null,busy=false,notice='',tab='login',mfa=null,pendingSecret=null,operatorOpen=false,operator=null,titleEntry=false,titleStarted=false;
 function node(tag,parent,text,cls){const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;if(parent)parent.append(x);return x}
 function button(parent,label,fn){const x=node('button',parent,label,'aa-button');x.type='button';x.addEventListener('click',fn);return x}
 function announce(){window.dispatchEvent(new CustomEvent('astral-account-change',{detail:api.state()}))}
-function close(){if(!dialog||!dialog.open)return false;if(busy)return true;dialog.close();dialog.remove();dialog=null;notice='';mfa=null;pendingSecret=null;operatorOpen=false;operator=null;return true}
+function close(){if(!dialog||!dialog.open)return false;if(busy)return true;dialog.close();dialog.remove();dialog=null;notice='';titleEntry=false;mfa=null;pendingSecret=null;operatorOpen=false;operator=null;return true}
 function input(parent,label,type,autocomplete){const l=node('label',parent,label,'aa-label');const x=node('input',l);x.type=type;x.autocomplete=autocomplete;x.required=true;x.maxLength=type==='email'?254:128;return x}
+function safelyGuest(){return api.state().mode==='guest'}
 function render(){
- if(!dialog)return;dialog.replaceChildren();const header=node('header',dialog,null,'aa-header');node('strong',header,'星界账号 · 测试版');const quit=button(header,'关闭',close);quit.disabled=busy;
+ if(!dialog)return;dialog.replaceChildren();const header=node('header',dialog,null,'aa-header');node('strong',header,titleEntry&&safelyGuest()?'登录星界账号':'星界账号');const quit=button(header,'关闭',close);quit.disabled=busy;
  const body=node('div',dialog,null,'aa-body'),s=api.state();
- node('p',body,'联网账号与私人档案独立；本测试版关闭应用后需重新登录。','aa-note');
+ node('p',body,'联网账号与私人档案独立。普通账号在 Android 上可自动登录，管理员账号需手动登录。','aa-note');
  if(s.mode==='account'){
   node('h2',body,s.account.nickname);node('p',body,'UID '+s.account.uid);node('p',body,'权限身份：'+({player:'玩家',tester:'测试人员',admin:'管理员',owner:'所有者'}[s.account.authority]));
   const privileged=['owner','admin'].includes(s.account.authority);
@@ -45,11 +46,14 @@ function render(){
     if(!mfa.factors.some(f=>f.status==='unverified')&&(!mfa.factors.length||mfa.assurance==='aal2'))button(body,'绑定新验证器',()=>run(async()=>{pendingSecret=await api.mfaEnroll();mfa=await api.mfaStatus();return '请在验证器添加密钥并输入六位验证码。'}));
    }
   }
-  button(body,'退出登录',()=>run(async()=>{pendingSecret=null;mfa=null;operator=null;operatorOpen=false;const x=await api.logout();return x.revoked?'已退出登录。':'本地已退出；服务器会话撤销未确认。'}));
+  button(body,'退出登录',()=>run(async()=>{pendingSecret=null;mfa=null;operator=null;operatorOpen=false;const x=await api.logout();return x.savedCleared===false?'已退出当前会话；设备的自动登录凭证未能清除，请重试。':x.revoked?'已退出登录。':'已清除设备登录凭证；服务器会话撤销未确认。'}));
  }else if(s.mode==='provision'){
   node('h2',body,'建立星界身份');node('p',body,'认证成功，请设定昵称，服务器将分配唯一 UID。');
   const form=node('form',body),nick=input(form,'昵称','text','nickname');nick.maxLength=40;const submit=node('button',form,'建立账号','aa-button aa-primary');submit.type='submit';form.onsubmit=e=>{e.preventDefault();run(()=>api.provision(nick.value),'账号已建立。')};
   button(body,'退出当前认证',()=>run(()=>api.logout(),'已清除本地会话。'));
+ }else if(!titleEntry){
+  node('p',body,'登录请在标题页进行。');
+  button(body,'返回标题登录',()=>location.reload());
  }else{
   const tabs=node('div',body,null,'aa-tabs');for(const [id,label] of [['login','登录'],['signup','注册']]){const btn=button(tabs,label,()=>{tab=id;notice='';render()});btn.setAttribute('aria-pressed',String(tab===id))}
   const form=node('form',body),email=input(form,'邮箱','email','email'),password=input(form,'密码','password',tab==='signup'?'new-password':'current-password');
@@ -59,13 +63,45 @@ function render(){
   button(body,'继续离线使用',close);
  }
  const status=node('p',body,notice,'aa-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ if(titleEntry){
+  button(body,s.mode==='account'?'返回标题':'游客进入',()=>{
+   if(busy)return;close();
+   if(s.mode!=='account')document.getElementById('launchEnter')?.click();
+  });
+ }
  if(busy)for(const el of dialog.querySelectorAll('button,input'))el.disabled=true;
 }
 async function run(fn,success){if(busy)return;busy=true;notice='正在连接星界服务器…';// Do not re-render a form before capturing the submitted values.
  if(dialog){for(const e of dialog.querySelectorAll('button,input'))e.disabled=true;const status=dialog.querySelector('.aa-status');if(status)status.textContent=notice}
- try{const out=await fn();notice=typeof out==='string'?out:(success||'操作完成。');if(out?.mode==='verification_pending')tab='login'}catch(e){notice=msg[e?.code]||'操作未完成，请检查网络或账号状态。'}finally{busy=false;announce();render()}
+ try{const out=await fn();notice=typeof out==='string'?out:(success||'操作完成。');if(out?.mode==='verification_pending')tab='login';if(titleEntry&&out?.mode==='account'){busy=false;close();return}}catch(e){notice=msg[e?.code]||'操作未完成，请检查网络或账号状态。'}finally{busy=false;announce();render()}
 }
-function open(){if(dialog?.open)return true;dialog=node('dialog',document.body,null,'astral-account-dialog');dialog.setAttribute('aria-label','星界账号');dialog.addEventListener('cancel',e=>{e.preventDefault();close()});render();dialog.showModal();return true}
+function open(options={}){
+ if(dialog?.open)return true;
+ titleEntry=options.titleEntry===true;notice=options.notice||'';
+ dialog=node('dialog',document.body,null,'astral-account-dialog');
+ dialog.setAttribute('aria-label','星界账号');
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
+ render();dialog.showModal();return true;
+}
+async function titleReady(){
+ if(titleStarted)return;
+ const title=document.getElementById('launchTitle'),enter=document.getElementById('launchEnter');
+ if(!title||!enter)return;
+ titleStarted=true;
+ const entry=button(title,'账号',()=>open({titleEntry:true}));entry.classList.add('aa-title-entry');
+ if(!window.AstralDevice&&!window.AstralAccountVault){if(location.hash==='#title-account')open({titleEntry:true});return;}
+ enter.disabled=true;entry.disabled=true;
+ let outcome='empty';
+ try{outcome=(await api.restore()).outcome}catch{outcome='unavailable'}
+ finally{if(title.isConnected){enter.disabled=false;entry.disabled=false;}announce()}
+ if(!title.isConnected)return;
+ if(outcome==='restored'){entry.textContent='账号已登录';return}
+ const note=outcome==='offline'?'暂时无法联网确认上次登录。可先游客进入，凭证保留。':
+   outcome==='invalid'?'上次登录已失效，请重新登录。':
+   outcome==='unavailable'?'设备的自动登录暂不可用，可手动登录或游客进入。':'';
+ open({titleEntry:true,notice:note});
+}
+
 async function readCatalogOwnership(){
  const before=api.state();
  if(before.mode==='guest')return {state:'guest'};
@@ -86,5 +122,5 @@ async function materials(fn){
  const actor=api.state().account?.user_id;
  try{return await fn()}finally{if(actor&&actor!==api.state().account?.user_id)announce()}
 }
-window.AstralAccountUI=Object.freeze({materialInventory:()=>materials(api.materialInventory),materialActions:()=>materials(api.materialActions),materialExecute:id=>materials(()=>api.materialExecute(id)),readWallet,open,back:close,state:api.state,readCatalogOwnership});
+window.AstralAccountUI=Object.freeze({materialInventory:()=>materials(api.materialInventory),materialActions:()=>materials(api.materialActions),materialExecute:id=>materials(()=>api.materialExecute(id)),readWallet,open,titleReady,back:close,state:api.state,readCatalogOwnership});
 })();

@@ -13,3 +13,5 @@
 .astral-account-dialog .aa-tabs{display:flex;gap:8px}
 .astral-account-dialog .aa-note,.astral-account-dialog .aa-status{font-size:.86em;color:#416b94}
 #lobby .at-identity[role=button]{cursor:pointer;touch-action:manipulation}
+
+#launchTitle .aa-title-entry{position:absolute;z-index:11;right:max(10px,2vw,env(safe-area-inset-right));bottom:max(7px,1.6dvh,env(safe-area-inset-bottom));min-width:44px;min-height:44px;padding-inline:1em;background:#e9f6ffee;color:#1e3e69;border:1px solid #fff;border-radius:10px;touch-action:manipulation}

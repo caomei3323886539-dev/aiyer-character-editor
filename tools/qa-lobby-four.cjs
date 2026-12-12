@@ -42,8 +42,7 @@ if(process.env.ASTRAL_QA_SCREENSHOTS)await p.screenshot({path:process.env.ASTRAL
 assert.equal(await p.locator('#lobby .four-lobby-tools,#lobby #choose,#lobby button.at-identity').count(),0);
 assert.equal(await p.locator('#lobby .at-name').textContent(),'访客');
 assert(await p.locator('#lobby .at-identity').evaluate(async el=>{const url=getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];if(!url)return false;const img=new Image();img.src=url;await img.decode();return img.naturalWidth===1024;}));
-await p.locator('#settings').tap();await p.locator('#lobbyOpenAccount').tap();
-await p.locator('.astral-account-dialog[open]').waitFor();await p.evaluate(()=>window.AstralAccountUI.back());
+await p.locator('#settings').tap();await p.locator('#lobbyOpenAccount').waitFor();await p.locator('#close').tap();
 await p.locator('#settings').tap();await p.locator('#choose').tap();await p.waitForFunction(()=>[...document.querySelectorAll('dialog[open]')].some(d=>d.id!=='dialog'));
 await p.evaluate(()=>window.AstralCharacterSelector.back());
 await p.locator('#settings').tap();await p.locator('[data-setting="1"]').tap();
