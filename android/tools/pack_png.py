@@ -34,3 +34,62 @@ if __name__ == '__main__':
         raise RuntimeError('Missing staged art')
     with ProcessPoolExecutor(3) as pool:
         print('Verified PNG savings in bytes:', sum(pool.map(optimize, paths)))
+
+"""Optimize only the generated Android web tree. Source artwork remains intact."""
+import re
+def pack(root):
+    art = root/'assets/landscape'
+    texts = [p for p in root.rglob('*') if p.suffix in ('.html','.css','.js','.json','.webmanifest')]
+    legacy = root/'landscape.html'
+    if legacy.exists() and not any(re.search(r'(?<![-\w])landscape\.html', p.read_text()) for p in texts if p != legacy):
+        legacy.unlink()
+        texts.remove(legacy)
+    source = '\n'.join(p.read_text() for p in texts)
+    for name in ['hall_bg_sunset','hall_bg_night','a_highly_detailed_anime_style_fantasy_celestial_b']:
+        if name not in source and all((root/f'assets/lobby-orbit/terrace-{phase}.webp').exists() for phase in ('day','sunset','night')):
+            (art/(name+'.png')).unlink(missing_ok=True)
+    titles = sorted(art.glob('title-*.png'))
+    launch = root/'android-launch.js'
+    pattern = "'assets/landscape/'+n+'.png'"
+    if len(titles)!=7 or pattern not in launch.read_text():
+        raise ValueError('Check title carousel mapping')
+    savings=0
+    for p in titles+[art/'hall_bg_day.png',root/'assets/terminal-v3/u-workspace.png']:
+        im=Image.open(p)
+        if im.mode!='RGB' or im.info.get('icc_profile') or getattr(im,'is_animated',False):
+            raise ValueError(p)
+        out=p.with_suffix('.webp')
+        im.save(out,'WEBP',lossless=True,method=6)
+        with Image.open(out) as decoded:
+            if decoded.size!=im.size or decoded.convert('RGB').tobytes()!=im.tobytes():
+                raise ValueError(p)
+        savings+=p.stat().st_size-out.stat().st_size
+        for t in texts:
+            src=t.read_text()
+            if p.name in src:
+                t.write_text(src.replace(p.name,out.name))
+        p.unlink()
+    launch.write_text(launch.read_text().replace(pattern,"'assets/landscape/'+n+'.webp'"))
+    print('WebP bytes saved',savings)
+
+def fonts(root):
+    from fontTools.ttLib import TTFont
+    for weight in ('regular','bold'):
+        p=root/f'assets/fonts/rounded-{weight}.ttf'
+        out=p.with_suffix('.woff2')
+        original=TTFont(p,recalcTimestamp=False)
+        original.flavor='woff2'
+        original.save(out)
+        src=TTFont(p)
+        dst=TTFont(out)
+        if (src.getBestCmap()!=dst.getBestCmap() or src.getGlyphOrder()!=dst.getGlyphOrder()
+                or src['hmtx'].metrics!=dst['hmtx'].metrics):
+            raise ValueError(p)
+        print(weight,len(src.getBestCmap()),out.stat().st_size)
+        p.unlink()
+    for t in (root/'android-fonts.css',root/'android-landscape.html'):
+        t.write_text(re.sub(r'rounded-(regular|bold)\.ttf',r'rounded-\1.woff2',t.read_text()).replace('font/ttf','font/woff2').replace('format("truetype")','format("woff2")'))
+
+if __name__=='__main__':
+    pack(Path(sys.argv[1]))
+    fonts(Path(sys.argv[1]))

@@ -61,7 +61,7 @@ jobs:
         run: python3 android/tools/verify_loading_art.py
       - name: Prepare high-resolution derived Hexa raster assets
         run: |
-          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0 fonttools==4.60.1 Brotli==1.1.0
           python3 android/tools/prepare_hexa_hd.py
           python3 android/tools/verify_hexa_v6.py
       - name: Prepare licensed embedded rounded fonts
@@ -137,7 +137,7 @@ jobs:
             unzip -Z1 "$APK" | grep -Fx "assets/$file"
           done
           unzip -Z1 "$APK" | grep -Fx 'assets/android-fonts.css'
-          for font in rounded-regular.ttf rounded-bold.ttf OFL-License.txt; do
+          for font in rounded-regular.woff2 rounded-bold.woff2 OFL-License.txt; do
             unzip -Z1 "$APK" | grep -Fx "assets/assets/fonts/$font"
           done
           for art in settings; do
