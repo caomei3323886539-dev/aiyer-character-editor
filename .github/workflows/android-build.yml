@@ -185,7 +185,8 @@ jobs:
         run: |
           python3 android/tools/test_resource_center_art.py
           python3 - <<'PY'
-          import zipfile,json,pathlib,hashlib
+          import zipfile,json,pathlib,hashlib,io
+          from PIL import Image
           with zipfile.ZipFile('android/app/build/outputs/apk/release/app-release.apk') as z:
               for f in ('astral-materials.js','android-backpack.js','android-account-qa.js','astral-account-client.js','assets/materials/materials.json'):
                   assert z.read('assets/'+f)==pathlib.Path(f).read_bytes(),f
@@ -197,8 +198,15 @@ jobs:
                   assert 'assets/'+f in z.namelist(),f
               for f in ('lobby', 'character', 'backpack', 'weapon', 'contract', 'recruit', 'terminal', 'switch', 'mail', 'settings', 'slaytia','four-view','four-full'):
                   assert 'assets/assets/lobby-suntrack/'+f+'.png' in z.namelist(), f
-              for path in ('assets/lobby-account/nameplate.png','assets/lobby-suntrack/mail.png','assets/lobby-suntrack/settings.png','assets/lobby-suntrack/switch.png','assets/lobby-suntrack/action-plate.png','android-lobby-topbar.js','android-lobby-orbit.css','android-four-chrome.js','android-four-chrome.css','assets/suntrack-profile/home.png','assets/contract-confirmed/meeting.png','assets/contract-confirmed/paw.png',*(f'assets/terminal-atlas/{key}.png' for key in ('hunt','story','edit','world','data'))):
+              for path in ('assets/lobby-account/nameplate.png','assets/lobby-suntrack/mail.png','assets/lobby-suntrack/settings.png','assets/lobby-suntrack/switch.png','android-lobby-topbar.js','android-lobby-orbit.css','android-four-chrome.js','android-four-chrome.css','assets/suntrack-profile/home.png','assets/contract-confirmed/meeting.png','assets/contract-confirmed/paw.png',*(f'assets/terminal-atlas/{key}.png' for key in ('hunt','story','edit','world','data'))):
                   assert hashlib.sha256(z.read('assets/'+path)).hexdigest()==hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest(), path
+              # pack_png.py losslessly repacks plain toolbar PNGs. Compare decoded art.
+              path='assets/lobby-suntrack/action-plate.png'
+              with Image.open(path) as source, Image.open(io.BytesIO(z.read('assets/'+path))) as packed:
+                  assert source.size == packed.size == (512, 512), path
+                  assert source.mode == packed.mode == 'RGBA', path
+                  assert source.tobytes() == packed.tobytes(), path
+                  assert packed.getchannel('A').getextrema() == (0, 255), path
               for item in json.loads(pathlib.Path('assets/lobby-startrack-nav/manifest.json').read_text()):
                   path='assets/assets/lobby-startrack-nav/'+item['file']
                   assert hashlib.sha256(z.read(path)).hexdigest()==item['sha256'], path
