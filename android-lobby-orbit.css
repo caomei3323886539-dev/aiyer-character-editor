@@ -28,6 +28,10 @@
 #lobby.four-lobby #nav button:active{transform:scale(.96)}
 #lobby.four-lobby #nav .four-nav-item:not([data-section="角色"])::after{content:'';position:absolute;top:auto;height:calc(var(--four-nav-rail) * .52);bottom:12%;left:0;width:1px;background:#a1b9dd;transform:skewX(-12deg);pointer-events:none}
 #lobby.four-lobby #nav img{width:clamp(34px,12dvh,88px);height:clamp(34px,12dvh,88px);object-fit:contain;pointer-events:none}
+/* Balance visible ink of the asymmetric sprites, not their transparent square;
+   button boxes and labels stay precisely on the unshifted seven-column grid. */
+#lobby.four-lobby #nav [data-section="角色"] img{transform:translateX(1.28%)}
+#lobby.four-lobby #nav .four-lobby-edit img{transform:translateX(-2.48%)}
 #lobby.four-lobby :is(.four-world,.four-hunt,.four-restore){position:absolute}
 #lobby.four-lobby :is(.four-world,.four-hunt){bottom:calc(var(--four-nav-height) + var(--four-nav-bottom) + 1.2dvh);z-index:6;justify-content:center;align-items:flex-start;flex-direction:column;gap:.14em;padding-inline:clamp(12px,2.2vw,40px);font-style:italic;overflow:visible}
 #lobby.four-lobby .four-world{left:var(--four-safe-left);width:24vw;height:clamp(50px,13dvh,130px)}

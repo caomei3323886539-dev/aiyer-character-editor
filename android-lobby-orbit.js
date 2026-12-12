@@ -15,6 +15,7 @@
  for(const b of nav.querySelectorAll('[data-section]')){const icon=navIcons[b.dataset.section];if(icon){b.classList.add('four-nav-item');pic(b,navArt+icon+'.png')}}
  const terminal=document.getElementById('terminalOpen');terminal.classList.add('four-nav-item');pic(terminal,navArt+'06-u-terminal.png');
  const edit=make(nav,'角色编辑',()=>openWorkspace('角色编辑'),'four-lobby-edit four-nav-item',navArt+'07-character-editor.png');edit.append('角色编辑');
+ nav.append(terminal); // Keep DOM, keyboard focus, art, and action in the same order.
  const tools=document.createElement('aside');tools.className='four-lobby-tools';tools.setAttribute('aria-label','大厅显示工具');lobby.append(tools);
  const choose=document.getElementById('choose');choose.classList.add('four-button');tools.append(choose);
  choose.replaceChildren();pic(choose,base+'switch.png').className='four-icon';
