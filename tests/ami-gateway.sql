@@ -100,3 +100,42 @@ end$$;
 set role authenticated;
 select jsonb_array_length(public.astral_material_actions()->'history') as history_count;
 reset role;
+-- Same starting skill, two different valid source IDs. Exactly one may advance.
+select test_session('1');
+do $$
+declare u uuid:=md5('1')::uuid; p uuid; a uuid; b uuid; t text:='CHR-000001'; expiry timestamptz:=now()+interval '1 hour';
+begin
+ select policy_id into strict p from ami_policy where kind='SKILL_UPGRADE';
+ a:=ami_issue(u,'race-a',p,expiry,t,1);
+ b:=ami_issue(u,'race-b',p,expiry,t,1);
+ delete from auth.sessions where user_id=u;
+ perform check_fail(a,'INVENTORY_FORBIDDEN');
+ insert into auth.sessions values(md5(u::text)::uuid,u,expiry);
+ update astral_online.accounts set status='suspended' where user_id=u;
+ perform check_fail(a,'INVENTORY_FORBIDDEN');
+ update astral_online.accounts set status='active' where user_id=u;
+ update astral_online.characters set status='retired';
+ perform check_fail(a,'AMI_NOT_OWNED');
+ update astral_online.characters set status='published';
+ assert (select amount from material_balance where material_id='004')=4;
+end$$;
+create function public.try_growth(key text) returns text language plpgsql as $$
+begin
+ perform public.test_session('1');
+ perform public.astral_material_execute(action_id) from astral_game_private.ami_action where source_id=key;
+ return 'advanced';
+exception when others then
+ if sqlerrm='AMI_STALE_PROGRESS' then return 'stale';end if;raise;
+end$$;
+
+-- An exception after the debit must roll back both the debit and its ledger entries.
+create function public.ami_fail_progress() returns trigger language plpgsql as $$
+begin raise exception 'TEST_AFTER_DEBIT';end$$;
+create trigger error_after_debit before update on ami_character for each row execute function public.ami_fail_progress();
+select check_fail(action_id,'TEST_AFTER_DEBIT') from ami_action where source_id='race-a';
+drop trigger error_after_debit on ami_character;
+do $$begin
+ assert (select amount from material_balance where material_id='004')=4;
+ assert not exists(select 1 from material_transaction join ami_action on transaction_id=action_id where source_id='race-a');
+ assert (select skills[1] from ami_character)=1;
+end$$;

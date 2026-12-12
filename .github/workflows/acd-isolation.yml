@@ -42,3 +42,8 @@ jobs:
           test "$(grep -c 'concurrent' receipts.txt)" = 12
           test "$(grep 'concurrent' receipts.txt | sort -u | wc -l)" = 1
           test "$(psql -XAtqc "select amount from astral_game_private.material_balance where material_id='003'")" = 1
+          printf '%s\n' race-a race-b | xargs -P 2 -I% psql -XAtq -v ON_ERROR_STOP=1 -c "select public.try_growth('%')" > growth.txt
+          test "$(grep -cx advanced growth.txt)" = 1
+          test "$(grep -cx stale growth.txt)" = 1
+          test "$(psql -XAtqc "select amount from astral_game_private.material_balance where material_id='004'")" = 3
+          test "$(psql -XAtqc 'select skills[1] from astral_game_private.ami_character')" = 2
