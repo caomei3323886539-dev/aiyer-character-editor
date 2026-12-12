@@ -206,11 +206,12 @@
     function visibility(){if(document.hidden)invalidate();else sync(true)}
     async function openPanel(){
       if(overlay||local||!catalog||sending)return;
+      ++seq;
       const user=actor(),n=seq;
       overlay=node('dialog','ami-panel',null,stage);
       const panel=overlay;
       const current=()=>panel===overlay&&valid(n,user);
-      panel.onclose=()=>{if(overlay===null&&live()&&!sending)sync(true)};
+      panel.onclose=()=>{if(overlay===panel)overlay=null;if(!overlay&&live()&&!sending)sync(true)};
       panel.oncancel=e=>{e.preventDefault();closePanel()};
       const bar=node('div','ami-bar',null,panel);
       node('strong','','材料收支',bar);button('ami-btn','关闭',bar,closePanel);
@@ -224,6 +225,7 @@
         const row=(r,available)=>{
           const box=node('div','ami-row',null,content);
           node('strong','',r.label,box);
+          if(r.target)node('p','','对象 '+r.target+(r.slot?' · 技能 '+r.slot:''),box);
           node('p','',Object.entries(r.changes).map(([k,v])=>names.get(k)+' '+(v>0?'+':'')+v).join('　'),box);
           if(!available){
             const date=new Date(r.at);

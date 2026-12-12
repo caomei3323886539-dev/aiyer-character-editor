@@ -1,20 +1,20 @@
 from playwright.sync_api import sync_playwright
-import os,json,threading,http.server,functools
-class Server(http.server.SimpleHTTPRequestHandler):
- def log_message(self,*a):pass
- def do_GET(self):
-  if self.path=='/':self.path='/test.html'
-  return super().do_GET()
+import os
+from pathlib import Path
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox'])
  for folder in ['.']:
   html='<!DOCTYPE html><style>*{box-sizing:border-box}body{margin:0}button{font-family:inherit}</style>'+''.join('<link rel="stylesheet" href="'+f+'.css">' for f in (['astral-system-ui','astral-sun-systems','android-backpack','android-four-chrome']))+'<main id="work" class="work abp-work"><div id="workspace"></div></main><script src="astral-materials.js"></script><script src="android-backpack.js"></script>'
-  open(folder+'/test.html','w').write(html)
-  server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Server,directory=folder))
-  threading.Thread(target=server.serve_forever,daemon=True).start()
+  def serve(route):
+   path=route.request.url.split('ami.test/',1)[-1].split('?')[0]
+   if not path:return route.fulfill(status=200,content_type='text/html; charset=utf-8',body=html)
+   if path.startswith(('assets/','android-','astral-')) and '..' not in path and Path(path).is_file():return route.fulfill(path=path)
+   return route.fulfill(status=404)
   page=b.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.set_default_timeout(5000)
-  page.goto('http://127.0.0.1:%d/'%server.server_port)
+  page.route('**/*',serve)
+  page.goto('https://ami.test/')
+  assert page.evaluate('!!window.AstralBackpack'),errors
   page.add_script_tag(path='android-four-chrome.js')
   page.evaluate("""()=>{
     window.user='u';window.executed=0;window.AstralAccountUI={state:()=>({account:user?{user_id:user}:null}),materialInventory:async()=>Array.from({length:13},(_,i)=>({id:String(i+1).padStart(3,'0'),amount:i})),materialActions:async()=>({enabled:true,actions:[{id:'A',label:'领取测试',changes:{'001':4}},{id:'B',label:'升级测试',changes:{'001':-1}}],history:[]}),materialExecute:async()=>{executed++}};
@@ -27,7 +27,7 @@ with sync_playwright() as p:
    page.set_viewport_size({'width':w,'height':h})
    assert page.evaluate("""()=>[...document.querySelectorAll('.ami-btn,.ami-status')].every(el=>{let r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.top>=0})"""),(w,h,folder)
    page.screenshot(path='ami-'+str(w)+'.png')
-  if page.locator('.ami-btn').count():
+  if True:
    page.get_by_text('本地档案',exact=True).click();assert '222' in page.locator('.abp-qty').all_text_contents()
    page.get_by_text('账号材料',exact=True).click();page.wait_for_selector('.abp-qty');assert '222' not in page.locator('.abp-qty').all_text_contents()
   page.get_by_text('收支',exact=True).click();page.get_by_text('确认消耗',exact=True).click()
@@ -38,6 +38,6 @@ with sync_playwright() as p:
   page.evaluate("user='B';window.dispatchEvent(new Event('astral-account-change'))")
   page.wait_for_selector('.abp-qty')
   page.evaluate("window.dispatchEvent(new Event('offline'))");assert page.locator('.abp-qty').count()==0
-  page.evaluate('AstralBackpack.unmount()');page.close();server.shutdown()
+  page.evaluate('AstralBackpack.unmount()');page.close()
   print(folder,errors);assert not errors
  b.close()
