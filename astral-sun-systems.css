@@ -191,7 +191,6 @@ body.asu-catalog{background:linear-gradient(112deg,#ddecfc30,#edf8ff66),var(--ss
 .asu-catalog .catalog-shortcuts .catalog-icon-button{flex:none}
 .asu-catalog .catalog-tools .catalog-shortcuts input{flex:1 1 9em;width:auto;max-width:100%}
 .acb-stage .acb-bar{grid-template-columns:clamp(var(--ss-hit),8.1dvh,73px) minmax(0,1fr) clamp(var(--ss-hit),8.1dvh,73px) auto}
-.acb-stage .acb-vault{overflow:auto}
 .acb-stage .acb-grid{grid-template-rows:repeat(5,minmax(39px,1fr))}
 .acr-stage .acr-bottom{grid-template-columns:minmax(var(--ss-hit),4.5vw) 1fr minmax(var(--ss-hit),4.5vw)}
 .asu-catalog .detail-panel,.acr-stage .acr-detail-pane,.abp-stage .abp-panel.abp-detail,.awr-stage .awr-split-detail,.acb-stage .acb-info{
@@ -231,3 +230,17 @@ body.asu-catalog{background:linear-gradient(112deg,#ddecfc30,#edf8ff66),var(--ss
  color:#073d64
 }
 .awr-stage .awr-hero-info .awr-effect summary{min-block-size:var(--ss-hit)!important}
+.awr-stage .awr-head .asu-tabs button[aria-pressed=true]{color:#073d64!important}
+/* Keep the five-row storage box and the weapon action footer from sitting
+   underneath their neighboring content when the viewport is very short. */
+.acb-stage .acb-vault{overflow:hidden}
+.acb-stage .acb-grid{min-height:0;overflow:auto}
+@media(orientation:landscape) and (max-height:350px){
+ .acb-stage .acb-grid{grid-template-rows:repeat(5,minmax(33px,1fr));gap:3px}
+ .awr-stage .awr-hero-info{height:100%;min-height:0;align-items:stretch}
+ .awr-stage .awr-hero-info .awr-info{max-height:100%;overflow:auto;align-self:stretch;scrollbar-width:thin}
+ .awr-stage .awr-hero-info .awr-equipped{
+   position:sticky;bottom:0;z-index:2;padding-block:3px;background:#eef7ff
+ }
+ .awr-stage .awr-hero-info .awr-equipped button.asu-action{min-height:var(--ss-hit)!important}
+}

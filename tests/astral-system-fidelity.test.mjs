@@ -86,7 +86,7 @@ test('Sunny Startrack controls use their PNG silhouette and have compact-screen 
  assert.doesNotMatch(css,/var\(--ss-(?:pill|active|slot|footer)\)\s+center\/100% 100% no-repeat\s*,\s*#[\da-f]{3,8}/i);
  assert.match(css,/--ss-hit:44px/);
  assert.match(css,/min-block-size:var\(--ss-hit\)/);
- assert.match(css,/\.acb-stage \.acb-vault\{overflow:auto\}/);
+ assert.match(css,/\.acb-stage \.acb-grid\{min-height:0;overflow:auto\}/);
  assert.match(css,/\.sun-recruit \.recruit-tabs\{overflow-y:auto/);
  assert.match(css,/max-width:860px/);
 });
