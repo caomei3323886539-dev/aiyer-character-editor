@@ -132,7 +132,6 @@
       add(info,'p','acb-story',s.items.length?'可切换收纳箱或清除元素筛选。':'导入包含契约物资料的角色档案后，契约物会显示在这里。');
       return;
     }
-    add(title,'span','acb-detail-tag','基本资料');
     const fields=add(info,'dl','acb-fields');
     for(const [label,value] of [['契约类型',record.type],['属性',record.element],['主人',record.owner],['编号',record.number]]){
       const row=add(fields,'div');add(row,'dt','',label);
@@ -146,6 +145,11 @@
     image(meeting,'acb-meeting-icon','assets/character-roster-v1/icon-star.png');
     add(meeting,'b','','相遇记录');add(meeting,'span','',record.meeting||'待填写');
     if(record.description&&record.description!==record.meeting){const p=add(story,'p');add(p,'b','','说明：');p.append(record.description);}
+    const nav=add(info,'div','acb-detail-nav');
+    nav.setAttribute('role','group');nav.setAttribute('aria-label','契约物资料分类');
+    const buttons=['基本资料','相遇记录'].map((label,i)=>button(nav,'acb-detail-choice',label,()=>show(i)));
+    function show(index){fields.hidden=index!==0;story.hidden=index!==1;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));}
+    show(0);
   }
   function render(focus){
     const v=view(s.items,s);

@@ -9,13 +9,13 @@
  }
  window.AstralSystemUI.title(document.getElementById('catalog-title'),'character');
  const local=document.getElementById('catalog-local');local.hidden=!parentHost();local.onclick=()=>parentHost()?.openLocal();
- window.AstralSystemUI.home(backButton.parentNode,()=>{if(!parentHost()?.toLobby())location.replace('index.html')});
+
  const view=catalog.mount(document.getElementById('catalog'),{
   topControls:document.getElementById('catalog-top-controls'),
   load:()=>client.worldCatalog(),
   loadOwned:()=>parentHost()?.readOwnership()??{state:'guest'},
   loadArt:asset=>catalog.verifiedPortrait(asset,{fetcher:(path,init)=>fetch(catalog.assetLocation(path,location),init)}),
-  onScreen:screen=>{document.body.dataset.screen=screen;backButton.setAttribute('aria-label',screen==='detail'?'返回图鉴':'返回角色列表')}
+  onScreen:screen=>{document.body.dataset.screen=screen;document.getElementById('catalog-title').lastChild.textContent=screen==='detail'?'角色详情':'角色';local.hidden=screen==='detail'||!parentHost();backButton.setAttribute('aria-label',screen==='detail'?'返回图鉴':'返回角色列表')}
  });
  backButton.onclick=()=>{
   if(view.back()||parentHost()?.close())return;

@@ -15,26 +15,25 @@
   <p class="recruit-currency" aria-label="星石，余额未同步"><img src="assets/currency/starstone.png" alt=""><span>星石</span><strong>—</strong></p>
  </header>
  <div class="recruit-body">
-  <div class="recruit-tabs" role="tablist" aria-label="招募类型">
-   <button id="limitedTab" type="button" role="tab" aria-selected="true" aria-controls="limitedPane"><span aria-hidden="true">✦</span>限定招募</button>
-   <button id="regularTab" type="button" role="tab" aria-selected="false" aria-controls="regularPane" tabindex="-1"><span aria-hidden="true">✦</span>常驻招募</button>
-  </div>
   <section id="limitedPane" class="recruit-banner" role="tabpanel" aria-labelledby="limitedTab" tabindex="0">
-   <img class="recruit-art recruit-approved-art" src="assets/system-ui-v2/star-court-approved.png" alt="" data-fallback="assets/recruitment/star-court.png">
+   <img class="recruit-art" src="assets/system-ui-v2/clearblue-recruit.png" alt="" data-fallback="assets/recruitment/star-court.png">
    <div class="recruit-banner-copy">
-    <div class="recruit-pool-name"><h2>星庭来信</h2><p class="recruit-name">斯蕾缇娅</p><p class="recruit-element">空数 · 输出</p></div>
-    <button type="button" class="recruit-detail">招募详情 <span aria-hidden="true">›</span></button>
+    <div class="recruit-pool-name"><h2>星巡之约</h2><span class="recruit-badge">限时招募</span><p class="recruit-name">斯蕾缇娅</p><p class="recruit-element">空数 · 输出</p></div>
    </div>
   </section>
   <section id="regularPane" class="recruit-banner recruit-regular" role="tabpanel" aria-labelledby="regularTab" tabindex="0" hidden>
    <div class="recruit-banner-copy">
     <div class="recruit-pool-name"><h2>常驻招募</h2><p class="recruit-summary">目前没有开放的常驻卡池。</p></div>
-    <button type="button" class="recruit-detail">招募详情 <span aria-hidden="true">›</span></button>
    </div>
    <img class="recruit-regular-art" src="assets/recruitment/invitation.png" alt="">
   </section>
  </div>
  <footer class="recruit-footer">
+  <div class="recruit-tabs" role="tablist" aria-label="招募类型">
+   <button id="limitedTab" type="button" role="tab" aria-selected="true" aria-controls="limitedPane">限定</button>
+   <button id="regularTab" type="button" role="tab" aria-selected="false" aria-controls="regularPane" tabindex="-1">常驻</button>
+  </div>
+  <button type="button" class="recruit-detail" aria-label="招募详情">详情 <span aria-hidden="true">›</span></button>
   <span id="recruitStatus">招募尚未开放</span>
   <button type="button" class="recruit-pull" disabled aria-describedby="recruitStatus"><img src="assets/recruitment/invitation.png" alt="">招募 1 次</button>
   <button type="button" class="recruit-pull recruit-pull-many" disabled aria-describedby="recruitStatus"><span class="recruit-two-mail" aria-hidden="true"><img src="assets/recruitment/invitation.png" alt=""><img src="assets/recruitment/invitation.png" alt=""></span>招募 10 次</button>

@@ -272,7 +272,7 @@ test('Weapon roster reads existing archive objects and reuses canonical element 
   const data=readFileSync(new URL('../'+expected,import.meta.url));
   assert.equal(data.toString('ascii',8,12),'WEBP');
  }
- assert.equal(api.elementIcon('未知'),'');assert.match(get('android-back-button.css'),/assets\/backpack-v1\/back\.png/);assert.match(get('android-weapon-roster.js'),/awr-back astral-back-button/);
+ assert.equal(api.elementIcon('未知'),'');assert.match(get('android-back-button.css'),/assets\/system-ui-v2\/back\.png/);assert.match(get('android-weapon-roster.js'),/awr-back astral-back-button/);
  assert.match(get('android-workspace.js'),/AstralWeaponRoster\.mount/);
  assert.match(get('android-landscape.html'),/android-weapon-roster\.js.*android-workspace\.js/);
 });

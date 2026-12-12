@@ -4,13 +4,13 @@ import {readFileSync} from 'node:fs';
 const get=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('approved limited banner art is separate from live currency and controllers',()=>{
  const page=get('astral-recruit.html'),runtime=get('astral-recruit.js');
- assert.match(page,/class="recruit-art recruit-approved-art" src="assets\/system-ui-v2\/star-court-approved.png"/);
+ assert.match(page,/class="recruit-art" src="assets\/system-ui-v2\/clearblue-recruit.png"/);
  assert.match(page,/recruit-currency.*<strong>—<\/strong>/);
  assert.equal((page.match(/class="recruit-pull[^"]*" disabled/g)||[]).length,2);
  assert.match(runtime,/querySelectorAll\('\.recruit-detail'\)/);
- const b=readFileSync(new URL('../assets/system-ui-v2/star-court-approved.png',import.meta.url));
+ const b=readFileSync(new URL('../assets/system-ui-v2/clearblue-recruit.png',import.meta.url));
  assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
- assert.ok(b.readUInt32BE(16)/b.readUInt32BE(20)>2.3);
+ assert.ok(b.readUInt32BE(16)/b.readUInt32BE(20)>1.7);
 });
 test('backpack does not turn capacity into a synthetic item',async()=>{
  const {runInNewContext}=await import('node:vm'),ctx={window:{}};
@@ -32,4 +32,15 @@ test('remaining four surfaces retain their data sources and have reference-speci
  assert.match(contracts,/相遇记录/);
  assert.match(css,/\b53\.2fr\b.*46\.8fr/);
  assert.match(css,/\b58\.5fr\b.*41\.5fr/);
+});
+test('clearblue detail navigation and ownership labels are live and scoped',()=>{
+ const catalog=get('astral-official-catalog.js'),css=get('astral-system-ui.css'),back=get('android-back-button.css'), recruit=get('astral-recruit.html');
+ assert.match(catalog,/\['详情','detail'\],\['技能','skill'\],\['天赋','talent'\],\['魔装','gear'\]/);
+ assert.match(catalog,/unowned\?flag\(c\.id\):'Lv\.'/);
+ assert.match(catalog,/owned\.state==='unavailable'\?'持有状态待同步':'未持有'/);
+ assert.match(css,/\.card-dim \.card-tag\{\s*inset:auto 4px 4px auto/);
+ assert.match(css,/\.clearblue-detail-nav\{grid-area:2\/1\/3\/3/);
+ assert.match(back,/back\.png/);
+ assert.match(recruit,/招募尚未开放/);
+ assert.doesNotMatch(recruit,/recruit-reference-ready|recruit-approved-art/);
 });

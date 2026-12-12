@@ -33,7 +33,7 @@
    }
    const raw=r.battle_config?.skills;
    const skills=Array.isArray(raw)&&raw.length===4?raw.map((s,i)=>({slot:slots[i],name:text(s?.name,100)})).filter(s=>s.name):[];
-   return {id:r.character_id,name:text(r.display_name,100),revision:r.revision,element:r.element,role:r.role,race:text(r.profile?.race,60),description:text(r.profile?.description,4000),skills,assets};
+   return {id:r.character_id,name:text(r.display_name,100),revision:r.revision,element:r.element,role:r.role,race:text(r.profile?.race,60),description:text(r.profile?.description,4000),region:text(r.profile?.region,60),rarity:Number.isInteger(r.profile?.rarity)&&r.profile.rarity>=1&&r.profile.rarity<=5?r.profile.rarity:null,skills,assets};
   });
  }
  async function verifiedPortrait(asset,{fetcher=globalThis.fetch,cryptoApi=globalThis.crypto}={}){
@@ -111,22 +111,25 @@
    const sidebar=e('div',null,section);sidebar.className='detail-panel';
    const caption=e('div',null,sidebar);caption.className='detail-nameplate';
    const identity=e('div',null,caption);identity.className='catalog-identity';
-   for(const [name,src] of [[c.race,''],[c.element,c.element?'assets/elements/'+encodeURIComponent(c.element)+'.webp':''],[c.role,iconPath+'icon-attack.png']]){
+   for(const [name,src] of [[c.race,''],[c.element,c.element?'assets/elements/'+encodeURIComponent(c.element)+'.webp':''],[c.role,''],[c.region,'']]){
     if(!name)continue;const tag=e('span',null,identity);
     if(src){const icon=e('img',null,tag);icon.src=src;icon.alt=''}
     e('span',name,tag);
    }
+   if(c.rarity){const rank=e('span','★'.repeat(c.rarity),caption);rank.className='catalog-rank';rank.setAttribute('aria-label',c.rarity+'星');}
    const h=e('h2',c.name,caption);h.tabIndex=-1;h.focus({preventScroll:true});
    e('span',flag(c.id),caption).className='detail-owned';
-   const toolbar=e('div',null,sidebar);toolbar.className='detail-tabs';toolbar.setAttribute('role','tablist');toolbar.setAttribute('aria-label','角色资料');
+   const toolbar=e('div',null,section);toolbar.className='detail-tabs clearblue-detail-nav';toolbar.setAttribute('role','tablist');toolbar.setAttribute('aria-label','角色资料');
    const basic=e('section',null,sidebar),bio=e('section',null,sidebar);basic.className=bio.className='detail-content';
-   basic.id='catalog-basic';bio.id='catalog-profile';
+   const skillPane=e('section',null,sidebar),talentPane=e('section',null,sidebar),gearPane=e('section',null,sidebar);
+   const panes=[basic,skillPane,talentPane,gearPane];
+   panes.forEach((pane,i)=>{pane.className='detail-content';pane.id='catalog-pane-'+i;pane.tabIndex=0});
    const metricHeader=e('div',null,basic);metricHeader.className='catalog-metrics-head';
    e('h3','基础属性',metricHeader);
    if(owned.levels.has(c.id))e('strong','Lv.'+owned.levels.get(c.id),metricHeader);
 
    const metrics=e('div',null,basic);metrics.className='catalog-metrics';
-   for(const [n,art] of [['生命','hp'],['攻击','attack'],['防御','defense'],['魔力','mp'],['速度','speed']]){
+   for(const [n,art] of [['生命','hp'],['魔力','mp'],['攻击','attack'],['防御','defense'],['速度','speed']]){
     const v=e('div',null,metrics),i=e('img',null,v);i.src='assets/character-roster-v1/icon-'+art+'.png';i.alt='';e('small',n,v);e('strong','—',v);
    }
    const metricNote=e('p','该角色暂未公开战斗数值。',basic);metricNote.className='catalog-stat-note';metricNote.hidden=true;metricNote.setAttribute('role','status');
@@ -134,15 +137,19 @@
    metricBtn.setAttribute('aria-expanded','false');
    const metricIcon=e('img',null,metricBtn);metricIcon.src=iconPath+'icon-detail.png';metricIcon.alt='';metricBtn.prepend(metricIcon);
 
-   e('h3','技能',basic).className='catalog-skill-section';
+   e('h3','技能',skillPane).className='catalog-skill-section';
    if(c.skills.length){
-    const skills=e('div',null,basic);skills.className='skill-grid';
+    const skills=e('div',null,skillPane);skills.className='skill-grid';
+    const overview=e('div',null,basic);overview.className='catalog-skill-overview';
     for(const s of c.skills){
      const tile=e('div',null,skills),glyph=e('div',null,tile);glyph.className='catalog-skill-emblem';
      const i=e('img',null,glyph);i.src=iconPath+({普攻:'icon-attack.png',主力:'icon-skill.png',衍生:'icon-talent.png',绝招:'icon-star.png'}[s.slot]||'icon-skill.png');i.alt='';
      e('small',s.slot,tile);e('strong',s.name,tile);
+     const jump=btn(null,()=>{tab(1);buttons[1].focus()},overview,'catalog-skill-jump');jump.setAttribute('aria-label','查看技能：'+s.name);jump.append(glyph.cloneNode(true));
     }
-   }else e('p','暂无公开技能。',basic);
+   }else e('p','暂无公开技能。',skillPane);
+   e('h3','天赋',talentPane);e('p','暂无公开天赋资料。',talentPane);
+   e('h3','魔装',gearPane);e('p','暂无公开魔装资料。',gearPane);
    e('h3','角色档案',bio);e('p',c.description||'暂无公开角色介绍。',bio).className='detail-bio';
    const foot=e('div',null,sidebar);foot.className='detail-footer';
    e('span',isolated?(subtitles.trial||'隔离展示，不授予持有资格。'):owned.levels.has(c.id)?'Lv.'+owned.levels.get(c.id):flag(c.id),foot);
@@ -156,14 +163,16 @@
     const next=idx>=0?adjacent[idx+delta]:null;
     const nav=btn(delta<0?'‹':'›',()=>go(next,adjacent),visual,'catalog-arrow '+(delta<0?'prev':'next'));nav.setAttribute('aria-label',label);nav.disabled=!next;
    }
-   const buttons=['基本信息','人物档案'].map((label,i)=>btn(label,()=>tab(i),toolbar));
+   const buttons=[['详情','detail'],['技能','skill'],['天赋','talent'],['魔装','gear']].map(([label,icon],i)=>{
+    const b=btn(null,()=>tab(i),toolbar);const img=e('img',null,b);img.src=iconPath+'icon-'+icon+'.png';img.alt='';e('span',label,b);return b
+   });
    function tab(i){
-    [basic,bio].forEach((pane,j)=>{pane.hidden=i!==j;buttons[j].setAttribute('aria-selected',String(i===j));buttons[j].tabIndex=i===j?0:-1});
+    panes.forEach((pane,j)=>{pane.hidden=i!==j;buttons[j].setAttribute('aria-selected',String(i===j));buttons[j].tabIndex=i===j?0:-1});bio.hidden=i!==0;sidebar.scrollTop=0;
    }
    buttons.forEach((x,i)=>{
-    x.id='catalog-detail-tab-'+i;x.setAttribute('role','tab');x.setAttribute('aria-controls',[basic,bio][i].id);
-    [basic,bio][i].setAttribute('role','tabpanel');[basic,bio][i].setAttribute('aria-labelledby',x.id);
-    x.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?1:1-i;tab(j);buttons[j].focus()};
+    x.id='catalog-detail-tab-'+i;x.setAttribute('role','tab');x.setAttribute('aria-controls',panes[i].id);
+    panes[i].setAttribute('role','tabpanel');panes[i].setAttribute('aria-labelledby',x.id);
+    x.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=buttons.length,j=e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowLeft'?-1:1)+n)%n;tab(j);buttons[j].focus()};
    });
    tab(0);
    void picture(portrait,c.assets.portrait||c.assets['battle-portrait'],rev,{preview:isolated&&!!previewPortrait});
@@ -173,24 +182,25 @@
    openId=null;clear();route(null);onScreen('list');
    if(!list.length){e('p','暂无已发布角色。');btn('重新同步',refresh);return}
    const toolbar=e('div',null,topControls||host);toolbar.className='catalog-tools';
-   const tabs=e('div',null,toolbar);tabs.className='asu-tabs';tabs.setAttribute('aria-label','战斗定位');
+   const controls=e('div',null,toolbar);controls.className='catalog-shortcuts';
+   const fly=e('div',null,toolbar);fly.className='catalog-flyout';fly.hidden=true;
+   const tabs=e('div',null,fly);tabs.className='asu-tabs catalog-role-filters';tabs.setAttribute('aria-label','战斗定位');
    const roleButtons=[];
    for(const value of ['',...roles]){
     const b=btn(value||'全部',()=>{filter.role=value;limit=12;for(const [r,x] of roleButtons)x.setAttribute('aria-pressed',String(r===value));paint()},tabs,'asu-tab');
     b.setAttribute('aria-pressed',String(value===filter.role));roleButtons.push([value,b]);
    }
 
-   const controls=e('div',null,toolbar);controls.className='catalog-shortcuts';
-   const fly=e('div',null,toolbar);fly.className='catalog-flyout';fly.hidden=true;
    let activeFly='';
    function shortcut(label,art,pane){
     const b=btn(null,()=>{
+     if(pane==='search'){if(activeFly)filterToggle.click();search.focus();return;}
      activeFly=activeFly===pane?'':pane;
      fly.hidden=!activeFly;fly.dataset.mode=activeFly;
-     searchToggle.setAttribute('aria-expanded',String(activeFly==='search'));filterToggle.setAttribute('aria-expanded',String(activeFly==='filters'));
-     if(activeFly==='search')search.focus();
+     filterToggle.setAttribute('aria-expanded',String(activeFly==='filters'));
+     if(activeFly)tabs.querySelector('button[aria-pressed=true]')?.focus();
     },controls,'catalog-icon-button');
-    b.setAttribute('aria-label',label);b.setAttribute('aria-expanded','false');
+    b.setAttribute('aria-label',label);if(pane==='filters')b.setAttribute('aria-expanded','false');
     const i=e('img',null,b);i.src=iconPath+art;i.alt='';return b;
    }
    closeListPopup=()=>{
@@ -200,7 +210,7 @@
    };
    const searchToggle=shortcut('打开搜索','icon-search.png','search');
    const filterToggle=shortcut('打开元素筛选','icon-filter.png','filters');
-   const search=e('input',null,fly);search.type='search';search.placeholder='搜索姓名、编号、种族';search.setAttribute('aria-label','搜索官方角色');search.value=filter.query;
+   const search=e('input',null,controls);search.type='search';search.placeholder='搜索姓名、编号、种族';search.setAttribute('aria-label','搜索官方角色');search.value=filter.query;
    const filters=e('div',null,fly);filters.className='catalog-filter-options';
    const select=e('select',null,filters);select.setAttribute('aria-label','元素筛选');
    e('option','全部元素',select).value='';
@@ -211,12 +221,28 @@
     levelDescending=!levelDescending;ev.currentTarget.textContent=levelDescending?'等级 ↓':'等级 ↑';paint();
    },controls,'catalog-sort');
    const count=e('p');count.setAttribute('aria-live','polite');count.className='catalog-count';
-   const groups=e('div');groups.className='catalog-groups';
-   const more=btn('显示更多',()=>{limit+=12;paint()},host,'catalog-more');
+   const layout=e('div');layout.className='clearblue-catalog-grid';
+   const featured=e('aside',null,layout);featured.className='catalog-featured';
+   const listing=e('div',null,layout);listing.className='catalog-listing';
+   const groups=e('div',null,listing);groups.className='catalog-groups';
+   const more=btn('显示更多',()=>{limit+=12;paint()},listing,'catalog-more');
    function paint(){
     stopArt();const rev=epoch;
     const matched=filterRows(list,filter),have=matched.filter(c=>owned.levels.has(c.id)).sort((a,b)=>(owned.levels.get(a.id)-owned.levels.get(b.id))*(levelDescending?-1:1)),rest=matched.filter(c=>!owned.levels.has(c.id)),all=have.concat(rest);
     const shown=all.slice(0,limit),shownIds=new Set(shown.map(c=>c.id)),navIds=all.map(c=>c.id);
+    featured.replaceChildren();
+    const primary=all.find(c=>c.id===rememberId)||all[0];
+    featured.hidden=!primary;layout.classList.toggle('no-feature',!primary);
+    if(primary){
+     const imageBox=e('div',null,featured);imageBox.className='catalog-featured-art';
+     const caption=e('div',null,featured);caption.className='catalog-featured-caption';
+     e('h2',primary.name,caption);e('p',[primary.race,primary.element].filter(Boolean).join(' / '),caption);
+     const mark=flag(primary.id);
+     if(mark!=='已持有')e('span',mark,caption).className='detail-owned';
+     if(mark!=='已持有')imageBox.classList.add('catalog-featured-dim');
+     const source=primary.assets.portrait||primary.assets.avatar;
+     if(source)void picture(imageBox,source,rev);
+    }
     groups.replaceChildren();more.hidden=shown.length===all.length;
     count.textContent='已显示 '+shown.length+' / '+all.length+' 位角色'+(owned.state==='guest'?' · 游客浏览':owned.state==='unavailable'?' · 持有状态未同步':'');
     if(!all.length)e('p','没有符合条件的角色。',groups);
@@ -228,7 +254,7 @@
      const cards=e('div',null,group);cards.className='cards';
      for(const c of source.filter(c=>shownIds.has(c.id))){
       const card=btn(null,()=>go(c.id,navIds),cards,'card'+(unowned?' card-dim':''));
-      card.dataset.characterId=c.id;card.setAttribute('aria-label',c.name+'，'+flag(c.id));
+      card.classList.toggle('catalog-featured-card',c.id===primary?.id);card.dataset.characterId=c.id;card.setAttribute('aria-label',c.name+'，'+flag(c.id));
       const cover=e('div',null,card);cover.className='card-portrait';cover.dataset.characterId=c.id;
       const badge=e('span',null,cover);badge.className='portrait-element';badge.title=c.element+'元素';
       const element=e('img',null,badge);element.src='assets/elements/'+encodeURIComponent(c.element)+'.webp';element.alt=c.element+'元素';
