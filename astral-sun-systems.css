@@ -321,3 +321,11 @@ body.asu-catalog{background:linear-gradient(112deg,#ddecfc30,#edf8ff66),var(--ss
  .acr-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.23em .45em}
  .acr-stat-grid .acr-stat:last-child{grid-column:1/-1}
 }
+@media(orientation:landscape) and (max-height:365px){
+ .acr-stage .acr-detail-pane:has(>.acr-stat-grid){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-auto-rows:max-content;align-items:center
+ }
+ .acr-detail-pane:has(>.acr-stat-grid)>:not(.acr-progress,.acr-pane-heading){grid-column:1/-1}
+ .acr-detail-pane:has(>.acr-stat-grid) .acr-pane-heading .acr-section-ribbon{position:absolute;clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
+ .acr-progress{border-bottom:none;padding:0}
+}
