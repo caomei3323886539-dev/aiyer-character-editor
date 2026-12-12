@@ -80,3 +80,13 @@ test('all five systems use independent approved raster assets and no retired chr
  assert.match(get('astral-official-catalog.js'),/持有状态筛选/);
  assert.match(get('astral-sun-systems.css'),/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 });
+
+test('Sunny Startrack controls use their PNG silhouette and have compact-screen hit targets',()=>{
+ const css=get('astral-sun-systems.css');
+ assert.doesNotMatch(css,/var\(--ss-(?:pill|active|slot|footer)\)\s+center\/100% 100% no-repeat\s*,\s*#[\da-f]{3,8}/i);
+ assert.match(css,/--ss-hit:44px/);
+ assert.match(css,/min-block-size:var\(--ss-hit\)/);
+ assert.match(css,/\.acb-stage \.acb-vault\{overflow:auto\}/);
+ assert.match(css,/\.sun-recruit \.recruit-tabs\{overflow-y:auto/);
+ assert.match(css,/max-width:860px/);
+});
