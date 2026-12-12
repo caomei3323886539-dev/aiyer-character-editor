@@ -492,3 +492,10 @@ body.asu-catalog[data-screen=detail]{overflow:hidden}
 }
 .asu-catalog .catalog-tall-avatar>img{transform:none;object-position:center 9%}
 .asu-catalog .catalog-featured-art img{object-position:center 10%}
+.awr-stage .awr-hero-info .awr-hero{height:clamp(90px,62dvh,530px)}
+.awr-stage .awr-hero-info .awr-info{align-self:start;gap:.28em}
+.awr-stage .awr-hero-info .awr-effect{margin-top:0}
+.awr-stage .awr-hero-info .awr-effect p{margin:.25em 0}
+.awr-stage .awr-hero-info .awr-effect summary{min-height:clamp(27px,5.6dvh,51px)}
+.awr-stage .awr-hero-info .awr-equipped{margin-top:.25em;padding-top:.35em;gap:.28em}
+.awr-stage .awr-hero-info .awr-equipped button.asu-action{min-height:clamp(31px,7.5dvh,64px);white-space:nowrap}

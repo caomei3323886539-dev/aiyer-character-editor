@@ -133,12 +133,12 @@
       const row=node('div','awr-stat',null,rows);const term=node('dt','',label,row);const icon=image(term,'awr-stat-icon',assets+(label==='基础攻击'?'icon-attack.png':'icon-star.png'));term.prepend(icon);node('dd','',value||'未记录',row);
     }
     for(const [label,name,body] of [['固有能力',w.inherentName,w.inherent],['共鸣效果',w.resonanceName,w.resonance]]){
-      const box=node('details','awr-effect',null,pane);
+      const box=node('details','awr-effect',null,info);
       const line=node('summary','',null,box);image(line,'awr-effect-icon',assets+'icon-talent.png');
       node('strong','',label,line);if(name)node('span','awr-effect-name',name,line);node('span','awr-effect-chevron','›',line).setAttribute('aria-hidden','true');
       node('p','',body||'未记录',box);
     }
-    const footer=node('footer','awr-equipped',null,pane);
+    const footer=node('footer','awr-equipped',null,info);
     const owner=node('div','awr-equipped-owner',null,footer);
     if(w.ownerArt){const a=image(owner,'awr-owner-art',w.ownerArt);a.onerror=()=>a.remove();}
     node('strong','awr-owner',w.owner,owner);
