@@ -4,7 +4,7 @@ from pathlib import Path
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox'])
  for folder in ['.']:
-  html='<!DOCTYPE html><style>*{box-sizing:border-box}body{margin:0}button{font-family:inherit}</style>'+''.join('<link rel="stylesheet" href="'+f+'.css">' for f in (['astral-system-ui','astral-sun-systems','android-backpack','android-four-chrome']))+'<main id="work" class="work abp-work"><div id="workspace"></div></main><script src="astral-materials.js"></script><script src="android-backpack.js"></script>'
+  html='<!DOCTYPE html><style>*{box-sizing:border-box}body{margin:0}button{font-family:inherit}</style>'+''.join('<link rel="stylesheet" href="'+f+'.css">' for f in (['android-fonts','android-backpack','astral-system-ui','astral-sun-systems','android-four-chrome']))+'<main id="work" class="work abp-work"><div id="workspace"></div></main><script src="astral-materials.js"></script><script src="android-backpack.js"></script>'
   def serve(route):
    path=route.request.url.split('ami.test/',1)[-1].split('?')[0]
    if not path:return route.fulfill(status=200,content_type='text/html; charset=utf-8',body=html)
@@ -23,13 +23,16 @@ with sync_playwright() as p:
   page.wait_for_selector('.abp-qty',timeout=8000)
   assert page.locator('.abp-qty').count()==13
   assert '0' in page.locator('.abp-qty').all_text_contents()
+  page.evaluate('document.fonts.ready')
+  assert page.evaluate("""document.fonts.check('700 16px "Astral Rounded"')""")
+  page.wait_for_function("()=>[...document.querySelectorAll('.abp-cell-icon')].every(x=>x.naturalWidth===512)")
   for w,h in [(640,360),(800,360),(960,540),(1280,720),(1600,720),(1920,1080)]:
    page.set_viewport_size({'width':w,'height':h})
    assert page.evaluate("""()=>[...document.querySelectorAll('.ami-btn,.ami-status')].every(el=>{let r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.top>=0})"""),(w,h,folder)
    page.screenshot(path='ami-'+str(w)+'.png')
-  if page.locator('.ami-btn').count()>0:
-   page.get_by_text('本地档案',exact=True).click();assert '222' in page.locator('.abp-qty').all_text_contents()
-   page.get_by_text('账号材料',exact=True).click();page.wait_for_selector('.abp-qty');assert '222' not in page.locator('.abp-qty').all_text_contents()
+  assert page.locator('.ami-btn').count()>=3
+  page.get_by_text('本地档案',exact=True).click();assert '222' in page.locator('.abp-qty').all_text_contents()
+  page.get_by_text('账号材料',exact=True).click();page.wait_for_selector('.abp-qty');assert '222' not in page.locator('.abp-qty').all_text_contents()
   page.get_by_text('收支',exact=True).click();page.get_by_text('确认消耗',exact=True).click()
   assert page.evaluate('executed')==0
   page.get_by_text('再次点击确认',exact=True).click();assert page.evaluate('executed')==1
@@ -37,6 +40,10 @@ with sync_playwright() as p:
   assert page.locator('.abp-qty').count()==0
   page.evaluate("user='B';window.dispatchEvent(new Event('astral-account-change'))")
   page.wait_for_selector('.abp-qty')
+  page.evaluate('''()=>{window.AstralAccountUI.materialInventory=()=>new Promise(resolve=>window.deliver=resolve)}''')
+  page.get_by_text('同步',exact=True).click()
+  page.evaluate("user=null;window.dispatchEvent(new Event('astral-account-change'));deliver([{id:'001',amount:777}])")
+  assert page.locator('.abp-qty').count()==0
   page.evaluate("window.dispatchEvent(new Event('offline'))");assert page.locator('.abp-qty').count()==0
   page.evaluate('AstralBackpack.unmount()');page.close()
   print(folder,errors);assert not errors
