@@ -126,5 +126,9 @@ test('lobby HUD swaps only the approved actions and keeps live wallet and accoun
  assert.match(text,/level\.textContent='Lv\. '\+rank/);
  assert.match(text,/nickname\.textContent=a\?\.nickname/);
  assert.match(text,/bar\.style\.width=progress\+'%'/);
- assert.match(css,/\.at-actions button::before\{content:none\}/);
+ assert.match(css,/\.at-actions button::before\{[^}]*assets\/lobby-suntrack\/action-plate\.png/);
+ assert.match(css,/\.at-actions \.four-icon\{width:92%;height:92%\}/);
+ const plate=get('assets/lobby-suntrack/action-plate.png');
+ assert.deepEqual([plate.readUInt32BE(16),plate.readUInt32BE(20),plate[25]],[512,512,6]);
+ assert.match(get('service-worker.js').toString(),/assets\/lobby-suntrack\/action-plate\.png/);
 });
