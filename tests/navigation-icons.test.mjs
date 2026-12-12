@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const get=path=>readFileSync(new URL('../'+path,import.meta.url));
 
@@ -45,4 +45,14 @@ test('nickname is text, rank is live, missing XP clears stale progress',()=>{
  assert.equal(paint({experience:100,next_level_experience:1})[2],'100%');
  assert.deepEqual(paint({authority:'player',nickname:'小羽'}),['Lv. 1','小羽','0%']);
  assert.deepEqual(paint(null),['Lv. —','访客','0%']);
+});
+
+test('retired lobby artwork stays out of current assets and startup routes',()=>{
+ const old=['landscape/lobby-collection.png', 'landscape/lobby-combat.png', 'landscape/lobby-data.png', 'landscape/lobby-edit.png', 'landscape/lobby-settings.png', 'landscape/lobby-switch.png', 'landscape/astral-nav-rail-v025.png', 'landscape/astral-nav-rail-v096.png', 'landscape/astral-nav-selected-v096.png', 'landscape/astral-nav-v023.png', 'lobby-topbar/identity.png', 'lobby-topbar/resource-bar.png'];
+ const sources=['android-landscape.html','android-lobby-orbit.css','android-lobby-orbit.js','android-lobby-topbar.js','android-lobby-cycle.js','android-launch.js','android-workspace.js','landscape.html','service-worker.js'];
+ for(const f of old){
+  assert.equal(existsSync(new URL('../assets/'+f,import.meta.url)),false,f);
+  for(const source of sources)assert.ok(!get(source).toString().includes(f),source+': '+f);
+ }
+ for(const f of ['hall_bg_day.png','hall_bg_sunset.png','hall_bg_night.png','metatelon-lobby.png'])assert.ok(get('assets/landscape/'+f).length>0,f);
 });
