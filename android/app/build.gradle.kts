@@ -1,9 +1,10 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 val astralVersion = "0.17.12"
 // Astral Resource Engine V1 RC1 integration candidate; not published.
-val astralBuildCode = 194
+val astralBuildCode = 195
 android {
     namespace = "com.aiyer.astralarchive"
+    packaging.dex.useLegacyPackaging = true
     compileSdk = 35
     defaultConfig { applicationId = "com.aiyer.astralarchive"; minSdk = 29; targetSdk = 35; versionCode = astralBuildCode; versionName = astralVersion }
     defaultConfig { testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
@@ -23,7 +24,7 @@ android {
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/web"))
 }
 val syncWeb by tasks.registering(Sync::class) {
-    from(rootProject.projectDir.parentFile) { include("*.html", "*.js", "*.css", "*.webmanifest", "assets/**"); exclude("service-worker.js")
+    from(rootProject.projectDir.parentFile) { include("*.html", "*.js", "*.css", "*.webmanifest", "assets/**"); exclude("service-worker.js", "assets/icons/icon-1024-truecolor.png")
         // Android-only exclusions: keep originals in Git and web deployment.
         exclude("assets/landscape/file_000000001c6082118d4984880eaf2623.png",
             "assets/landscape/file_000000003cb88211944b175f91761241.png",
@@ -45,6 +46,8 @@ val syncWeb by tasks.registering(Sync::class) {
         exclude(".git/**", "**/build/**", "**/.gradle/**", "node_modules/**", "resource-updates/**")
     }
     inputs.files(referenceFiles)
+    val optimizer = rootProject.file("tools/pack_png.py")
+    inputs.file(optimizer)
     exclude { details ->
         details.path == "assets/landscape/$legacyArt" &&
             referenceFiles.none { it.readText().contains(legacyArt) }
@@ -54,6 +57,9 @@ val syncWeb by tasks.registering(Sync::class) {
     inputs.property("astralVersion", astralVersion)
     inputs.property("astralBuildCode", astralBuildCode)
     doLast {
+        if (System.getenv("GITHUB_ACTIONS") == "true") {
+            project.exec { commandLine("python3", optimizer.absolutePath, destinationDir.absolutePath) }
+        }
         destinationDir.resolve("android-build-version.js").writeText("window.AstralBuildVersion = \"$astralVersion\";\nwindow.AstralBuildCode = $astralBuildCode;\n")
     }
 }
