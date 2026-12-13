@@ -59,7 +59,7 @@ button.astral-home-button:focus-visible{outline:2px solid #175dbe;outline-offset
 @media(prefers-reduced-motion:no-preference){button.astral-home-button:active{transform:scale(.975)}}
 .work > header.astral-system-bar{min-width:0;justify-content:initial}
 .work.aw-full > header.astral-system-bar > #heading{height:auto}
-.work.aw-full > header.astral-system-bar .aw-banner-art{display:none}
+.work.aw-full > header.astral-system-bar #heading .aw-banner-art{display:none}
 .work.aw-full > header.astral-system-bar .aw-title-copy{color:#193f6d;text-shadow:none}
 .work .acr-head.astral-system-bar{
   position:absolute;
