@@ -33,12 +33,11 @@ test('PWA keeps recruit and official catalog navigations out of the index cache'
  for(const file of ['astral-recruit.js','astral-recruit.css','invitation.png'])assert.ok(sw.split("self.addEventListener('install'")[0].includes(file));
 });
 
-test('Star Orbit uses four independent offline illustrations and distinct stationery',()=>{
+test('Star Orbit uses three independent offline banner assets and distinct stationery',()=>{
  const page=src('astral-recruit.html'),css=src('astral-recruit.css'),sw=src('service-worker.js');
- const base='assets/recruitment/star-orbit/';
  const tabs=[...page.matchAll(/<button [^>]*role="tab"[^>]*>\s*<img src="([^"]+)"[^>]*><span>([^<]+)<\/span>/g)];
- assert.deepEqual(tabs.map(m=>m[2]),['星巡之约','月下秘卷的灵魂回响','花间絮语','常驻招募']);
- assert.equal(new Set(tabs.map(m=>m[1])).size,4);
+ assert.deepEqual(tabs.map(m=>m[2]),['自天穹之上的神女之音','月下秘卷的灵魂回响','群星来信']);
+ assert.equal(new Set(tabs.map(m=>m[1])).size,3);
  assert.equal(tabs.filter(m=>m[0].includes('aria-selected="true"')).length,1);
  const papers=[...page.matchAll(/class="paper" src="([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(papers,['assets/suntrack-systems/single.png','assets/suntrack-systems/stack.png']);
@@ -48,7 +47,7 @@ test('Star Orbit uses four independent offline illustrations and distinct statio
   const png=fs.readFileSync(path);
   assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   if(tabs.some(m=>m[1]===path))assert.ok(png.readUInt32BE(16)/png.readUInt32BE(20)>1.7);
-  assert.ok(sw.includes("'"+path.split('/').pop().split('.')[0]+"'"));
+  assert.ok(sw.includes("'./"+path+"'")||sw.includes("'"+path.split('/').pop().split('.')[0]+"'"));
  }
  assert.doesNotMatch(page,/1,268,500|8,640|42\s*\/\s*100|剩余\s*10\s*天|概率提升/);
 });
@@ -80,4 +79,18 @@ test('lobby rotates Slaytia, Felicia, standard using a transparent independent F
  assert.equal(png.readUInt32BE(16),1182);
  assert.equal(png.readUInt32BE(20),502);
  assert.equal(png[25],6);
+});
+
+test('the regular pool uses its own large art without changing its carousel banner',()=>{
+ const page=src('astral-recruit.html'), sw=src('service-worker.js');
+ const showcase='assets/recruitment/regular-stars-showcase.webp';
+ assert.ok(page.includes('id="regularTab" data-art="'+showcase+'"'));
+ assert.match(page,/src="assets\/lobby-recruit-carousel\/regular-stars\.png"/);
+ assert.match(src('astral-recruit.js'),/art\.src = active\.dataset\.art/);
+ assert.ok(sw.includes('./'+showcase));
+ const img=fs.readFileSync(showcase);
+ assert.equal(img.toString('ascii',0,4),'RIFF');
+ assert.equal(img.toString('ascii',8,16),'WEBPVP8L');
+ assert.equal((img.readUInt32LE(21)&0x3fff)+1,1536);
+ assert.equal(((img.readUInt32LE(21)>>>14)&0x3fff)+1,1024);
 });
