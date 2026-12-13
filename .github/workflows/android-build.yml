@@ -15,6 +15,7 @@ on:
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
       - 'android/**'
+      - 'tests/audio-controls.py'
       - '.github/workflows/android-build.yml'
       - '*.html'
       - '*.js'

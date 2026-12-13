@@ -8,7 +8,7 @@ assert '交互设置' not in html and 'transitionEnabled' not in html and 'lumin
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox'])
     page=b.new_page()
-    page.route('https://mix.test/**',lambda route:route.fulfill(content_type='text/html',body=part))
+    page.route('https://mix.test/**',lambda route:route.fulfill(content_type='text/html; charset=utf-8',body='<meta charset="utf-8">'+part))
     def start():
         page.goto('https://mix.test/')
         page.add_script_tag(path='android-audio-mixer.js')
@@ -19,6 +19,7 @@ with sync_playwright() as pw:
     start()
     assert page.locator('[data-setting]').count()==4
     controls=page.locator('[data-pane="2"] input')
+    print(controls.evaluate_all("xs=>xs.map(x=>[x.type,x.getAttribute('aria-label'),x.value])"),flush=True)
     assert controls.evaluate_all("xs=>xs.map(x=>[x.type,x.getAttribute('aria-label'),x.value])")==[['range','主音量','100'],['range','背景音乐','35'],['range','音效','0'],['range','声音','100']]
     page.evaluate("""()=>{for(const [name,v] of Object.entries({master:50,bgm:60,sfx:20,voice:80})){
       const el=document.getElementById(name+'Volume');el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))
