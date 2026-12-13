@@ -47,7 +47,21 @@ class MainActivity : Activity() {
     private val announcementConfig by lazy { AnnouncementConfig(applicationContext) }
     private val titlePack by lazy { TitlePack(applicationContext) }
     private val musicPack by lazy { TitlePack(applicationContext,true) }
+    private val portraitPack by lazy { PortraitPack(applicationContext) }
     inner class UpdateBridge {
+        @JavascriptInterface fun portraitPackStatus():String = portraitPack.status
+        @JavascriptInterface fun portraitPackDownload(){runOnUiThread{confirmDownload { portraitPack.start() }}}
+        @JavascriptInterface fun portraitPackImport(){runOnUiThread{
+            try {startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{
+                addCategory(Intent.CATEGORY_OPENABLE);type="*/*"
+            },129)}catch(_:Exception){android.widget.Toast.makeText(this@MainActivity,"无法打开文件选择器",0).show()}
+        }}
+        @JavascriptInterface fun portraitPackClear(){runOnUiThread{
+            android.app.AlertDialog.Builder(this@MainActivity).setTitle("清理斯蕾缇娅高清立绘？")
+                .setMessage("保留内置看板、个人立绘和角色档案。").setNegativeButton("取消",null)
+                .setPositiveButton("清理"){_,_->portraitPack.start(clear=true)}.show()
+        }}
+
         @JavascriptInterface fun musicPackStatus():String = musicPack.status + if(mediaSnapshot.keys.any{it=="assets/audio/Everblue.mp3"||it=="assets/audio/Little_by_Little.mp3"}) " · 已有签名更新优先" else ""
         @JavascriptInterface fun musicPackDownload(){runOnUiThread{confirmDownload { musicPack.start() }}}
         @JavascriptInterface fun musicPackImport(){runOnUiThread{
@@ -267,6 +281,7 @@ class MainActivity : Activity() {
                     if(uri.query=="bundled=1" && (p=="assets/audio/Everblue.mp3"||p=="assets/audio/Little_by_Little.mp3"))
                         return loader.shouldInterceptRequest(uri.buildUpon().clearQuery().build())
                     val f=mediaSnapshot[p]?.takeIf { it.isFile } ?: musicPack.musicFile(p)
+                    if(f==null) portraitPack.serve(p)?.let { return it }
                     if(f==null) titlePack.serve(p)?.let { return it }
                     val mime=when(p?.substringAfterLast('.')?.lowercase()){ "json"->if(p==ResourceGroups.CONFIG||p==ResourcePolicy.DATA_PATH)"application/json" else null;"png"->"image/png";"jpg","jpeg"->"image/jpeg";"webp"->"image/webp";"mp3"->"audio/mpeg";"ogg"->"audio/ogg";"wav"->"audio/wav";"m4a"->"audio/mp4";else->null }
                     if(f!=null&&mime!=null)try{
@@ -289,6 +304,7 @@ class MainActivity : Activity() {
             }
         }
         Thread {
+            portraitPack.scan()
             musicPack.scan()
             titlePack.scan()
             mediaSnapshot=ResourceIntegrity(applicationContext).snapshot()
@@ -307,6 +323,7 @@ class MainActivity : Activity() {
     @Deprecated("Legacy file chooser callback")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 129) { if(resultCode==RESULT_OK) data?.data?.let { portraitPack.start(it) };return }
         if (requestCode == 128) { if(resultCode==RESULT_OK) data?.data?.let { musicPack.start(it) };return }
         if (requestCode == 127) { if(resultCode==RESULT_OK) data?.data?.let { titlePack.start(it) };return }
         if (requestCode == 102 && resultCode == RESULT_OK) { data?.data?.let{updater.importApk(it)}; return }

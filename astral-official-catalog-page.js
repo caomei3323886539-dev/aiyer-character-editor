@@ -14,7 +14,12 @@
   topControls:document.getElementById('catalog-top-controls'),
   load:()=>client.worldCatalog(),
   loadOwned:()=>parentHost()?.readOwnership()??{state:'guest'},
-  loadArt:asset=>catalog.verifiedPortrait(asset,{fetcher:(path,init)=>fetch(catalog.assetLocation(path,location),init)}),
+  loadArt:async asset=>{
+   if(location.hostname==='appassets.androidplatform.net' && asset?.sha256==='913421b7f6854193502189125a90e5625e82dec369e764dc8a94806e9379111a' && asset.bytes===2254582){
+    try{return await catalog.verifiedPortrait(asset,{fetcher:(_,init)=>fetch('assets/official-art/slaytia-v1/portrait.png',{...init,cache:'no-store'})})}catch{}
+   }
+   return catalog.verifiedPortrait(asset,{fetcher:(path,init)=>fetch(catalog.assetLocation(path,location),init)})
+  },
   onScreen:screen=>{document.body.dataset.screen=screen;document.getElementById('catalog-title').lastChild.textContent=screen==='detail'?'角色详情':'角色图鉴';local.hidden=screen==='detail'||!parentHost();backButton.setAttribute('aria-label',screen==='detail'?'返回图鉴':'返回角色列表')}
  });
  backButton.onclick=()=>{

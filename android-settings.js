@@ -39,3 +39,24 @@ window.AstralSettings=Object.freeze({sync,rangePercent});sync();
  new MutationObserver(render).observe(document.getElementById('dialog'),{attributes:true,subtree:true,attributeFilter:['open','hidden']});
  setInterval(render,1000);
 })();
+;(()=>{
+ const api=window.AstralUpdater,panel=document.getElementById('portraitPackPanel');
+ if(!panel||!api?.portraitPackStatus)return;
+ panel.hidden=false;
+ const render=()=>{if(panel.getClientRects().length)document.getElementById('portraitPackState').textContent=api.portraitPackStatus()};
+ document.getElementById('portraitPackGet').onclick=()=>api.portraitPackDownload();
+ document.getElementById('portraitPackOpen').onclick=()=>api.portraitPackImport();
+ document.getElementById('portraitPackRemove').onclick=()=>api.portraitPackClear();
+ document.getElementById('portraitPackPreview').onclick=()=>{
+  const viewer=document.createElement('dialog'),img=document.createElement('img'),close=document.createElement('button');
+  viewer.style.cssText='border:0;border-radius:18px;background:linear-gradient(140deg,#e9f7ff,#f4edff);padding:8px;max-height:96dvh';
+  img.alt='斯蕾缇娅 · 全身立绘';img.style.cssText='display:block;max-width:84vw;height:79dvh;object-fit:contain';
+  close.textContent='返回';close.type='button';close.style.cssText='display:block;margin:auto;border:0;border-radius:20px;background:#d5eeff;color:#244875;padding:7px 35px;font:inherit';
+  close.onclick=()=>viewer.close();viewer.onclose=()=>viewer.remove();
+  img.onerror=()=>{viewer.close();window.AstralMessage.notify('请先导入包含全身立绘的斯蕾缇娅资源包')};
+  viewer.append(img,close);document.body.append(viewer);viewer.showModal();
+  img.src='assets/official-art/slaytia-v1/portrait.png?v='+Date.now();
+ };
+ new MutationObserver(render).observe(document.getElementById('dialog'),{attributes:true,subtree:true,attributeFilter:['open','hidden']});
+ setInterval(render,1000);
+})();

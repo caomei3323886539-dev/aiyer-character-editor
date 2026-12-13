@@ -182,3 +182,11 @@ def pack_music(root):
 
 if __name__=='__main__':
     pack_music(Path(sys.argv[1]))
+
+if __name__=='__main__':
+    # Only shrink the Android fallback. Keep source and independently verified originals intact.
+    board=Path(sys.argv[1])/'assets/lobby-suntrack/slaytia.png'
+    with Image.open(board) as im:
+        assert im.size==(1280,640) and im.mode=='RGBA'
+        preview=im.resize((960,480),Image.Resampling.LANCZOS)
+    preview.save(board,format='PNG',optimize=True)
