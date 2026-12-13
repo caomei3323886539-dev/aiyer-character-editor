@@ -23,17 +23,14 @@
   </header>
   <aside class="directory" aria-label="招募目录">
     <div class="recruit-tabs" role="tablist" aria-label="卡池" aria-orientation="vertical">
-      <button id="limitedTab" role="tab" aria-selected="true" aria-controls="poolPane" data-hero="斯蕾缇娅" data-kind="限时招募" data-stars="5">
-        <img src="assets/recruitment/star-orbit/promise.png" alt="" fetchpriority="high"><span>星巡之约</span>
+      <button id="limitedTab" data-art="assets/recruitment/slaytia.webp" role="tab" aria-selected="true" aria-controls="poolPane" data-hero="斯蕾缇娅" data-kind="限时招募" data-stars="5">
+        <img src="assets/lobby-recruit-carousel/limited-slaytia.png" alt="" fetchpriority="high"><span>自天穹之上的神女之音</span>
       </button>
-      <button id="letterTab" role="tab" aria-selected="false" aria-controls="poolPane" tabindex="-1" data-hero="菲莉娅" data-kind="限时招募">
-        <img src="assets/recruitment/star-orbit/letter.png" alt=""><span>月下秘卷的灵魂回响</span>
+      <button id="letterTab" data-art="assets/recruitment/felicia.webp" role="tab" aria-selected="false" aria-controls="poolPane" tabindex="-1" data-hero="菲莉娅" data-kind="限时招募">
+        <img src="assets/lobby-recruit-carousel/limited-felicia.png" alt=""><span>月下秘卷的灵魂回响</span>
       </button>
-      <button id="flowersTab" role="tab" aria-selected="false" aria-controls="poolPane" tabindex="-1" data-hero="莉莉" data-kind="限时招募">
-        <img src="assets/recruitment/star-orbit/flowers.png" alt=""><span>花间絮语</span>
-      </button>
-      <button id="regularTab" role="tab" aria-selected="false" aria-controls="poolPane" tabindex="-1" data-hero="常驻招募" data-kind="常驻卡池">
-        <img src="assets/recruitment/star-orbit/standard.png" alt=""><span>常驻招募</span>
+      <button id="regularTab" data-art="assets/recruitment/star-orbit/standard.png" role="tab" aria-selected="false" aria-controls="poolPane" tabindex="-1" data-hero="常驻招募" data-kind="常驻卡池">
+        <img src="assets/lobby-recruit-carousel/regular-stars.png" alt=""><span>群星来信</span>
       </button>
     </div>
     <nav aria-label="卡池信息">
@@ -42,13 +39,13 @@
       <button class="recruit-detail" data-info="history">记录</button>
     </nav>
   </aside>
-  <section id="poolPane" class="sun-featured-pool" role="tabpanel" tabindex="0" aria-labelledby="limitedTab">
-    <img class="recruit-art" src="assets/lobby-suntrack/slaytia.png" alt="" fetchpriority="high">
+  <section id="poolPane" class="recruit-showcase" role="tabpanel" tabindex="0" aria-labelledby="limitedTab">
+    <img class="recruit-art" src="assets/recruitment/slaytia.webp" alt="" fetchpriority="high">
     <div class="recruit-art-empty" hidden role="status">卡面暂不可用</div>
     <div class="starlight" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="headline">
       <p id="kind">限时招募</p>
-      <h2 id="poolName">星巡之约</h2>
+      <h2 id="poolName">自天穹之上的神女之音</h2>
     </div>
     <div class="featured">
       <div id="stars" aria-label="五星">★★★★★</div>

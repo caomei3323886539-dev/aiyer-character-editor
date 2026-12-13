@@ -24,7 +24,7 @@
   art.addEventListener('error', updateArtState);
   tabs.forEach(tab => {
     const thumb = tab.querySelector('img');
-    const hide = () => { thumb.hidden = true; };
+    const hide = () => { thumb.hidden = true; tab.classList.add('missing-banner'); };
     thumb.addEventListener('error', hide);
     if (thumb.complete && !thumb.naturalWidth) hide();
   });
@@ -44,10 +44,8 @@
     $('stars').hidden = !active.dataset.stars;
     art.hidden = true;
     artStatus.hidden = true;
-    const featured=active.id==='limitedTab';
-    $('poolPane').classList.toggle('sun-featured-pool',featured);
-    const src=featured?new URL('assets/lobby-suntrack/slaytia.png',document.baseURI).href:active.querySelector('img').src;
-    art.src = src;
+    art.src = active.dataset.art;
+    updateArtState();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       art.animate([{opacity:0.45, transform:'scale(1.035)'}, {opacity:1, transform:'none'}],
         {duration:350, easing:'ease-out'});

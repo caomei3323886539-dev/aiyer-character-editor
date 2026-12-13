@@ -28,7 +28,7 @@
   page.addEventListener('load',()=>{page.dataset.astralReady='true'},{once:true});
   if(onReady)frame.addEventListener('load',onReady,{once:true});
   frame.src='astral-recruit.html';
-  if(['limitedTab','letterTab','flowersTab','regularTab'].includes(pool))frame.src+='#'+pool;
+  if(['limitedTab','letterTab','regularTab'].includes(pool))frame.src+='#'+pool;
   overlay.append(frame);overlay.showModal();return frame;
  }
  function open(){return overlay.open||window.AstralTransition?.isBusy()?false:!!mount()}
