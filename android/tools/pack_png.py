@@ -93,3 +93,61 @@ def fonts(root):
 if __name__=='__main__':
     pack(Path(sys.argv[1]))
     fonts(Path(sys.argv[1]))
+
+"""Android-only staged artwork cleanup. Keep web and repository originals."""
+from pathlib import Path
+from PIL import Image
+import sys
+
+def trim(root):
+    shell=root/'android-landscape.html'
+    html=shell.read_text()
+    for name,current in [('basic','basic'),('audio','audio'),('display','display'),('operation','interaction'),('resources','data')]:
+        for state in ('normal','selected'):
+            new=f'assets/settings-v4/{current}-{state}.png'
+            if not (root/new).is_file():
+                raise FileNotFoundError(new)
+            html=html.replace(f'assets/settings-v3/{name}-{state}.png',new)
+    shell.write_text(html)
+    files=[p for p in root.rglob('*') if p.suffix in ('.html','.js','.css','.json','.webmanifest','.svg')]
+    source='\n'.join(p.read_text() for p in files)
+    tabs=[n+'-'+state for n in ('basic','audio','display','operation','resources','other') for state in ('normal','selected')]
+    retired={'settings':tabs+['panel','background'],'settings-v3':tabs,
+        'navigation':['edit','character','contract','lobby'],
+        'terminal':['screen','character','combat','data','edit'],
+        'interaction':['archive','edit','weapon','contract','gear','growth','world','data','curtain']}
+    for folder,names in retired.items():
+        base=root/'assets'/folder
+        for p in base.glob('*.png'):
+            if names is not None and p.stem not in names:
+                continue
+            path=p.relative_to(root).as_posix()
+            if path in source:
+                raise ValueError('Still referenced: '+path)
+            p.unlink()
+    for name in ['landscape/metatelon-lobby','landscape/astral-title-logo','character/hunt/skybridge-cover','character/hunt/sortie-comic','character/background','terminal-v2/u-portrait']:
+        old='assets/'+name+'.png'
+        new='assets/'+name+'.webp'
+        if old not in source:
+            raise ValueError(old)
+        p=root/old
+        dest=root/new
+        im=Image.open(p)
+        if im.info.get('icc_profile') or getattr(im,'is_animated',False):
+            continue
+        im.save(dest,'WEBP',lossless=True,exact=True,method=6)
+        with Image.open(dest) as decoded:
+            if decoded.size!=im.size or decoded.convert('RGBA').tobytes()!=im.convert('RGBA').tobytes():
+                raise ValueError(old)
+        if dest.stat().st_size>=p.stat().st_size:
+            dest.unlink()
+            continue
+        for t in files:
+            s=t.read_text()
+            if old in s:
+                t.write_text(s.replace(old,new))
+        print(old,p.stat().st_size-dest.stat().st_size)
+        p.unlink()
+
+if __name__=='__main__':
+    trim(Path(sys.argv[1]))

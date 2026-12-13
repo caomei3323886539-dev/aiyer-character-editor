@@ -148,7 +148,7 @@ jobs:
           done
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-launch.css'
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/index.html'
-          unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/assets/landscape/metatelon-lobby.png'
+          unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/assets/landscape/metatelon-lobby.webp'
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging android/app/build/outputs/apk/release/app-release.apk | grep "application-icon-"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
       - name: Read built APK version
@@ -159,7 +159,9 @@ jobs:
           VERSION=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")
           test -n "$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          for name in archive edit combat skills weapon contract gear growth world data curtain; do
+          unzip -Z1 "$APK" > "$RUNNER_TEMP/astral-files"
+          if grep -E '^assets/assets/(settings(-v3)?/|interaction/(archive|edit|weapon|contract|gear|growth|world|data|curtain)\.png$)' "$RUNNER_TEMP/astral-files"; then exit 1; fi
+          for name in combat skills; do
             unzip -Z1 "$APK" | grep -Fx "assets/assets/interaction/$name.png"
           done
       - name: Audit APK compressed size and duplicate assets
