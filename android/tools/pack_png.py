@@ -113,7 +113,7 @@ def trim(root):
     source='\n'.join(p.read_text() for p in files)
     tabs=[n+'-'+state for n in ('basic','audio','display','operation','resources','other') for state in ('normal','selected')]
     retired={'settings':tabs+['panel','background'],'settings-v3':tabs,
-        'navigation':['edit','character','contract','lobby'],
+        'navigation':['edit','lobby'],
         'terminal':['screen','character','combat','data','edit'],
         'interaction':['archive','edit','weapon','contract','gear','growth','world','data','curtain']}
     for folder,names in retired.items():
