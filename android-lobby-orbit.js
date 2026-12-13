@@ -20,6 +20,54 @@
  function setClean(on){lobby.classList.toggle('four-clean',on);restore.hidden=!on;(on?restore:document.getElementById('settings')).focus({preventScroll:true})}
  document.getElementById('hideLobbyUI').onclick=()=>{document.getElementById('dialog').close();setClean(true)};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lobby.classList.contains('four-clean'))setClean(false)});
- const stamp=make(lobby,'打开世界记录',()=>openWorkspace('世界记录'),'four-world four-button');
- stamp.innerHTML='<span class="four-world-label">世界记录</span><strong>神之谷</strong><span class="four-tip" aria-hidden="true">›</span>';
+ // Lobby browsing only: the recruit page still governs pool availability.
+ const CAROUSEL_MS=5000;
+ const pools=[
+  {tab:'limitedTab',label:'限定招募：自天穹之上的神女之音',art:'limited-slaytia.png'},
+  {tab:'regularTab',label:'常驻招募：群星来信',art:'regular-stars.png'}
+ ];
+ let active=0,timer=null,suspended=false;
+ const carousel=make(lobby,pools[0].label,()=>window.AstralRecruit?.openFromNav(pools[active].tab),'four-recruit-carousel');
+ carousel.hidden=true;
+ const slides=pools.map(pool=>pic(carousel,'assets/lobby-recruit-carousel/'+pool.art));
+ const ready=im=>im.complete&&im.naturalWidth>0;
+ function selectPool(index){
+  active=index;
+  carousel.dataset.pool=pools[index].tab;
+  carousel.setAttribute('aria-label',pools[index].label);
+  slides.forEach((im,i)=>im.classList.toggle('is-current',i===index));
+ }
+ function canRotate(){
+  return !suspended&&!document.hidden&&!lobby.hidden&&!lobby.inert&&!lobby.classList.contains('four-clean')&&
+   !document.body.classList.contains('terminal-active')&&!document.getElementById('androidRecruitPage')?.open&&
+   slides.every(ready);
+ }
+ function resetTimer(){
+  if(timer!==null){clearTimeout(timer);timer=null}
+  if(canRotate())timer=setTimeout(()=>{
+   timer=null;
+   if(canRotate())selectPool((active+1)%pools.length);
+   resetTimer();
+  },CAROUSEL_MS);
+ }
+ function refreshArt(){
+  if(!ready(slides[active])&&!slides[active].complete){carousel.hidden=true;resetTimer();return;}
+  carousel.hidden=!slides.some(ready);
+  if(!ready(slides[active])){
+   const fallback=slides.findIndex(ready);
+   if(fallback!==-1)selectPool(fallback);
+  }
+  resetTimer();
+ }
+ selectPool(0);
+ slides.forEach(im=>{im.addEventListener('load',refreshArt);im.addEventListener('error',refreshArt)});
+ const observer=new MutationObserver(resetTimer);
+ observer.observe(lobby,{attributes:true,attributeFilter:['hidden','inert','class']});
+ observer.observe(document.body,{attributes:true,attributeFilter:['class']});
+ const recruit=document.getElementById('androidRecruitPage');
+ if(recruit)observer.observe(recruit,{attributes:true,attributeFilter:['open']});
+ document.addEventListener('visibilitychange',resetTimer);
+ window.addEventListener('pagehide',()=>{suspended=true;resetTimer()});
+ window.addEventListener('pageshow',()=>{suspended=false;resetTimer()});
+ refreshArt();
 })();

@@ -201,7 +201,7 @@ jobs:
                   assert 'assets/'+f in z.namelist(),f
               for f in ('lobby', 'character', 'backpack', 'weapon', 'contract', 'recruit', 'terminal', 'switch', 'mail', 'settings', 'slaytia','four-view','four-full'):
                   assert 'assets/assets/lobby-suntrack/'+f+'.png' in z.namelist(), f
-              for path in ('assets/lobby-account/nameplate.png','assets/lobby-suntrack/mail.png','assets/lobby-suntrack/settings.png','assets/lobby-suntrack/switch.png','android-lobby-topbar.js','android-lobby-orbit.css','android-four-chrome.js','android-four-chrome.css','assets/suntrack-profile/home.png','assets/contract-confirmed/meeting.png','assets/contract-confirmed/paw.png',*(f'assets/terminal-atlas/{key}.png' for key in ('hunt','story','edit','world','data'))):
+              for path in ('assets/lobby-account/nameplate.png','assets/lobby-suntrack/mail.png','assets/lobby-suntrack/settings.png','assets/lobby-suntrack/switch.png','android-lobby-topbar.js','android-lobby-orbit.css','android-lobby-orbit.js','android-recruit-entry.js','assets/lobby-recruit-carousel/limited-slaytia.png','assets/lobby-recruit-carousel/regular-stars.png','android-four-chrome.js','android-four-chrome.css','assets/suntrack-profile/home.png','assets/contract-confirmed/meeting.png','assets/contract-confirmed/paw.png',*(f'assets/terminal-atlas/{key}.png' for key in ('hunt','story','edit','world','data'))):
                   assert hashlib.sha256(z.read('assets/'+path)).hexdigest()==hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest(), path
               # pack_png.py losslessly repacks plain toolbar PNGs. Compare decoded art.
               for key, size in [('currency-plate',(768,224)), ('action-plate',(512,512))]:

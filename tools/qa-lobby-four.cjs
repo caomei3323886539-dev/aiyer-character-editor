@@ -35,7 +35,7 @@ const alignment=await p.locator('#nav').evaluate(bar=>{
  });
 });
 for(const x of alignment)assert(x.slot<=1&&x.image<=1&&x.text<=2&&x.bottom>=7,JSON.stringify(x));
-const dimensions=await p.locator('.four-lobby').evaluate(e=>Array.from(e.querySelectorAll('.top button,.four-lobby-tools button,#nav button,.four-world')).filter(n=>n.getClientRects().length).map(n=>{const q=n.getBoundingClientRect(),label=n.getAttribute('aria-label')||n.textContent;return [label,q.x,q.y,q.width,q.height,q.right,q.bottom,n.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height/2))]}));
+const dimensions=await p.locator('.four-lobby').evaluate(e=>Array.from(e.querySelectorAll('.top button,.four-lobby-tools button,#nav button,.four-recruit-carousel')).filter(n=>n.getClientRects().length).map(n=>{const q=n.getBoundingClientRect(),label=n.getAttribute('aria-label')||n.textContent;return [label,q.x,q.y,q.width,q.height,q.right,q.bottom,n.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height/2))]}));
 console.log(width,dimensions);
 for(const [label,x,y,w,h,right,bottom,hit] of dimensions)assert(w>=43&&h>=43&&x>=0&&y>=0&&right<=width+1&&bottom<=height+1&&hit,label+' bounds');
 if(process.env.ASTRAL_QA_SCREENSHOTS)await p.screenshot({path:process.env.ASTRAL_QA_SCREENSHOTS+"/acct199-lobby-"+width+".png"});
@@ -50,7 +50,7 @@ await p.getByRole('button',{name:'隐藏大厅界面',exact:true}).tap();assert(
 await p.getByRole('button',{name:'显示大厅界面',exact:true}).tap();assert(await p.locator('#nav').isVisible());
 await p.locator('#terminalOpen').tap();await p.getByRole('button',{name:'数据管理',exact:true}).tap();await p.locator('.adm-stage').waitFor({timeout:12000});
 await p.locator('.adm-stage button.astral-back-button').tap();await p.locator('#lobby:not([hidden])').waitFor();
-assert.equal(await p.locator('#lobby .four-hunt,#lobby .four-files').count(),0);
+assert.equal(await p.locator('#lobby .four-hunt,#lobby .four-files,#lobby .four-world').count(),0);
 await p.locator('#terminalOpen').tap();await p.getByRole('button',{name:'讨伐',exact:true}).tap();await p.getByText('星桥演练').first().waitFor({timeout:12000});
 if(width===740){
  await p.locator('#work button.astral-back-button').tap();await p.locator('#nav').waitFor();

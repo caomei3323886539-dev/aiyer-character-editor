@@ -27,7 +27,7 @@
 #lobby.four-lobby .astral-mail-top-dot{z-index:1;right:calc(50% - var(--hud-glyph)*.40);top:calc(50% - var(--hud-glyph)*.38)}
 #lobby.four-lobby #nav{position:absolute;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch;gap:0;inset:auto 0 var(--four-nav-bottom);height:var(--four-nav-height);padding:0 var(--four-safe-right) 0 var(--four-safe-left);z-index:10;box-sizing:border-box;isolation:isolate;background:none;border:0;pointer-events:auto}
 #lobby.four-lobby #nav::before{content:'';position:absolute;inset:auto var(--four-safe-right) 0 var(--four-safe-left);height:var(--four-nav-rail);z-index:-1;pointer-events:none;background:url('assets/lobby-startrack-nav/00-nav-rail.png') center/100% 100% no-repeat}
-#lobby.four-lobby #nav [hidden],#lobby.four-lobby #nav[hidden],body.terminal-active #lobby.four-lobby :is(#nav,.top,.four-world,.quote,.four-restore),#lobby.four-clean :is(#nav,.top,.four-world,.quote),#lobby .four-restore[hidden]{display:none!important}
+#lobby.four-lobby #nav [hidden],#lobby.four-lobby #nav[hidden],body.terminal-active #lobby.four-lobby :is(#nav,.top,.four-recruit-carousel,.quote,.four-restore),#lobby.four-clean :is(#nav,.top,.four-recruit-carousel,.quote),#lobby .four-restore[hidden]{display:none!important}
 #lobby.four-lobby #nav button{position:relative;box-sizing:border-box;width:100%;justify-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;height:100%;min-height:44px;min-width:0;color:var(--four-ink);font-weight:850;font-size:clamp(10px,3dvh,26px);border:0;border-radius:0;box-shadow:none;background:none;white-space:nowrap;touch-action:manipulation;cursor:pointer;padding:0 .1em clamp(10px,2.45dvh,22px);line-height:1.15}
 #lobby.four-lobby #nav button:active{transform:scale(.96)}
 #lobby.four-lobby #nav .four-nav-item:not([data-section="角色"])::after{content:'';position:absolute;top:auto;height:calc(var(--four-nav-rail) * .52);bottom:12%;left:0;width:1px;background:#a1b9dd;transform:skewX(-12deg);pointer-events:none}
@@ -36,12 +36,10 @@
    button boxes and labels stay precisely on the unshifted seven-column grid. */
 #lobby.four-lobby #nav [data-section="角色"] img{transform:translateX(1.28%)}
 #lobby.four-lobby #nav .four-lobby-edit img{transform:translateX(-2.48%)}
-#lobby.four-lobby :is(.four-world,.four-restore){position:absolute}
-#lobby.four-lobby .four-world{bottom:calc(var(--four-nav-height) + var(--four-nav-bottom) + 1.2dvh);z-index:6;justify-content:center;align-items:flex-start;flex-direction:column;gap:.14em;padding-inline:clamp(12px,2.2vw,40px);font-style:italic;overflow:visible}
-#lobby.four-lobby .four-world{left:var(--four-safe-left);width:24vw;height:clamp(50px,13dvh,130px)}
-#lobby.four-lobby .four-world::before{background:linear-gradient(90deg,#eff8ffe0,#c4eaff3d),url('assets/suntrack-systems/gallery.png') center 42%/cover}
-.four-world strong{font-size:clamp(14px,4.8dvh,46px)}
-.four-world-label{color:#126397;font-size:clamp(9px,2.32dvh,21px)}
-.four-tip{position:absolute;right:11%;bottom:18%;font-size:1.4em;color:#1778b5}
-#lobby.four-lobby .four-restore{left:var(--four-safe-left);bottom:9px;z-index:11;font-size:22px}
+#lobby.four-lobby .four-recruit-carousel{position:absolute;left:var(--four-safe-left);bottom:calc(var(--four-nav-height) + var(--four-nav-bottom) + 1.2dvh);z-index:6;width:clamp(156px,29vw,430px);height:auto;aspect-ratio:1182/502;display:block;padding:0;min-height:44px;border:0;border-radius:8px;background:none;box-shadow:none;overflow:visible;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.four-recruit-carousel img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity 240ms ease;pointer-events:none}
+.four-recruit-carousel img.is-current{opacity:1}
+.four-recruit-carousel:focus-visible{outline:2px solid #82dbff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.four-recruit-carousel img{transition:none}}
+#lobby.four-lobby .four-restore{position:absolute;left:var(--four-safe-left);bottom:9px;z-index:11;font-size:22px}
 @media(max-width:560px){#lobby.four-lobby #nav button{font-size:clamp(9px,2.8dvh,20px)}}

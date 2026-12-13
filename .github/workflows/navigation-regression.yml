@@ -10,6 +10,7 @@ on:
       - 'android-workspace.js'
       - 'android-launch.js'
       - 'assets/lobby-suntrack/*.png'
+      - 'assets/lobby-recruit-carousel/*.png'
       - 'assets/lobby-account/*.png'
       - 'assets/lobby-orbit/terrace-*.webp'
       - 'android-texture.js'
@@ -47,7 +48,13 @@ jobs:
           js=Path('android-lobby-orbit.js').read_text()
           for marker in ['android-lobby-orbit.css','android-lobby-orbit.js','recruitOpen','terminalOpen','openFromNav','data-open']:
               assert marker in html, marker
-          assert 'four-world' in css and 'four-world' in js
+          assert 'four-world' not in css+js
+          assert 'four-recruit-carousel' in css and 'CAROUSEL_MS=5000' in js
+          for key in ('limited-slaytia','regular-stars'):
+              with Image.open(f'assets/lobby-recruit-carousel/{key}.png') as im:
+                  assert im.size == (1182,502) and im.mode == 'RGBA'
+                  assert im.getchannel('A').getextrema() == (0,255)
+                  assert all(im.getpixel(point)[3] == 0 for point in ((0,0),(1181,0),(0,501),(1181,501)))
           assert 'four-hunt' not in css+js
           assert 'currency-plate.png' in css
           assert 'lobby.append(nav)' in js and 'four-lobby-edit four-nav-item' in js

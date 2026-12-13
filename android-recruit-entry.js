@@ -25,7 +25,7 @@
   frame.style.cssText='display:block;border:0;width:100%;height:100%;background:#e9f2ff';
   if(onReady)frame.addEventListener('load',onReady,{once:true});
   frame.src='astral-recruit.html';
-  if(['limitedTab','letterTab','flowersTab'].includes(pool))frame.src+='#'+pool;
+  if(['limitedTab','letterTab','flowersTab','regularTab'].includes(pool))frame.src+='#'+pool;
   overlay.append(frame);overlay.showModal();return frame;
  }
  function open(){return overlay.open||window.AstralTransition?.isBusy()?false:!!mount()}
