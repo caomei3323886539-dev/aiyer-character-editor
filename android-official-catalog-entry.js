@@ -30,9 +30,19 @@
   const revision=epoch;const value=await window.AstralAccountUI?.readCatalogOwnership?.();
   return dialog.open&&epoch===revision?value??{state:'guest'}:{state:'unavailable'};
  }
+ async function openSlaytia(){
+  const token=epoch,account=window.AstralAccountUI?.state()?.account?.user_id
+  if(!account||!dialog.open||!window.openSlaytiaMemory)return false
+  const verify=async()=>{
+   const v=await readOwnership()
+   return token===epoch&&dialog.open&&account===window.AstralAccountUI?.state()?.account?.user_id&&v.state==='ready'&&v.rows?.some(r=>r.character_id==='CHR-900001'&&Number.isInteger(r.level)&&r.level>=1&&r.level<=90)
+  }
+  try{return await window.openSlaytiaMemory(verify)}catch{return false}
+ }
+ window.addEventListener('astral-account-change',()=>{if(dialog.open){window.nightDialog?.close();close()}})
  function open(){return dialog.open||window.AstralTransition?.isBusy()?false:!!mount()}
  function openFromNav(){return window.AstralTransition?.openModal('角色',dialog,mount)??open()}
  dialog.addEventListener('cancel',e=>{e.preventDefault();back()});
  function openLocal(){if(!close())return;openWorkspace('角色')}
- window.AstralCatalogHost=Object.freeze({open,openFromNav,close,back,readOwnership,openLocal,toLobby(){if(!close())return false;if(!document.getElementById('work').hidden)openWorkspace(null);return true}});
+ window.AstralCatalogHost=Object.freeze({open,openFromNav,close,back,openSlaytia,readOwnership,openLocal,toLobby(){if(!close())return false;if(!document.getElementById('work').hidden)openWorkspace(null);return true}});
 })();

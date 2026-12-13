@@ -61,13 +61,14 @@ window.AstralSettings=Object.freeze({sync,rangePercent});sync();
  setInterval(render,1000);
 })();
 ;(()=>{
-async function showNight(pack,host){
+async function showNight(pack,host,verify){
  if(pack.id!=='CHR-900001'||pack.version!==3)throw Error('请更新静态场景')
  const D=document
  const art=new Image()
  art.alt='斯蕾缇娅 · 夜航灯下'
  art.src=pack.bg
  await art.decode()
+ if(verify&&!await verify())return
  if(art.naturalWidth!==1536||art.naturalHeight!==864)throw Error('场景尺寸不匹配')
  const root=D.createElement('dialog')
  root.style.cssText='margin:auto;padding:0;border:none;max-width:none;max-height:none;width:100vw;height:100vh;background:#080e21;color:white;overflow:hidden;animation:none;transition:none'
@@ -133,6 +134,13 @@ if(api?.memorialPackStatus&&anchor){
  try{api.memorialPackDownload()}catch(e){alert('下载服务不可用，请重新打开应用或导入 AML。')}
  })
  add('导入 AML',()=>api.memorialPackImport())
+ window.openSlaytiaMemory=async verify=>{
+ const response=await fetch('assets/memorial/CHR-900001/v3/NightLamp.aml',{cache:'no-store'})
+ if(!response.ok)return false
+ const pack=await response.json()
+ await showNight(pack,true,verify)
+ return !!window.nightDialog
+ }
  add('进入大厅',async()=>{try{
  const res=await fetch('assets/memorial/CHR-900001/v3/NightLamp.aml',{cache:'no-store'})
  if(!res.ok)throw Error()
