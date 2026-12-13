@@ -62,3 +62,11 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 /* Keep keyboard feedback on the visible banner rather than the full grid cell. */
 .recruit-tabs button:not(.missing-banner):focus-visible{outline:none}
 .recruit-tabs button:not(.missing-banner):focus-visible img{filter:drop-shadow(0 0 2px #e1fdff) drop-shadow(0 0 5px #6de9ff)}
+
+/* Group the three landscape pool banners; spare sidebar height goes below the group,
+   not between cards. Keep the original width/aspect and a 44px minimum hit area. */
+@media(orientation:landscape){
+ .directory{container-type:inline-size;--pool-row:max(44px,min(23dvh,42.45cqw));--pool-gap:clamp(3px,1dvh,8px);--pool-top:clamp(3px,1.5dvh,14px)}
+ .recruit-tabs{grid-template-rows:repeat(3,var(--pool-row));align-content:start;gap:var(--pool-gap);padding-top:var(--pool-top)}
+ .directory::before{top:var(--pool-top);bottom:auto;height:calc(3 * var(--pool-row) + 2 * var(--pool-gap))}
+}

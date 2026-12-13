@@ -124,6 +124,11 @@ with sync_playwright() as p:
      return h.bottom<=r.top&&r.right<=innerWidth&&r.bottom<=innerHeight&&p.left>=r.left&&p.top>=r.top&&p.bottom<=n.top&&n.bottom<=f.top
        &&marker1.right<marker2.left&&marker2.right<=p.right&&Math.abs((marker1.x+marker1.width/2-track.x)/track.width-2/3)<.015
        &&document.querySelectorAll('.recruit-track').length===1
+       &&(()=>{const cards=[...document.querySelectorAll('.recruit-tabs button')].map(e=>e.getBoundingClientRect());
+         const nav=box('.directory nav');
+         return cards.length===3 && cards[2].bottom<=nav.top && cards.slice(1).every((c,i)=>c.top-cards[i].bottom>=2.9&&c.top-cards[i].bottom<=8.1)
+           &&cards.every(c=>Math.abs(c.height-Math.max(44,Math.min(innerHeight*.23,c.width*.4245)))<1);
+       })()
        &&[...document.querySelectorAll('.recruit-pull,.recruit-detail,.recruit-tabs button')].every(x=>{const b=x.getBoundingClientRect();return b.width>=44&&b.height>=44&&b.bottom<=innerHeight&&b.right<=innerWidth});
      }'''),(w,h)
   page.set_viewport_size({'width':1280,'height':600})
