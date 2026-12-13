@@ -84,7 +84,7 @@ function nightScene(op,t,blink,response,mode,look){
  push();move(cx,cy,-.43);clip(-10,-3,-5,-7,4,-7,10,-3,8,5,3,8,-5,7,-9,3)
  move(look*1.8,response*1.3);move(0,0,.43);image('bg',-cx,-cy);pop()}
  let k=max(blink,response*(mode===0?1:.24))
- if(k>0)op('E',k)
+ drawLids(op,k)
  if(response){
  for(let cx of [605,662])glow(cx,cx===605?197:172,15,response*.46,.38,.53)
  push();move(636,204,-.43);fill('f4cbd6',response,-10,-2,10,-2,10,4,-10,4)
@@ -113,6 +113,40 @@ function nightScene(op,t,blink,response,mode,look){
  let a=sin(PI*v)**2*(.6+.36*sin(1.5*u+j));glow(X,Y,4+j%7,a*.42,.89,.74);glow(X,Y,1.5+j%3,a,.98,.91)}
  glow(629,29,35,.28+.17*sin(u),.51,.85);pop()
  if(abs(t-4.5)<.62)fill('fffaff',sm(1-abs(t-4.5)/.62),0,0,960,0,960,540,0,540)
+}
+function blinkAt(dt){
+ const v=Math.max(0,Math.min(1,dt<0?1+dt/.087:1-(dt-.027)/.149))
+ return v*v*(3-2*v)
+}
+function drawLids(op,k){
+ if(k<.012)return
+ op('S');op('M',986*960/1672,220*960/1672,0,320/1672,320/1672)
+ const paint=(c,a,p)=>op('P',parseInt(c,16),a,p.length/2,...p)
+ const curve=(p)=>{let a=[];for(let i=0;i<=26;i++){let t=i/26,u=1-t
+ for(let j=0;j<2;j++)a.push(p[j]*u**3+3*p[j+2]*u*u*t+3*p[j+4]*u*t*t+p[j+6]*t**3)}return a}
+ function area(a,b){let p=curve(a),q=curve(b);for(let j=q.length-2;j>=0;j-=2)p.push(q[j],q[j+1]);return p}
+ for(let right of [true,false]){
+ const top=right?[316,180,341,96,474,44,532,94]:[46,323,58,232,160,202,211,281]
+ const open=right?[330,188,371,111,472,105,503,132]:[63,322,85,273,171,233,213,302]
+ const shut=right?[330,184,386,220,468,181,502,131]:[59,304,97,342,164,353,214,304]
+ const bottom=right?[330,187,404,258,492,199,510,111]:[54,320,112,378,175,360,215,303]
+ const mix=(a,b,t)=>a.map((x,j)=>x+(b[j]-x)*t)
+ let edge=mix(open,shut,k),alpha=Math.min(1,k*6)
+ let skin=right?'efc2d0':'f2c8d2'
+ paint(skin,alpha,area(top,edge))
+ paint('e9b6c7',alpha*.52,area(top,mix(top,edge,.4)))
+ if(k>.57)paint(skin,Math.min(1,(k-.57)*2.6),area(shut,bottom))
+ if(k>.8)paint(skin,Math.min(1,(k-.8)*7),area(mix(edge,top,.11),bottom))
+ if(k>.83&&right)paint(skin,Math.min(1,(k-.83)*8),[387,186,478,155,478,190,420,211,395,211])
+ let lash=edge.slice();lash[3]-=29-16*k;lash[5]-=27-13*k
+ if(right){lash[6]+=16;lash[7]-=14}else{lash[0]-=11;lash[1]-=10}
+ paint('512941',alpha,area(edge,lash))
+ let accent=mix(edge,lash,.66)
+ paint('351c37',alpha,area(edge,accent))
+ const p=curve(edge),j=right?46:6,x=p[j],y=p[j+1],d=right?1:-1
+ paint('47243b',alpha,[x-6*d,y-6,x+19*d,y-17,x+4*d,y-2])
+ }
+ op('R')
 }
 async function showNight(pack,host){
  if(pack.id!=='CHR-900001'||pack.version!==1)throw Error('角色或版本不匹配')
@@ -164,20 +198,10 @@ async function showNight(pack,host){
  if(t<14||y>385&&x>215&&x<605)talk(2)
  else if(x>765||x>410&&x<530&&y>150&&y<300)talk(1)
  else if(x>480&&y<465)talk(0)}
- function eye(right,k){
- c.save();c.scale(960/1672,960/1672);c.translate(986,220);c.scale(1/3,1/3)
- const B=(...a)=>c.bezierCurveTo(...a),M=(...a)=>{c.beginPath();c.moveTo(...a)}
- if(right){M(327,189);B(326,131,437,75,526,91);B(481,149,505,192,401,210);B(370,206,351,196,327,189)}
- else{M(49,326);B(63,239,188,196,219,307);B(152,365,117,347,49,326)}
- c.globalAlpha=Math.min(1,k*1.6);c.fillStyle='#f9ced7';c.fill();c.fillStyle='#391b35';c.globalAlpha=k
- if(right){M(329,181);B(388,125+112*k,464,89+110*k,516,102+37*k);B(463,73+110*k,386,109+110*k,329,181)}
- else{M(53,319-31*k);B(100,252+100*k,177,216+153*k,213,304);B(177,199+154*k,92,230+107*k,53,319-31*k)}
- c.fill();c.restore()}
  function op(code,...a){
  if(code==='S')c.save()
  if(code==='R')c.restore()
  if(code==='M'){c.translate(a[0],a[1]);c.rotate(a[2]);c.scale(a[3],a[4])}
- if(code==='E'){eye(false,a[0]);eye(true,a[0])}
  if(code==='I'){c.globalAlpha=a[5];c.drawImage(images[a[0]],...a.slice(1,5));c.globalAlpha=1}
  if(code==='C'||code==='P'){
  if(code==='P'){c.fillStyle='#'+a.shift().toString(16).padStart(6,'0');c.globalAlpha=a.shift()}
@@ -196,7 +220,7 @@ async function showNight(pack,host){
  if(t>shift){target=Math.random()*1.6-.8;shift=t+1.5+Math.random()*3}
  look+=(target-look)*(1-Math.exp(-dt*6))
  let R=Math.max(0,Math.min(1,(t-touch)*3,(touch+2.75-t)*2.5))
- nightScene(op,started?t:14,Math.max(0,Math.min(1,(.145-Math.abs(t-next))*11)),R,mode,look)
+ nightScene(op,started?t:14,blinkAt(t-next),R,mode,look)
  skip.textContent=t<14?'进入大厅':'对话'
  }
  frame=requestAnimationFrame(loop)}
