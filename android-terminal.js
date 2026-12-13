@@ -84,6 +84,6 @@ function mountChrome(){
 }
 mountChrome();
 $('terminalOpen').onclick=()=>toggle(true);
-window.AstralTerminal={returnsToTerminal:()=>fromTerminal,beforeLobby(){if(fromTerminal){fromTerminal=false;show();return true}return false},beforeWorkspace(){if(active){fromTerminal=true;hide()}},back(){if(exportDialog.open){exportDialog.close();return true}if(window.AstralTransition?.isBusy())return true;if(!active)return false;toggle(false);return true}};
+window.AstralTerminal={returnsToTerminal:()=>fromTerminal,clearReturn(){fromTerminal=false},beforeLobby(){if(fromTerminal){fromTerminal=false;show();return true}return false},beforeWorkspace(){if(active){fromTerminal=true;hide()}},back(){if(exportDialog.open){exportDialog.close();return true}if(window.AstralTransition?.isBusy())return true;if(!active)return false;toggle(false);return true}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!exportDialog.open&&window.AstralTerminal.back())e.preventDefault()});
 })();

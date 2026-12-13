@@ -7,6 +7,10 @@
   try{if(window.parent!==window&&window.parent.location.origin===location.origin)return window.parent.AstralCatalogHost}catch{}
   return null;
  }
+ function parentWallet(){try{if(parentHost()&&window.parent.AstralWallet)return window.parent.AstralWallet}catch{}return null}
+ const api=parentWallet();
+ const hudWallet=api&&{subscribe:api.subscribe,open(){if(parentHost()?.close())api.open()}};
+ window.AstralFourChrome?.enhance(backButton.parentElement,()=>{if(!parentHost()?.toLobby?.())location.replace('index.html')},hudWallet);
  window.AstralSystemUI.title(document.getElementById('catalog-title'),'character');
  const local=document.getElementById('catalog-local');local.hidden=!parentHost();local.onclick=()=>parentHost()?.openLocal();
 

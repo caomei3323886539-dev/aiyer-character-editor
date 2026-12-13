@@ -17,8 +17,8 @@ with sync_playwright() as p:
   assert page.evaluate('!!window.AstralBackpack'),errors
   page.add_script_tag(path='android-four-chrome.js')
   page.evaluate("""()=>{
-    window.user='u';window.executed=0;window.returned=0;window.AstralAccountUI={state:()=>({account:user?{user_id:user}:null}),materialInventory:async()=>Array.from({length:13},(_,i)=>({id:String(i+1).padStart(3,'0'),amount:i})),materialActions:async()=>({enabled:true,actions:[{id:'A',label:'领取测试',changes:{'001':4}},{id:'B',label:'升级测试',changes:{'001':-1}}],history:[]}),materialExecute:async()=>{executed++}};
-    AstralBackpack.mount(document.querySelector('#workspace'),{read:()=>({list:[{name:'a',backpack:{items:[{name:'私人',qty:'222'}]}}]}),leave:()=>{window.returned++}})
+    window.user='u';window.executed=0;window.returned=0;window.homed=0;window.walletOpen=0;window.AstralWallet={open:()=>walletOpen++,subscribe:fn=>{fn({inmana:'24800',starstone:'1280'});return ()=>{}}};window.AstralAccountUI={state:()=>({account:user?{user_id:user}:null}),materialInventory:async()=>Array.from({length:13},(_,i)=>({id:String(i+1).padStart(3,'0'),amount:i})),materialActions:async()=>({enabled:true,actions:[{id:'A',label:'领取测试',changes:{'001':4}},{id:'B',label:'升级测试',changes:{'001':-1}}],history:[]}),materialExecute:async()=>{executed++}};
+    AstralBackpack.mount(document.querySelector('#workspace'),{read:()=>({list:[{name:'a',backpack:{items:[{name:'私人',qty:'222'}]}}]}),leave:()=>{window.returned++},home:()=>{window.homed++}})
   }""")
   page.wait_for_selector('.abp-qty',timeout=8000)
   assert page.locator('.abp-qty').count()==13
@@ -32,6 +32,7 @@ with sync_playwright() as p:
    back=page.get_by_role('button',name='返回',exact=True)
    assert back.count()==1
    assert back.evaluate("""el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.right<=innerWidth&&r.bottom<=innerHeight&&s.backgroundImage.includes('/assets/shared-ui/universal-back.png')&&s.backgroundSize==='contain'&&getComputedStyle(el,'::before').content==='none'}"""),(w,h)
+   assert page.locator('.four-header').evaluate("""head=>{const controls=[...head.querySelectorAll('.astral-back-button,.astral-home-button,.astral-hud-currency')],h=head.getBoundingClientRect(),r=controls.map(el=>el.getBoundingClientRect());return getComputedStyle(head,'::before').borderImageSource.includes('system-top-rail.png')&&r.length===4&&r[0].left-h.left>=13&&r.every((b,i)=>b.width>=44&&b.height>=44&&b.left>=h.left&&b.right<=h.right&&b.top>=h.top&&b.bottom<=h.bottom&&(!i||r[i-1].right<=b.left))}"""),(w,h)
    page.screenshot(path='ami-'+str(w)+'.png')
   assert page.locator('.ami-btn').count()>=3
   page.get_by_text('本地档案',exact=True).click();assert '222' in page.locator('.abp-qty').all_text_contents()
@@ -49,12 +50,16 @@ with sync_playwright() as p:
   assert page.locator('.abp-qty').count()==0
   page.evaluate("window.dispatchEvent(new Event('offline'))");assert page.locator('.abp-qty').count()==0
   page.get_by_role('button',name='返回',exact=True).click();assert page.evaluate('returned')==1
+  page.get_by_role('button',name='返回大厅',exact=True).click();assert page.evaluate('homed')==1
+  page.get_by_role('button',name='因玛那：24,800',exact=True).click();assert page.evaluate('walletOpen')==1
   page.evaluate('AstralBackpack.unmount()')
   page.set_viewport_size({'width':640,'height':360})
   page.goto('https://ami.test/astral-recruit.html#regularTab')
   assert page.locator('#regularTab').get_attribute('aria-selected')=='true'
   recruit_back=page.get_by_role('button',name='返回',exact=True)
   assert recruit_back.evaluate("""el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&getComputedStyle(el).backgroundImage.includes('/assets/shared-ui/universal-back.png')}""")
+  assert page.locator('#recruitHome').evaluate("(el)=>getComputedStyle(el).backgroundImage.includes('suntrack-profile/home.png')")
+  assert page.locator('.recruit-head').evaluate("(el)=>getComputedStyle(el,'::before').borderImageSource.includes('system-top-rail.png')")
   page.close()
   print(folder,errors);assert not errors
  b.close()

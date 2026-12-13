@@ -81,8 +81,7 @@
   }
   function drawList(stage){
     const panel=node('section','awr-panel awr-list',null,stage);
-    const toolbar=node('div','awr-toolbar',null,stage.parentNode.querySelector('.awr-head'));
-    stage.parentNode.querySelector('.asu-home')?.before(toolbar);
+    const toolbar=node('div','awr-toolbar',null,stage.parentNode.querySelector('.awr-controls'));
     const filtered=s.open||s.filters.type||s.filters.element;
     const filter=button('awr-pill',null,toolbar,()=>{s.open=!s.open;render();});
     image(filter,'awr-mini',assets+'toolbar-filter-'+(filtered?'active':'default')+'.png');
@@ -167,13 +166,15 @@
     if(s.detail){s.selected=s.detail;s.detail=null;}
     s.host.replaceChildren();
     const stage=node('section','awr-stage',null,s.host);stage.setAttribute('aria-label','武器');
-    const header=node('header','awr-head',null,stage);
+    const top=node('div','awr-top',null,stage);
+    const header=node('header','awr-head',null,top);
     const b=button('awr-back astral-back-button',null,header,()=>{if(!back())s.leave();});
     b.setAttribute('aria-label','返回星辉大厅');
     window.AstralSystemUI?.title(node('h1','awr-title','武器',header),'weapon');
-    s.kind=drawTypeTabs(header);
-    const entry=button('ael-entry','独立武器库',header,()=>openLibrary(entry));
-    window.AstralSystemUI?.home(header,()=>s.leave());
+    window.AstralFourChrome?.enhance(header,()=>s.home());
+    const tools=node('div','awr-controls',null,top);
+    s.kind=drawTypeTabs(tools);
+    const entry=button('ael-entry','独立武器库',tools,()=>openLibrary(entry));
     drawList(node('div','awr-split',null,stage));
   }
   function sync(next=history.state){
@@ -188,7 +189,7 @@
     return false;
   }
   window.AstralWeaponRoster=Object.freeze({
-    mount(host,{read,leave}){host.classList.add('awr-workspace');s={host,leave,read,items:records(read()),detail:null,selected:null,group:'',scroll:0,open:false,filters:{element:'',type:'',desc:true}};sync();},
+    mount(host,{read,leave,home=leave}){host.classList.add('awr-workspace');s={host,leave,home,read,items:records(read()),detail:null,selected:null,group:'',scroll:0,open:false,filters:{element:'',type:'',desc:true}};sync();},
     unmount(){s=null;},sync,back,records,visible,elementIcon
   });
 })();

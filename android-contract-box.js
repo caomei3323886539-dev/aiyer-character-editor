@@ -156,7 +156,7 @@
     const root=s.host,scroll=root.querySelector('.acb-grid')?.scrollTop||0;
     root.replaceChildren();
     const stage=add(root,'section','acb-stage acb-confirmed');stage.setAttribute('aria-label','契约物');
-    window.AstralFourChrome?.mount(stage,{title:'契约物',back:()=>{if(!back())s.leave()},home:()=>{s.open=false;s.leave()}});
+    window.AstralFourChrome?.mount(stage,{title:'契约物',back:()=>{if(!back())s.leave()},home:()=>s.home()});
 
     const layout=add(stage,'div','acb-layout');
     const list=add(layout,'section','acb-panel acb-list');
@@ -211,9 +211,9 @@
   }
   window.AstralContractBox=Object.freeze({
     records,view,back,
-    mount(host,{read,leave}){
+    mount(host,{read,leave,home=leave}){
       host.classList.add('acb-workspace');
-      s={host,leave,read,items:records(read()),box:0,element:'',selected:'',open:false,previews:new Map()};
+      s={host,leave,home,read,items:records(read()),box:0,element:'',selected:'',open:false,previews:new Map()};
       render();
     },
     unmount(){s=null;}

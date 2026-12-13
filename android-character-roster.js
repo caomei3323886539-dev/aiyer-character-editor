@@ -78,6 +78,7 @@ function filterNow(){return visible(state.list,state.filters,state.fav)}
 function title(parent,label,en){
  const head=make('div',parent,'acr-head');button(head,'acr-back astral-back-button','返回',()=>{if(!back())state.api.leave()});
  const rib=make('div',head,'acr-ribbon');make('strong',rib,'',label);make('small',rib,'',en);
+ window.AstralFourChrome?.enhance(head,()=>state.api.home());
 }
 function open(c,replace=false){
  if(!state)return;
@@ -142,18 +143,6 @@ function renderList(root){
 function detail(c,root){
  const s=state;s.mode='detail';
  title(root,'角色详情','CHARACTER PROFILE');
- const head=root.querySelector('.acr-head');
- const resources=make('div',head,'acr-resources');
- const currency=[['inmana','因玛那'],['starstone','星石']].map(([key,label])=>{
-  const b=button(resources,'acr-tile acr-currency',label,()=>window.AstralWallet?.open());
-  pic(b,'acr-icon','assets/currency/'+key+'.png');
-  return [key,make('span',b,'','—')];
- });
- s.walletUnsubscribe=window.AstralWallet?.subscribe(balances=>{
-  for(const [key,value] of currency)value.textContent=nfmt(balances?.[key]);
- });
- const home=button(resources,'acr-tile acr-home','返回大厅',()=>s.api.home());
- pic(home,'acr-icon acr-home-icon','assets/suntrack-profile/home.png');
  const body=make('div',root,'acr-profile-body');
  const visual=make('div',body,'acr-profile-visual');
  const sheet=make('div',body,'acr-profile-sheet');

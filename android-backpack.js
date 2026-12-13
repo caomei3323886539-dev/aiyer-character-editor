@@ -39,7 +39,7 @@
   }
   let cleanup=null;
   function unmount(){cleanup?.();cleanup=null}
-  function mount(root,{read,leave,preferred}){
+  function mount(root,{read,leave,home=leave,preferred}){
     unmount();
     root.classList.add('abp-workspace');
     const {list,active}=read();
@@ -56,7 +56,7 @@
     };
     const stage=node('section','abp-stage abp-confirmed',null,root);stage.setAttribute('aria-label','背包');
     const chrome=window.AstralFourChrome;
-    if(chrome)chrome.mount(stage,{title:'背包',back:leave,home:leave});
+    if(chrome)chrome.mount(stage,{title:'背包',back:leave,home});
     else {
       const header=node('header','abp-fallback-head',null,stage);
       button('abp-back astral-back-button',null,header,leave).setAttribute('aria-label','返回星辉大厅');

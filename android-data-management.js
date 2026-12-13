@@ -34,7 +34,7 @@
     return add(parent, 'span', 'adm-tag adm-' + type, labelOf(type));
   }
 
-  function mount(root, {read, leave}) {
+  function mount(root, {read, leave, home=leave}) {
     root.classList.add('adm-workspace');
     root.replaceChildren();
     const stage = add(root, 'section', 'adm-stage');
@@ -44,10 +44,7 @@
     const heading = add(header, 'div', 'adm-heading');
     add(heading, 'h1', null, '数据管理');
     add(heading, 'div', 'adm-overline', 'ASTRAL ARCHIVE / DATA MANAGEMENT');
-    add(header, 'span', 'adm-rule').setAttribute('aria-hidden', 'true');
-    const terminal = add(header, 'span', 'adm-terminal');
-    add(terminal, 'b', null, 'U').setAttribute('aria-hidden', 'true');
-    add(terminal, 'span', null, 'U 终端');
+    window.AstralFourChrome?.enhance(header,home);
 
     const columns = add(stage, 'div', 'adm-columns');
     const listPanel = add(columns, 'section', 'adm-panel adm-list');

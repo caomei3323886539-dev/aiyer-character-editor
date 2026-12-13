@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>招募 · 星界档案</title>
   <link rel="stylesheet" href="android-fonts.css">
-  <link rel="stylesheet" href="android-back-button.css">
+  <link rel="stylesheet" href="android-back-button.css"><link rel="stylesheet" href="android-four-chrome.css">
   <link rel="stylesheet" href="astral-recruit.css"><link rel="stylesheet" href="astral-sun-systems.css">
   <script defer src="astral-recruit.js"></script>
 </head>
 <body class="sun-recruit">
 <main class="recruit">
-  <header class="recruit-head">
+  <header class="recruit-head astral-system-bar">
     <button type="button" id="recruitBack" class="astral-back-button" aria-label="返回"></button>
     <h1>招募</h1>
-    <div class="resources">
-      <button class="recruit-currency" data-wallet="inmana" aria-label="因玛那，余额未同步" disabled><img src="assets/currency/inmana.png" alt=""><strong>—</strong></button>
-      <button class="recruit-currency" data-wallet="starstone" aria-label="星石，余额未同步" disabled><img src="assets/currency/starstone.png" alt=""><strong>—</strong></button>
+    <div class="resources astral-hud-actions">
+      <button class="recruit-currency astral-hud-currency" data-wallet="inmana" aria-label="因玛那，余额未同步" disabled><img src="assets/currency/inmana.png" alt=""><strong>—</strong></button>
+      <button class="recruit-currency astral-hud-currency" data-wallet="starstone" aria-label="星石，余额未同步" disabled><img src="assets/currency/starstone.png" alt=""><strong>—</strong></button>
       <button id="recruitSettings" aria-label="设置" hidden><img src="assets/lobby-topbar/settings.png" alt=""></button>
-      <button id="recruitHome" aria-label="返回大厅"><img src="assets/system-ui-v2/home.png" alt=""></button>
+      <button type="button" id="recruitHome" class="astral-home-button" aria-label="返回大厅"></button>
     </div>
   </header>
   <aside class="directory" aria-label="招募目录">

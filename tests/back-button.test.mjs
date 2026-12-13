@@ -41,7 +41,7 @@ test('all in-game return buttons use shared art without replacing their route ha
     'android-update.js':"b.className='astral-back-button'"
   })) assert.ok(source(file).includes(control),file);
   for(const file of ['android-terminal.js','android-backpack.js','android-contract-box.js']) assert.match(source(file),/AstralFourChrome/);
-  assert.match(source('android-four-chrome.js'),/assets\/suntrack-profile\/home.png/);
+  assert.match(source('android-four-chrome.css'),/assets\/suntrack-profile\/home\.png/);
   assert.match(source('android-character-roster.js'),/acr-sub-back astral-back-button/);
   assert.doesNotMatch(source('android-four-chrome.js')+source('android-four-chrome.css'),/four-back-glyph/);
   assert.doesNotMatch(source('android-world.js'),/aw-art-back|readyArt\(\['button-back'/);
@@ -53,4 +53,20 @@ test('modal dismiss and previous-character buttons remain separate',()=>{
   assert.match(source('android-character-roster.js'),/button\(visual,'acr-other acr-tile acr-prev','上一名角色'/);
   assert.match(source('android-landscape.html'),/id="close" aria-label="关闭"/);
   assert.doesNotMatch(source('index.html'),/android-back-button/);
+});
+
+test('approved shared system rail keeps real controls and retires old home artwork',()=>{
+  const css=source('android-four-chrome.css'), chrome=source('android-four-chrome.js');
+  for(const [path,w,h] of [['assets/suntrack-profile/home.png',512,224],['assets/shared-ui/system-top-rail.png',1536,112]]){
+    const png=get(path);assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[25]],[w,h,6]);
+    assert.ok(source('service-worker.js').includes(path),path);
+  }
+  assert.match(css,/border-image:url\('assets\/shared-ui\/system-top-rail\.png'\) 0 132 fill stretch/);
+  assert.match(css,/padding-inline:max\(clamp\(17px,2\.2vw,36px\),env\(safe-area-inset-left\)\)/);
+  assert.match(chrome,/wallet\(resources,walletAPI\)/);
+  assert.match(chrome,/button\(resources,'返回大厅',home,'four-home astral-home-button'\)/);
+  assert.match(source('astral-recruit.html'),/recruit-head astral-system-bar/);
+  assert.match(source('astral-official-catalog-page.js'),/parentHost\(\)\?\.toLobby\?\.\(\)/);
+  assert.match(source('android-workspace.js'),/if\(toHome\)window\.AstralTerminal\?\.clearReturn\?\.\(\);showLobby\(\)/);
+  assert.equal(existsSync(new URL('../assets/system-ui-v2/home.png',import.meta.url)),false);
 });
