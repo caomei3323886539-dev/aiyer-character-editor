@@ -4,7 +4,7 @@ const msg={MFA_ADMIN_REQUIRED:'仅管理员及所有者可使用发行安全设�
 let dialog=null,busy=false,notice='',tab='login',mfa=null,pendingSecret=null,operatorOpen=false,operator=null,titleEntry=false,titleStarted=false;
 function node(tag,parent,text,cls){const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;if(parent)parent.append(x);return x}
 function button(parent,label,fn){const x=node('button',parent,label,'aa-button');x.type='button';x.addEventListener('click',fn);return x}
-function announce(){window.dispatchEvent(new CustomEvent('astral-account-change',{detail:api.state()}))}
+function announce(){const state=api.state(),entry=document.querySelector('#launchTitle .aa-title-entry');if(entry)entry.textContent=state.mode==='account'?'账号已登录':'账号';window.dispatchEvent(new CustomEvent('astral-account-change',{detail:state}))}
 function close(){if(!dialog||!dialog.open)return false;if(busy)return true;dialog.close();dialog.remove();dialog=null;notice='';titleEntry=false;mfa=null;pendingSecret=null;operatorOpen=false;operator=null;return true}
 function input(parent,label,type,autocomplete){const l=node('label',parent,label,'aa-label');const x=node('input',l);x.type=type;x.autocomplete=autocomplete;x.required=true;x.maxLength=type==='email'?254:128;return x}
 function safelyGuest(){return api.state().mode==='guest'}

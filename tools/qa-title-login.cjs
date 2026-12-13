@@ -41,9 +41,9 @@ await p.locator('#launchEnter').tap();await p.waitForFunction(()=>!document.quer
 assert.equal(await p.locator('.at-name').textContent(),'蓝星访客');
 await p.reload();await p.getByRole('button',{name:'账号已登录',exact:true}).tap({timeout:30000});
 await account.getByRole('button',{name:'退出登录',exact:true}).tap();await account.getByText('已退出登录。').waitFor();
-assert.equal(vault,null);assert.equal(await account.locator('input[type="password"]').count(),0);
-await account.getByRole('button',{name:'返回标题登录'}).tap();
-await account.waitFor({timeout:30000});await account.getByRole('button',{name:'游客进入',exact:true}).tap();
+assert.equal(vault,null);assert.equal(await account.locator('input[type="password"]').count(),1);
+assert.equal(await p.locator('#launchTitle .aa-title-entry').textContent(),'账号');
+await account.getByRole('button',{name:'游客进入',exact:true}).tap();
 await p.waitForFunction(()=>!document.querySelector('#launchTitle'));assert.equal(await p.locator('.at-name').textContent(),'访客');
 vault={uid,refresh:'fixture-offline'};mode='offline';
 await p.reload();await account.getByText('暂时无法联网确认上次登录。可先游客进入，凭证保留。').waitFor({timeout:30000});
