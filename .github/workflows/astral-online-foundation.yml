@@ -1,0 +1,76 @@
+name: Astral online foundation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  D: backend/astral-online/slaytia-r1
+jobs:
+  account-client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node $D/catalog.test.mjs
+  gateway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node $D/gateway.test.mjs
+  publisher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node $D/test.mjs && node $D/binding.test.mjs $D/manifest.unsigned.json
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    environment: astral-release-review
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: test -n "$PGHOST" && test -n "$PGUSER" && test -n "$PGDATABASE" && psql -X -w -v ON_ERROR_STOP=1 -f "$D/database.sql"
+        env:
+          PGSSLMODE: verify-full
+          PGSSLROOTCERT: /etc/ssl/certs/ca-certificates.crt
+          PGOPTIONS: "-c default_transaction_read_only=on"
+          PGHOST: ${{ secrets.REVIEW_DB_HOST }}
+          PGUSER: ${{ secrets.REVIEW_DB_USER }}
+          PGPASSWORD: ${{ secrets.REVIEW_DB_PASSWORD }}
+          PGDATABASE: ${{ secrets.REVIEW_DB_NAME }}
+  hosted-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    environment: astral-release-review
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node $D/hosted.mjs
+        env:
+          ASTRAL_PUBLISHABLE_KEY: ${{ vars.ASTRAL_PUBLISHABLE_KEY }}
+

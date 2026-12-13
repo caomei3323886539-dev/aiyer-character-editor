@@ -16,7 +16,7 @@ const SlaytiaR1=(()=>{
  ['神羽天击',1021,50,8,'消耗最大魔力的一半']
  ].map(([name,percent,costPct,cooldown,effect],i)=>({name,percent,costPct,cooldown,effect,slot:['普攻','主力','衍生','绝招'][i]}))
  const talents=[['星间回响','置换后的攻击加成由 18% 提高至 25%'],['天羽谐律','每次行动结束恢复 10 点基础魔力，受获取效率影响'],['空枢行迹','魔枪的魔力消耗降低 15%'],['裂界神辉','神羽天击伤害额外提高 20%']].map(([name,effect])=>({name,effect}))
- function matches(c){return c?.id===id&&c.revision===1&&c.name==='斯蕾缇娅'&&c.element==='空数'&&c.race==='天翼族'&&c.role==='输出'&&c.assets?.portrait?.sha256==='913421b7f6854193502189125a90e5625e82dec369e764dc8a94806e9379111a'&&skills.every((s,i)=>c.skills?.[i]?.name===s.name)}
+ function matches(c){return c?.id===id&&c.revision===1&&c.name==='斯蕾缇娅'&&c.element==='空数'&&c.race==='天翼族'&&c.role==='输出'&&['913421b7f6854193502189125a90e5625e82dec369e764dc8a94806e9379111a','a6e8400eafa9c01a56d5c7c0b53935d83dad99dbe89f81fd3463952caa0f7864'].includes(c.assets?.portrait?.sha256)&&skills.every((s,i)=>c.skills?.[i]?.name===s.name)}
  function start(level,unlocked=[]){
  if(!Array.isArray(unlocked)||unlocked.some(n=>!Number.isInteger(n)||n<1||n>4))throw RangeError('天赋槽无效')
  const base=stats(level);return {level,mp:base.mp,turn:1,ready:[1,1,1,1],unlocked:[...new Set(unlocked)],bonus:0}}
@@ -343,3 +343,4 @@ const SlaytiaR1=(()=>{
  }
  return Object.freeze({readRows,filterRows,assetLocation,verifiedPortrait,ownership,mount});
 });
+
