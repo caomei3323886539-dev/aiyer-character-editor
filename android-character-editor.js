@@ -50,107 +50,15 @@ let search='',filter='all';
 function displayName(c){return (c.characterType==='companion'?c.companionProfile472?.name||c.name:c.name)||'未命名角色'}
 function status(t){const e=host?.querySelector('.ac-status');if(e)e.textContent=t;window.AstralMessage.notify(t,/失败|异常/.test(t)?'error':'info')}
 let pendingImport=null;
-async function importFile(f){const root=host,record=draft,epoch=editorEpoch;try{if(!f)return;if(f.size>20*1024*1024)throw Error('文件过大');const raw=JSON.parse(await f.text());if(!isCurrent(root,record,epoch))return;if(raw?.manifest?.format==='astral-character-package'){await deployPackage(raw,root,record,epoch);return}const imported=window.AstralCharacterProtocol.decode(raw),c=imported.record;if(!c||Array.isArray(c)||typeof c!=='object'||typeof c.name!=='string'||typeof c.id!=='string'||!c.id)throw Error('不是有效的单角色档案');if(!await allow()||!isCurrent(root,record,epoch))return;const d=read();const copy=S.draft(c);if(d.list.some(x=>x.id===copy.id)){if(!await window.AstralMessage.confirm('已有同编号档案，作为新档案导入？',{title:'重复档案编号',ok:'作为新档案'})||!isCurrent(root,record,epoch))return;copy.id=crypto.randomUUID()}editorEpoch++;original=null;draft=copy;markDirty();group=0;draw();status('已导入预览，请保存档案'+(imported.issues.length?' · '+imported.issues.length+' 项待完善':''))}catch(e){if(isCurrent(root,record,epoch))status('导入失败：'+e.message)}}
+async function importFile(f){const root=host,record=draft,epoch=editorEpoch;try{if(!f)return;if(f.size>20*1024*1024)throw Error('文件过大');const raw=JSON.parse(await f.text());if(!isCurrent(root,record,epoch))return;if(raw?.manifest?.format==='astral-character-package'){throw Error('请导入单角色 JSON 档案')}const imported=window.AstralCharacterProtocol.decode(raw),c=imported.record;if(!c||Array.isArray(c)||typeof c!=='object'||typeof c.name!=='string'||typeof c.id!=='string'||!c.id)throw Error('不是有效的单角色档案');if(!await allow()||!isCurrent(root,record,epoch))return;const d=read();const copy=S.draft(c);if(d.list.some(x=>x.id===copy.id)){if(!await window.AstralMessage.confirm('已有同编号档案，作为新档案导入？',{title:'重复档案编号',ok:'作为新档案'})||!isCurrent(root,record,epoch))return;copy.id=crypto.randomUUID()}editorEpoch++;original=null;draft=copy;markDirty();group=0;draw();status('已导入预览，请保存档案'+(imported.issues.length?' · '+imported.issues.length+' 项待完善':''))}catch(e){if(isCurrent(root,record,epoch))status('导入失败：'+e.message)}}
 
-async function deployPackage(raw,root,record,epoch){
- const D=window.AstralCharacterDeployer;
- const checked=await D.verify(raw,{settlement:window.aiyerSettlement350,probe:async src=>{const im=new Image();im.src=src;await im.decode();return {width:im.naturalWidth,height:im.naturalHeight}}});
- if(!isCurrent(root,record,epoch)||!await allow()||!isCurrent(root,record,epoch))return;
- const ticket=await D.reviewInstall(localStorage,checked);if(!isCurrent(root,record,epoch))return;
- if(ticket.action==='unchanged'){status('该角色版本已安装，无须重复实装');return}
- const replacing=ticket.action==='update';
- const message=(replacing?'更新同编号角色「'+ticket.previousName+'」至版本 '+ticket.revision+'？这将完整替换档案（包含养成数值、武器、契约物及魔装），不会保留本地单独修改。':'实装「'+ticket.name+'」版本 '+ticket.revision+'？保留角色原始ID并注册到本地档案库。')+' 已保存的旧档案可撤销最近一次实装。'+(ticket.replacesPreviousUndo?' 本次会替换更早的撤销快照。':'');
- if(!await window.AstralMessage.confirm(message,{title:replacing?'确认角色更新':'确认角色实装',ok:replacing?'完整更新':'确认实装'})||!isCurrent(root,record,epoch))return;
- const result=D.commit(ticket);invalidateWorkspace();const next=read().list.find(c=>c.id===result.active);if(next)open(next);status(replacing?'角色更新完成 · ID不变':'角色实装完成 · 已进入角色库');
-}
-async function rollbackPackage(){
- const root=host,record=draft,epoch=editorEpoch;
- try{if(!await allow()||!isCurrent(root,record,epoch))return;const D=window.AstralCharacterDeployer,t=await D.reviewRollback(localStorage);if(!isCurrent(root,record,epoch))return;
- if(!await window.AstralMessage.confirm('撤销「'+t.name+'」最近一次ACP实装？'+(t.restoresPrevious?'恢复实装前档案及版本。':'移除本次新注册角色。')+' 仅本地操作。',{title:'撤销最近实装',ok:'确认撤销'})||!isCurrent(root,record,epoch))return;
- const r=D.commit(t);invalidateWorkspace();const d=read(),next=d.list.find(c=>c.id===r.active)||d.list[0];open(next||null,!next);status('已撤销最近一次ACP实装')
- }catch(e){if(isCurrent(root,record,epoch))status('撤销失败：'+e.message)}
-}
-
-
-function equipmentLibrary(p){
- const A=window.AstralEquipmentLibrary,root=host,record=draft,epoch=editorEpoch;
- const box=el('details',p);el('summary',box,'独立装备库 · AEL');const list=el('div',box),file=el('input',box);file.type='file';file.accept='.json,application/json';file.hidden=true;
- function live(){return isCurrent(root,record,epoch)}
- async function run(make,message){try{if(!live()||!await allow()||!live())return;const t=await make();if(!live())return;if(t.action==='unchanged'){status('该装备版本已注册');return}if(!await window.AstralMessage.confirm(message(t),{title:'独立装备库',ok:'确认'})||!live())return;A.commit(t);invalidateWorkspace();const c=read().list.find(x=>x.id===record.id);if(c)open(c);else{refresh();}status('装备库操作完成')}catch(e){if(live())status('装备库操作失败：'+e.message)}}
- function refresh(){list.replaceChildren();try{const v=A.inspect(localStorage),saved=v.characters.some(x=>x.id===record.id);el('p',list,'已注册 '+v.items.length+' 份独立设计；设计可重复选择，未绑定时不产生属性加成。');const select=el('select',list);select.setAttribute('aria-label','独立装备设计');for(const x of v.items)select.add(new Option(({weapon:'武器',contract:'契约物',gear:'魔装'}[x.type])+' · '+x.data.name+' R'+x.revision,x.id));const equip=button(list,'装备到当前角色',()=>run(()=>A.bind(localStorage,record.id,select.value),t=>'将「'+t.name+'」R'+t.revision+' 绑定至 '+displayName(record)+'？'+(t.replaces?'原槽位将暂时替换，解除时可恢复。':'')));equip.disabled=!saved||!v.items.length;
- for(const b of v.bindings.filter(x=>x.characterId===record.id)){const name=v.items.find(x=>x.id===b.designId)?.data.name||b.designId;el('p',list,name+' · R'+b.revision+' · '+b.slot);button(list,'解除并恢复原槽位',()=>run(()=>A.unbind(localStorage,record.id,b.slot),()=> '解除「'+name+'」并恢复原槽位？'));button(list,'清理失效关联',()=>run(()=>A.forgetStale(localStorage,record.id,b.slot),()=> '仅清理已失效的关联记录，保留人物当前装备？'))}
- if(!saved)el('p',list,'先保存人物档案，才可选择装备。');
- }catch(e){el('p',list,'装备库读取失败：'+e.message)}}
- button(box,'导入独立装备设计',()=>file.click());file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>window.AstralEquipmentArt.MAX_FILE)throw Error('装备设计文件超过2 MiB');const raw=JSON.parse(await f.text());if(live())await run(()=>A.registerVerified(localStorage,raw),t=>'注册或更新「'+t.name+'」R'+t.revision+'？已绑定的装备不会自动更新。')}catch(e){if(live())status('装备导入失败：'+e.message)}finally{file.value=''}};refresh();
-}
-
-function quickCharacterTools(parent){
- const D=window.AstralCharacterDeployer,X=window.AstralCharacterExpress;
- const box=el('details',parent);box.className='ac-quick-character';
- el('summary',box,'快速实装 / 试战');
- el('p',box,'选择已完成数值的单角色 JSON。已有内嵌立绘无需额外上传。仅本地使用，不上传或发行。');
- const input=el('input',box);input.type='file';input.accept='.json,application/json';input.hidden=true;
- const artfile=el('input',box);artfile.type='file';artfile.accept='image/png,image/jpeg,image/webp';artfile.hidden=true;
- const actions=el('div',box),report=el('div',box);report.setAttribute('aria-live','polite');
- const root=host,initial=draft,epoch=editorEpoch;
- const live=()=>isCurrent(root,initial,epoch)&&box.isConnected;
- const probe=async src=>{const im=new Image();im.src=src;await im.decode();return {width:im.naturalWidth,height:im.naturalHeight}};
- let source=null,portrait='',request=0;
- const write=t=>{report.replaceChildren();el('p',report,t)};
- const allowed=async()=>live()&&await allow()&&live();
- function display(r){
-  report.replaceChildren();
-  el('strong',report,r.report.identity.name+' · '+(r.report.readyForTrial?'战斗预检通过':'暂不可试战'));
-  if(r.report.issues.length){const list=el('ul',report);for(const issue of r.report.issues.slice(0,10))el('li',list,(issue.level==='error'?'需修正：':'提醒：')+issue.message)}
- }
- const trial=c=>{if(live())void window.AstralQuickTrial.open(c)};
- async function check(revision){
-  try{
-   const r=await D.prepareQuick(localStorage,source,{portrait,probe,settlement:window.aiyerSettlement350});
-   if(!live()||revision!==request)return;
-   display(r);
-   if(!r.record)return;
-   button(report,r.kind==='existing'?'不覆盖，试战导入版本':'不保存直接试战',()=>revision===request&&trial(r.record));
-   if(r.kind==='existing'){el('p',report,'同编号档案已保留。需要更新请使用有版本号的 ACP 实装包。');return}
-   button(report,'确认实装并试战',async()=>{
-    if(revision!==request||!await allowed()||revision!==request)return;
-    try{D.commit(r.ticket)}catch(e){el('p',report,e.name==='QuotaExceededError'?'存储空间不足，档案未修改。仍可选择「不保存直接试战」。':e.message);return}
-    invalidateWorkspace();
-    const c=read().list.find(c=>c.id===r.record.id);
-    if(c){open(c);status('本地实装完成 · 不影响发行权限');window.AstralQuickTrial.open(c)}
-   });
-  }catch(e){if(live()&&revision===request)write('预检未通过：'+e.message+(source?'。如缺少内嵌立绘，可选配一张本地图。':''))}
- }
- button(actions,'选择角色 JSON',()=>input.click());
- button(actions,'选配一张立绘',()=>artfile.click());
- if(initial&&original!==null)button(actions,'试战已保存的角色',async()=>{
-  if(dirty){write('请先保存当前角色修改，或从 JSON 直接试战。');return}
-  const c=read().list.find(c=>c.id===initial.id);if(!c){write('角色尚未保存。');return}
-  try{const r=X.audit(c,window.aiyerSettlement350);display({report:r});if(r.readyForTrial)await trial(c)}
-  catch(e){write('试战检查失败：'+e.message)}
- });
- input.onchange=async()=>{const f=input.files[0];input.value='';if(!f)return;const run=++request;source=null;write('正在预检…');
-  try{if(f.size>D.MAX_BYTES)throw Error('角色档案超过20 MiB');const raw=JSON.parse(await f.text());if(!live()||run!==request)return;source=raw;await check(run)}catch(e){if(live()&&run===request)write('读取档案失败：'+e.message)}
- };
- artfile.onchange=async()=>{const f=artfile.files[0];artfile.value='';if(!f)return;const run=++request;portrait='';write('正在读取立绘…');
-  try{if(f.size>8*1024*1024)throw Error('立绘超过8 MiB');const src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('立绘读取失败'));reader.readAsDataURL(f)});X.portraitBytes(src);if(!live()||run!==request)return;portrait=src;if(source)await check(run);else write('已选配立绘，请选择角色 JSON。')}
-  catch(e){if(live()&&run===request)write('读取立绘失败：'+e.message)}
- };
-}
 function transfer(p){
  const input=el('input',p);input.type='file';input.accept='.json,application/json';input.hidden=true;
- button(p,'导入 JSON / ACP 实装包',()=>input.click());
- button(p,'撤销最近ACP实装',rollbackPackage);
- equipmentLibrary(p);
+ button(p,'导入 JSON',()=>input.click());
  input.onchange=async()=>{try{await importFile(input.files[0])}finally{input.value=''}};
  if(!draft)return;
  button(p,'导出 JSON',()=>{const blob=new Blob([JSON.stringify(draft,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=displayName(draft).replace(/[\\/:*?"<>|]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)});
- button(p,'导出 ACP 0.1',()=>{try{const pack=window.AstralCharacterProtocol.encode(draft);const blob=new Blob([JSON.stringify(pack,null,2)],{type:'application/json'});if(blob.size>20*1024*1024)throw Error('ACP 文件超过20 MiB');const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ACP_'+displayName(draft).replace(/[\\/:*?"<>|]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);status('已导出 ACP 单角色交换包，未修改存档')}catch(e){status('ACP 导出失败：'+e.message)}});
- button(p,'导出角色资源清单模板',async()=>{const root=host,record=draft,epoch=editorEpoch;try{const m=await window.AstralCharacterResources.create(record);if(!isCurrent(root,record,epoch))return;const blob=new Blob([JSON.stringify(m,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ACP_resources_'+m.resourceId+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);status('已导出资源清单模板（尚未绑定资源，不修改存档）')}catch(e){if(isCurrent(root,record,epoch))status('资源清单导出失败：'+e.message)}});
- button(p,'复制档案',async()=>{const root=host,record=draft,epoch=editorEpoch;if(!await window.AstralMessage.confirm('复制当前编辑内容为新档案？',{title:'复制档案',ok:'复制'})||!isCurrent(root,record,epoch))return;editorEpoch++;draft=S.draft(draft);draft.id=crypto.randomUUID();original=null;markDirty();draw();status('副本尚未保存')});
- if(original!==null)button(p,'删除档案',async()=>{const root=host,record=draft,epoch=editorEpoch;if(!await window.AstralMessage.confirm('永久删除此档案？建议先导出 JSON。',{title:'删除档案',ok:'确认删除'})||!isCurrent(root,record,epoch))return;try{const d=read(),i=d.list.findIndex(c=>c.id===draft.id);if(i<0||JSON.stringify(d.list[i])!==original)throw Error('档案已变更，请重新打开');d.list.splice(i,1);if(d.active===draft.id)d.active=d.list[0]?.id||'';localStorage.setItem(KEY,JSON.stringify(d));invalidateWorkspace();draft=null;original=null;dirty=false;const next=d.list.find(c=>c.id===d.active)||d.list[0];if(next)open(next);else open(null,true)}catch(e){status('删除失败：'+e.message)}});
 }
-
 
 function portraitControls(p){
  const record=draft,kind=type(),root=host,epoch=editorEpoch,target=kind==='companion'?(record.companionProfile472??={}):record;
@@ -223,10 +131,6 @@ visual.textContent=`
 .ac-editor.ac-v4 .ac-tabs button{background:linear-gradient(#f1f7ffdf,#f1f7ffdf),url("assets/character/nav-normal.png") center/100% 100% no-repeat!important}
 .ac-editor.ac-v4 .ac-tabs button[aria-current="page"]{background:linear-gradient(#d5e8ffc7,#d5e8ffc7),url("assets/character/nav-active.png") center/100% 100% no-repeat!important}
 .ac-editor.ac-v4 footer button:first-child{background:linear-gradient(#3679bfaa,#3679bfaa),url("assets/character/button-primary.png") center/100% 100% no-repeat!important}
-.ac-editor.ac-v4 .ac-quick-character{padding:8px;border:1px solid #c4daf2;border-radius:10px;background:#f5faff;overflow-wrap:anywhere}
-.ac-editor.ac-v4 .ac-quick-character summary{font-weight:800;color:#23598d}
-.ac-editor.ac-v4 .ac-quick-character p,.ac-editor.ac-v4 .ac-quick-character ul{margin:6px 0;font-size:13px}
-.ac-editor.ac-v4 .ac-quick-character button{margin-top:5px!important}
 .ac-editor.ac-v4 .ac-status:empty{display:none}
 .ac-editor.ac-v4 .ac-dirty{font-size:12px;color:#37688e;white-space:nowrap;align-self:center}
 .ac-editor.ac-v4 .ac-dirty[data-dirty="true"]{color:#98601d;font-weight:700}
@@ -253,7 +157,7 @@ function elementControls(parent,value,change){
  const clear=button(state,'清除元素',()=>choose(''));update()
 }
 let renderedId=null,renderedGroup=-1,renderedType='';
-function draw(){window.AstralSelect?.close();const sameRecord=renderedId===draft?.id;const sameGroup=sameRecord&&renderedGroup===group&&renderedType===type();const libraryScroll=sameRecord?(host.querySelector('.ac-library')?.scrollTop||0):0;const listScroll=sameRecord?(host.querySelector('.ac-list')?.scrollTop||0):0;const formScroll=sameGroup?(host.querySelector('.ac-form')?.scrollTop||0):0;renderedId=draft?.id;renderedGroup=group;renderedType=draft?type():'';const prevTabs=host.querySelector('.ac-tabs');const tabScroll=prevTabs?.scrollLeft||0;const oldTools=host.querySelector('.ac-library details');const oldPortrait=host.querySelector('.ac-portrait-actions');const toolsOpen=!!oldTools?.open,portraitOpen=!!oldPortrait?.open;host.replaceChildren();const left=el('aside',host);left.className='ac-library';const main=el('article',host);main.className='ac-main';const d=read();el('h3',left,'角色档案');button(left,'新建角色',async()=>{if(await allow())open(null)});const query=el('input',left);query.type='search';query.placeholder='搜索角色';query.setAttribute('aria-label','搜索角色');query.value=search;const category=el('select',left);category.setAttribute('aria-label','档案分类');for(const [v,t] of [['all','全部档案'],['general','通用人设'],['companion','伴生器人设']])category.add(new Option(t,v));category.value=filter;const results=el('div',left);results.className='ac-list';function renderList(){results.replaceChildren();for(const c of d.list.filter(c=>(filter==='all'||(c.characterType==='companion'?'companion':'general')===filter)&&displayName(c).toLowerCase().includes(search.toLowerCase()))){const b=button(results,displayName(c),async()=>{if(await allow())open(c)});if(c.id===draft?.id)b.setAttribute('aria-current','page')}}query.oninput=()=>{search=query.value;renderList()};category.onchange=()=>{filter=category.value;renderList()};window.AstralSelect.enhance(category,'档案分类');renderList();results.scrollTop=listScroll;const tools=el('details',left);el('summary',tools,'档案操作');tools.open=toolsOpen;transfer(tools);quickCharacterTools(left);if(!draft){el('p',main,'请选择或新建角色');return}portraitControls(left);left.querySelector('.ac-portrait-actions').open=portraitOpen;const toolbar=el('div',main);toolbar.className='ac-toolbar';const title=el('h2',toolbar,displayName(draft));const sel=el('select',toolbar);sel.setAttribute('aria-label','人设类型');for(const [v,t] of [['general','通用人设'],['companion','伴生器人设']])sel.add(new Option(t,v));sel.value=type();sel.onchange=()=>{draft.characterType=sel.value;editorEpoch++;markDirty();group=0;draw()};window.AstralSelect.enhance(sel,'人设类型');const groups=S.fields(type());const tabs=el('nav',main);tabs.className='ac-tabs';tabs.setAttribute('aria-label','档案分类导航');groups.forEach(([t],i)=>{const b=button(tabs,t,()=>{group=i;draw()});if(i===group)b.setAttribute('aria-current','page')});tabs.scrollLeft=tabScroll;const selectedTab=tabs.querySelector('[aria-current="page"]');if(selectedTab){const delta=selectedTab.offsetLeft-tabs.firstElementChild.offsetLeft;if(delta<tabs.scrollLeft)tabs.scrollLeft=delta;else if(delta+selectedTab.offsetWidth>tabs.scrollLeft+tabs.clientWidth)tabs.scrollLeft=delta+selectedTab.offsetWidth-tabs.clientWidth}const form=el('div',main);form.className='ac-form';for(const [k,label,kind] of groups[group][1]){if(kind==='element'){elementControls(form,S.read(draft,type(),k)??'',v=>{S.set(draft,type(),k,v);markDirty()});continue}const row=el('label',form,label);if(kind==='rich'||kind==='textarea')row.className='ac-wide';let value=S.read(draft,type(),k)??'';const change=v=>{S.set(draft,type(),k,v);markDirty();if(k==='name')title.textContent=displayName(draft);if(k==='talentPreset'||k==='talentMode')draw()};if(Array.isArray(kind)){const input=el('select',row);for(const v of new Set([...kind,String(value)]))input.add(new Option(v||'未选择',v));input.value=value;input.onchange=()=>change(input.value);window.AstralSelect.enhance(input,label)}else if(kind==='rich'){const bar=el('div',row);bar.className='ac-rich-tools';const ed=el('div',row);ed.className='ac-rich';ed.contentEditable='true';ed.setAttribute('role','textbox');ed.setAttribute('aria-multiline','true');ed.setAttribute('aria-label',label);ed.innerHTML=/<\/?[a-z][^>]*>/i.test(value)?clean(value):'';if(!ed.innerHTML)ed.textContent=value;ed.oninput=()=>change(clean(ed.innerHTML));let range=null;const remember=()=>{const sel=window.getSelection();if(sel?.rangeCount&&ed.contains(sel.getRangeAt(0).commonAncestorContainer))range=sel.getRangeAt(0).cloneRange()};
+function draw(){window.AstralSelect?.close();const sameRecord=renderedId===draft?.id;const sameGroup=sameRecord&&renderedGroup===group&&renderedType===type();const libraryScroll=sameRecord?(host.querySelector('.ac-library')?.scrollTop||0):0;const listScroll=sameRecord?(host.querySelector('.ac-list')?.scrollTop||0):0;const formScroll=sameGroup?(host.querySelector('.ac-form')?.scrollTop||0):0;renderedId=draft?.id;renderedGroup=group;renderedType=draft?type():'';const prevTabs=host.querySelector('.ac-tabs');const tabScroll=prevTabs?.scrollLeft||0;const oldTools=host.querySelector('.ac-library details');const oldPortrait=host.querySelector('.ac-portrait-actions');const toolsOpen=!!oldTools?.open,portraitOpen=!!oldPortrait?.open;host.replaceChildren();const left=el('aside',host);left.className='ac-library';const main=el('article',host);main.className='ac-main';const d=read();el('h3',left,'角色档案');button(left,'新建角色',async()=>{if(await allow())open(null)});const query=el('input',left);query.type='search';query.placeholder='搜索角色';query.setAttribute('aria-label','搜索角色');query.value=search;const category=el('select',left);category.setAttribute('aria-label','档案分类');for(const [v,t] of [['all','全部档案'],['general','通用人设'],['companion','伴生器人设']])category.add(new Option(t,v));category.value=filter;const results=el('div',left);results.className='ac-list';function renderList(){results.replaceChildren();for(const c of d.list.filter(c=>(filter==='all'||(c.characterType==='companion'?'companion':'general')===filter)&&displayName(c).toLowerCase().includes(search.toLowerCase()))){const b=button(results,displayName(c),async()=>{if(await allow())open(c)});if(c.id===draft?.id)b.setAttribute('aria-current','page')}}query.oninput=()=>{search=query.value;renderList()};category.onchange=()=>{filter=category.value;renderList()};window.AstralSelect.enhance(category,'档案分类');renderList();results.scrollTop=listScroll;const tools=el('details',left);el('summary',tools,'档案操作');tools.open=toolsOpen;transfer(tools);if(!draft){el('p',main,'请选择或新建角色');return}portraitControls(left);left.querySelector('.ac-portrait-actions').open=portraitOpen;const toolbar=el('div',main);toolbar.className='ac-toolbar';const title=el('h2',toolbar,displayName(draft));const sel=el('select',toolbar);sel.setAttribute('aria-label','人设类型');for(const [v,t] of [['general','通用人设'],['companion','伴生器人设']])sel.add(new Option(t,v));sel.value=type();sel.onchange=()=>{draft.characterType=sel.value;editorEpoch++;markDirty();group=0;draw()};window.AstralSelect.enhance(sel,'人设类型');const groups=S.fields(type());const tabs=el('nav',main);tabs.className='ac-tabs';tabs.setAttribute('aria-label','档案分类导航');groups.forEach(([t],i)=>{const b=button(tabs,t,()=>{group=i;draw()});if(i===group)b.setAttribute('aria-current','page')});tabs.scrollLeft=tabScroll;const selectedTab=tabs.querySelector('[aria-current="page"]');if(selectedTab){const delta=selectedTab.offsetLeft-tabs.firstElementChild.offsetLeft;if(delta<tabs.scrollLeft)tabs.scrollLeft=delta;else if(delta+selectedTab.offsetWidth>tabs.scrollLeft+tabs.clientWidth)tabs.scrollLeft=delta+selectedTab.offsetWidth-tabs.clientWidth}const form=el('div',main);form.className='ac-form';for(const [k,label,kind] of groups[group][1]){if(kind==='element'){elementControls(form,S.read(draft,type(),k)??'',v=>{S.set(draft,type(),k,v);markDirty()});continue}const row=el('label',form,label);if(kind==='rich'||kind==='textarea')row.className='ac-wide';let value=S.read(draft,type(),k)??'';const change=v=>{S.set(draft,type(),k,v);markDirty();if(k==='name')title.textContent=displayName(draft);if(k==='talentPreset'||k==='talentMode')draw()};if(Array.isArray(kind)){const input=el('select',row);for(const v of new Set([...kind,String(value)]))input.add(new Option(v||'未选择',v));input.value=value;input.onchange=()=>change(input.value);window.AstralSelect.enhance(input,label)}else if(kind==='rich'){const bar=el('div',row);bar.className='ac-rich-tools';const ed=el('div',row);ed.className='ac-rich';ed.contentEditable='true';ed.setAttribute('role','textbox');ed.setAttribute('aria-multiline','true');ed.setAttribute('aria-label',label);ed.innerHTML=/<\/?[a-z][^>]*>/i.test(value)?clean(value):'';if(!ed.innerHTML)ed.textContent=value;ed.oninput=()=>change(clean(ed.innerHTML));let range=null;const remember=()=>{const sel=window.getSelection();if(sel?.rangeCount&&ed.contains(sel.getRangeAt(0).commonAncestorContainer))range=sel.getRangeAt(0).cloneRange()};
 for(const ev of ['keyup','pointerup','input','focusout'])ed.addEventListener(ev,remember);
 ed.onpaste=e=>{e.preventDefault();const plain=e.clipboardData?.getData('text/plain')||'';if(!document.execCommand('insertText',false,plain)){const sel=window.getSelection();if(sel?.rangeCount&&ed.contains(sel.getRangeAt(0).commonAncestorContainer)){const r=sel.getRangeAt(0);r.deleteContents();const n=document.createTextNode(plain);r.insertNode(n);r.setStartAfter(n);r.collapse(true);sel.removeAllRanges();sel.addRange(r)}}change(clean(ed.innerHTML));remember()};
 for(const [cmd,t,accessible] of [['bold','B','粗体'],['italic','I','斜体'],['underline','U','下划线'],['insertUnorderedList','列表','无序列表']]){const b=button(bar,t,()=>{ed.focus();const sel=window.getSelection();if(range&&ed.contains(range.commonAncestorContainer)&&sel){sel.removeAllRanges();sel.addRange(range)}document.execCommand(cmd);change(clean(ed.innerHTML));remember()});b.setAttribute('aria-label',accessible);b.onmousedown=e=>{remember();e.preventDefault()}}}else{const input=el(kind==='textarea'?'textarea':'input',row);input.value=value;input.oninput=()=>change(input.value)}}const foot=el('footer',main);button(foot,'保存档案',save);button(foot,'撤销未保存修改',async()=>{if(await allow()){if(original)open(JSON.parse(original));else open(null,true)}});const flag=el('span',foot,'');flag.className='ac-dirty';flag.setAttribute('role','status');const message=el('span',foot,'');message.className='ac-status';message.setAttribute('role','status');updateDirty();left.scrollTop=libraryScroll;form.scrollTop=formScroll}

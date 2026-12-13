@@ -11,7 +11,7 @@ with sync_playwright() as p:
           window.AstralMessage={notify(t){window.last=t},confirm:async()=>true};
           window.invalidateWorkspace=()=>{};
           window.art=c=>c.companionProfile472?.portrait||c.portrait||''}""")
-        for f in ['archive-store.js','android-character-schema.js','android-character-editor.js']:
+        for f in ['archive-store.js','android-character-schema.js','astral-character-protocol.js','android-character-editor.js']:
             page.add_script_tag(path=f)
         page.evaluate("AstralCharacterEditor.mount(document.querySelector('main'))")
     mount()
@@ -27,4 +27,17 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelector('.ac-portrait-preview img')?.src.length>5500000")
     assert page.evaluate("document.querySelector('.ac-portrait-preview img').naturalWidth===1")
     print('Large companion image saved and reopened')
+    box=page.locator('.ac-library details').first
+    box.locator('summary').first.click()
+    assert box.locator('button').all_text_contents()==['导入 JSON','导出 JSON']
+    assert page.locator('.ac-quick-character').count()==0
+    with page.expect_download() as download:
+        box.get_by_text('导出 JSON',exact=True).click()
+    import json
+    exported=json.loads(download.value.path().read_text())
+    assert len(exported['companionProfile472']['portrait'])>5500000
+    box.locator('input[type=file]').set_input_files(dict(name='test.json',mimeType='application/json',buffer=b'{"id":"test-import","name":"Test Import"}'))
+    page.wait_for_function("window.last?.includes('已导入预览')",timeout=8000)
+    assert page.evaluate("JSON.parse(localStorage.aiyer_character_editor_v2).list.length===2")
+    print('Archive menu and JSON export/import preview passed')
     b.close()
