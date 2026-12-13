@@ -1,5 +1,7 @@
 name: Astral online foundation
 on:
+  push:
+    branches: ["release/slaytia-r1-prep"]
   workflow_dispatch:
 permissions:
   contents: read
