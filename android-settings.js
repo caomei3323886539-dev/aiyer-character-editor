@@ -16,3 +16,15 @@ Promise.all(required.map(load)).then(()=>{
 }).catch(()=>{root.classList.remove('asv-art-ready')});
 window.AstralSettings=Object.freeze({sync,rangePercent});sync();
 })();
+
+;(()=>{
+ const api=window.AstralUpdater,panel=document.getElementById('titlePackPanel');
+ if(!panel||!api?.titlePackStatus)return;
+ panel.hidden=false;
+ const render=()=>{if(panel.getClientRects().length)document.getElementById('titlePackState').textContent=api.titlePackStatus()};
+ document.getElementById('titlePackGet').onclick=()=>api.titlePackDownload();
+ document.getElementById('titlePackOpen').onclick=()=>api.titlePackImport();
+ document.getElementById('titlePackRemove').onclick=()=>api.titlePackClear();
+ new MutationObserver(render).observe(document.getElementById('dialog'),{attributes:true,subtree:true,attributeFilter:['open','hidden']});
+ setInterval(render,1000);
+})();

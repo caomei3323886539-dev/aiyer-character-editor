@@ -54,6 +54,10 @@ def pack(root):
     if len(titles)!=7 or pattern not in launch.read_text():
         raise ValueError('Check title carousel mapping')
     savings=0
+    import hashlib
+    specs={"title-alankidum.png":[2480762,"209d1a302e1366cb702be70efc4dc56ec298bb832c167053ec86f4acdb44dbd7"],"title-god-valley.png":[2171025,"868bf3fb774e704ff0bb8b0c44d8d46e411def6587f917c80f7c915bbceef79e"],"title-grut.png":[2626013,"b78eff25d1dc0ed7f8246f62b820530589b7f57614ce09c062424be2d001226f"],"title-ithea.png":[2496764,"23f362038599c1ccac0fe04f040c340668b04a9d9f487654db8bb37fb5af19ad"],"title-kroste.png":[2424601,"48ed1bec6cada62f86ecfe64f0d6b1f20006ca154ba9d38c9f9b7627202065fa"],"title-sadel.png":[2488396,"2fa48dc82b70ff7cbbc496f1c8614711abc2af6f4e537fc81bb1dec69b361959"],"title-troll.png":[2404732,"7fc985bbdd416a0611554a9e860e2bb411a3eeea96b590d227895e8ba35fb0ac"]}
+    for title in titles:
+        assert [title.stat().st_size,hashlib.sha256(title.read_bytes()).hexdigest()]==specs[title.name], title
     for p in titles+[art/'hall_bg_day.png',root/'assets/terminal-v3/u-workspace.png']:
         im=Image.open(p)
         if im.mode!='RGB' or im.info.get('icc_profile') or getattr(im,'is_animated',False):
@@ -63,6 +67,13 @@ def pack(root):
         with Image.open(out) as decoded:
             if decoded.size!=im.size or decoded.convert('RGB').tobytes()!=im.tobytes():
                 raise ValueError(p)
+        if p in titles:
+            preview=im.copy()
+            preview.thumbnail((1280,720), Image.Resampling.LANCZOS)
+            preview.save(out,'WEBP',quality=90,method=6)
+            with Image.open(out) as check:
+                check.load()
+                assert check.size==preview.size and out.stat().st_size<p.stat().st_size
         savings+=p.stat().st_size-out.stat().st_size
         for t in texts:
             src=t.read_text()
