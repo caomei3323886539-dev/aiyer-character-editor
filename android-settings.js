@@ -53,7 +53,7 @@ window.AstralSettings=Object.freeze({sync,rangePercent});sync();
   img.alt='斯蕾缇娅 · 全身立绘';img.style.cssText='display:block;max-width:84vw;height:79dvh;object-fit:contain';
   close.textContent='返回';close.type='button';close.style.cssText='display:block;margin:auto;border:0;border-radius:20px;background:#d5eeff;color:#244875;padding:7px 35px;font:inherit';
   close.onclick=()=>viewer.close();viewer.onclose=()=>viewer.remove();
-  img.onerror=()=>{viewer.close();window.AstralMessage.notify('请先导入包含全身立绘的斯蕾缇娅资源包')};
+  img.onerror=()=>{viewer.close();window.AstralMessage.notify('请先下载高清立绘或导入斯蕾缇娅立绘包')};
   viewer.append(img,close);document.body.append(viewer);viewer.showModal();
   img.src='assets/official-art/slaytia-v1/portrait.png?v='+Date.now();
  };

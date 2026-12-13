@@ -20,7 +20,8 @@ internal class PortraitPack(private val context:Context) {
         full to Pair(2254582L,"913421b7f6854193502189125a90e5625e82dec369e764dc8a94806e9379111a")
     )
     private val sources=mapOf(
-        board to "https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/8b40ff40f17d90d629acdd023bf43e657cfa6289/assets/lobby-suntrack/slaytia.png"
+        board to "https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/8b40ff40f17d90d629acdd023bf43e657cfa6289/assets/lobby-suntrack/slaytia.png",
+        full to "https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/0b575c6b8bd8cadca7cbeabdc208fc4ed1792018/resource-updates/portraits/slaytia/v1/portrait.png"
     )
     companion object {private val locked=AtomicBoolean()}
     @Volatile private var active=emptySet<String>()
@@ -49,9 +50,9 @@ internal class PortraitPack(private val context:Context) {
         }.toSet()
         status=when {
             active.size==2 -> "高清看板与全身立绘已安装 · 3.14 MB"
-            board in active -> "高清看板已安装 · 全身立绘可导入"
+            board in active -> "高清看板已安装 · 可补全全身立绘"
             full in active -> "全身立绘已安装 · 看板使用内置版"
-            else -> "内置看板 · 高清看板 0.89 MB"
+            else -> "内置看板 · 高清立绘包 3.14 MB"
         }
     }
     fun serve(path:String?):WebResourceResponse? {
@@ -94,7 +95,7 @@ internal class PortraitPack(private val context:Context) {
                     check(names==specs.keys)
                 }else{
                     for((name,url) in sources){
-                        status="正在下载高清立绘…"
+                        status="下载高清立绘 ${names.size+1}/2"
                         val connection=URL(url).openConnection() as HttpsURLConnection
                         try{
                             connection.connectTimeout=12000

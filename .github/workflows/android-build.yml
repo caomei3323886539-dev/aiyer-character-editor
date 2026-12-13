@@ -39,6 +39,12 @@ jobs:
           CHROME="$(which google-chrome)" python tests/ami-browser.py
           CHROME="$(which google-chrome)" python tests/portrait-quota.py
           CHROME="$(which google-chrome)" python tests/audio-controls.py
+      - name: Verify public portrait delivery endpoints
+        run: |
+          curl -fsS --retry 3 --max-time 45 'https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/8b40ff40f17d90d629acdd023bf43e657cfa6289/assets/lobby-suntrack/slaytia.png' -o "$RUNNER_TEMP/slaytia.png"
+          curl -fsS --retry 3 --max-time 45 'https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/0b575c6b8bd8cadca7cbeabdc208fc4ed1792018/resource-updates/portraits/slaytia/v1/portrait.png' -o "$RUNNER_TEMP/portrait.png"
+          echo "90ceda6d4ef552d5a3e7bbbad3afde994f5aeba832699e58ebb100a2483b12e9  $RUNNER_TEMP/slaytia.png" | sha256sum -c -
+          echo "913421b7f6854193502189125a90e5625e82dec369e764dc8a94806e9379111a  $RUNNER_TEMP/portrait.png" | sha256sum -c -
       - uses: actions/upload-artifact@v4
         if: always()
         with:
