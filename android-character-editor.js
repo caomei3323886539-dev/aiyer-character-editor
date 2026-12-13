@@ -10,8 +10,41 @@ function button(p,t,fn){const b=el('button',p,t);b.type='button';b.onclick=fn;re
 function type(){return draft.characterType==='companion'?'companion':'general'}
 function clean(raw){const t=document.createElement('template');t.innerHTML=String(raw??'');for(const e of [...t.content.querySelectorAll('*')]){if(!/^(B|STRONG|I|EM|U|S|STRIKE|P|DIV|BR|UL|OL|LI|H2|H3|H4|BLOCKQUOTE|SPAN|FONT)$/.test(e.tagName)){if(/^(SCRIPT|STYLE|IFRAME|OBJECT|SVG|MATH|EMBED)$/.test(e.tagName))e.remove();else e.replaceWith(...e.childNodes);continue}const color=e.style.color||e.getAttribute('color'),bg=e.style.backgroundColor;for(const a of [...e.attributes])e.removeAttribute(a.name);if(/^(SPAN|FONT)$/.test(e.tagName)){if(color)e.style.color=color;if(bg)e.style.backgroundColor=bg}}return t.innerHTML}
 async function allow(){if(!dirty)return true;const root=host,record=draft,epoch=editorEpoch;return await window.AstralMessage.confirm('放弃尚未保存的修改？',{title:'未保存修改',ok:'放弃修改'})&&isCurrent(root,record,epoch)}
-function open(c,pristine=false){editorEpoch++;original=c?JSON.stringify(c):null;draft=c?S.draft(c):{id:crypto.randomUUID(),name:'未命名角色',characterType:'general',rarity:5,skills:Array.from({length:4},(_,i)=>({type:['普通攻击','主力技','衍生技','绝招'][i],name:'',cost:'',cooldown:'',description:'',effect:''})),gallery:[],custom:[]};dirty=!c&&!pristine;group=0;draw()}
-function save(){try{const d=read(),i=d.list.findIndex(c=>c.id===draft.id);if(original!==null&&(i<0||JSON.stringify(d.list[i])!==original)||original===null&&i>=0)throw Error('档案已在其他位置修改，请重新打开');if(i<0)d.list.push(draft);else d.list[i]=draft;d.active=draft.id;localStorage.setItem(KEY,JSON.stringify(d));original=JSON.stringify(draft);dirty=false;invalidateWorkspace();updateDirty();draw();status('已保存')}catch(e){status('保存失败：'+e.message)}}
+function open(c,pristine=false){
+ const epoch=++editorEpoch;
+ original=c?JSON.stringify(c):null;
+ if(window.AstralPortraitVault.has(c)){
+  draft=null;dirty=false;host.textContent='正在读取立绘…';
+  window.AstralPortraitVault.restore(c).then(()=>{
+   if(epoch!==editorEpoch)return;
+   finishOpen(c,pristine);
+   const file=pendingImport;pendingImport=null;if(file)void importFile(file);
+  }).catch(e=>{if(epoch===editorEpoch){host.textContent='立绘读取失败，原档案未修改。'+e.message;button(host,'重试',()=>open(JSON.parse(original)))}});
+  return;
+ }
+ finishOpen(c,pristine);
+}
+function finishOpen(c,pristine){draft=c?S.draft(c):{id:crypto.randomUUID(),name:'未命名角色',characterType:'general',rarity:5,skills:Array.from({length:4},(_,i)=>({type:['普通攻击','主力技','衍生技','绝招'][i],name:'',cost:'',cooldown:'',description:'',effect:''})),gallery:[],custom:[]};dirty=!c&&!pristine;group=0;draw()}
+let saving=false;
+async function save(){
+ if(saving||!draft)return;
+ const root=host,record=draft,epoch=editorEpoch;
+ saving=true;
+ try{
+  const before=localStorage.getItem(KEY),d=read(),i=d.list.findIndex(c=>c.id===record.id);
+  if(original!==null&&(i<0||JSON.stringify(d.list[i])!==original)||original===null&&i>=0)throw Error('档案已在其他位置修改，请重新打开');
+  const snapshot=JSON.stringify(record),copy=JSON.parse(snapshot);
+  if(i<0)d.list.push(copy);else d.list[i]=copy;
+  d.active=record.id;
+  const commit=await window.AstralPortraitVault.stage(d.list);
+  if(!isCurrent(root,record,epoch))return;
+  if(snapshot!==JSON.stringify(record))throw Error('内容已变更，请再次保存');
+  if(localStorage.getItem(KEY)!==before)throw Error('档案已变更，请重新打开');
+  localStorage.setItem(KEY,JSON.stringify(d));
+  commit();original=JSON.stringify(copy);dirty=false;invalidateWorkspace();updateDirty();draw();status('已保存');
+ }catch(e){if(isCurrent(root,record,epoch))status('保存失败：'+(e.name==='QuotaExceededError'?'存储空间不足，请先导出当前 JSON 备份，勿清除应用数据':e.message))}
+ finally{saving=false}
+}
 
 let search='',filter='all';
 function displayName(c){return (c.characterType==='companion'?c.companionProfile472?.name||c.name:c.name)||'未命名角色'}
@@ -224,5 +257,5 @@ function draw(){window.AstralSelect?.close();const sameRecord=renderedId===draft
 for(const ev of ['keyup','pointerup','input','focusout'])ed.addEventListener(ev,remember);
 ed.onpaste=e=>{e.preventDefault();const plain=e.clipboardData?.getData('text/plain')||'';if(!document.execCommand('insertText',false,plain)){const sel=window.getSelection();if(sel?.rangeCount&&ed.contains(sel.getRangeAt(0).commonAncestorContainer)){const r=sel.getRangeAt(0);r.deleteContents();const n=document.createTextNode(plain);r.insertNode(n);r.setStartAfter(n);r.collapse(true);sel.removeAllRanges();sel.addRange(r)}}change(clean(ed.innerHTML));remember()};
 for(const [cmd,t,accessible] of [['bold','B','粗体'],['italic','I','斜体'],['underline','U','下划线'],['insertUnorderedList','列表','无序列表']]){const b=button(bar,t,()=>{ed.focus();const sel=window.getSelection();if(range&&ed.contains(range.commonAncestorContainer)&&sel){sel.removeAllRanges();sel.addRange(range)}document.execCommand(cmd);change(clean(ed.innerHTML));remember()});b.setAttribute('aria-label',accessible);b.onmousedown=e=>{remember();e.preventDefault()}}}else{const input=el(kind==='textarea'?'textarea':'input',row);input.value=value;input.oninput=()=>change(input.value)}}const foot=el('footer',main);button(foot,'保存档案',save);button(foot,'撤销未保存修改',async()=>{if(await allow()){if(original)open(JSON.parse(original));else open(null,true)}});const flag=el('span',foot,'');flag.className='ac-dirty';flag.setAttribute('role','status');const message=el('span',foot,'');message.className='ac-status';message.setAttribute('role','status');updateDirty();left.scrollTop=libraryScroll;form.scrollTop=formScroll}
-window.AstralCharacterEditor={mount(root){editorEpoch++;host=root;renderedId=null;renderedGroup=-1;renderedType='';root.classList.add('ac-editor','ac-v4');draft=null;dirty=false;try{const d=read(),c=d.list.find(c=>c.id===d.active)||d.list[0];if(c)open(c);else open(null,true);const file=pendingImport;pendingImport=null;if(file)void importFile(file)}catch(e){pendingImport=null;root.textContent='档案读取失败，原数据未修改：'+e.message}},canLeave:allow,queueImport(file){pendingImport=file}};
+window.AstralCharacterEditor={mount(root){editorEpoch++;host=root;renderedId=null;renderedGroup=-1;renderedType='';root.classList.add('ac-editor','ac-v4');draft=null;dirty=false;try{const d=read(),c=d.list.find(c=>c.id===d.active)||d.list[0];if(c)open(c);else open(null,true);if(draft){const file=pendingImport;pendingImport=null;if(file)void importFile(file)}}catch(e){pendingImport=null;root.textContent='档案读取失败，原数据未修改：'+e.message}},canLeave:allow,queueImport(file){pendingImport=file}};
 })();

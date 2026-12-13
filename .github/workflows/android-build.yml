@@ -36,6 +36,7 @@ jobs:
           python3 android/tools/prepare_rounded_fonts.py
           python -m pip install playwright==1.55.0
           CHROME="$(which google-chrome)" python tests/ami-browser.py
+          CHROME="$(which google-chrome)" python tests/portrait-quota.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

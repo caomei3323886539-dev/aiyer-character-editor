@@ -28,7 +28,7 @@ function exportArchive(){
  const selected=list.findIndex(c=>c.id===data.active);if(selected>=0)select.value=String(selected);
  const hint=document.createElement('p');hint.textContent=list.length?'导出已保存的单角色完整 JSON 档案。':'暂无已保存档案。';exportDialog.append(hint,select);window.AstralSelect.enhance(select,'导出角色');
  const download=document.createElement('button');download.type='button';download.textContent='导出 JSON';download.disabled=!list.length;
- download.onclick=()=>{const c=list[Number(select.value)];if(!c)return;const url=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=names(c).replace(/[\\/:*?"<>|]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);exportDialog.close()};
+ download.onclick=async()=>{const c=list[Number(select.value)];if(!c)return;try{await window.AstralPortraitVault.restore(c)}catch(e){hint.textContent=e.message;return}const url=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=names(c).replace(/[\\/:*?"<>|]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);exportDialog.close()};
  const cancel=document.createElement('button');cancel.type='button';cancel.className='astral-back-button';cancel.setAttribute('aria-label','返回');cancel.onclick=()=>exportDialog.close();exportDialog.append(download,cancel);exportDialog.showModal();
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
