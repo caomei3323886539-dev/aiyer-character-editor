@@ -1,5 +1,6 @@
+import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const apikey=process.env.ASTRAL_PUBLISHABLE_KEY
+const apikey=readFileSync('astral-account-client.js','utf8').match(/PUBLIC_KEY='(sb_publishable_[A-Za-z0-9_-]+)'/)?.[1]
 assert(apikey?.startsWith('sb_publishable_'),'Missing hosted public key')
 const root='https://pzpqkcaqqkkglvbatosc.supabase.co'
 const get=(path,method='GET')=>fetch(root+path,{method,headers:{apikey,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(15000),body:method==='POST'?'{}':undefined})
