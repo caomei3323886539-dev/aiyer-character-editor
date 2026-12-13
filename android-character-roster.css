@@ -83,3 +83,6 @@
 .acr-tool-icon[aria-expanded=true] .acr-tool-default{display:none}
 .acr-tool-icon[aria-pressed=true] .acr-tool-active,
 .acr-tool-icon[aria-expanded=true] .acr-tool-active{display:block}
+
+/* Use the existing next icon for previous controls without the retired back PNG. */
+.acr-stage :is(.acr-page-prev,.acr-prev) .acr-icon{transform:scaleX(-1)}

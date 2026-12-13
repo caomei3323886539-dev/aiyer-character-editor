@@ -114,7 +114,7 @@ function renderList(root){
  }
  const grid=make('div',panel,'acr-grid');grid.setAttribute('aria-label','角色卡片');
  const foot=make('div',panel,'acr-list-foot');make('span',foot,'','点击角色卡片查看详情');const paging=make('div',foot,'acr-pagination');
- const prev=button(paging,'acr-page','上一页',()=>{s.page--;cards(false)},'back');const idx=make('span',paging);const next=button(paging,'acr-page','下一页',()=>{s.page++;cards(false)},'next');
+ const prev=button(paging,'acr-page acr-page-prev','上一页',()=>{s.page--;cards(false)},'next');const idx=make('span',paging);const next=button(paging,'acr-page','下一页',()=>{s.page++;cards(false)},'next');
  function cards(reset){
   if(reset)s.page=0;
   const rows=filterNow(), pages=Math.max(1,Math.ceil(rows.length/12));s.page=Math.max(0,Math.min(s.page,pages-1));
@@ -165,7 +165,7 @@ function detail(c,root){
  const tabs=[];
  const related=filterNow();const order=related.some(x=>x.id===c.id)?related:s.list;
  const index=order.findIndex(x=>x.id===c.id);
- const prev=button(visual,'acr-other acr-tile acr-prev','上一名角色',()=>open(order[index-1],true),'back');prev.disabled=index<=0;
+ const prev=button(visual,'acr-other acr-tile acr-prev','上一名角色',()=>open(order[index-1],true),'next');prev.disabled=index<=0;
  const next=button(visual,'acr-other acr-tile acr-next','下一名角色',()=>open(order[index+1],true),'next');next.disabled=index<0||index>=order.length-1;
  for(const [k,label] of TABS){
   const b=button(group,'acr-tab acr-tile',label,()=>{s.tab=k;s.sub=null;s.activeItem=0;update()});make('span',b,'',label);

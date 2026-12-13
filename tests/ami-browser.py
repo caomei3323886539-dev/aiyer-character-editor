@@ -32,7 +32,7 @@ with sync_playwright() as p:
    back=page.get_by_role('button',name='返回',exact=True)
    assert back.count()==1
    assert back.evaluate("""el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.right<=innerWidth&&r.bottom<=innerHeight&&s.backgroundImage.includes('/assets/shared-ui/universal-back.png')&&s.backgroundSize==='contain'&&getComputedStyle(el,'::before').content==='none'}"""),(w,h)
-   assert page.locator('.four-header').evaluate("""head=>{const controls=[...head.querySelectorAll('.astral-back-button,.astral-home-button,.astral-hud-currency')],h=head.getBoundingClientRect(),r=controls.map(el=>el.getBoundingClientRect());return getComputedStyle(head,'::before').borderImageSource.includes('system-top-rail.png')&&r.length===4&&r[0].left-h.left>=13&&r.every((b,i)=>b.width>=44&&b.height>=44&&b.left>=h.left&&b.right<=h.right&&b.top>=h.top&&b.bottom<=h.bottom&&(!i||r[i-1].right<=b.left))}"""),(w,h)
+   assert page.locator('.four-header').evaluate("""head=>{const controls=[...head.querySelectorAll('.astral-back-button,.astral-home-button,.astral-hud-currency')],h=head.getBoundingClientRect(),r=controls.map(el=>el.getBoundingClientRect());return getComputedStyle(head,'::before').borderImageSource.includes('system-top-rail.png')&&r.length===4&&r[0].left-h.left>=8.5&&r[0].left-h.left<=17&&r.every((b,i)=>b.width>=44&&b.height>=44&&b.left>=h.left&&b.right<=h.right&&b.top>=h.top&&b.bottom<=h.bottom&&(!i||r[i-1].right<=b.left))}"""),(w,h)
    page.screenshot(path='ami-'+str(w)+'.png')
   assert page.locator('.ami-btn').count()>=3
   page.get_by_text('本地档案',exact=True).click();assert '222' in page.locator('.abp-qty').all_text_contents()
@@ -52,7 +52,47 @@ with sync_playwright() as p:
   page.get_by_role('button',name='返回',exact=True).click();assert page.evaluate('returned')==1
   page.get_by_role('button',name='返回大厅',exact=True).click();assert page.evaluate('homed')==1
   page.get_by_role('button',name='因玛那：24,800',exact=True).click();assert page.evaluate('walletOpen')==1
+  lengths = [(590,336),(640,360),(740,312),(915,422),(1280,720),(1920,1080)]
+  def check_hud(selector, name):
+   for w,h in lengths:
+    page.set_viewport_size({'width':w,'height':h})
+    result=page.locator(selector).evaluate("""head=>{
+     const h=head.getBoundingClientRect(), back=head.querySelector('.astral-back-button').getBoundingClientRect();
+     const plate=[...head.querySelectorAll('.astral-hud-currency')].map(c=>{
+       const b=c.getBoundingClientRect(), size=getComputedStyle(c).backgroundSize.split(' ').pop();
+       const bannerH=Number.parseFloat(size);
+       return {hit:b.height,art:bannerH,y0:(b.top+b.bottom-bannerH)/2-h.top,y1:h.bottom-(b.top+b.bottom+bannerH)/2};
+     });
+     return {left:back.left-h.left,backHit:back.height,plate,rail:getComputedStyle(head,'::before').borderImageSource};
+    }""")
+    assert 8.5<=result['left']<=17 and result['backHit']>=44 and 'system-top-rail.png' in result['rail'],(name,w,h,result)
+    assert len(result['plate'])==2 and all(p['hit']>=44 and 23<=p['art']<=35 and min(p['y0'],p['y1'])>=5 for p in result['plate']),(name,w,h,result)
+   print(name, len(lengths),'landscape viewports passed')
+  check_hud('.four-header.astral-system-bar','Backpack')
   page.evaluate('AstralBackpack.unmount()')
+  for cls, module, subject, selector in [
+   ('acr-work','character-roster','AstralCharacterRoster','.acr-head.astral-system-bar'),
+   ('awr-work','weapon-roster','AstralWeaponRoster','.awr-head.astral-system-bar'),
+   ('acb-work','contract-box','AstralContractBox','.four-header.astral-system-bar')]:
+   page.add_style_tag(url='https://ami.test/android-'+module+'.css')
+   page.add_script_tag(url='https://ami.test/android-'+module+'.js')
+   page.evaluate("""([cls,subject])=>{
+    document.getElementById('work').className='work '+cls;
+    const content=document.getElementById('workspace');content.className='';
+    window[subject].mount(content,{read:()=>[],leave(){},home(){},edit(){}});
+   }""",[cls,subject])
+   check_hud(selector,subject)
+   page.evaluate("subject=>window[subject].unmount()",subject)
+  page.add_style_tag(url='https://ami.test/android-terminal.css')
+  page.evaluate("""()=>{
+   document.getElementById('work').hidden=true;
+   const t=document.createElement('section');t.id='terminal';document.body.append(t);
+   const btn=document.createElement('button');btn.id='terminalOpen';document.body.append(btn);
+   window.$=id=>document.getElementById(id);
+  }""")
+  page.add_script_tag(url='https://ami.test/android-terminal.js')
+  page.evaluate("document.getElementById('terminalOpen').click()")
+  check_hud('#terminal .four-header','U Terminal')
   page.set_viewport_size({'width':640,'height':360})
   page.goto('https://ami.test/astral-recruit.html#regularTab')
   assert page.locator('#regularTab').get_attribute('aria-selected')=='true'
@@ -60,6 +100,11 @@ with sync_playwright() as p:
   assert recruit_back.evaluate("""el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&getComputedStyle(el).backgroundImage.includes('/assets/shared-ui/universal-back.png')}""")
   assert page.locator('#recruitHome').evaluate("(el)=>getComputedStyle(el).backgroundImage.includes('suntrack-profile/home.png')")
   assert page.locator('.recruit-head').evaluate("(el)=>getComputedStyle(el,'::before').borderImageSource.includes('system-top-rail.png')")
+  check_hud('.recruit-head','Recruit')
+  settings=page.locator('#recruitSettings')
+  assert settings.locator('img').get_attribute('src')=='assets/lobby-suntrack/settings.png'
+  settings.evaluate("(el)=>el.hidden=false")
+  assert settings.evaluate("(el)=>getComputedStyle(el).backgroundImage.includes('action-plate.png')&&el.getBoundingClientRect().width>=44")
   page.close()
   print(folder,errors);assert not errors
  b.close()

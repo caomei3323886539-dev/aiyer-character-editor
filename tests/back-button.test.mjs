@@ -62,7 +62,7 @@ test('approved shared system rail keeps real controls and retires old home artwo
     assert.ok(source('service-worker.js').includes(path),path);
   }
   assert.match(css,/border-image:url\('assets\/shared-ui\/system-top-rail\.png'\) 0 132 fill stretch/);
-  assert.match(css,/padding-inline:max\(clamp\(17px,2\.2vw,36px\),env\(safe-area-inset-left\)\)/);
+  assert.match(css,/padding-inline:max\(var\(--astral-hud-left-inset\),env\(safe-area-inset-left\)\)/);
   assert.match(chrome,/wallet\(resources,walletAPI\)/);
   assert.match(chrome,/button\(resources,'返回大厅',home,'four-home astral-home-button'\)/);
   assert.match(source('astral-recruit.html'),/recruit-head astral-system-bar/);
@@ -75,4 +75,15 @@ test('world record keeps a measurable title after hiding its old header art',()=
  const css=source('android-four-chrome.css');
  assert.match(css,/\.astral-system-bar #heading \.aw-banner-layout\{\s*position:static;display:block;transform:none;height:auto/);
  assert.match(css,/\.astral-system-bar #heading \.aw-title-copy\{\s*position:static;width:auto/);
+});
+
+test('currency plates fit inside the rail without shrinking touch targets, and recruit uses the live lobby gear',()=>{
+ const css=source('android-four-chrome.css'), recruit=source('astral-recruit.html');
+ assert.match(css,/--astral-hud-plate-height:clamp\(24px,5\.2dvh,34px\)/);
+ assert.match(css,/--astral-hud-left-inset:clamp\(9px,1\.25vw,16px\)/);
+ assert.match(css,/height:44px!important;min-height:44px!important/);
+ assert.match(recruit,/id="recruitSettings"[^>]*><img src="assets\/lobby-suntrack\/settings\.png"/);
+ assert.doesNotMatch(recruit,/assets\/lobby-topbar\/settings\.png/);
+ assert.match(source('astral-recruit.js'),/host\.AstralRecruit\.close\(\)\) settings\.click\(\)/);
+ assert.doesNotMatch(source('android-character-roster.js'),/[, ]'back'\)/);
 });

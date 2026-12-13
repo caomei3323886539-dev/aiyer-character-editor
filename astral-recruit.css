@@ -28,8 +28,6 @@ html:root .recruit :is(h1,h2,h3,.recruit-tabs span,.recruit-pull span) {
 .resources {margin-left:auto;display:flex;gap:1vw;align-items:center}
 .resources button {display:flex;align-items:center;justify-content:center;min-height:max(30px,6.5vh)}
 .resources img {width:4.9vh;height:4.9vh;object-fit:contain}
-#recruitHome,#recruitSettings {width:max(30px,6.5vh);filter:drop-shadow(0 1px 2px #18426640)}
-#recruitHome img,#recruitSettings img {filter:drop-shadow(0 0 1px white) drop-shadow(0 0 3px #fff)}
 .resources .recruit-currency {
   gap:.6vh;min-height:max(24px,5.4vh);background:#fffffff0;color:var(--ink);font-size:min(3.2vh,1.85vw);
   border-radius:5vh;padding:0 1.4vh 0 .6vh;border:1px solid white;box-shadow:0 2px 5px #25356731;
@@ -169,7 +167,6 @@ html:root .recruit :is(h1,h2,h3,.recruit-tabs span,.recruit-pull span) {
   .resources img,.resources .recruit-currency img {width:5vw;height:5vw}
   .resources .recruit-currency {padding:0 1vw;font-size:2.7vw;min-height:6vw}
   .recruit-currency strong {max-width:13vw}
-  #recruitHome,#recruitSettings {width:6vw}
   .headline,.featured {left:5vw}
   .headline {top:16%}
   .headline h2 {font-size:7.5vw}
