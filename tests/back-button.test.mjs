@@ -70,3 +70,9 @@ test('approved shared system rail keeps real controls and retires old home artwo
   assert.match(source('android-workspace.js'),/if\(toHome\)window\.AstralTerminal\?\.clearReturn\?\.\(\);showLobby\(\)/);
   assert.equal(existsSync(new URL('../assets/system-ui-v2/home.png',import.meta.url)),false);
 });
+
+test('world record keeps a measurable title after hiding its old header art',()=>{
+ const css=source('android-four-chrome.css');
+ assert.match(css,/\.astral-system-bar #heading \.aw-banner-layout\{\s*position:static;display:block;transform:none;height:auto/);
+ assert.match(css,/\.astral-system-bar #heading \.aw-title-copy\{\s*position:static;width:auto/);
+});

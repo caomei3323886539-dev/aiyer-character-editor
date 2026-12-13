@@ -83,3 +83,12 @@ button.astral-home-button:focus-visible{outline:2px solid #175dbe;outline-offset
  .astral-system-bar #recruitSettings{min-width:28px;width:28px;padding:0}
  .awr-controls{flex-wrap:wrap}
 }
+/* The old World Record label relied on absolutely positioned banner art.
+   Its visible text now participates in the new rail's normal flow. */
+.work.aw-full > header.astral-system-bar #heading .aw-banner-layout{
+  position:static;display:block;transform:none;height:auto
+}
+.work.aw-full > header.astral-system-bar #heading .aw-title-copy{
+  position:static;width:auto;min-width:0;overflow:hidden
+}
+.work.aw-full > header.astral-system-bar #heading .aw-title-cn{font-size:clamp(14px,4dvh,29px)}
