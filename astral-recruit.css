@@ -63,10 +63,16 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 .recruit-tabs button:not(.missing-banner):focus-visible{outline:none}
 .recruit-tabs button:not(.missing-banner):focus-visible img{filter:drop-shadow(0 0 2px #e1fdff) drop-shadow(0 0 5px #6de9ff)}
 
-/* Group the three landscape pool banners; spare sidebar height goes below the group,
-   not between cards. Keep the original width/aspect and a 44px minimum hit area. */
+/* Fit the original art as before, then reclaim only its transparent vertical margins.
+   The hit boxes remain separate and at least 44px high. */
 @media(orientation:landscape){
- .directory{container-type:size;--pool-gap:clamp(3px,1dvh,8px);--pool-top:clamp(3px,1.5dvh,14px);--nav-gap:clamp(4px,1.5dvh,14px);gap:var(--nav-gap);--pool-row:max(44px,min(23dvh,42.45cqw,calc((100cqh - 44px - var(--nav-gap) - var(--pool-top) - 2 * var(--pool-gap)) / 3)))}
- .recruit-tabs{grid-template-rows:repeat(3,var(--pool-row));align-content:start;gap:var(--pool-gap);padding-top:var(--pool-top)}
- .directory::before{top:var(--pool-top);bottom:auto;height:calc(3 * var(--pool-row) + 2 * var(--pool-gap))}
+ .directory{
+   container-type:size;--pool-base-gap:clamp(3px,1dvh,8px);--pool-gap:clamp(1px,.35dvh,3px);
+   --pool-top:clamp(3px,1.5dvh,14px);--nav-gap:clamp(4px,1.5dvh,14px);gap:var(--nav-gap);
+   --pool-art:max(44px,min(23dvh,42.45cqw,calc((100cqh - 44px - var(--nav-gap) - var(--pool-top) - 2 * var(--pool-base-gap)) / 3)));
+   --pool-row:max(44px,calc(var(--pool-art) - min(8px,var(--pool-art) * .065)));
+ }
+ .recruit-tabs{grid-template-rows:repeat(3,var(--pool-row));align-content:start;gap:var(--pool-gap);padding-top:calc(var(--pool-top) + (var(--pool-art) - var(--pool-row)) / 2)}
+ .recruit-tabs button:not(.missing-banner) img{position:absolute;top:50%;height:var(--pool-art);transform:translateY(-50%)}
+ .directory::before{top:var(--pool-top);bottom:auto;height:calc(var(--pool-art) + 2 * var(--pool-row) + 2 * var(--pool-gap))}
 }
