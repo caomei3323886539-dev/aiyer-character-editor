@@ -105,6 +105,43 @@ with sync_playwright() as p:
   assert settings.locator('img').get_attribute('src')=='assets/lobby-suntrack/settings.png'
   settings.evaluate("(el)=>el.hidden=false")
   assert settings.evaluate("(el)=>getComputedStyle(el).backgroundImage.includes('action-plate.png')&&el.getBoundingClientRect().width>=44")
+  assert page.locator('#recruitProgress').is_hidden() and page.locator('#stars').is_hidden()
+  page.locator('#limitedTab').click()
+  page.wait_for_function("document.querySelector('.recruit-art').currentSrc.endsWith('/slaytia.webp') && !document.querySelector('.recruit-art').hidden")
+  assert page.locator('#stars img').count() == 5 and page.locator('#stars').is_visible()
+  assert page.locator('#hero').inner_text() == '斯蕾缇娅'
+  assert page.locator('#recruitProgress strong').inner_text() == '—'
+  assert page.locator('#recruitProgress .recruit-marker span').all_inner_texts() == ['80抽', '120抽']
+  assert page.locator('#recruitAvatar').get_attribute('src').endswith('avatar-slaytia.png')
+  assert page.locator('.recruit-pull-many .paper').get_attribute('src').endswith('envelope-double.png')
+  assert page.locator('.recruit-pull').count()==2 and all(c.is_disabled() for c in page.locator('.recruit-pull').all())
+  for w,h in [(590,336),(640,360),(740,312),(915,422),(1280,720),(1920,1080)]:
+   page.set_viewport_size({'width':w,'height':h})
+   assert page.evaluate('''()=>{
+     const box=s=>document.querySelector(s).getBoundingClientRect();
+     const r=box('#poolPane'), f=box('.recruit-footer'), p=box('#recruitProgress'), n=box('.featured'), h=box('.recruit-head');
+     const marker1=box('.recruit-marker-hero'),marker2=box('.recruit-marker-gift'),track=box('.recruit-track');
+     return h.bottom<=r.top&&r.right<=innerWidth&&r.bottom<=innerHeight&&p.left>=r.left&&p.top>=r.top&&p.bottom<=n.top&&n.bottom<=f.top
+       &&marker1.right<marker2.left&&marker2.right<=p.right&&Math.abs((marker1.x+marker1.width/2-track.x)/track.width-2/3)<.015
+       &&document.querySelectorAll('.recruit-track').length===1
+       &&[...document.querySelectorAll('.recruit-pull,.recruit-detail,.recruit-tabs button')].every(x=>{const b=x.getBoundingClientRect();return b.width>=44&&b.height>=44&&b.bottom<=innerHeight&&b.right<=innerWidth});
+     }'''),(w,h)
+  page.set_viewport_size({'width':1280,'height':600})
+  page.screenshot(path='ami-recruit-slaytia.png',animations='disabled')
+  page.locator('#limitedTab').focus()
+  page.keyboard.press('ArrowDown')
+  assert page.locator('#letterTab').get_attribute('aria-selected')=='true'
+  assert page.locator('#hero').inner_text()=='菲莉娅' and page.locator('#stars').is_visible()
+  assert page.locator('#recruitAvatar').get_attribute('src').endswith('avatar-felicia.png')
+  page.wait_for_function("document.querySelector('.recruit-art').currentSrc.endsWith('/felicia.webp') && !document.querySelector('.recruit-art').hidden")
+  page.screenshot(path='ami-recruit-felicia.png',animations='disabled')
+  page.get_by_role('button',name='概率公示').click()
+  assert page.locator('#recruitDetails').is_visible() and '120抽' in page.locator('#recruitDetailsCopy').inner_text()
+  assert page.evaluate('window.AstralRecruit.back()') and page.locator('#recruitDetails').is_hidden()
+  page.locator('#regularTab').click()
+  assert page.locator('#recruitProgress').is_hidden() and page.locator('#stars').is_hidden()
+  page.get_by_role('button',name='招募记录').click()
+  assert '尚未开放' in page.locator('#recruitDetailsCopy').inner_text()
   page.close()
   print(folder,errors);assert not errors
  b.close()

@@ -1,217 +1,61 @@
-/* Star Orbit · one viewport, two continuous surfaces: the book and the sky. */
-:root {
-  --ink:#08415c; --gold:#ffd88e; --page:clamp(23vw,47vh,29vw);
-  --edge:clamp(8px,1.65vw,48px); --back:clamp(34px,8vh,80px);
-}
-* {box-sizing:border-box}
-[hidden] {display:none!important}
-body,h1,h2,h3,p {margin:0}
-body {background:#0e2454;color:white;overflow:hidden}
-button {font:inherit;color:inherit;background:none;cursor:pointer;border:none;padding:0;touch-action:manipulation}
-button:disabled {cursor:default}
-button:focus-visible,section:focus-visible {outline:3px solid #1bf7df;outline-offset:-3px}
-img {pointer-events:none;user-select:none;-webkit-user-drag:none}
-.recruit {
-  width:100%;height:100vh;height:100dvh;position:relative;isolation:isolate;overflow:hidden;
-  font-weight:700;color:#fff;user-select:none;-webkit-tap-highlight-color:transparent;
-}
-.recruit-head {
-  position:absolute;inset:0 0 auto;z-index:3;display:flex;align-items:center;gap:1.2vw;
-  padding:max(1.1vh,env(safe-area-inset-top)) max(var(--edge),env(safe-area-inset-right)) 0 max(var(--edge),env(safe-area-inset-left));
-}
-html:root .recruit :is(h1,h2,h3,.recruit-tabs span,.recruit-pull span) {
-  font-family:"Noto Serif CJK SC","Songti SC","Astral Rounded",serif!important;
-}
-.recruit-head h1 {position:relative;font-size:5.1vh;letter-spacing:.08em;text-shadow:0 1px 4px #063d6b}
-.recruit-head h1:after {content:"";position:absolute;bottom:0;left:-8%;width:155%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-.recruit-head h1:before {content:"✦";position:absolute;bottom:-.46em;right:-.97em;color:var(--gold);font-size:.72em}
-.resources {margin-left:auto;display:flex;gap:1vw;align-items:center}
-.resources button {display:flex;align-items:center;justify-content:center;min-height:max(30px,6.5vh)}
-.resources img {width:4.9vh;height:4.9vh;object-fit:contain}
-.resources .recruit-currency {
-  gap:.6vh;min-height:max(24px,5.4vh);background:#fffffff0;color:var(--ink);font-size:min(3.2vh,1.85vw);
-  border-radius:5vh;padding:0 1.4vh 0 .6vh;border:1px solid white;box-shadow:0 2px 5px #25356731;
-}
-.resources .recruit-currency img {width:4vh;height:4vh}
-.recruit-currency strong {max-width:12vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.recruit-currency:not(:disabled):after {content:"+";color:#259cd7;font-size:1.12em}
-.directory {
-  position:absolute;z-index:2;inset:0 auto 0 0;width:var(--page);display:grid;
-  padding:17.8vh 2vw max(2.8vh,env(safe-area-inset-bottom)) max(1.4vw,env(safe-area-inset-left));
-  grid-template-rows:minmax(0,1fr) max(32px,7.5vh);gap:3vh;color:var(--ink);
-}
-.directory:before {
-  content:"";position:absolute;inset:max(10vh,calc(var(--back) + 1.7vh)) .4vw -8vh -20vw;z-index:-1;
-  border-radius:0 13vh 10vh 0/0 19vh 65vh 0;border:2px solid #ffebbd;
-  box-shadow:0 0 0 2px #c09260,0 0 0 5px #fff6d2bc,3px 0 18px #16295642,inset -4px 0 10px #ebc18880;
-  background:repeating-radial-gradient(circle at 50% 100%,transparent 0 5vh,#d4af6f2c 5.1vh,transparent 5.25vh 8vh),
-    linear-gradient(120deg,#e9daba,#fffbef 56%,#f6ebdb);
-}
-.directory:after {
-  content:"✦";position:absolute;right:-.14em;top:48%;font-size:4vh;
-  color:#ffdb75;text-shadow:0 0 4px #c58e4a,0 0 8px white;pointer-events:none;
-}
-.recruit-tabs {display:grid;grid-template-rows:repeat(4,1fr);gap:2vh;min-height:0}
-.recruit-tabs button {
-  isolation:isolate;position:relative;display:flex;align-items:center;padding-left:5%;border-radius:2.7vh;
-  box-shadow:0 2px 4px #66412159,0 0 0 1.5px white;min-height:0;
-  --hue:#484086;--wash:#392470;--pos:34%;--tint:#fff;
-  color:var(--tint);background:var(--wash);transition:transform .22s,box-shadow .22s;
-}
-#letterTab {--hue:#b3e7ff;--wash:#c4ecff;--tint:#074770}
-#flowersTab {--hue:#ffdee8;--wash:#ffdaec;--tint:#93235b}
-#regularTab {--hue:#fff1cf;--wash:#fff5d8;--tint:#153c6b;--pos:50%}
-.recruit-tabs img,.recruit-tabs button:before {
-  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center var(--pos);z-index:-2;border-radius:inherit;
-}
-.recruit-tabs button:before {content:"";z-index:-1;background:linear-gradient(90deg,var(--wash),var(--hue) 24%,transparent 68%)}
-.recruit-tabs span {font-size:min(4vh,2vw);letter-spacing:.025em;font-weight:900;text-shadow:0 1px 4px var(--wash)}
-.recruit-tabs button[aria-selected=true] {
-  transform:translateX(.35vw);box-shadow:0 0 0 2px #ffe689,0 0 0 3px #fffeda,0 0 12px 3px #13dece;
-}
-.recruit-tabs button[aria-selected=true]:after {
-  content:"";position:absolute;right:-3%;top:-15%;width:18%;height:110%;background:url(assets/suntrack-systems/star.png) top right/contain no-repeat;
-  filter:drop-shadow(1px 2px 2px #38234861);
-}
-.directory nav {display:flex;align-items:center;width:100%}
-.recruit-detail {flex:1;position:relative;height:max(32px,7vh);font-size:min(3.2vh,1.8vw)}
-.recruit-detail + button:before {content:"";position:absolute;left:0;top:30%;height:40%;border-left:1px solid #24678a77}
-#poolPane {position:absolute;inset:0 0 0 calc(var(--page) - 5vw);background:#1e3875;isolation:isolate;overflow:hidden}
-.recruit-art {position:absolute;width:100%;height:100%;object-fit:cover;object-position:48% 34%;z-index:-3}
-#poolPane:after {
-  content:"";position:absolute;inset:0;z-index:-2;
-  background:linear-gradient(180deg,#0e205a63,transparent 20%,transparent 56%,#102050a8 92%,#0f194cd9),
-    radial-gradient(ellipse 51% 51% at 9% 0%,#0b2c69d9,transparent);
-}
-.recruit {background:#122e69}
-#poolPane:before {content:"";position:absolute;inset:0 auto 0 0;width:7vw;background:linear-gradient(90deg,#122e69,transparent);z-index:-1}
-.headline,.featured {position:absolute;left:8.6vw;text-shadow:0 2px 6px #13295aab}
-.headline {top:7%}
-#kind {font-size:min(3.2vh,2vw);letter-spacing:.15em;color:#aafff4}
-#kind:after {content:" · 预览";letter-spacing:.06em}
-.headline h2 {font-size:min(9.6vh,5.7vw);position:relative;letter-spacing:.055em;line-height:1.36;transform:skew(-6deg)}
-.headline h2:after {
-  content:"";position:absolute;inset:7% -9% 2% -10%;border:1.5px solid var(--gold);
-  border-top-color:transparent;border-right-color:transparent;border-radius:50%;transform:rotate(-7deg);box-shadow:0 2px 2px #ffc14f66;
-}
-.headline h2:before {content:"✦";position:absolute;font-size:.55em;color:var(--gold);right:-.9em;top:12%;text-shadow:0 0 8px #ffd053}
-.featured {bottom:max(6%,env(safe-area-inset-bottom))}
-#stars {color:#ffdf5e;font-size:3.7vh;letter-spacing:.08em;line-height:1.1;-webkit-text-stroke:.5px #fff3b4}
-.featured h3 {font-size:min(5.6vh,3.65vw);margin:0 0 1vh}
-.milestone {display:flex;align-items:center;gap:1vh;font-size:2.8vh}
-.milestone img {width:5vh;height:5vh;object-fit:contain}
-.actions {
-  position:absolute;right:max(3vw,env(safe-area-inset-right));bottom:max(6%,env(safe-area-inset-bottom));
-  display:grid;grid-template-columns:1fr 1fr;gap:1.4vw;width:44vw;
-}
-#recruitStatus {
-  position:absolute;right:0;bottom:calc(100% + 3vh);font-size:max(11px,2.65vh);
-  background:#092248bc;padding:.35em .95em;border-radius:3vh;
-}
-.recruit-pull {
-  position:relative;display:flex;align-items:center;justify-content:flex-end;height:14.2vh;color:#0d4c63;
-  font-size:min(4.3vh,2.44vw);border-radius:9vh;border:2px solid #ffe6a5;
-  box-shadow:inset 0 0 0 2px #fff9,0 3px 0 #b88957,0 3px 9px #1622498a;
-  background:linear-gradient(155deg,#a2eeef,#e2fcf6 65%,#9cdee4);
-}
-.recruit-pull-many {color:#76401e;background:linear-gradient(160deg,#ffdb9b,#fff3da 65%,#ffc374)}
-.recruit-pull span {width:65%;display:grid;justify-items:center;line-height:1.25}
-.recruit-pull small {display:flex;align-items:center;gap:.42em;font-size:.72em;color:var(--ink)}
-.recruit-pull small img {width:1.2em;height:1.2em;object-fit:contain}
-.paper {position:absolute;left:3%;bottom:5%;height:117%;width:39%;object-fit:contain;filter:drop-shadow(1px 3px 2px #5e352968)}
-.recruit-pull-many .paper {left:0}
-#recruitDetails {
-  max-width:min(440px,82vw);max-height:86vh;border-radius:18px;border:2px solid var(--gold);
-  color:var(--ink);padding:clamp(16px,4vh,34px);background:#fffbf4;text-align:center;
-}
-#recruitDetails::backdrop {background:#0b173aa6}
-#recruitDetails h2 {font-size:clamp(18px,5vh,26px)}
-#recruitDetails p {font-size:clamp(14px,3.35vh,18px);line-height:1.65;margin:1em auto}
-#recruitDetails button {min-height:38px;padding:6px 32px;color:white;background:#12566c;border:1px solid var(--gold);border-radius:32px}
-.starlight {pointer-events:none}
-.starlight i {position:absolute;top:62%;left:14%;color:#ffefbf;font-size:3vh;opacity:.7;text-shadow:0 0 6px #ffd757}
-.starlight i:after {content:"✦"}
-.starlight i:nth-child(2) {top:32%;left:36%;animation-delay:-1.3s}
-.starlight i:nth-child(3) {top:68%;left:71%;animation-delay:-2.5s}
-.starlight i:nth-child(4) {top:41%;left:91%;animation-delay:-.5s}
-.starlight i:nth-child(5) {top:15%;left:40%;animation-delay:-3s}
-@media (prefers-reduced-motion:no-preference) {
-  button:not(:disabled):active {transform:scale(.965)}
-  .starlight i {animation:drift 4.2s ease-in-out infinite}
-}
-@keyframes drift {
-  0%,100% {opacity:0;transform:translateY(3vh) scale(.45)}
-  46% {opacity:1;transform:translateY(-1vh)}
-  90% {opacity:0;transform:translateY(-5vh) scale(.6)}
-}
-@media (max-aspect-ratio:3/2) {
-  :root {--page:29vw}
-  .recruit-tabs span {font-size:2.4vw}
-  .recruit-art {object-position:43% 30%}
-  .milestone {font-size:1.8vw}
-  .actions {width:41vw;right:1.5vw}
-  .recruit-pull {height:9vw}
-  .recruit-pull span {font-size:2.35vw}
-  .resources .recruit-currency {font-size:1.55vw}
-  .recruit-currency strong {max-width:10vw}
-}
-@media (orientation:portrait) {
-  .recruit-head h1 {font-size:5.6vw}
-  :root {--back:9vw;--edge:2vw}
-  #poolPane {inset:0 0 35%}
-  .recruit-art {object-position:60% 30%}
-  .directory {inset:65% 0 0;width:100%;padding:2vh 4vw max(1vh,env(safe-area-inset-bottom));gap:1vh;grid-template-rows:1fr 5vh;background:#fff7ec}
-  .directory:before,.directory:after,#poolPane:before {display:none}
-  .recruit-tabs {grid-template:repeat(2,1fr)/repeat(2,1fr);gap:1.5vh 4vw}
-  .recruit-tabs span,.recruit-detail {font-size:4vw}
-  .resources img,.resources .recruit-currency img {width:5vw;height:5vw}
-  .resources .recruit-currency {padding:0 1vw;font-size:2.7vw;min-height:6vw}
-  .recruit-currency strong {max-width:13vw}
-  .headline,.featured {left:5vw}
-  .headline {top:16%}
-  .headline h2 {font-size:7.5vw}
-  #kind,.milestone,#stars {font-size:3.5vw}
-  .featured {bottom:24%}
-  .featured h3 {font-size:5vw}
-  .milestone img {width:5vw;height:5vw}
-  .actions {width:90vw;right:5vw;bottom:5%;gap:4vw}
-  .recruit-pull {height:18vw}
-  .recruit-pull span {font-size:4.7vw}
-  #recruitStatus {font-size:3.5vw}
-}
-@media (prefers-reduced-motion:reduce) {
-  .recruit-tabs button {transition:none}
-}
-
-/* No previous-version art behind a pool whose current illustration failed. */
-.recruit-art-empty {
-  position:absolute;inset:23% 7% 20% 17%;z-index:0;display:grid;place-items:center;
-  color:#edf8ff;font-size:clamp(14px,3.6vmin,30px);font-weight:750;pointer-events:none;
-}
-#poolPane:has(.recruit-art-empty:not([hidden])) {
-  background:radial-gradient(ellipse at 70% 36%,#5675ad,#253e77 58%,#183365);
-}
-
-/* Preserve the typography and transparent contours printed on the lobby banners. */
-body.sun-recruit .directory .recruit-tabs{grid-template:repeat(3,minmax(var(--ss-hit),1fr))/minmax(0,1fr);padding:3px 5px;gap:1vh}
-body.sun-recruit .directory .recruit-tabs button{padding:0;border:0;outline:none;box-shadow:none;background:transparent;justify-content:center;transition:transform .18s ease;transform:scale(.94);filter:saturate(.72) brightness(.9)}
-body.sun-recruit .directory .recruit-tabs button[aria-selected=true]{transform:none;filter:drop-shadow(0 2px 3px #2e91ddaa)}
-body.sun-recruit .directory .recruit-tabs button:focus-visible{outline:2px solid #2495dc}
-body.sun-recruit .directory .recruit-tabs button::before,body.sun-recruit .directory .recruit-tabs button::after{content:none}
-body.sun-recruit .directory .recruit-tabs img{object-fit:contain;object-position:center;z-index:0;border-radius:0}
+/* Startrack recruitment. Existing system rail and official pool artwork stay shared. */
+:root{color-scheme:light;--ink:#153c72;--gap:clamp(7px,1.4vw,24px);--inset:clamp(12px,2vw,36px);--hero-foot:clamp(63px,14dvh,132px);font-family:"Astral Rounded",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:white;background:#203d75}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-offset:2px}
+.recruit{min-height:100dvh;display:grid;grid-template-columns:minmax(146px,22.25fr) minmax(0,77.75fr);grid-template-rows:auto minmax(0,1fr);gap:var(--gap);padding:0 max(var(--inset),env(safe-area-inset-right)) max(var(--gap),env(safe-area-inset-bottom)) max(var(--inset),env(safe-area-inset-left));background:#28477a url(assets/recruitment/startrack/screen-backdrop.png) center/cover no-repeat}
+@media(orientation:landscape){.recruit{height:100dvh}}
+.astral-system-bar.recruit-head{grid-column:1/-1;position:relative;display:flex;align-items:center;min-width:0;height:var(--astral-bar-height);min-height:max(var(--astral-bar-height),calc(44px + env(safe-area-inset-top)));margin-inline:calc(-1 * clamp(4px,.6vw,12px))}
+.recruit-head h1{font-size:clamp(16px,4.4dvh,36px);line-height:1.15;margin:0;font-style:italic;font-weight:850}
+#recruitSettings{display:inline-grid;place-items:center}
+.directory{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:clamp(4px,1.5dvh,14px);min-height:0;padding-inline-start:clamp(7px,1.35vw,25px);padding-bottom:clamp(2px,1.2dvh,12px);isolation:isolate}
+.directory::before{content:"";position:absolute;inset:0 auto 8% -4px;width:clamp(14px,3.8vw,35px);z-index:-1;background:url(assets/recruitment/startrack/pool-sidebar-orbit.png) center/100% 100% no-repeat;pointer-events:none}
+.recruit-tabs{display:grid;grid-template-rows:repeat(3,minmax(44px,1fr));align-items:center;gap:3px;min-height:0}
+.recruit-tabs button{position:relative;display:grid;place-items:center;width:100%;height:100%;min-height:44px;min-width:44px}
+.recruit-tabs button img{display:block;width:100%;height:100%;max-height:23dvh;object-fit:contain;pointer-events:none}
+.recruit-tabs button::after{content:"";display:none;position:absolute;inset:0;pointer-events:none;background:url(assets/recruitment/startrack/pool-selected-outline.png) center/100% auto no-repeat;filter:drop-shadow(0 0 3px #50e7ff)}
+.recruit-tabs button[aria-selected=true]::after{display:block}
 .recruit-tabs button:not(.missing-banner) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.recruit-tabs .missing-banner span{color:#184376}
-.sun-recruit #poolPane.recruit-showcase .recruit-art{inset:0;width:100%;height:100%;object-fit:cover;object-position:57% 9%}
-.sun-recruit #poolPane .headline{top:17%;max-width:43%}
-.sun-recruit #poolPane .headline h2{font-size:min(4.7vh,2.55vw);letter-spacing:.025em}
-.sun-recruit #poolPane .headline h2:before{content:none}
-@media(orientation:landscape){
- body.sun-recruit .directory{width:var(--page);padding:14vh 1.15vw 2vh max(1vw,env(safe-area-inset-left))}
- .sun-recruit #poolPane.recruit-showcase{left:calc(var(--page) - 1vw)}
- .sun-recruit #poolPane .headline,.sun-recruit #poolPane .featured{left:3vw}
-}
-@media(orientation:portrait){
- body.sun-recruit .directory .recruit-tabs{grid-template:minmax(0,1fr)/repeat(3,minmax(0,1fr));gap:1vw}
- .sun-recruit #poolPane .headline h2{font-size:4vw}
-}
-@media(prefers-reduced-motion:reduce){body.sun-recruit .directory .recruit-tabs button{transition:none}}
+.recruit-tabs button.missing-banner span{padding:5px;color:#e6f5ff;font-size:clamp(11px,1.5vw,18px);text-align:center}
+.directory nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(4px,.7vw,10px)}
+.recruit-detail{min-width:44px;min-height:44px;color:var(--ink);font-weight:800;font-size:clamp(10px,1.2vw,20px);white-space:nowrap;background:url(assets/recruitment/startrack/utility-base.png) center/100% clamp(30px,6.4dvh,57px) no-repeat}
+#poolPane{position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:0;border-radius:clamp(13px,2vw,34px);background:#27457e;box-shadow:0 0 14px #9dd5ff66}
+#poolPane::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:url(assets/recruitment/startrack/showcase-outline.png) center/100% 100% no-repeat}
+.recruit-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:cover;object-position:55% 15%}
+.recruit-art-empty{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(14px,3dvh,26px);pointer-events:none;color:#f0f8ff}
+.headline,.featured{position:absolute;left:clamp(10px,1.85vw,33px)}
+.headline{top:clamp(8px,2.35dvh,32px)}
+#kind{margin:0 0 clamp(4px,.9dvh,13px);padding:.34em .55em .38em 1.25em;background:url(assets/recruitment/startrack/limited-ribbon.png) center/100% 100% no-repeat;width:max-content;min-width:7em;font-size:clamp(13px,3.45dvh,32px);line-height:1.14;font-style:italic;font-weight:850;text-shadow:0 1px 3px #17345a}
+.recruit-progress{width:clamp(138px,18.7vw,345px);padding:clamp(4px,1.05dvh,12px) clamp(7px,1.2vw,22px) clamp(5px,1.2dvh,14px);background:url(assets/recruitment/startrack/progress-panel.png) center/100% 100% no-repeat;color:#0e2b62}
+.recruit-count{margin:0;text-align:center;font-size:clamp(10px,2.25dvh,21px);font-weight:800;white-space:nowrap;text-shadow:0 0 3px #f7fbff}
+.recruit-rail{--marker:clamp(23px,5.9dvh,59px);position:relative;height:calc(var(--marker) + 1.35em);margin-top:clamp(3px,.75dvh,10px);padding-inline:2px;font-size:clamp(10px,1.85dvh,17px);font-weight:800;text-shadow:0 0 3px #f7fbff}
+.recruit-track{position:absolute;top:calc(var(--marker)/2);transform:translateY(-50%);left:0;right:calc(var(--marker)/2);height:clamp(6px,1.5dvh,13px);background:url(assets/recruitment/startrack/progress-track.png) center/100% 100% no-repeat}
+.recruit-track-fill{height:100%;width:var(--progress,0%);background:url(assets/recruitment/startrack/progress-fill.png) center/100% 100% no-repeat}
+.recruit-marker{position:absolute;top:0;display:grid;justify-items:center;line-height:1.15;white-space:nowrap}
+.recruit-marker-hero{left:calc((100% - var(--marker)/2) * 2 / 3);transform:translateX(-50%)}
+.recruit-marker-gift{right:0}
+.recruit-avatar,.recruit-marker-gift img{width:var(--marker);height:var(--marker);display:block;object-fit:contain}
+.recruit-avatar{display:grid;place-items:center;background:none;position:relative}
+.recruit-avatar img{width:96%;height:96%;object-fit:contain}
+.recruit-avatar::after{content:"";position:absolute;inset:0;background:url(assets/recruitment/startrack/avatar-ring.png) center/contain no-repeat;pointer-events:none}
+.featured{bottom:calc(var(--hero-foot) + clamp(8px,2.6dvh,24px));text-align:center}
+#stars{display:flex;justify-content:center;gap:clamp(0px,.2vw,4px);margin-bottom:1px}
+#stars img{display:block;width:clamp(15px,4.2dvh,37px);height:auto}
+.featured h3{margin:0;min-width:7em;padding:.34em .8em .38em;background:url(assets/recruitment/startrack/nameplate.png) center/100% 100% no-repeat;font-size:clamp(12px,3.5dvh,30px);line-height:1.15;font-weight:850;font-style:italic;text-shadow:0 1px 2px #17345a}
+.recruit-footer{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,51%);align-items:center;padding:0 clamp(10px,1.7vw,26px);gap:clamp(3px,1vw,17px);height:var(--hero-foot);background:#eaf4ffde url(assets/recruitment/startrack/footer-base.png) center/100% 100% no-repeat;color:var(--ink)}
+#poolName{margin:0;padding-left:clamp(13px,3.2vw,58px);font-size:clamp(13px,min(5.1dvh,2.65vw),44px);font-weight:900;font-style:italic;line-height:1.15;overflow-wrap:anywhere;background:url(assets/recruitment/startrack/orbit-spark.png) left center/clamp(12px,2.75vw,49px) auto no-repeat}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;column-gap:clamp(3px,.9vw,16px)}
+#recruitStatus{grid-column:1/-1;margin:1px 0 0;text-align:right;font-size:clamp(9px,1.6dvh,15px);font-weight:650;color:#365578;line-height:1.1}
+.recruit-pull{position:relative;display:flex;align-items:center;justify-content:center;gap:2%;padding-inline:3%;width:100%;height:clamp(44px,9dvh,83px);background:url(assets/recruitment/startrack/pull-single-base.png) center/100% 88% no-repeat;color:#153f70;font-size:clamp(10px,min(3.3dvh,2vw),29px);font-weight:850;font-style:italic;white-space:nowrap}
+.recruit-pull-many{background-image:url(assets/recruitment/startrack/pull-double-base.png);color:white;text-shadow:0 1px 2px #1d448d}
+.paper{width:30%;height:95%;object-fit:contain;pointer-events:none}
+#recruitDetails{max-width:min(440px,84vw);max-height:86dvh;border-radius:18px;border:1px solid #acd7fe;color:var(--ink);padding:clamp(16px,4dvh,34px);background:#f2f8ff;text-align:center}
+#recruitDetails::backdrop{background:#0b173aa6}
+#recruitDetails h2{font-size:clamp(17px,5dvh,25px)}
+#recruitDetails p{font-size:clamp(14px,3.3dvh,18px);line-height:1.65;margin:1em auto}
+#recruitDetails button{min-height:44px;padding:6px 30px;color:white;background:#215e9d;border-radius:24px}
+@media(prefers-reduced-motion:no-preference){button:not(:disabled):active{transform:scale(.98)}}
+@media(orientation:portrait){.recruit{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}.directory{grid-row:3;padding:0}.directory::before{display:none}.recruit-tabs{grid-template: minmax(44px,1fr)/repeat(3,minmax(0,1fr))}.recruit-tabs button{height:auto}.recruit-tabs img{height:auto}#poolPane{min-height:clamp(390px,64dvh,580px)}.recruit-footer{grid-template-columns:1fr;gap:0;height:96px;padding-block:5px}.featured{bottom:106px}#poolName{font-size:clamp(17px,5vw,24px)}.recruit-pull{font-size:14px}.recruit-detail{font-size:13px}}

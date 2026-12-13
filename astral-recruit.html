@@ -6,7 +6,7 @@
   <title>招募 · 星界档案</title>
   <link rel="stylesheet" href="android-fonts.css">
   <link rel="stylesheet" href="android-back-button.css"><link rel="stylesheet" href="android-four-chrome.css">
-  <link rel="stylesheet" href="astral-recruit.css"><link rel="stylesheet" href="astral-sun-systems.css">
+  <link rel="stylesheet" href="astral-recruit.css">
   <script defer src="astral-recruit.js"></script>
 </head>
 <body class="sun-recruit">
@@ -23,10 +23,10 @@
   </header>
   <aside class="directory" aria-label="招募目录">
     <div class="recruit-tabs" role="tablist" aria-label="卡池" aria-orientation="vertical">
-      <button id="limitedTab" data-art="assets/recruitment/slaytia.webp" role="tab" aria-selected="true" aria-controls="poolPane" data-hero="斯蕾缇娅" data-kind="限时招募" data-stars="5">
+      <button id="limitedTab" data-art="assets/recruitment/slaytia.webp" role="tab" aria-selected="true" aria-controls="poolPane" data-hero="斯蕾缇娅" data-kind="限定招募" data-stars="5" data-avatar="slaytia">
         <img src="assets/lobby-recruit-carousel/limited-slaytia.png" alt="" fetchpriority="high"><span>自天穹之上的神女之音</span>
       </button>
-      <button id="letterTab" data-art="assets/recruitment/felicia.webp" role="tab" aria-selected="false" aria-controls="poolPane" tabindex="-1" data-hero="菲莉娅" data-kind="限时招募">
+      <button id="letterTab" data-art="assets/recruitment/felicia.webp" role="tab" aria-selected="false" aria-controls="poolPane" tabindex="-1" data-hero="菲莉娅" data-kind="限定招募" data-stars="5" data-avatar="felicia">
         <img src="assets/lobby-recruit-carousel/limited-felicia.png" alt=""><span>月下秘卷的灵魂回响</span>
       </button>
       <button id="regularTab" data-art="assets/recruitment/regular-stars-showcase.webp" role="tab" aria-selected="false" aria-controls="poolPane" tabindex="-1" data-hero="常驻招募" data-kind="常驻卡池">
@@ -34,35 +34,52 @@
       </button>
     </div>
     <nav aria-label="卡池信息">
-      <button class="recruit-detail" data-info="rates">概率</button>
-      <button class="recruit-detail" data-info="details">详情</button>
-      <button class="recruit-detail" data-info="history">记录</button>
+      <button type="button" class="recruit-detail" data-info="rates">概率公示</button>
+      <button type="button" class="recruit-detail" data-info="history">招募记录</button>
     </nav>
   </aside>
   <section id="poolPane" class="recruit-showcase" role="tabpanel" tabindex="0" aria-labelledby="limitedTab">
     <img class="recruit-art" src="assets/recruitment/slaytia.webp" alt="" fetchpriority="high">
     <div class="recruit-art-empty" hidden role="status">卡面暂不可用</div>
-    <div class="starlight" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="headline">
-      <p id="kind">限时招募</p>
-      <h2 id="poolName">自天穹之上的神女之音</h2>
+      <p id="kind">限定招募</p>
+      <div id="recruitProgress" class="recruit-progress" aria-label="招募尚未开放，累计抽数暂不可用。80抽限定角色保底，120抽赠当期角色心魂石。">
+        <p class="recruit-count">累计招募 <strong>—</strong> 次</p>
+        <div class="recruit-rail">
+          <div class="recruit-track" aria-hidden="true"><div class="recruit-track-fill"></div></div>
+          <div class="recruit-marker recruit-marker-hero">
+            <div class="recruit-avatar"><img id="recruitAvatar" src="assets/recruitment/startrack/avatar-slaytia.png" alt=""></div>
+            <span>80抽</span>
+          </div>
+          <div class="recruit-marker recruit-marker-gift">
+            <img src="assets/recruitment/startrack/heartstone.png" alt="">
+            <span>120抽</span>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="featured">
-      <div id="stars" aria-label="五星">★★★★★</div>
+      <div id="stars" role="img" aria-label="五星">
+        <img src="assets/recruitment/startrack/rating-star.png" alt="">
+        <img src="assets/recruitment/startrack/rating-star.png" alt="">
+        <img src="assets/recruitment/startrack/rating-star.png" alt="">
+        <img src="assets/recruitment/startrack/rating-star.png" alt="">
+        <img src="assets/recruitment/startrack/rating-star.png" alt="">
+      </div>
       <h3 id="hero">斯蕾缇娅</h3>
-      <div class="milestone"><img src="assets/mailbox-v1/gift-icon.png" alt="">累计招募 <span>—</span></div>
     </div>
-    <div class="actions">
-      <p id="recruitStatus">招募尚未开放</p>
-      <button type="button" class="recruit-pull" disabled aria-describedby="recruitStatus">
-        <img class="paper" src="assets/suntrack-systems/single.png" alt="">
-        <span>招募1次<small><img src="assets/currency/starstone.png" alt="星石">120</small></span>
-      </button>
-      <button type="button" class="recruit-pull recruit-pull-many" disabled aria-describedby="recruitStatus">
-        <img class="paper" src="assets/suntrack-systems/stack.png" alt="">
-        <span>招募10次<small><img src="assets/currency/starstone.png" alt="星石">1,200</small></span>
-      </button>
-    </div>
+    <footer class="recruit-footer">
+      <h2 id="poolName">自天穹之上的神女之音</h2>
+      <div class="actions">
+        <p id="recruitStatus">招募尚未开放</p>
+        <button type="button" class="recruit-pull" disabled aria-describedby="recruitStatus">
+          <img class="paper" src="assets/recruitment/startrack/envelope-single.png" alt=""><span>招募1次</span>
+        </button>
+        <button type="button" class="recruit-pull recruit-pull-many" disabled aria-describedby="recruitStatus">
+          <img class="paper" src="assets/recruitment/startrack/envelope-double.png" alt=""><span>招募10次</span>
+        </button>
+      </div>
+    </footer>
   </section>
 </main>
 <dialog id="recruitDetails" aria-labelledby="recruitDetailsTitle" aria-describedby="recruitDetailsCopy">

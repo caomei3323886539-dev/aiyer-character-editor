@@ -41,7 +41,12 @@
     $('poolName').textContent = active.textContent.trim();
     $('hero').textContent = active.dataset.hero;
     $('kind').textContent = active.dataset.kind;
-    $('stars').hidden = !active.dataset.stars;
+    $('stars').hidden = active.dataset.stars !== '5';
+    const avatar = active.dataset.avatar;
+    $('recruitProgress').hidden = !avatar;
+    if (avatar) {
+      $('recruitAvatar').src = 'assets/recruitment/startrack/avatar-' + avatar + '.png';
+    }
     art.hidden = true;
     artStatus.hidden = true;
     art.src = active.dataset.art;
@@ -73,11 +78,10 @@
       opener = button;
       const title = $('poolName').textContent;
       $('recruitDetailsTitle').textContent = title + ' · ' + button.textContent;
-      const feature = active.id === 'regularTab' ? '常驻卡池正在筹备。' :
-        '本期展示角色为' + active.dataset.hero + '。';
       $('recruitDetailsCopy').textContent = {
-        details:feature + '当前仅供预览，星石消耗为示例。招募与兑换尚未开放。',
-        rates:'该卡池尚未公布招募概率及保底规则。',
+        rates: active.dataset.avatar ?
+          '招募尚未开放，具体概率尚未公布。限定招募最多80抽保底获得当期角色，累计120抽赠该角色心魂石。' :
+          '常驻招募尚未开放，具体概率尚未公布。',
         history:'该卡池尚未开放，暂不提供招募记录查询。'
       }[button.dataset.info];
       dialog.showModal();
