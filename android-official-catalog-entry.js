@@ -19,6 +19,9 @@
  function mount(onReady){
   epoch++;launcher=document.activeElement;frame=document.createElement('iframe');
   frame.title='星界档案 · 官方图鉴';frame.style.cssText='display:block;border:0;width:100%;height:100%';
+  const page=frame;
+  page.dataset.astralReady='false';
+  page.addEventListener('load',()=>{page.dataset.astralReady='true'},{once:true});
   if(onReady)frame.addEventListener('load',onReady,{once:true});
   frame.src='astral-official-catalog.html';dialog.append(frame);dialog.showModal();return frame;
  }

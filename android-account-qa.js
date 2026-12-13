@@ -75,7 +75,7 @@ async function run(fn,success){if(busy)return;busy=true;notice='正在连接星�
  if(dialog){for(const e of dialog.querySelectorAll('button,input'))e.disabled=true;const status=dialog.querySelector('.aa-status');if(status)status.textContent=notice}
  try{const out=await fn();notice=typeof out==='string'?out:(success||'操作完成。');if(out?.mode==='verification_pending')tab='login';if(titleEntry&&out?.mode==='account'){busy=false;close();return}}catch(e){notice=msg[e?.code]||'操作未完成，请检查网络或账号状态。'}finally{busy=false;announce();render()}
 }
-function open(options={}){
+function showAccount(options){
  if(dialog?.open)return true;
  titleEntry=options.titleEntry===true;notice=options.notice||'';
  dialog=node('dialog',document.body,null,'astral-account-dialog');
@@ -83,6 +83,36 @@ function open(options={}){
  dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
  render();dialog.showModal();return true;
 }
+// Queue the prompt until the destination and its first visible frame are ready.
+let pendingOpen=null,openTimer=0;
+function cancelPending(){
+ if(!pendingOpen)return false;
+ pendingOpen=null;clearTimeout(openTimer);openTimer=0;return true
+}
+function pageReady(){
+ const title=document.getElementById('launchTitle');
+ return !document.hidden&&document.readyState!=='loading'&&
+  (!title||title.dataset.phase==='ready')&&!window.AstralTransition?.isBusy()&&
+  !document.querySelector('.astral-loading:not([hidden]), dialog[open][data-astral-loading], dialog[open] iframe[data-astral-ready="false"]');
+}
+function open(options={}){
+ if(dialog?.open||pendingOpen)return true;
+ const request={options,title:options.titleEntry?document.getElementById('launchTitle'):null,deadline:performance.now()+12000};
+ if(options.titleEntry&&!request.title)return false;
+ pendingOpen=request;
+ function pump(){
+  if(pendingOpen!==request)return;
+  if(performance.now()>request.deadline||(request.title&&(!request.title.isConnected||request.title.dataset.phase==='entering'))){cancelPending();return}
+  if(!pageReady()){openTimer=setTimeout(pump,48);return}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(pendingOpen!==request)return;
+   if(!pageReady()||(request.title&&!request.title.isConnected)){pump();return}
+   cancelPending();showAccount(request.options);
+  }));
+ }
+ pump();return true;
+}
+window.addEventListener('pagehide',cancelPending);
 async function titleReady(){
  if(titleStarted)return;
  const title=document.getElementById('launchTitle'),enter=document.getElementById('launchEnter');
@@ -122,5 +152,5 @@ async function materials(fn){
  const actor=api.state().account?.user_id;
  try{return await fn()}finally{if(actor&&actor!==api.state().account?.user_id)announce()}
 }
-window.AstralAccountUI=Object.freeze({materialInventory:()=>materials(api.materialInventory),materialActions:()=>materials(api.materialActions),materialExecute:id=>materials(()=>api.materialExecute(id)),readWallet,open,titleReady,back:close,state:api.state,readCatalogOwnership});
+window.AstralAccountUI=Object.freeze({materialInventory:()=>materials(api.materialInventory),materialActions:()=>materials(api.materialActions),materialExecute:id=>materials(()=>api.materialExecute(id)),readWallet,open,titleReady,back:()=>close()||cancelPending(),state:api.state,readCatalogOwnership});
 })();

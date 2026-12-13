@@ -31,7 +31,7 @@ await p.route('https://pzpqkcaqqkkglvbatosc.supabase.co/**',async route=>{
 });
 const url=(process.env.ASTRAL_TEST_ORIGIN||'http://localhost:8775')+'/android-landscape.html';
 const account=p.locator('.astral-account-dialog[open]');
-await p.goto(url);await account.waitFor({timeout:30000});assert(await p.locator('#launchTitle').isVisible());
+await p.goto(url);await account.waitFor({timeout:30000});assert(await p.locator('#launchTitle[data-phase=ready]').isVisible());assert.equal(await p.locator('#astralLoading').count(),0);
 await account.getByLabel('邮箱').fill('fixture@example.invalid');await account.getByLabel('密码').fill('fixture-only');
 await account.locator('button[type="submit"]').tap();await account.waitFor({state:'hidden'});
 assert.equal(posts,1);assert.deepEqual(vault,{uid,refresh:'fixture-refresh-1'});
@@ -39,7 +39,7 @@ await p.reload();
 await p.getByRole('button',{name:'账号已登录',exact:true}).waitFor({timeout:30000});assert.equal(posts,1);assert.equal(vault.refresh,'fixture-refresh-2');
 await p.locator('#launchEnter').tap();await p.waitForFunction(()=>!document.querySelector('#launchTitle'));
 assert.equal(await p.locator('.at-name').textContent(),'蓝星访客');
-await p.locator('#settings').tap();await p.locator('#lobbyOpenAccount').tap();
+await p.reload();await p.getByRole('button',{name:'账号已登录',exact:true}).tap({timeout:30000});
 await account.getByRole('button',{name:'退出登录',exact:true}).tap();await account.getByText('已退出登录。').waitFor();
 assert.equal(vault,null);assert.equal(await account.locator('input[type="password"]').count(),0);
 await account.getByRole('button',{name:'返回标题登录'}).tap();

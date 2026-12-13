@@ -23,6 +23,9 @@
  function mount(onReady,pool){
   frame=document.createElement('iframe');frame.title='星界档案 · 招募';
   frame.style.cssText='display:block;border:0;width:100%;height:100%;background:#e9f2ff';
+  const page=frame;
+  page.dataset.astralReady='false';
+  page.addEventListener('load',()=>{page.dataset.astralReady='true'},{once:true});
   if(onReady)frame.addEventListener('load',onReady,{once:true});
   frame.src='astral-recruit.html';
   if(['limitedTab','letterTab','flowersTab','regularTab'].includes(pool))frame.src+='#'+pool;

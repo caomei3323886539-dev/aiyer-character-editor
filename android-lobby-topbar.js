@@ -53,7 +53,7 @@ mail.onclick=()=>{if(!window.AstralMailbox?.open())window.AstralMessage.notice('
 const switchBoard=el('button',actions,'top-art','↻');
 switchBoard.id='astralLobbySwitchCharacter';switchBoard.type='button';
 switchBoard.setAttribute('aria-label','切换角色');
-switchBoard.onclick=()=>document.getElementById('choose')?.click();
+switchBoard.onclick=()=>window.AstralLobbyBoard?.open();
 setArt(switchBoard,'switch');
 actions.append(settings);setArt(settings,'settings');
 for(const b of [mail,switchBoard,settings])b.classList.add('four-button');

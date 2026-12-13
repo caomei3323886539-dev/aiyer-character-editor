@@ -108,7 +108,7 @@ test('startrack nav ships approved separate PNGs on every live lobby entry',()=>
 test('lobby displays account information without a left-side button group',()=>{
  const js=get('android-lobby-topbar.js').toString(), html=get('android-landscape.html').toString();
  assert.match(js,/el\('div',top,'at-identity'\)/);
- assert.match(html,/id="lobbyOpenAccount"/);
+ assert.doesNotMatch(html,/id="(?:lobbyOpenAccount|choose|rolePick)"/);
  assert.doesNotMatch(get('android-lobby-orbit.js').toString(),/four-lobby-tools/);
  const art=get('assets/lobby-account/nameplate.png');assert.deepEqual([art.readUInt32BE(16),art.readUInt32BE(20),art[25]],[1024,320,6]);
 });
@@ -122,7 +122,7 @@ test('lobby HUD swaps only the approved actions and keeps live wallet and accoun
  }
  assert.match(text,/resource\('因玛那','inmana'\),starstone=resource\('星石','starstone'\)/);
  assert.match(text,/im\.src='assets\/currency\/'\+icon/);
- assert.match(text,/switchBoard\.onclick=\(\)=>document\.getElementById\('choose'\)\?\.click\(\)/);
+ assert.match(text,/switchBoard\.onclick=\(\)=>window\.AstralLobbyBoard\?\.open\(\)/);
  assert.match(text,/level\.textContent='Lv\. '\+rank/);
  assert.match(text,/nickname\.textContent=a\?\.nickname/);
  assert.match(text,/bar\.style\.width=progress\+'%'/);
@@ -166,4 +166,24 @@ test('lobby rotates the two approved recruit banners and keeps World Record in U
   assert.deepEqual([art.readUInt32BE(16),art.readUInt32BE(20),art[25]],[1182,502,6]);
   assert.ok(get('service-worker.js').toString().includes(file));
  }
+});
+
+test('lobby touch targets never paint rectangular WebView feedback',()=>{
+ const css=get('android-lobby-orbit.css').toString(), luminous=get('android-luminous.js').toString();
+ assert.match(css,/:is\(#nav button,#nav img,#portrait\)\{-webkit-tap-highlight-color:transparent\}/);
+ assert.match(css,/#nav button:active\{transform:scale\(\.96\)\}/);
+ assert.match(luminous,/#lobby #nav button,#lobby #portrait/);
+});
+
+test('login prompt is queued until the active page and any modal iframe are ready',()=>{
+ const account=get('android-account-qa.js').toString(), html=get('android-landscape.html').toString();
+ assert.match(account,/!window\.AstralTransition\?\.isBusy\(\)/);
+ assert.match(account,/dialog\[open\] iframe\[data-astral-ready="false"\]/);
+ assert.match(account,/requestAnimationFrame\(\(\)=>requestAnimationFrame/);
+ assert.match(account,/if\(dialog\?\.open\|\|pendingOpen\)return true/);
+ for(const file of ['android-recruit-entry.js','android-official-catalog-entry.js']){
+  const js=get(file).toString();assert.match(js,/page\.dataset\.astralReady='false'/);assert.match(js,/addEventListener\('load',\(\)=>\{page\.dataset\.astralReady='true'\}/);
+ }
+ assert.match(html,/restorePortrait:\(\)=>\{selector\.clear\(\);chooseBoard\(''\)\}/);
+ assert.doesNotMatch(html,/id="(?:lobbyOpenAccount|choose|rolePick)"/);
 });
