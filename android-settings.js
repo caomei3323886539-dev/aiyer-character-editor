@@ -62,8 +62,8 @@ window.AstralSettings=Object.freeze({sync,rangePercent});sync();
 })();
 ;(()=>{
 async function showNight(pack,host){
- if(pack.id!=='CHR-900001'||pack.version!==2)throw Error('请更新静态场景')
- const D=document,mix=window.AstralAudio,gain=k=>mix?mix.gain(k):k==='bgm'?.65:1
+ if(pack.id!=='CHR-900001'||pack.version!==3)throw Error('请更新静态场景')
+ const D=document
  const art=new Image()
  art.alt='斯蕾缇娅 · 夜航灯下'
  art.src=pack.bg
@@ -80,42 +80,47 @@ async function showNight(pack,host){
  box.hidden=true
  stage.append(art,nav,box);root.append(stage);D.body.append(root);root.showModal()
  if(host)window.nightDialog=root
- const music=new Audio(pack.NightLamp),speech=window.speechSynthesis
- music.loop=true
- let timer,enabled=true,playing=host,closed=false
- function stop(){window.AstralUpdater?.memorialSpeak?.(-1,0);speech?.cancel();mix?.stopVoice()}
+ let timer
  function btn(label,fn){const b=D.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;b.style.cssText='color:white;font:clamp(11px,1.3vw,19px) sans-serif;padding:.55em 1em;border-radius:2em;background:#10193791;border:1px solid #def8;cursor:pointer';nav.append(b);return b}
- const play=btn('音乐',()=>{playing=!playing;sync()})
- const voice=btn('语音 开',()=>{enabled=!enabled;if(!enabled)stop();voice.textContent=enabled?'语音 开':'语音 关'})
  if(host){const back=btn('',()=>root.close());back.type='button';back.className='astral-back-button';back.setAttribute('aria-label','返回')}
  else btn('全屏',()=>D.fullscreenElement?D.exitFullscreen():root.requestFullscreen?.())
- function sync(){
- music.volume=gain('bgm')
- if(playing&&!D.hidden&&!closed)music.play().catch(()=>{if(!D.hidden){playing=false;play.textContent='开启音乐'}})
- else music.pause()
- play.textContent=playing?'音乐 开':'音乐 关'
- }
- function visibility(){if(D.hidden)stop();sync()}
- const off=mix?.subscribe(sync)
- D.addEventListener('visibilitychange',visibility)
  if(host)window.AstralTitleMusic?.pause()
- sync()
  art.onclick=e=>{
  const b=art.getBoundingClientRect(),x=(e.clientX-b.left)*960/b.width,y=(e.clientY-b.top)*540/b.height
  const i=y>385&&x>215&&x<605?2:x>765||x>410&&x<530&&y>150&&y<300?1:x>480&&y<465?0:-1
- stop();clearTimeout(timer);box.hidden=i<0
+ clearTimeout(timer);box.hidden=i<0
  if(i<0)return
  const line=['……还没睡吗？茶还温着。','羽翼？……请轻一点。','这页记的是神之谷的航道。要听我读吗？'][i]
  box.textContent='斯蕾缇娅　 '+line
  timer=setTimeout(()=>box.hidden=true,4200)
- if(!enabled||!gain('voice'))return
- if(host&&window.AstralUpdater?.memorialSpeak){window.AstralUpdater.memorialSpeak(i,gain('voice'));return}
- if(speech&&window.SpeechSynthesisUtterance){const v=new SpeechSynthesisUtterance(line);v.lang='zh-CN';v.rate=.91;v.pitch=1.08;v.volume=gain('voice');speech.speak(v)}
  }
  if(!host)root.oncancel=e=>e.preventDefault()
- root.onclose=()=>{closed=true;clearTimeout(timer);music.pause();stop();off?.();D.removeEventListener('visibilitychange',visibility);root.remove();if(host){delete window.nightDialog;window.AstralTitleMusic?.resume()}}
+ root.onclose=()=>{clearTimeout(timer);root.remove();if(host){delete window.nightDialog;window.AstralTitleMusic?.resume()}}
 }
 const api=window.AstralUpdater,anchor=document.getElementById('portraitPackPanel')
+if(api?.recruitPackStatus&&anchor){
+ const panel=document.createElement('div')
+ panel.innerHTML='<h3>招募高清资源</h3><p>三张卡池框 · 三张展示插画　<span role="status"></span></p><div style="display:flex;flex-wrap:wrap;gap:6px"></div>'
+ anchor.after(panel)
+ const status=panel.querySelector('span')
+ for(const [label,method] of [['下载高清包','recruitPackDownload'],['导入 ZIP','recruitPackImport'],['清理高清包','recruitPackClear']]){
+  const b=document.createElement('button');b.type='button';b.textContent=label
+  b.onclick=()=>{status.textContent='正在准备…';api[method]()}
+  panel.querySelector('div').append(b)
+ }
+ let last=''
+ const refresh=()=>{
+   const now=api.recruitPackStatus()
+   if(last!==now&&/^(高清版已安装|已清理)/.test(now)){
+    document.querySelectorAll('.four-recruit-viewport img').forEach(im=>{
+     const u=new URL(im.src,document.baseURI);u.searchParams.set('recruitRev',String(Date.now()));im.src=u.href
+    })
+   }
+   last=now
+   if(panel.getClientRects().length)status.textContent=now
+ }
+ refresh();setInterval(refresh,1000)
+}
 if(api?.memorialPackStatus&&anchor){
  const panel=document.createElement('div')
  panel.innerHTML='<h3>记忆大厅</h3><p>斯蕾缇娅 · 夜航灯下（静态）　<span></span></p><div style="display:flex;gap:6px;flex-wrap:wrap"></div>'
@@ -129,10 +134,10 @@ if(api?.memorialPackStatus&&anchor){
  })
  add('导入 AML',()=>api.memorialPackImport())
  add('进入大厅',async()=>{try{
- const res=await fetch('assets/memorial/CHR-900001/v2/NightLamp.aml',{cache:'no-store'})
+ const res=await fetch('assets/memorial/CHR-900001/v3/NightLamp.aml',{cache:'no-store'})
  if(!res.ok)throw Error()
  await showNight(await res.json(),true)
- }catch(e){alert('请先下载或导入《夜航灯下》静态资源包 V2。')}})
+ }catch(e){alert('请先下载或导入《夜航灯下》纯插画包 V3。')}})
  add('清理',()=>api.memorialPackClear())
  const refresh=()=>{if(panel.getClientRects().length)status.textContent=api.memorialPackStatus()}
  refresh();setInterval(refresh,900)

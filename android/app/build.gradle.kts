@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 val astralVersion = "0.17.12"
 // Astral Resource Engine V1 RC1 integration candidate; not published.
-val astralBuildCode = 225
+val astralBuildCode = 226
 android {
     namespace = "com.aiyer.astralarchive"
     packaging.dex.useLegacyPackaging = true
@@ -24,7 +24,8 @@ android {
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/web"))
 }
 val syncWeb by tasks.registering(Sync::class) {
-    from(rootProject.projectDir.parentFile) { include("*.html", "*.js", "*.css", "*.webmanifest", "assets/**"); exclude("service-worker.js", "assets/icons/icon-1024-truecolor.png")
+    from(rootProject.file("recruit-preview"))
+    from(rootProject.projectDir.parentFile) { exclude("assets/lobby-recruit-carousel/limited-slaytia.png","assets/lobby-recruit-carousel/limited-felicia.png","assets/lobby-recruit-carousel/regular-stars.png","assets/recruitment/slaytia.webp","assets/recruitment/felicia.webp","assets/recruitment/regular-stars-showcase.webp"); include("*.html", "*.js", "*.css", "*.webmanifest", "assets/**"); exclude("service-worker.js", "assets/icons/icon-1024-truecolor.png")
         // Android-only exclusions: keep originals in Git and web deployment.
         exclude("assets/landscape/file_000000001c6082118d4984880eaf2623.png",
             "assets/landscape/file_000000003cb88211944b175f91761241.png",

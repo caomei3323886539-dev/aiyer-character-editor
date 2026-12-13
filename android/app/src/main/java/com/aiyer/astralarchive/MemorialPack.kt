@@ -12,11 +12,12 @@ import java.util.concurrent.atomic.AtomicBoolean
 import javax.net.ssl.HttpsURLConnection
 
 internal class MemorialPack(private val context:Context) {
-    private val dir=File(context.noBackupFilesDir,"memorial/CHR-900001/v2")
+    private val dir=File(context.noBackupFilesDir,"memorial/CHR-900001/v3")
+    private val v2=File(context.noBackupFilesDir,"memorial/CHR-900001/v2/NightLamp.aml")
     private val legacy=File(context.noBackupFilesDir,"memorial/CHR-900001/v1/NightLamp.aml")
     private val file=File(dir,"NightLamp.aml")
-    private val source="https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/1b8ba1fc507f4fef88806b8606bc2dbdda41e56c/resource-updates/memorial/CHR-900001/v2/NightLamp.aml"
-    private val spec=Pair(715432L,"251226a2c9b4cd79915580aa420a605d655e8f9c2f382427262854e186a27212")
+    private val source="https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/16e62ed3356ff97c83d33ae6fbc21357668a7525/resource-updates/memorial/CHR-900001/v3/NightLamp.aml"
+    private val spec=Pair(202118L,"84c79df5847bd324473f701fb7a32d0b4a1571f0e94c8dadd6604b1bef6f9840")
     companion object {private val locked=AtomicBoolean()}
     @Volatile private var active=false
     @Volatile var status="检查记忆大厅…"
@@ -39,11 +40,22 @@ internal class MemorialPack(private val context:Context) {
         check(bytes==spec.first && hash.digest().joinToString(""){"%02x".format(it)}==spec.second)
     }
     fun scan(){
+        if(!file.exists() && v2.length()==715432L)runCatching{
+            val bg=org.json.JSONObject(v2.readText()).getString("bg")
+            val data="""{"id":"CHR-900001","version":3,"bg":"$bg"}"""
+            dir.mkdirs()
+            val temp=File(dir,"migration")
+            try{
+                data.byteInputStream().use{transfer(it,temp)}
+                check(temp.renameTo(file))
+            }finally{temp.delete()}
+        }
         active=runCatching {file.inputStream().use{transfer(it)}}.isSuccess
-        status=if(active)"已安装 · 夜航灯下" else "可下载 · 0.72 MB"
+        if(active)v2.delete()
+        status=if(active)"已安装 · 夜航灯下" else "可下载 · 0.20 MB"
     }
     fun serve(path:String?):WebResourceResponse? {
-        if(path!="assets/memorial/CHR-900001/v2/NightLamp.aml" || !active)return null
+        if(path!="assets/memorial/CHR-900001/v3/NightLamp.aml" || !active)return null
         return runCatching {WebResourceResponse("application/json","UTF-8",file.inputStream()).apply{
             responseHeaders=mapOf("Cache-Control" to "no-store")
         }}.getOrNull()
@@ -56,9 +68,9 @@ internal class MemorialPack(private val context:Context) {
             try{
                 if(clear){
                     check(dir.deleteRecursively())
-                    if(legacy.exists())legacy.delete()
+                    v2.delete();legacy.delete()
                     active=false
-                    status="已清理 · 0.72 MB"
+                    status="已清理 · 0.20 MB"
                     return@Thread
                 }
                 check(dir.isDirectory || dir.mkdirs())
@@ -78,12 +90,12 @@ internal class MemorialPack(private val context:Context) {
                 }
                 check(stage.renameTo(file))
                 active=true
-                if(legacy.exists())legacy.delete()
+                v2.delete();legacy.delete()
                 status="已安装 · 夜航灯下"
             }catch(e:Exception){
                 status=when {
                     clear -> "清理失败"
-                    uri!=null -> "导入失败，请选择静态版 V2 AML 文件"
+                    uri!=null -> "导入失败，请选择纯插画 V3 AML 文件"
                     e is java.net.SocketTimeoutException -> "下载超时，请重试或导入 AML"
                     e is java.net.UnknownHostException -> "无法连接资源站，请切换网络或导入 AML"
                     e is IllegalStateException -> "资源响应或校验异常，请重新下载或导入 AML"
