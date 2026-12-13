@@ -23,7 +23,7 @@ class MainActivity : Activity() {
     private val resourceUpdater by lazy { ResourceUpdate(applicationContext){data->runOnUiThread{if(!isFinishing&&!isDestroyed&&::web.isInitialized)web.evaluateJavascript("window.AstralUpdateUI?.resourceEvent("+data.toString()+")",null)}} }
     @Volatile private var mediaSnapshot:Map<String,java.io.File> = emptyMap()
     private var pendingDownload: (() -> Unit)? = null
-    private fun confirmDownload(action: () -> Unit) {
+    private fun confirmDownload(packLabel:String?=null,action: () -> Unit) {
         val cm=getSystemService(android.net.ConnectivityManager::class.java)
         val caps=cm.activeNetwork?.let{cm.getNetworkCapabilities(it)}
         val internet=caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)==true
@@ -38,6 +38,25 @@ class MainActivity : Activity() {
             vpn && !cellular && unmetered -> "direct"
             !cellular && unmetered -> "direct"
             else -> "mobile"
+        }
+        if(packLabel!=null){
+            if(isFinishing || isDestroyed)return
+            if(kind=="direct"){
+                android.widget.Toast.makeText(this,"正在准备下载："+packLabel,android.widget.Toast.LENGTH_SHORT).show()
+                action()
+                return
+            }
+            val dialog=android.app.AlertDialog.Builder(this)
+            if(kind=="offline"){
+                dialog.setTitle("网络不可用").setMessage("无法下载"+packLabel+"，请检查网络或使用本地导入。")
+                    .setPositiveButton("知道了",null).show()
+            }else{
+                dialog.setTitle(if(kind=="meteredWifi")"计费 Wi-Fi 使用提醒" else "移动数据使用提醒")
+                    .setMessage("继续下载"+packLabel+"可能产生流量费用。")
+                    .setNegativeButton("取消",null)
+                    .setPositiveButton("继续下载"){_,_->action()}.show()
+            }
+            return
         }
         pendingDownload=null
         if(kind=="direct"){action();return}
@@ -76,7 +95,7 @@ class MainActivity : Activity() {
         }}
 
         @JavascriptInterface fun portraitPackStatus():String = portraitPack.status
-        @JavascriptInterface fun portraitPackDownload(){runOnUiThread{confirmDownload { portraitPack.start() }}}
+        @JavascriptInterface fun portraitPackDownload(){runOnUiThread{confirmDownload("官方角色高清立绘") { portraitPack.start() }}}
         @JavascriptInterface fun portraitPackImport(){runOnUiThread{
             try {startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{
                 addCategory(Intent.CATEGORY_OPENABLE);type="*/*"
@@ -89,7 +108,7 @@ class MainActivity : Activity() {
         }}
 
         @JavascriptInterface fun memorialPackStatus():String = memorialPack.status
-        @JavascriptInterface fun memorialPackDownload(){runOnUiThread{confirmDownload { memorialPack.start() }}}
+        @JavascriptInterface fun memorialPackDownload(){runOnUiThread{confirmDownload("记忆大厅《夜航灯下》（4.33 MB）") { memorialPack.start() }}}
         @JavascriptInterface fun memorialPackImport(){runOnUiThread{
             try {startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{
                 addCategory(Intent.CATEGORY_OPENABLE);type="*/*"
@@ -102,7 +121,7 @@ class MainActivity : Activity() {
         }}
 
         @JavascriptInterface fun musicPackStatus():String = musicPack.status + if(mediaSnapshot.keys.any{it=="assets/audio/Everblue.mp3"||it=="assets/audio/Little_by_Little.mp3"}) " · 已有签名更新优先" else ""
-        @JavascriptInterface fun musicPackDownload(){runOnUiThread{confirmDownload { musicPack.start() }}}
+        @JavascriptInterface fun musicPackDownload(){runOnUiThread{confirmDownload("音乐资源") { musicPack.start() }}}
         @JavascriptInterface fun musicPackImport(){runOnUiThread{
             try {startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{
                 addCategory(Intent.CATEGORY_OPENABLE);type="*/*"
@@ -115,7 +134,7 @@ class MainActivity : Activity() {
         }}
 
         @JavascriptInterface fun titlePackStatus():String = titlePack.status
-        @JavascriptInterface fun titlePackDownload(){runOnUiThread{confirmDownload { titlePack.start() }}}
+        @JavascriptInterface fun titlePackDownload(){runOnUiThread{confirmDownload("高清标题资源") { titlePack.start() }}}
         @JavascriptInterface fun titlePackImport(){runOnUiThread{
             try {startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{
                 addCategory(Intent.CATEGORY_OPENABLE);type="*/*"

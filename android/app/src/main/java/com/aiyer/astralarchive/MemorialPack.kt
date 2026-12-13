@@ -29,6 +29,7 @@ internal class MemorialPack(private val context:Context) {
                 val n=input.read(buffer)
                 if(n<0)break
                 bytes+=n
+                if(target!=null)status="正在接收场景 · ${bytes*100/spec.first}%"
                 check(bytes<=spec.first)
                 hash.update(buffer,0,n)
                 out?.write(buffer,0,n)
@@ -77,7 +78,14 @@ internal class MemorialPack(private val context:Context) {
                 active=true
                 status="已安装 · 夜航灯下"
             }catch(e:Exception){
-                status=if(clear)"清理失败" else "未安装新包，请重试或导入 AML"
+                status=when {
+                    clear -> "清理失败"
+                    uri!=null -> "导入失败，请选择原始 AML 文件"
+                    e is java.net.SocketTimeoutException -> "下载超时，请重试或导入 AML"
+                    e is java.net.UnknownHostException -> "无法连接资源站，请切换网络或导入 AML"
+                    e is IllegalStateException -> "资源响应或校验异常，请重新下载或导入 AML"
+                    else -> "下载失败，请检查网络和剩余空间，或导入 AML"
+                }
             }finally{stage.delete();locked.set(false)}
         }.start()
     }

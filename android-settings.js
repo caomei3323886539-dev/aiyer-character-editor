@@ -213,7 +213,11 @@ if(api?.memorialPackStatus&&anchor){
  anchor.after(panel)
  const status=panel.querySelector('span')
  function add(label,run){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=run;panel.querySelector('div').append(b)}
- add('下载场景',()=>api.memorialPackDownload())
+ status.setAttribute('role','status')
+ add('下载场景',()=>{
+ status.textContent='正在检查网络…'
+ try{api.memorialPackDownload()}catch(e){alert('下载服务不可用，请重新打开应用或导入 AML。')}
+ })
  add('导入 AML',()=>api.memorialPackImport())
  add('进入大厅',async()=>{try{
  const res=await fetch('assets/memorial/CHR-900001/v1/NightLamp.aml',{cache:'no-store'})
