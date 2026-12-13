@@ -152,19 +152,24 @@ test('lobby has no hunt shortcut while U Terminal retains the hunt card',()=>{
  assert.match(get('android-terminal.js').toString(),/\['讨伐','hunt','讨伐'\]/);
 });
 
-test('lobby rotates the two approved recruit banners and keeps World Record in U Terminal',()=>{
+test('lobby rotates the three approved recruit banners and keeps World Record in U Terminal',()=>{
  const js=get('android-lobby-orbit.js').toString(), css=get('android-lobby-orbit.css').toString();
  assert.doesNotMatch(js+css,/four-world|打开世界记录/);
  assert.match(get('android-terminal.js').toString(),/\['世界记录','world','世界记录'\]/);
  assert.match(js,/CAROUSEL_MS=5000/);
- assert.match(js,/selectPool\(\(active\+1\)%pools\.length,true\)/);
+ assert.match(js,/let next=\(active\+1\)%pools\.length/);
+ assert.match(js,/while\(!ready\(slides\[next\]\)\)/);
+ assert.match(js,/selectPool\(next,true\)/);
+ assert.deepEqual([...js.matchAll(/\{tab:'([^']+)',label:'[^']+',art:'([^']+)'\}/g)].map(p=>p.slice(1)),[
+  ['limitedTab','limited-slaytia.png'],['letterTab','limited-felicia.png'],['regularTab','regular-stars.png']
+ ]);
  assert.match(css,/\.four-recruit-viewport\{[^}]*overflow:hidden/);
  assert.match(css,/@keyframes four-recruit-in\{from\{transform:translateX\(100%\)\}to\{transform:translateX\(0\)\}\}/);
  assert.match(css,/@keyframes four-recruit-out\{from\{transform:translateX\(0\)\}to\{transform:translateX\(-100%\)\}\}/);
  assert.match(css,/prefers-reduced-motion:reduce\)\{\s*\.four-recruit-carousel img:is\(\.is-entering,\.is-leaving\)\{animation:none\}/);
  assert.match(js,/visibilitychange/);
  assert.match(get('android-recruit-entry.js').toString(),/'regularTab'\]\.includes\(pool\)/);
- for(const file of ['limited-slaytia.png','regular-stars.png']){
+ for(const file of ['limited-slaytia.png','limited-felicia.png','regular-stars.png']){
   assert.ok(js.includes(file));
   const art=get('assets/lobby-recruit-carousel/'+file);
   assert.deepEqual([art.readUInt32BE(16),art.readUInt32BE(20),art[25]],[1182,502,6]);
