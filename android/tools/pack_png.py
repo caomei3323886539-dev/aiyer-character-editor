@@ -162,3 +162,23 @@ def trim(root):
 
 if __name__=='__main__':
     trim(Path(sys.argv[1]))
+
+def pack_music(root):
+    import hashlib, subprocess, imageio_ffmpeg
+    audio=root/'assets/audio'
+    encoder=imageio_ffmpeg.get_ffmpeg_exe()
+    for name,digest in {
+        'Everblue.mp3':'fccadf1ecde22bb7f032c05d883664f54685751f994b37ac4b891edf6ebd645e',
+        'Little_by_Little.mp3':'a20362a8ad7910353894d253b248b851d7a2533a57faafd1fc41060f316293e3'
+    }.items():
+        path=audio/name
+        assert hashlib.sha256(path.read_bytes()).hexdigest()==digest, name
+        tmp=audio/('offline-'+name)
+        def samples(p):
+            return len(subprocess.check_output([encoder,'-v','error','-xerror','-i',str(p),'-map','0:a:0','-ar','48000','-ac','2','-f','s16le','-']))
+        subprocess.run([encoder,'-v','error','-y','-i',str(path),'-map','0:a:0','-map_metadata','-1','-ac','2','-ar','48000','-c:a','libmp3lame','-b:a','96k',str(tmp)],check=True)
+        assert 0<tmp.stat().st_size<path.stat().st_size and samples(tmp)==samples(path)>0
+        tmp.replace(path)
+
+if __name__=='__main__':
+    pack_music(Path(sys.argv[1]))

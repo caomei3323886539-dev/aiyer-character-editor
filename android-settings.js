@@ -28,3 +28,14 @@ window.AstralSettings=Object.freeze({sync,rangePercent});sync();
  new MutationObserver(render).observe(document.getElementById('dialog'),{attributes:true,subtree:true,attributeFilter:['open','hidden']});
  setInterval(render,1000);
 })();
+;(()=>{
+ const api=window.AstralUpdater,panel=document.getElementById('musicPackPanel');
+ if(!panel||!api?.musicPackStatus)return;
+ panel.hidden=false;
+ const render=()=>{if(panel.getClientRects().length)document.getElementById('musicPackState').textContent=api.musicPackStatus()};
+ document.getElementById('musicPackGet').onclick=()=>api.musicPackDownload();
+ document.getElementById('musicPackOpen').onclick=()=>api.musicPackImport();
+ document.getElementById('musicPackRemove').onclick=()=>api.musicPackClear();
+ new MutationObserver(render).observe(document.getElementById('dialog'),{attributes:true,subtree:true,attributeFilter:['open','hidden']});
+ setInterval(render,1000);
+})();

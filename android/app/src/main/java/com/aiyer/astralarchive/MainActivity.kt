@@ -46,7 +46,21 @@ class MainActivity : Activity() {
     }
     private val announcementConfig by lazy { AnnouncementConfig(applicationContext) }
     private val titlePack by lazy { TitlePack(applicationContext) }
+    private val musicPack by lazy { TitlePack(applicationContext,true) }
     inner class UpdateBridge {
+        @JavascriptInterface fun musicPackStatus():String = musicPack.status + if(mediaSnapshot.keys.any{it=="assets/audio/Everblue.mp3"||it=="assets/audio/Little_by_Little.mp3"}) " · 已有签名更新优先" else ""
+        @JavascriptInterface fun musicPackDownload(){runOnUiThread{confirmDownload { musicPack.start() }}}
+        @JavascriptInterface fun musicPackImport(){runOnUiThread{
+            try {startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{
+                addCategory(Intent.CATEGORY_OPENABLE);type="*/*"
+            },128)}catch(_:Exception){android.widget.Toast.makeText(this@MainActivity,"无法打开文件选择器",0).show()}
+        }}
+        @JavascriptInterface fun musicPackClear(){runOnUiThread{
+            android.app.AlertDialog.Builder(this@MainActivity).setTitle("清理音乐原曲包？")
+                .setMessage("保留内置音乐、签名更新和角色档案。").setNegativeButton("取消",null)
+                .setPositiveButton("清理"){_,_->musicPack.start(clear=true)}.show()
+        }}
+
         @JavascriptInterface fun titlePackStatus():String = titlePack.status
         @JavascriptInterface fun titlePackDownload(){runOnUiThread{confirmDownload { titlePack.start() }}}
         @JavascriptInterface fun titlePackImport(){runOnUiThread{
@@ -250,7 +264,9 @@ class MainActivity : Activity() {
                 val uri=request.url
                 if(uri.scheme=="https"&&uri.host==host&&request.method=="GET"){
                     val p=uri.path?.removePrefix("/assets/")
-                    val f=mediaSnapshot[p]
+                    if(uri.query=="bundled=1" && (p=="assets/audio/Everblue.mp3"||p=="assets/audio/Little_by_Little.mp3"))
+                        return loader.shouldInterceptRequest(uri.buildUpon().clearQuery().build())
+                    val f=mediaSnapshot[p]?.takeIf { it.isFile } ?: musicPack.musicFile(p)
                     if(f==null) titlePack.serve(p)?.let { return it }
                     val mime=when(p?.substringAfterLast('.')?.lowercase()){ "json"->if(p==ResourceGroups.CONFIG||p==ResourcePolicy.DATA_PATH)"application/json" else null;"png"->"image/png";"jpg","jpeg"->"image/jpeg";"webp"->"image/webp";"mp3"->"audio/mpeg";"ogg"->"audio/ogg";"wav"->"audio/wav";"m4a"->"audio/mp4";else->null }
                     if(f!=null&&mime!=null)try{
@@ -273,6 +289,7 @@ class MainActivity : Activity() {
             }
         }
         Thread {
+            musicPack.scan()
             titlePack.scan()
             mediaSnapshot=ResourceIntegrity(applicationContext).snapshot()
             runOnUiThread { if(!isFinishing&&!isDestroyed && (state == null || web.restoreState(state) == null)) web.loadUrl("https://"+host+"/assets/android-landscape.html") }
@@ -290,6 +307,7 @@ class MainActivity : Activity() {
     @Deprecated("Legacy file chooser callback")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 128) { if(resultCode==RESULT_OK) data?.data?.let { musicPack.start(it) };return }
         if (requestCode == 127) { if(resultCode==RESULT_OK) data?.data?.let { titlePack.start(it) };return }
         if (requestCode == 102 && resultCode == RESULT_OK) { data?.data?.let{updater.importApk(it)}; return }
         if (requestCode == 101) { chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data)); chooser = null }
