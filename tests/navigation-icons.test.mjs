@@ -157,7 +157,11 @@ test('lobby rotates the two approved recruit banners and keeps World Record in U
  assert.doesNotMatch(js+css,/four-world|打开世界记录/);
  assert.match(get('android-terminal.js').toString(),/\['世界记录','world','世界记录'\]/);
  assert.match(js,/CAROUSEL_MS=5000/);
- assert.match(js,/selectPool\(\(active\+1\)%pools\.length\)/);
+ assert.match(js,/selectPool\(\(active\+1\)%pools\.length,true\)/);
+ assert.match(css,/\.four-recruit-viewport\{[^}]*overflow:hidden/);
+ assert.match(css,/@keyframes four-recruit-in\{from\{transform:translateX\(100%\)\}to\{transform:translateX\(0\)\}\}/);
+ assert.match(css,/@keyframes four-recruit-out\{from\{transform:translateX\(0\)\}to\{transform:translateX\(-100%\)\}\}/);
+ assert.match(css,/prefers-reduced-motion:reduce\)\{\s*\.four-recruit-carousel img:is\(\.is-entering,\.is-leaving\)\{animation:none\}/);
  assert.match(js,/visibilitychange/);
  assert.match(get('android-recruit-entry.js').toString(),/'regularTab'\]\.includes\(pool\)/);
  for(const file of ['limited-slaytia.png','regular-stars.png']){

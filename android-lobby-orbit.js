@@ -29,13 +29,22 @@
  let active=0,timer=null,suspended=false;
  const carousel=make(lobby,pools[0].label,()=>window.AstralRecruit?.openFromNav(pools[active].tab),'four-recruit-carousel');
  carousel.hidden=true;
- const slides=pools.map(pool=>pic(carousel,'assets/lobby-recruit-carousel/'+pool.art));
+ const viewport=document.createElement('span');
+ viewport.className='four-recruit-viewport';
+ carousel.append(viewport);
+ const slides=pools.map(pool=>pic(viewport,'assets/lobby-recruit-carousel/'+pool.art));
  const ready=im=>im.complete&&im.naturalWidth>0;
- function selectPool(index){
+ function selectPool(index,slideLeft=false){
+  const previous=active;
   active=index;
   carousel.dataset.pool=pools[index].tab;
   carousel.setAttribute('aria-label',pools[index].label);
-  slides.forEach((im,i)=>im.classList.toggle('is-current',i===index));
+  const animate=slideLeft&&previous!==index;
+  slides.forEach((im,i)=>{
+   im.classList.toggle('is-current',i===index);
+   im.classList.toggle('is-entering',animate&&i===index);
+   im.classList.toggle('is-leaving',animate&&i===previous);
+  });
  }
  function canRotate(){
   return !suspended&&!document.hidden&&!lobby.hidden&&!lobby.inert&&!lobby.classList.contains('four-clean')&&
@@ -46,7 +55,7 @@
   if(timer!==null){clearTimeout(timer);timer=null}
   if(canRotate())timer=setTimeout(()=>{
    timer=null;
-   if(canRotate())selectPool((active+1)%pools.length);
+   if(canRotate())selectPool((active+1)%pools.length,true);
    resetTimer();
   },CAROUSEL_MS);
  }
