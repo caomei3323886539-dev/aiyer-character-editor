@@ -1,0 +1,84 @@
+package com.aiyer.astralarchive
+
+import android.content.Context
+import android.net.Uri
+import android.webkit.WebResourceResponse
+import java.io.File
+import java.io.InputStream
+import java.net.URL
+import java.security.MessageDigest
+import java.util.concurrent.atomic.AtomicBoolean
+
+import javax.net.ssl.HttpsURLConnection
+
+internal class MemorialPack(private val context:Context) {
+    private val dir=File(context.noBackupFilesDir,"memorial/CHR-900001/v1")
+    private val file=File(dir,"NightLamp.aml")
+    private val source="https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/0b2ab154b2064608a0830d820276f2e753d4e095/resource-updates/memorial/CHR-900001/v1/NightLamp.aml"
+    private val spec=Pair(4327662L,"cb07f4b2df7f71c3cfe6e4802bf3914cef1dd51d15ac7c440a4db93ec92e5d8d")
+    companion object {private val locked=AtomicBoolean()}
+    @Volatile private var active=false
+    @Volatile var status="检查记忆大厅…"
+        private set
+    private fun transfer(input:InputStream,target:File?=null){
+        val hash=MessageDigest.getInstance("SHA-256")
+        val buffer=ByteArray(65536)
+        var bytes=0L
+        target?.outputStream()?.buffered().use { out ->
+            while(true){
+                val n=input.read(buffer)
+                if(n<0)break
+                bytes+=n
+                check(bytes<=spec.first)
+                hash.update(buffer,0,n)
+                out?.write(buffer,0,n)
+            }
+        }
+        check(bytes==spec.first && hash.digest().joinToString(""){"%02x".format(it)}==spec.second)
+    }
+    fun scan(){
+        active=runCatching {file.inputStream().use{transfer(it)}}.isSuccess
+        status=if(active)"已安装 · 夜航灯下" else "可下载 · 4.33 MB"
+    }
+    fun serve(path:String?):WebResourceResponse? {
+        if(path!="assets/memorial/CHR-900001/v1/NightLamp.aml" || !active)return null
+        return runCatching {WebResourceResponse("application/json","UTF-8",file.inputStream()).apply{
+            responseHeaders=mapOf("Cache-Control" to "no-store")
+        }}.getOrNull()
+    }
+    fun start(uri:Uri?=null,clear:Boolean=false){
+        if(!locked.compareAndSet(false,true))return
+        status="正在准备…"
+        Thread {
+            val stage=File(dir,"temp")
+            try{
+                if(clear){
+                    check(dir.deleteRecursively())
+                    active=false
+                    status="已清理 · 4.33 MB"
+                    return@Thread
+                }
+                check(dir.isDirectory || dir.mkdirs())
+                if(uri!=null){
+                    status="校验场景文件…"
+                    requireNotNull(context.contentResolver.openInputStream(uri)).use{transfer(it,stage)}
+                }else{
+                    status="下载夜航灯下…"
+                    val conn=URL(source).openConnection() as HttpsURLConnection
+                    try{
+                        conn.connectTimeout=12000
+                        conn.readTimeout=30000
+                        conn.instanceFollowRedirects=false
+                        check(conn.responseCode==200)
+                        conn.inputStream.use{transfer(it,stage)}
+                    }finally{conn.disconnect()}
+                }
+                check(stage.renameTo(file))
+                active=true
+                status="已安装 · 夜航灯下"
+            }catch(e:Exception){
+                status=if(clear)"清理失败" else "未安装新包，请重试或导入 AML"
+            }finally{stage.delete();locked.set(false)}
+        }.start()
+    }
+}

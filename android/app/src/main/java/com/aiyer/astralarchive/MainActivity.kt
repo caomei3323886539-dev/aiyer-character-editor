@@ -47,8 +47,34 @@ class MainActivity : Activity() {
     private val announcementConfig by lazy { AnnouncementConfig(applicationContext) }
     private val titlePack by lazy { TitlePack(applicationContext) }
     private val musicPack by lazy { TitlePack(applicationContext,true) }
+    private val memorialPack by lazy { MemorialPack(applicationContext) }
     private val portraitPack by lazy { PortraitPack(applicationContext) }
+    private var narrator:android.speech.tts.TextToSpeech?=null
+    private var readyVoice=false
+    private var pendingVoice=-1
+    private var voiceGain=1f
+    private fun speakMemory(){
+        val id=pendingVoice
+        if(!readyVoice || !appForeground || id !in 0..2)return
+        val lines=listOf("……还没睡吗？茶还温着。","羽翼？……请轻一点。","这页记的是神之谷的航道。要听我读吗？")
+        val params=android.os.Bundle().apply{ putFloat(android.speech.tts.TextToSpeech.Engine.KEY_PARAM_VOLUME,voiceGain) }
+        narrator?.speak(lines[id],android.speech.tts.TextToSpeech.QUEUE_FLUSH,params,"night-$id")
+    }
     inner class UpdateBridge {
+        @JavascriptInterface fun memorialSpeak(id:Int,volume:Double){runOnUiThread{
+            pendingVoice=id
+            if(id !in 0..2){narrator?.stop();return@runOnUiThread}
+            voiceGain=volume.toFloat().coerceIn(0f,1f)
+            if(narrator==null){
+                narrator=android.speech.tts.TextToSpeech(this@MainActivity){result->web.post{
+                    val engine=narrator?:return@post
+                    readyVoice=result==0 && engine.setLanguage(java.util.Locale.SIMPLIFIED_CHINESE)>=0
+                    if(readyVoice){engine.setSpeechRate(.91f);engine.setPitch(1.08f);speakMemory()}
+                    else if(pendingVoice>=0)android.widget.Toast.makeText(this@MainActivity,"未安装中文语音，已显示字幕",0).show()
+                }}
+            }else speakMemory()
+        }}
+
         @JavascriptInterface fun portraitPackStatus():String = portraitPack.status
         @JavascriptInterface fun portraitPackDownload(){runOnUiThread{confirmDownload { portraitPack.start() }}}
         @JavascriptInterface fun portraitPackImport(){runOnUiThread{
@@ -60,6 +86,19 @@ class MainActivity : Activity() {
             android.app.AlertDialog.Builder(this@MainActivity).setTitle("清理斯蕾缇娅高清立绘？")
                 .setMessage("保留内置看板、个人立绘和角色档案。").setNegativeButton("取消",null)
                 .setPositiveButton("清理"){_,_->portraitPack.start(clear=true)}.show()
+        }}
+
+        @JavascriptInterface fun memorialPackStatus():String = memorialPack.status
+        @JavascriptInterface fun memorialPackDownload(){runOnUiThread{confirmDownload { memorialPack.start() }}}
+        @JavascriptInterface fun memorialPackImport(){runOnUiThread{
+            try {startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{
+                addCategory(Intent.CATEGORY_OPENABLE);type="*/*"
+            },134)}catch(_:Exception){android.widget.Toast.makeText(this@MainActivity,"无法打开文件选择器",0).show()}
+        }}
+        @JavascriptInterface fun memorialPackClear(){runOnUiThread{
+            android.app.AlertDialog.Builder(this@MainActivity).setTitle("清理斯蕾缇娅记忆大厅？")
+                .setMessage("仅删除场景和配乐，保留角色档案。").setNegativeButton("取消",null)
+                .setPositiveButton("清理"){_,_->memorialPack.start(clear=true)}.show()
         }}
 
         @JavascriptInterface fun musicPackStatus():String = musicPack.status + if(mediaSnapshot.keys.any{it=="assets/audio/Everblue.mp3"||it=="assets/audio/Little_by_Little.mp3"}) " · 已有签名更新优先" else ""
@@ -224,6 +263,7 @@ class MainActivity : Activity() {
         }
     }
     override fun onDestroy() {
+        narrator?.shutdown();narrator=null
         if (::accountSessionVault.isInitialized) accountSessionVault.close()
         if (metricsThread.isAlive) window.removeOnFrameMetricsAvailableListener(metricsListener)
         metricsThread.quitSafely()
@@ -281,6 +321,7 @@ class MainActivity : Activity() {
                     if(uri.query=="bundled=1" && (p=="assets/audio/Everblue.mp3"||p=="assets/audio/Little_by_Little.mp3"))
                         return loader.shouldInterceptRequest(uri.buildUpon().clearQuery().build())
                     val f=mediaSnapshot[p]?.takeIf { it.isFile } ?: musicPack.musicFile(p)
+                    if(f==null) memorialPack.serve(p)?.let { return it }
                     if(f==null) portraitPack.serve(p)?.let { return it }
                     if(f==null) titlePack.serve(p)?.let { return it }
                     val mime=when(p?.substringAfterLast('.')?.lowercase()){ "json"->if(p==ResourceGroups.CONFIG||p==ResourcePolicy.DATA_PATH)"application/json" else null;"png"->"image/png";"jpg","jpeg"->"image/jpeg";"webp"->"image/webp";"mp3"->"audio/mpeg";"ogg"->"audio/ogg";"wav"->"audio/wav";"m4a"->"audio/mp4";else->null }
@@ -305,6 +346,7 @@ class MainActivity : Activity() {
         }
         Thread {
             portraitPack.scan()
+            memorialPack.scan()
             musicPack.scan()
             titlePack.scan()
             mediaSnapshot=ResourceIntegrity(applicationContext).snapshot()
@@ -316,13 +358,14 @@ class MainActivity : Activity() {
             setContentView(TextView(this).apply { text = "星界档案启动失败\n" + e.javaClass.name + "\n" + e.message; textSize = 18f; setPadding(32,32,32,32) })
         }
     }
-    override fun onPause() { appForeground=false; if (::web.isInitialized) { web.evaluateJavascript("window.AstralUpdateUI?.appForeground(false); window.AstralTitleMusic?.pause()", null); web.onPause() }; super.onPause() }
-    override fun onResume() { super.onResume(); appForeground=true; UpdateBadge.opened(this); updater.resume(); if (::web.isInitialized) { web.onResume(); web.post { immersive(); applyRefresh(); web.evaluateJavascript("window.AstralUpdateUI?.appForeground(true); window.AstralTitleMusic?.resume()", null) } } }
+    override fun onPause() { pendingVoice=-1;narrator?.stop(); appForeground=false; if (::web.isInitialized) { web.evaluateJavascript("window.AstralUpdateUI?.appForeground(false); window.AstralTitleMusic?.pause()", null); web.onPause() }; super.onPause() }
+    override fun onResume() { super.onResume(); appForeground=true; UpdateBadge.opened(this); updater.resume(); if (::web.isInitialized) { web.onResume(); web.post { immersive(); applyRefresh(); web.evaluateJavascript("window.AstralUpdateUI?.appForeground(true); if(!window.nightDialog)window.AstralTitleMusic?.resume()", null) } } }
     override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); if (hasFocus && ::web.isInitialized) web.post { immersive() } }
     override fun onSaveInstanceState(outState: Bundle) { if (::web.isInitialized) web.saveState(outState); super.onSaveInstanceState(outState) }
     @Deprecated("Legacy file chooser callback")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 134) { if(resultCode==RESULT_OK) data?.data?.let { memorialPack.start(it) };return }
         if (requestCode == 129) { if(resultCode==RESULT_OK) data?.data?.let { portraitPack.start(it) };return }
         if (requestCode == 128) { if(resultCode==RESULT_OK) data?.data?.let { musicPack.start(it) };return }
         if (requestCode == 127) { if(resultCode==RESULT_OK) data?.data?.let { titlePack.start(it) };return }
@@ -330,5 +373,5 @@ class MainActivity : Activity() {
         if (requestCode == 101) { chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data)); chooser = null }
     }
     @Deprecated("Legacy back navigation")
-    override fun onBackPressed() { if (!::web.isInitialized) { super.onBackPressed(); return }; web.evaluateJavascript("(window.AstralUpdateUI?.hasUpdateDialog() === true && window.AstralUpdateUI.back() === true) || window.AstralRecruit?.back() === true || window.AstralCatalogHost?.back() === true || window.AstralWallet?.back() === true || window.AstralAccountUI?.back() === true || window.AstralMessage?.back() === true || window.AstralSelect?.back() === true || window.AstralUpdateUI?.back() === true || window.AstralEquipmentGallery?.close() === true || window.AstralTransition?.back() === true || window.AstralSettingsReturn?.back() === true || window.AstralTerminal?.back() === true || window.AstralWorld?.back() === true || window.AstralCharacterRoster?.back(true) === true || window.AstralWeaponRoster?.back() === true || window.AstralContractBox?.back() === true") { handled -> if (handled != "true") { if (web.canGoBack()) web.goBack() else finish() } } }
+    override fun onBackPressed() { if (!::web.isInitialized) { super.onBackPressed(); return }; web.evaluateJavascript("(window.nightDialog ? (window.nightDialog.close(),true) : false) || (window.AstralUpdateUI?.hasUpdateDialog() === true && window.AstralUpdateUI.back() === true) || window.AstralRecruit?.back() === true || window.AstralCatalogHost?.back() === true || window.AstralWallet?.back() === true || window.AstralAccountUI?.back() === true || window.AstralMessage?.back() === true || window.AstralSelect?.back() === true || window.AstralUpdateUI?.back() === true || window.AstralEquipmentGallery?.close() === true || window.AstralTransition?.back() === true || window.AstralSettingsReturn?.back() === true || window.AstralTerminal?.back() === true || window.AstralWorld?.back() === true || window.AstralCharacterRoster?.back(true) === true || window.AstralWeaponRoster?.back() === true || window.AstralContractBox?.back() === true") { handled -> if (handled != "true") { if (web.canGoBack()) web.goBack() else finish() } } }
 }
