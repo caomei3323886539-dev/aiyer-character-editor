@@ -108,7 +108,7 @@ class MainActivity : Activity() {
         }}
 
         @JavascriptInterface fun memorialPackStatus():String = memorialPack.status
-        @JavascriptInterface fun memorialPackDownload(){runOnUiThread{confirmDownload("记忆大厅《夜航灯下》（4.33 MB）") { memorialPack.start() }}}
+        @JavascriptInterface fun memorialPackDownload(){runOnUiThread{confirmDownload("记忆大厅《夜航灯下》静态版（0.72 MB）") { memorialPack.start() }}}
         @JavascriptInterface fun memorialPackImport(){runOnUiThread{
             try {startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{
                 addCategory(Intent.CATEGORY_OPENABLE);type="*/*"
