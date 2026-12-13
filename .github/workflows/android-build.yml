@@ -37,6 +37,7 @@ jobs:
           python -m pip install playwright==1.55.0
           CHROME="$(which google-chrome)" python tests/ami-browser.py
           CHROME="$(which google-chrome)" python tests/portrait-quota.py
+          CHROME="$(which google-chrome)" python tests/audio-controls.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,21 +1,19 @@
-(()=>{const reduced=matchMedia('(prefers-reduced-motion: reduce)');let enabled=true;try{enabled=localStorage.getItem('astral_transition')!=='0'}catch{}const toggle=document.getElementById('transitionEnabled');toggle.checked=enabled;toggle.onchange=()=>{enabled=toggle.checked;try{localStorage.setItem('astral_transition',enabled?'1':'0')}catch{}};
-// The loading screen is not a motion effect. Keep it for system navigation
-// even when the optional U entrance is disabled or reduced motion is preferred.
+(()=>{const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let skipCurrent=false;
 async function render(section,change,destination,ready){
  if(skipCurrent||document.hidden){change();return}
  const mode=window.AstralLoading?.mode(section,destination)??(section==='U终端'?'hexa':'direct');
  if(mode==='loading'){const loading=window.AstralLoading?.play(change,ready);if(loading)await loading;else change();return}
- if(!enabled||reduced.matches){change();return}
+ if(reduced.matches){change();return}
  if(mode==='hexa'){
  if(section==='U终端'){const entrance=window.AstralUEntrance?.play(change);if(entrance){await entrance;return}}
  if(!window.AstralHexaV6?.isReady())await Promise.race([window.AstralHexaV6?.ready()||Promise.resolve(null),wait(240)]);
- if(skipCurrent||!enabled||reduced.matches||document.hidden){change();return}
+ if(skipCurrent||reduced.matches||document.hidden){change();return}
  const v6=window.AstralHexaV6?.isReady()?window.AstralHexaV6.play(change):null;
  if(v6){await v6;return}
  if(!window.AstralHexaArt?.isReady())await Promise.race([window.AstralHexaArt?.ready()||Promise.resolve(null),wait(180)]);
- if(skipCurrent||!enabled||reduced.matches||document.hidden){change();return}
+ if(skipCurrent||reduced.matches||document.hidden){change();return}
  const hexa=window.AstralHexaMotion?.play(change);if(hexa){await hexa;return}
  }
  change();
