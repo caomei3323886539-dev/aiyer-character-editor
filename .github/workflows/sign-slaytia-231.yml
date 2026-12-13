@@ -1,0 +1,39 @@
+name: Sign Slaytia 231 v2 only
+on:
+  push:
+    branches: [release/sign-slaytia-231-v2]
+permissions:
+  contents: read
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact release and pinned public key
+        run: |
+          set -eu
+          mkdir signed
+          cp resource-updates/231/manifest.json signed/
+          base64 -d android/app/src/main/assets/resource-signing-public.b64 > "$RUNNER_TEMP/pinned.der"
+          echo "a87bfd455a4b592de7d6ef18d40a80a21d01bfc417fad50ea31821f8d80fa59c  $RUNNER_TEMP/pinned.der" | sha256sum -c -
+          openssl pkey -pubin -inform DER -in "$RUNNER_TEMP/pinned.der" -out "$RUNNER_TEMP/public.pem"
+      - name: Sign only the reviewed digest
+        env:
+          RESOURCE_PRIVATE_KEY: ${{ secrets.ASTRAL_RESOURCE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$RESOURCE_PRIVATE_KEY"
+          echo '3785db78d79b57aee699cb539c4ad2a13c7f9f315207815801b197c031f9e163  signed/manifest.json' | sha256sum -c -
+          printf '%s\n' "$RESOURCE_PRIVATE_KEY" | openssl dgst -sha256 -sign /dev/stdin -out signed/manifest.sig signed/manifest.json
+          unset RESOURCE_PRIVATE_KEY
+          openssl dgst -sha256 -verify "$RUNNER_TEMP/public.pem" -signature signed/manifest.sig signed/manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slaytia-231-v2-signed
+          path: |
+            signed/manifest.json
+            signed/manifest.sig
+          if-no-files-found: error
