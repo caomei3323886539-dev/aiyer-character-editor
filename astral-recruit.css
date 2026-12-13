@@ -59,3 +59,6 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 #recruitDetails button{min-height:44px;padding:6px 30px;color:white;background:#215e9d;border-radius:24px}
 @media(prefers-reduced-motion:no-preference){button:not(:disabled):active{transform:scale(.98)}}
 @media(orientation:portrait){.recruit{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}.directory{grid-row:3;padding:0}.directory::before{display:none}.recruit-tabs{grid-template: minmax(44px,1fr)/repeat(3,minmax(0,1fr))}.recruit-tabs button{height:auto}.recruit-tabs img{height:auto}#poolPane{min-height:clamp(390px,64dvh,580px)}.recruit-footer{grid-template-columns:1fr;gap:0;height:96px;padding-block:5px}.featured{bottom:106px}#poolName{font-size:clamp(17px,5vw,24px)}.recruit-pull{font-size:14px}.recruit-detail{font-size:13px}}
+/* Keep keyboard feedback on the visible banner rather than the full grid cell. */
+.recruit-tabs button:not(.missing-banner):focus-visible{outline:none}
+.recruit-tabs button:not(.missing-banner):focus-visible img{filter:drop-shadow(0 0 2px #e1fdff) drop-shadow(0 0 5px #6de9ff)}
