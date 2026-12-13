@@ -11,5 +11,5 @@
 .four-button:active:not(:disabled){transform:scale(.97)}
 .four-button .four-icon{width:clamp(18px,4.25dvh,37px);height:clamp(18px,4.25dvh,37px);object-fit:contain;pointer-events:none}
 .four-header .four-button{height:var(--four-head)}
-.four-header .four-back-glyph{font-style:normal;font-size:clamp(20px,5.4dvh,46px);line-height:1}
+.four-header .four-back{--astral-back-size:var(--four-head)}
 .four-header .four-currency .four-value{display:block;max-width:18vw;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}

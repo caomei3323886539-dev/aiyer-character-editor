@@ -1,13 +1,15 @@
-/* The common white tile and blue raster arrow. This class changes appearance,
-   not routing: keep each control's accessible destination and existing handler. */
-:root{--astral-back-size:clamp(36px,8.3dvh,77px)}
+/* One approved image for page and subpage return. Route handlers stay local. */
+:root{--astral-back-size:clamp(44px,8.3dvh,77px)}
 button.astral-back-button{
   display:inline-grid;place-items:center;flex:none;box-sizing:border-box;vertical-align:middle;
-  width:var(--astral-back-size)!important;height:var(--astral-back-size)!important;
-  min-width:0!important;min-height:0!important;max-width:none;aspect-ratio:1;
-  padding:0!important;border:0!important;border-radius:clamp(7px,1.4dvh,13px)!important;box-shadow:none!important;
-  background:transparent url('assets/suntrack-systems/back.png') center/100% 78% no-repeat!important;
+  width:max(56px,calc(var(--astral-back-size) + 14px))!important;
+  height:max(44px,var(--astral-back-size))!important;
+  min-width:44px!important;min-height:44px!important;max-width:none;aspect-ratio:auto;
+  padding:0!important;border:0!important;border-radius:8px!important;box-shadow:none!important;
+  background:transparent url('assets/shared-ui/universal-back.png') center/contain no-repeat!important;
   cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 }
+button.astral-back-button::before,button.astral-back-button::after{content:none!important}
 button.astral-back-button:focus-visible{outline:2px solid #175dbe;outline-offset:2px}
-@media(prefers-reduced-motion:no-preference){button.astral-back-button:active{transform:scale(.975)}}
+button.astral-back-button:disabled{cursor:default;opacity:.55}
+@media(prefers-reduced-motion:no-preference){button.astral-back-button:active:not(:disabled){transform:scale(.975)}}

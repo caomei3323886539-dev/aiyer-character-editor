@@ -10,7 +10,7 @@ root = Path(__file__).resolve().parents[2]
 folder = root / "assets/world-v1"
 manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
 names = manifest["files"]
-assert len(names) == len(set(names)) == 25
+assert len(names) == len(set(names)) == 24
 assert set(manifest["blobs"]) == set(names)
 def verify(name, data):
     assert data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR", name
@@ -28,4 +28,4 @@ if len(sys.argv) > 1:
         assert json.loads(apk.read(prefix + "manifest.json")) == manifest
         for name in names:
             verify(name, apk.read(prefix + name))
-print("All 25 approved world PNGs verified")
+print("All 24 approved world PNGs verified")

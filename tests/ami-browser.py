@@ -4,7 +4,7 @@ from pathlib import Path
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox'])
  for folder in ['.']:
-  html='<!DOCTYPE html><style>*{box-sizing:border-box}body{margin:0}button{font-family:inherit}</style>'+''.join('<link rel="stylesheet" href="'+f+'.css">' for f in (['android-fonts','android-backpack','astral-system-ui','astral-sun-systems','android-four-chrome']))+'<main id="work" class="work abp-work"><div id="workspace"></div></main><script src="astral-materials.js"></script><script src="android-backpack.js"></script>'
+  html='<!DOCTYPE html><style>*{box-sizing:border-box}body{margin:0}button{font-family:inherit}</style>'+''.join('<link rel="stylesheet" href="'+f+'.css">' for f in (['android-fonts','android-back-button','android-backpack','astral-system-ui','astral-sun-systems','android-four-chrome']))+'<main id="work" class="work abp-work"><div id="workspace"></div></main><script src="astral-materials.js"></script><script src="android-backpack.js"></script>'
   def serve(route):
    path=route.request.url.split('ami.test/',1)[-1].split('?')[0]
    if not path:return route.fulfill(status=200,content_type='text/html; charset=utf-8',body=html)
@@ -17,8 +17,8 @@ with sync_playwright() as p:
   assert page.evaluate('!!window.AstralBackpack'),errors
   page.add_script_tag(path='android-four-chrome.js')
   page.evaluate("""()=>{
-    window.user='u';window.executed=0;window.AstralAccountUI={state:()=>({account:user?{user_id:user}:null}),materialInventory:async()=>Array.from({length:13},(_,i)=>({id:String(i+1).padStart(3,'0'),amount:i})),materialActions:async()=>({enabled:true,actions:[{id:'A',label:'领取测试',changes:{'001':4}},{id:'B',label:'升级测试',changes:{'001':-1}}],history:[]}),materialExecute:async()=>{executed++}};
-    AstralBackpack.mount(document.querySelector('#workspace'),{read:()=>({list:[{name:'a',backpack:{items:[{name:'私人',qty:'222'}]}}]}),leave:()=>{}})
+    window.user='u';window.executed=0;window.returned=0;window.AstralAccountUI={state:()=>({account:user?{user_id:user}:null}),materialInventory:async()=>Array.from({length:13},(_,i)=>({id:String(i+1).padStart(3,'0'),amount:i})),materialActions:async()=>({enabled:true,actions:[{id:'A',label:'领取测试',changes:{'001':4}},{id:'B',label:'升级测试',changes:{'001':-1}}],history:[]}),materialExecute:async()=>{executed++}};
+    AstralBackpack.mount(document.querySelector('#workspace'),{read:()=>({list:[{name:'a',backpack:{items:[{name:'私人',qty:'222'}]}}]}),leave:()=>{window.returned++}})
   }""")
   page.wait_for_selector('.abp-qty',timeout=8000)
   assert page.locator('.abp-qty').count()==13
@@ -29,6 +29,9 @@ with sync_playwright() as p:
   for w,h in [(640,360),(800,360),(960,540),(1280,720),(1600,720),(1920,1080)]:
    page.set_viewport_size({'width':w,'height':h})
    assert page.evaluate("""()=>[...document.querySelectorAll('.ami-btn,.ami-status')].every(el=>{let r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.top>=0})"""),(w,h,folder)
+   back=page.get_by_role('button',name='返回',exact=True)
+   assert back.count()==1
+   assert back.evaluate("""el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.right<=innerWidth&&r.bottom<=innerHeight&&s.backgroundImage.includes('/assets/shared-ui/universal-back.png')&&s.backgroundSize==='contain'&&getComputedStyle(el,'::before').content==='none'}"""),(w,h)
    page.screenshot(path='ami-'+str(w)+'.png')
   assert page.locator('.ami-btn').count()>=3
   page.get_by_text('本地档案',exact=True).click();assert '222' in page.locator('.abp-qty').all_text_contents()
@@ -45,6 +48,13 @@ with sync_playwright() as p:
   page.evaluate("user=null;window.dispatchEvent(new Event('astral-account-change'));deliver([{id:'001',amount:777}])")
   assert page.locator('.abp-qty').count()==0
   page.evaluate("window.dispatchEvent(new Event('offline'))");assert page.locator('.abp-qty').count()==0
-  page.evaluate('AstralBackpack.unmount()');page.close()
+  page.get_by_role('button',name='返回',exact=True).click();assert page.evaluate('returned')==1
+  page.evaluate('AstralBackpack.unmount()')
+  page.set_viewport_size({'width':640,'height':360})
+  page.goto('https://ami.test/astral-recruit.html#regularTab')
+  assert page.locator('#regularTab').get_attribute('aria-selected')=='true'
+  recruit_back=page.get_by_role('button',name='返回',exact=True)
+  assert recruit_back.evaluate("""el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&getComputedStyle(el).backgroundImage.includes('/assets/shared-ui/universal-back.png')}""")
+  page.close()
   print(folder,errors);assert not errors
  b.close()

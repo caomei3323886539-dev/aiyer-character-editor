@@ -148,7 +148,7 @@
     const foot=make('footer','ahi-footer',null,dialog);
     make('p','', stage.training?'✦ 训练关不消耗资源，也不发放奖励':'✦ 首通奖励：讨伐凭证 ×'+stage.reward+'（本地测试账本）',foot);
     const actions=make('div','ahi-actions',null,foot);
-    button(actions,'ahi-return','返回选关',()=>back());
+    button(actions,'astral-back-button',null,()=>back()).setAttribute('aria-label','返回选关');
     button(actions,'ahi-primary','选择出战角色 ›',()=>confirmStage(stage.id));
     dialog.showModal();
     x.focus({preventScroll:true});

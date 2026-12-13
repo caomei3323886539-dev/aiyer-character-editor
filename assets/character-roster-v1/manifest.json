@@ -9,13 +9,6 @@
       "sha256": "dfc55db31d459eb209146cabf75bbc67b27cd41115436bc5c6ba6a5af9fa8d6d"
     },
     {
-      "name": "icon-back.png",
-      "width": 64,
-      "height": 64,
-      "alpha": true,
-      "sha256": "e3125e0d9d1b5090f5ee591a4d4bacf17a3c9e3518dc27b187ed8e063491ff9c"
-    },
-    {
       "name": "icon-defense.png",
       "width": 64,
       "height": 64,

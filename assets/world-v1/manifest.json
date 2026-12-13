@@ -22,7 +22,6 @@
     "button-save.png",
     "button-cancel.png",
     "button-delete.png",
-    "button-back.png",
     "toolbar.png",
     "decor-star.png",
     "decor-quill.png"
@@ -50,7 +49,6 @@
     "button-save.png": "b24d0378e2a487a3a9659707002e6a5d4e903127",
     "button-cancel.png": "8a800ddc9352aa5771993933556d6ea786c880bc",
     "button-delete.png": "53d3c5136bc364f7dc9aba75687fe7b248891de5",
-    "button-back.png": "2af05430b5ba7c97a44b5093796fe98bc960cdde",
     "toolbar.png": "317a8126115b279f0ebc90aa2a736c0867496e3a",
     "decor-star.png": "abd8ab24a07a411f93f161a8443678a9a017482f",
     "decor-quill.png": "b01176eac4e182b565e8009c75871aa796e75daa"

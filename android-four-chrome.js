@@ -18,7 +18,7 @@ function wallet(parent){
 function mount(stage,{title,back,home}){
  stage.classList.add('four-screen');
  const head=node('header',stage,'four-header');
- const reverse=button(head,'返回',back,'four-back');node('span',reverse,'four-back-glyph','←');
+ button(head,'返回',back,'four-back astral-back-button');
  node('h2',head,'four-title',title);
  const resources=node('div',head,'four-resources');
  wallet(resources);

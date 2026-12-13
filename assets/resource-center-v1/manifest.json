@@ -60,14 +60,6 @@
       "size": 32620
     },
     {
-      "name": "icon-back.png",
-      "width": 256,
-      "height": 256,
-      "alpha": true,
-      "sha256": "30436f7f9512ed4f9020e3cb93db17491476b1c60e2de57c2b460c5054650ea5",
-      "size": 15143
-    },
-    {
       "name": "icon-close.png",
       "width": 256,
       "height": 256,

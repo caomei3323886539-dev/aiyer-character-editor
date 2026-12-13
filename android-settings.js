@@ -51,7 +51,7 @@ window.AstralSettings=Object.freeze({sync,rangePercent});sync();
   const viewer=document.createElement('dialog'),img=document.createElement('img'),close=document.createElement('button');
   viewer.style.cssText='border:0;border-radius:18px;background:linear-gradient(140deg,#e9f7ff,#f4edff);padding:8px;max-height:96dvh';
   img.alt='斯蕾缇娅 · 全身立绘';img.style.cssText='display:block;max-width:84vw;height:79dvh;object-fit:contain';
-  close.textContent='返回';close.type='button';close.style.cssText='display:block;margin:auto;border:0;border-radius:20px;background:#d5eeff;color:#244875;padding:7px 35px;font:inherit';
+  close.type='button';close.className='astral-back-button';close.setAttribute('aria-label','返回');close.style.cssText='display:block;margin:auto';
   close.onclick=()=>viewer.close();viewer.onclose=()=>viewer.remove();
   img.onerror=()=>{viewer.close();window.AstralMessage.notify('请先下载高清立绘或导入斯蕾缇娅立绘包')};
   viewer.append(img,close);document.body.append(viewer);viewer.showModal();
@@ -87,7 +87,7 @@ async function showNight(pack,host){
  function btn(label,fn){const b=D.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;b.style.cssText='color:white;font:clamp(11px,1.3vw,19px) sans-serif;padding:.55em 1em;border-radius:2em;background:#10193791;border:1px solid #def8;cursor:pointer';nav.append(b);return b}
  const play=btn('音乐',()=>{playing=!playing;sync()})
  const voice=btn('语音 开',()=>{enabled=!enabled;if(!enabled)stop();voice.textContent=enabled?'语音 开':'语音 关'})
- if(host)btn('返回',()=>root.close())
+ if(host){const back=btn('',()=>root.close());back.type='button';back.className='astral-back-button';back.setAttribute('aria-label','返回')}
  else btn('全屏',()=>D.fullscreenElement?D.exitFullscreen():root.requestFullscreen?.())
  function sync(){
  music.volume=gain('bgm')

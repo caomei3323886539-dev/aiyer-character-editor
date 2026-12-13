@@ -17,13 +17,6 @@
       "sha256": "4f76a5df491ecfcf37afdca79fac904af49180617d668e50659e9a3924c3ebfb"
     },
     {
-      "name": "back.png",
-      "width": 210,
-      "height": 112,
-      "alpha": true,
-      "sha256": "8a7b72cfc50ae56fdb0abbc5bea7c63ee965fecadc6ce5bcc347a073c0be2eef"
-    },
-    {
       "name": "cell.png",
       "width": 150,
       "height": 143,
@@ -153,6 +146,7 @@
     "assets/recruitment/star-orbit/stack.png",
     "assets/system-ui-v2/back.png",
     "assets/weapon-roster-v1/card-matte.png",
-    "assets/weapon-roster-v1/title-rail.png"
+    "assets/weapon-roster-v1/title-rail.png",
+    "assets/suntrack-systems/back.png"
   ]
 }
