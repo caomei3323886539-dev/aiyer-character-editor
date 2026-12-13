@@ -24,6 +24,7 @@
  const CAROUSEL_MS=5000;
  const pools=[
   {tab:'limitedTab',label:'限定招募：自天穹之上的神女之音',art:'limited-slaytia.png'},
+  {tab:'letterTab',label:'限定招募：月下秘卷的灵魂回响',art:'limited-felicia.png'},
   {tab:'regularTab',label:'常驻招募：群星来信',art:'regular-stars.png'}
  ];
  let active=0,timer=null,suspended=false;
@@ -49,13 +50,17 @@
  function canRotate(){
   return !suspended&&!document.hidden&&!lobby.hidden&&!lobby.inert&&!lobby.classList.contains('four-clean')&&
    !document.body.classList.contains('terminal-active')&&!document.getElementById('androidRecruitPage')?.open&&
-   slides.every(ready);
+   slides.every(im=>im.complete)&&slides.filter(ready).length>1;
  }
  function resetTimer(){
   if(timer!==null){clearTimeout(timer);timer=null}
   if(canRotate())timer=setTimeout(()=>{
    timer=null;
-   if(canRotate())selectPool((active+1)%pools.length,true);
+   if(canRotate()){
+    let next=(active+1)%pools.length;
+    while(!ready(slides[next]))next=(next+1)%pools.length;
+    selectPool(next,true);
+   }
    resetTimer();
   },CAROUSEL_MS);
  }

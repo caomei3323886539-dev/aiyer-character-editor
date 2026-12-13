@@ -37,7 +37,7 @@ test('Star Orbit uses four independent offline illustrations and distinct statio
  const page=src('astral-recruit.html'),css=src('astral-recruit.css'),sw=src('service-worker.js');
  const base='assets/recruitment/star-orbit/';
  const tabs=[...page.matchAll(/<button [^>]*role="tab"[^>]*>\s*<img src="([^"]+)"[^>]*><span>([^<]+)<\/span>/g)];
- assert.deepEqual(tabs.map(m=>m[2]),['星巡之约','晴空来信','花间絮语','常驻招募']);
+ assert.deepEqual(tabs.map(m=>m[2]),['星巡之约','月下秘卷的灵魂回响','花间絮语','常驻招募']);
  assert.equal(new Set(tabs.map(m=>m[1])).size,4);
  assert.equal(tabs.filter(m=>m[0].includes('aria-selected="true"')).length,1);
  const papers=[...page.matchAll(/class="paper" src="([^"]+)"/g)].map(m=>m[1]);
@@ -66,4 +66,18 @@ test('recruit never ships retired banners or reverts to old chroming',()=>{
  assert.match(js,/artStatus\.hidden = ready/);
  assert.match(js,/art\.currentSrc === art\.src/);
  assert.match(src('service-worker.js'),/orbit181-clean/);
+});
+
+test('lobby rotates Slaytia, Felicia, standard using a transparent independent Felicia asset',()=>{
+ const orbit=src('android-lobby-orbit.js'), page=src('astral-recruit.html');
+ const pools=[...orbit.matchAll(/\{tab:'([^']+)',label:'[^']+',art:'([^']+)'\}/g)];
+ assert.deepEqual(pools.map(m=>m.slice(1)),[['limitedTab','limited-slaytia.png'],['letterTab','limited-felicia.png'],['regularTab','regular-stars.png']]);
+ assert.match(orbit,/CAROUSEL_MS=5000/);
+ assert.match(orbit,/selectPool\(next,true\)/);
+ assert.match(page,/id="letterTab"[^>]+data-hero="菲莉娅"[^>]*>\s*<img[^>]+><span>月下秘卷的灵魂回响<\/span>/);
+ assert.match(src('android-recruit-entry.js'),/'letterTab'/);
+ const png=fs.readFileSync('assets/lobby-recruit-carousel/limited-felicia.png');
+ assert.equal(png.readUInt32BE(16),1182);
+ assert.equal(png.readUInt32BE(20),502);
+ assert.equal(png[25],6);
 });
