@@ -174,3 +174,33 @@ dialog#astralTitlePanel[data-kind=news] .title-news-tabs button[aria-pressed=tru
   #astralTitlePanel .title-news-back:not([hidden]) {display:block}
 }
 #astralTitlePanel .title-news-sync {margin:0;color:#49668a;font-size:.86em}
+
+/* Keep the dialog frame stationary. Only its content panes scroll. */
+dialog#astralTitlePanel:is([data-kind=menu],[data-kind=news])[open] {
+  display:flex;
+  flex-direction:column;
+  overflow:clip;
+  overscroll-behavior:none;
+}
+dialog#astralTitlePanel:is([data-kind=menu],[data-kind=news])>header,
+dialog#astralTitlePanel[data-kind=menu]>.atm-running {flex:none}
+dialog#astralTitlePanel[data-kind=menu]>.atm-content {
+  min-width:0;
+  min-height:0;
+  overflow:hidden auto;
+  overscroll-behavior:none;
+  touch-action:pan-y;
+  overflow-wrap:anywhere;
+}
+dialog#astralTitlePanel[data-kind=menu] .atm-copy strong {white-space:normal}
+dialog#astralTitlePanel[data-kind=news] .title-news-body {height:auto;overflow:clip}
+dialog#astralTitlePanel[data-kind=news] .title-news-tabs {
+  flex-wrap:wrap;
+  overflow:clip;
+}
+dialog#astralTitlePanel[data-kind=news] .title-news-columns {flex:0 1 auto}
+dialog#astralTitlePanel[data-kind=news] :is(.title-news-list,.title-news-detail) {
+  overflow:hidden auto;
+  overscroll-behavior:none;
+  touch-action:pan-y;
+}

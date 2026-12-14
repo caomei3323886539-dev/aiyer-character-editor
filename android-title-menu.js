@@ -39,7 +39,7 @@
       for(const [key,view] of Object.entries(views))view.hidden=key!==name;
       heading.textContent=titles[name];
       close.hidden=name!=='main';back.hidden=name==='main';
-      panel.scrollTop=0;
+      views[name].scrollTop=0;
       if(returning)(from||close).focus({preventScroll:true});
       else if(name!=='main')back.focus({preventScroll:true});
     }

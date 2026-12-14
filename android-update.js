@@ -70,8 +70,6 @@ const style=document.createElement('style');style.textContent=`
 #astralTitleTools button:focus-visible,#astralTitlePanel button:focus-visible{outline:2px solid #3188c5;outline-offset:-2px}
 #launchTitle:not([data-phase=ready]) #astralTitleTools{display:none}
 #astralTitlePanel{margin:auto;box-sizing:border-box;overscroll-behavior:contain}
-#astralTitlePanel[open]{animation:astralPanelIn .18s ease-out both}
-@keyframes astralPanelIn{from{opacity:0;transform:translateY(5px) scale(.985)}to{opacity:1;transform:none}}
 #astralTitlePanel[data-kind=news] .title-news-body{height:min(calc(88dvh - 58px),480px)}
 #astralTitlePanel .title-news-card:active{background:#d5efff}
 #astralTitlePanel .title-news-tabs button:active{box-shadow:inset 0 0 0 2px #8fc9f0}
