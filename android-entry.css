@@ -1,0 +1,134 @@
+/* Title dialogs scale with the landscape viewport, including the Android WebView. */
+dialog#astralAccount, dialog#astralUpdate[data-entry] {
+  --ink:#132e68;
+  --cyan:#00cff7;
+  position:fixed; inset:0; margin:auto; padding:0;
+  box-sizing:border-box; max-height:94dvh; max-width:94vw; overflow:auto;
+  font-size:clamp(13px,min(2.45dvh,1.5vw),23px);
+  color:var(--ink); border:1px solid white; border-radius:.85em;
+  background:
+    radial-gradient(ellipse 28% 38% at 100% 100%,#cae6ffa8,transparent),
+    linear-gradient(122deg,transparent 13%,#dceaff55 13% 16%,transparent 16% 83%,#deecff66 83% 86%,transparent 86%),
+    linear-gradient(115deg,#f8fcfff9,#edf4fff7 45%,#fff);
+  box-shadow:0 .7em 2em #12376a4a,inset 0 0 1em #fff;
+}
+dialog#astralAccount {width:min(26em,94vw);margin-right:max(3vw,env(safe-area-inset-right))}
+#astralAccount * {box-sizing:border-box}
+#astralAccount::backdrop {background:#233c690d}
+#launchTitle:has(~ #astralAccount[open]) :is(#launchEnter,#launchRegion,#launchVersion,#astralTitleTools){visibility:hidden}
+dialog#astralUpdate[data-entry] {width:37em}
+dialog#astralUpdate[data-entry]::backdrop {background:#0d27558a}
+#astralAccount header, dialog#astralUpdate[data-entry]>.au-head {
+  display:flex;align-items:center;gap:.6em;padding:.72em 1.2em;
+  border-bottom:.16em solid var(--cyan);
+  background:
+    linear-gradient(120deg,#ffffff94 68%,#d8eaff99 68% 72%,transparent 72% 74%,#dfedff99 74% 80%,transparent 80%);
+}
+dialog#astralUpdate[data-entry]>.au-head::before,dialog#astralUpdate[data-entry] header small {display:none}
+#astralAccount h2,dialog#astralUpdate[data-entry] .au-head h2 {
+  display:flex;align-items:center;gap:.43em;font-size:1.57em;line-height:1.35;
+  margin:0;font-weight:900;color:var(--ink);letter-spacing:0
+}
+#astralAccount h2::before,#astralUpdate[data-entry] h2::before {
+  content:"";width:.32em;height:.92em;transform:skew(-22deg);background:var(--cyan)
+}
+#astralAccount small,#astralUpdate[data-entry] h2::after {color:#768db6;font-weight:800;letter-spacing:.05em}
+#astralUpdate[data-entry] h2::after {content:"UPDATE";font-size:.49em}
+#astralUpdate[data-entry=check] h2::after {content:"DATA CHECK"}
+#astralAccount button,dialog#astralUpdate[data-entry] header button:not(.astral-back-button) {
+  min-width:0;min-height:0;border:none;background:none;box-shadow:none;color:inherit;
+  padding:0;font:inherit;font-weight:700;cursor:pointer;border-radius:0
+}
+dialog#astralAccount header button, dialog#astralUpdate[data-entry] header button:not(.astral-back-button) {
+  margin-left:auto;font:normal 1.85em/1 Arial;width:1.1em;color:#39578f
+}
+#astralAccount form {padding:1.65em 1.35em 1em;display:grid;gap:1em}
+#astralAccount label {margin:0;display:flex;align-items:center;gap:.65em}
+#astralAccount form>label {
+  background:#dce8fbcc;border-radius:.32em;padding:0 .9em;height:3em;color:#4c6897
+}
+#astralAccount form>label:focus-within {box-shadow:inset 0 -.18em var(--cyan)}
+#astralAccount svg {display:block;flex:none;width:1.48em;height:1.48em;fill:none;stroke:currentColor;stroke-width:1.65}
+#astralAccount [aria-pressed=false] .slash {display:none}
+#astralAccount input:not([type=checkbox]) {
+  width:100%;min-width:0;background:none;border:none;border-left:1px solid #839cc6;
+  font:inherit;color:var(--ink);padding:0 .7em;outline:none;border-radius:0
+}
+#astralAccount input::placeholder {color:#4c6897}
+#astralAccount input[type=checkbox] {width:1.28em;height:1.28em;margin:0;font:inherit;accent-color:#00afd9}
+#astralAccount .account-options,#astralAccount .account-links {
+  display:flex;align-items:center;justify-content:space-between;font-size:.92em;font-weight:700
+}
+#astralAccount .account-links {justify-content:center;gap:2em}
+#astralAccount form div button {text-decoration:underline;text-underline-offset:.23em;padding:.25em 0}
+#astralAccount output {color:#9b3d39;font-size:.88em}
+#astralAccount output:empty {display:none}
+#astralAccount button.primary,dialog#astralUpdate[data-entry]>footer button:not(.astral-back-button) {
+  position:relative;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);border:0;
+  min-height:2.35em;font-size:1.19em;font-weight:900;border-radius:0;
+  color:var(--ink);background:linear-gradient(115deg,#dfedff,#bfd5f7);flex:1;cursor:pointer
+}
+#astralAccount button.primary,dialog#astralUpdate[data-entry]>footer button.primary:not(.astral-back-button) {
+  background:linear-gradient(55deg,transparent 67%,#ffffff2e 67% 74%,transparent 74%),
+    linear-gradient(105deg,#19e0ff,#00c5f6);
+}
+#astralAccount button.primary {font-size:1.52em;margin-top:.25em}
+#astralAccount .primary::after,#astralUpdate[data-entry] .primary::after {
+  content:"»";position:absolute;top:50%;right:10%;transform:translateY(-55%);color:white;font:bold 1.5em Arial
+}
+#astralAccount button:active,#astralUpdate[data-entry] button:active {filter:brightness(.92)}
+#astralAccount button:disabled {opacity:.6}
+dialog#astralUpdate[data-entry] .au-body {padding:1.25em 2em;gap:1em}
+#astralUpdate[data-entry] :is(.au-lead,.au-caption,.au-steps,.version){display:none}
+#astralUpdate .entry-summary {display:grid;grid-template-columns:36% 1fr;align-items:center}
+#astralUpdate .entry-summary img {width:94%;filter:drop-shadow(0 .4em .32em #3b79d936)}
+#astralUpdate .entry-summary>div {border-left:1px solid #b6cff0;padding:.3em 0 .3em 1.4em;font-weight:800}
+#astralUpdate .entry-summary .headline {font-size:1.62em;margin-bottom:.34em}
+#astralUpdate .entry-summary .info {border-bottom:1px solid #bbd4f4;padding:.34em 0;overflow-wrap:anywhere}
+#astralUpdate[data-entry=check] .entry-summary>div>div {display:flex;align-items:center;gap:.7em;padding:.48em 0;font-size:1.23em}
+#astralUpdate[data-entry=check] .entry-summary>div>div::before {
+  content:"";display:grid;place-items:center;width:1.46em;height:1.46em;box-sizing:border-box;
+  border:.22em solid #c8def6;border-radius:50%;flex:none
+}
+#astralUpdate[data-entry=check] .entry-summary .running::before {
+  border-color:var(--cyan) var(--cyan) #95edff transparent;animation:entrySpin .9s linear infinite
+}
+#astralUpdate[data-entry=check] .entry-summary .done::before {content:"✓";background:#55ca46;color:white;border:none}
+@keyframes entrySpin {to{transform:rotate(360deg)}}
+dialog#astralUpdate[data-entry] .astral-load-track {height:1.12em;background:#bcd7f6;margin:0 0 .75em}
+dialog#astralUpdate[data-entry] .astral-load-fill {
+  background:repeating-linear-gradient(-55deg,#00dfe8 0 .65em,#6afffb .65em 1em)
+}
+dialog#astralUpdate[data-entry]>footer {gap:.35em;margin:0 1.8em;padding:0 0 1.45em;border:none}
+dialog#astralUpdate[data-entry] .notes {max-height:14dvh}
+@media(prefers-reduced-motion:reduce){#astralUpdate[data-entry=check] .entry-summary .running::before{animation:none}}
+@media(max-height:440px){
+  #astralAccount form{gap:.65em;padding:1em}
+  #astralAccount form>label{height:2.7em}
+}
+@media(max-width:520px){
+  dialog#astralAccount{margin:auto}
+  dialog#astralUpdate[data-entry] .au-body{padding:.85em}
+  #astralUpdate .entry-summary{grid-template-columns:25% 1fr}
+  #astralUpdate .entry-summary>div{padding-left:.55em;font-size:.87em}
+  dialog#astralUpdate[data-entry]>footer{margin:0 .6em}
+  #astralUpdate[data-entry] .primary::after{display:none}
+}
+dialog#astralUpdate[data-entry]:focus {outline:none}
+dialog#astralUpdate[data-entry] header button:focus-visible,
+dialog#astralAccount header button:focus-visible {outline:2px solid #00a8d1;outline-offset:1px}
+#astralAccount header, #astralUpdate[data-entry] header {position:relative;isolation:isolate}
+#astralAccount header::after, #astralUpdate[data-entry] header::after {
+  content:"";position:absolute;right:14%;top:0;width:17%;height:90%;z-index:-1;
+  background:radial-gradient(#91c8ff 1px,transparent 1.3px) 0 0/.34em .34em;
+  mask-image:linear-gradient(135deg,#0009,transparent 72%);
+  clip-path:polygon(27% 0,100% 0,68% 100%,0 100%);
+}
+#astralAccount input[type=checkbox] {
+  appearance:none;border:.14em solid var(--cyan);border-radius:.16em;background:white
+}
+#astralAccount input[type=checkbox]:checked {
+  background:var(--cyan);
+  display:grid;place-items:center
+}
+#astralAccount input[type=checkbox]:checked::after {content:"✓";color:#10295c;line-height:1}

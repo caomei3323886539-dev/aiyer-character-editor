@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160">
+<defs>
+ <linearGradient id="blue" x2=".3" y2="1"><stop stop-color="#58daff"/><stop offset="1" stop-color="#355ede"/></linearGradient>
+ <linearGradient id="ice" x2=".8" y2="1"><stop stop-color="white"/><stop offset=".65" stop-color="#85bcff"/><stop offset="1" stop-color="#e4f8ff"/></linearGradient>
+</defs>
+<g stroke="white" stroke-width="2.5" stroke-linejoin="round">
+<g transform="rotate(10 100 80)">
+<path fill="url(#blue)" d="M35 120V30Q35 20 45 20H78L91 30H151Q163 30 161 44L152 120Z"/>
+<rect x="44" y="41" width="108" height="69" rx="7" fill="#cbdeff"/>
+<rect x="40" y="50" width="105" height="69" rx="7" fill="white"/>
+<path fill="url(#ice)" d="M39 130L22 65Q20 56 31 56H62L75 65H135Q144 65 145 74L153 130Z"/>
+<path fill="white" d="M84 74Q85 94 105 96Q85 97 84 118Q82 98 63 96Q82 94 84 74"/>
+</g>
+<path stroke="url(#blue)" stroke-width="14" stroke-linecap="round" d="M146 114l28 27"/>
+<circle cx="131" cy="99" r="30" fill="url(#blue)"/><circle cx="131" cy="99" r="22" fill="url(#ice)"/>
+<path fill="#ffcb65" stroke-width="1" d="M167 9Q169 25 185 26Q169 28 167 43Q165 28 150 26Q165 25 167 9M16 91l4 11 10 3-10 3-4 11-3-11-10-3 10-3Z"/>
+</g></svg>

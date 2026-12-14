@@ -108,8 +108,49 @@ function button(label,fn,primary=false){
  if(/取消|停止/.test(label))b.dataset.art='danger';else if(/下次启动|继续下载/.test(label))b.dataset.art='apply';
  b.onclick=fn;footer.append(b);
 }
+const dismissOffer = document.createElement('button');
+dismissOffer.setAttribute('aria-label','关闭');
+dismissOffer.textContent = '×';
+dismissOffer.onclick = back;
+q('.au-head').append(dismissOffer);
+const summary = document.createElement('div');
+summary.className = 'entry-summary';
+summary.setAttribute('aria-live','polite');
+q('.au-body').prepend(summary);
+function renderEntry(title,version,detail) {
+ const check = title === '检查更新';
+ const offer = title === '发现客户端更新' || title === '发现独立资源更新';
+ dismissOffer.hidden = !offer;
+ summary.hidden = !check && !offer;
+ if (summary.hidden) { delete d.dataset.entry; return; }
+ d.dataset.entry = check ? 'check' : 'offer';
+ q('h2').textContent = check ? '检查游戏资料' : '游戏更新';
+ const image = document.createElement('img');
+ image.src = 'assets/title-menu-v1/'+(check?'file-check':'download-box')+'.svg';
+ image.alt = '';
+ const rows = document.createElement('div');
+ summary.replaceChildren(image,rows);
+ function row(type,text) {
+   const item = document.createElement('div');
+   item.className = type;
+   item.textContent = text;
+   rows.append(item);
+ }
+ if (check) {
+   const resources = state === 'resourceChecking';
+   if (!resources) row('running','正在检查客户端…');
+   else if (allCheck) row('done','客户端检查完成');
+   if (resources) row('running','正在校验游戏资源…');
+   else if (allCheck) row('pending','等待校验游戏资源');
+ } else {
+   row('headline',state === 'resourceOffer'?'发现资源更新':'发现新版本');
+   row('info',state === 'resourceOffer'?version:'版本　'+version);
+   row('info',detail.replace('更新包大小 · ','下载大小　'));
+ }
+}
 function show(title,version='',notes='',detail='',progress=null){
  q('h2').textContent=title;
+ renderEntry(title,version,detail);
  const lead=q('.au-lead h3'),subtitle=title==='检查更新'?(state==='resourceChecking'?'正在检查独立资源':'正在检查客户端'):title==='发现客户端更新'?'有新版本可用':'';
  lead.textContent=subtitle;lead.hidden=!subtitle;
  if(title==='检查更新'&&state==='checking')detail='正在连接更新服务器，请稍候。';
@@ -139,7 +180,7 @@ function flushForegroundOffers(){
  clearOfferRetry();
  if(!visibleForeground()||!hasPendingOffer())return;
  const title=document.getElementById('launchTitle');
- if(d.open||checking||resourceRunning||(title&&!title.hidden&&title.dataset.phase!=='ready')||window.AstralTransition?.isBusy()){
+ if(document.getElementById('astralAccount')?.open||d.open||checking||resourceRunning||(title&&!title.hidden&&title.dataset.phase!=='ready')||window.AstralTransition?.isBusy()){
   offerRetry=setTimeout(flushForegroundOffers,350);return;
  }
  if(pendingOffers.client){
@@ -236,7 +277,7 @@ function networkNotice(kind){
  button(kind==='offline'?'返回':'取消',restore);
  if(kind!=='offline')button('继续下载',()=>{if(!networkRestore)return;networkRestore=null;footer.replaceChildren();bridge.networkDecision(true)},true)
 }
-function back(){if(networkRestore){networkRestore();return true}const panel=document.getElementById('astralTitlePanel');if(!d.open){if(!panel?.open)return false;if(panel.dataset.kind==='menu'&&activeTitleMenu?.back())return true;panel.close();return true;}if(state==='resourceOffer'){bridge.resourceDismiss();close()}else if(['offer','permission'].includes(state))bridge.dismiss();else if(!['waitingNetwork','connecting','retrying','cancelling','download','verify','install','checking','resourceChecking'].includes(state))close();return true}
+function back(){const account=document.getElementById('astralAccount');if(account?.open&&!d.open){account.close();return true}if(networkRestore){networkRestore();return true}const panel=document.getElementById('astralTitlePanel');if(!d.open){if(!panel?.open)return false;if(panel.dataset.kind==='menu'&&activeTitleMenu?.back())return true;panel.close();return true;}if(state==='resourceOffer'){bridge.resourceDismiss();close()}else if(['offer','permission'].includes(state))bridge.dismiss();else if(!['waitingNetwork','connecting','retrying','cancelling','download','verify','install','checking','resourceChecking'].includes(state))close();return true}
 d.addEventListener('cancel',e=>{e.preventDefault();back()});
 let applyAnnouncementConfig=null;
 let applyStorageResult=null,activeTitleMenu=null,recordReleaseNotice=null;
