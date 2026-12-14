@@ -109,6 +109,7 @@ with sync_playwright() as p:
   page.locator('#limitedTab').click()
   page.wait_for_function("document.querySelector('.recruit-art').currentSrc.endsWith('/slaytia.webp') && !document.querySelector('.recruit-art').hidden")
   assert page.locator('#stars img').count() == 5 and page.locator('#stars').is_visible()
+  page.wait_for_function("Array.from(document.querySelectorAll('#stars img')).every(i=>i.complete && i.naturalWidth===512 && i.naturalHeight===512)")
   assert page.locator('#hero').inner_text() == '斯蕾缇娅'
   assert page.locator('#recruitProgress strong').inner_text() == '—'
   assert page.locator('#recruitProgress .recruit-marker span').all_inner_texts() == ['80抽', '120抽']
@@ -124,6 +125,10 @@ with sync_playwright() as p:
      return h.bottom<=r.top&&r.right<=innerWidth&&r.bottom<=innerHeight&&p.left>=r.left&&p.top>=r.top&&p.bottom<=n.top&&n.bottom<=f.top
        &&marker1.right<marker2.left&&marker2.right<=p.right&&Math.abs((marker1.x+marker1.width/2-track.x)/track.width-2/3)<.015
        &&document.querySelectorAll('.recruit-track').length===1
+       &&(()=>{const s=[...document.querySelectorAll('#stars img')].map(n=>n.getBoundingClientRect()), name=box('#hero');
+         return s.length===5 && Math.abs((s[0].left+s[4].right-name.left-name.right)/2)<.6
+           &&s.slice(1).every((star,i)=>star.left-s[i].right<-.9 && star.left-s[i].left>star.width*.83);
+       })()
        &&(()=>{const cards=[...document.querySelectorAll('.recruit-tabs button')].map(e=>e.getBoundingClientRect());
          const nav=box('.directory nav');
          return cards.length===3 && cards[2].bottom<=nav.top && cards.slice(1).every((c,i)=>c.top-cards[i].bottom>=.95&&c.top-cards[i].bottom<=3.1)
