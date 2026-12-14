@@ -69,7 +69,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 49234364188
+          run-id: 49234641492
           name: AstralArchive-Android-v0.17.12-signed
           path: new
       - name: Verify exact APKs and enable KVM
