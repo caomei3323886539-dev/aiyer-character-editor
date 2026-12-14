@@ -41,3 +41,7 @@ Web-only generation preview; same-commit regression. No OTA approval.
 ## Android 0.17.15.247 release candidate
 
 Run the full same-commit release matrix for the official character atlas layout, bundled and manifest-verified Slaytia artwork, and five-star display. This checkpoint does not change client code or approve OTA publication.
+
+## Android 0.17.16.249 release candidate
+
+Validate the glass roster and character details together with the Android resource and OTA regression matrix.

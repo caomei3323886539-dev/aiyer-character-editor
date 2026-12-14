@@ -269,9 +269,89 @@ const SlaytiaR1=(()=>{
    e('h2',title,panel);if(copy)e('p',copy,panel);
    if(action)btn(action,refresh,panel,'asu-action');
   }
+  let pageIndex=0,selectedId='';
+  function glassList(){
+   const node=(parent,cls,text,tag='div')=>{const x=e(tag,text,parent);x.className=cls;return x};
+   const action=(parent,cls,label,fn)=>{
+    const b=btn(null,fn,parent,cls);b.setAttribute('aria-label',label);return b
+   };
+   const root=node(host,'rg'),left=node(root,'rg-left'),panel=node(root,'rg-panel');
+   node(panel,'rg-total',owned.state==='unavailable'?'持有状态待同步':owned.state==='guest'?'游客浏览 · '+list.length:'已持有　'+list.filter(c=>owned.levels.has(c.id)).length+' / '+list.length);
+   const tools=node(panel,'rg-tools'),search=node(tools,'rg-search',null,'input');
+   search.type='search';search.placeholder='搜索角色';search.value=filter.query;search.setAttribute('aria-label','搜索官方角色');
+   function reset(){pageIndex=0;selectedId='';paint()}
+   search.oninput=()=>{filter.query=search.value;reset()};
+   const fav=action(tools,'rg-fav','常用角色',()=>{favoritesOnly=!favoritesOnly;reset()});
+   const toggle=action(tools,'rg-filter','筛选',()=>{popup.hidden=!popup.hidden;toggle.setAttribute('aria-expanded',String(!popup.hidden))});
+   const sort=action(tools,'rg-sort','等级排序',()=>{levelDescending=!levelDescending;reset()});
+   const popup=node(panel,'rg-popup');popup.hidden=true;
+   closeListPopup=()=>{if(popup.hidden)return false;toggle.click();return true};
+   if(owned.state==='unavailable')filter.ownership='all';
+   for(const [key,title,values] of [['role','全部定位',roles],['element','全部元素',elements],['ownership','全部角色',['owned','unowned']]]){
+    const sel=node(popup,'',null,'select');sel.setAttribute('aria-label',title);
+    e('option',title,sel).value='';
+    for(const v of values)e('option',({owned:'已持有',unowned:'未持有'})[v]||v,sel).value=v;
+    sel.value=filter[key]==='all'?'':filter[key];sel.disabled=key==='ownership'&&owned.state==='unavailable';
+    sel.onchange=()=>{filter[key]=sel.value||(key==='ownership'?'all':'');reset();closeListPopup()}
+   }
+   btn('重新同步',refresh,popup);btn('收起',closeListPopup,popup);
+   const grid=node(panel,'rg-grid'),pager=node(panel,'rg-pager');
+   const prev=action(pager,'rg-prev','上一页',()=>{pageIndex--;paint()});
+   const position=node(pager,'rg-page');position.setAttribute('aria-live','polite');
+   const next=action(pager,'rg-next','下一页',()=>{pageIndex++;paint()});
+   function paint(){
+    stopArt();const rev=epoch;
+    grid.replaceChildren();left.replaceChildren();
+    fav.setAttribute('aria-pressed',String(favoritesOnly));sort.setAttribute('aria-pressed',String(!levelDescending));
+    sort.setAttribute('aria-label',levelDescending?'等级降序':'等级升序');
+    toggle.classList.toggle('filtered',!!filter.role||!!filter.element||filter.ownership!=='all');
+    const level=c=>owned.levels.get(c.id)||0;
+    const rows=filterRows(list,filter).filter(c=>(!favoritesOnly||favorites.has(c.id))&&(filter.ownership==='all'||!!level(c)===(filter.ownership==='owned')))
+     .sort((a,b)=>Number(!!level(b))-Number(!!level(a))||(level(b)-level(a))*(levelDescending?1:-1));
+    const pages=Math.ceil(rows.length/8);
+    pageIndex=Math.max(0,Math.min(pages-1,pageIndex));
+    prev.disabled=!pageIndex;next.disabled=pageIndex+1>=pages;
+    position.textContent=(pages?pageIndex+1:0)+' / '+pages;
+    if(!pages){
+     btn('没有符合条件的角色 · 清除筛选',()=>{filter.query=filter.role=filter.element=search.value='';filter.ownership='all';favoritesOnly=false;show()},grid,'rg-empty');return
+    }
+    const visible=rows.slice(pageIndex*8,pageIndex*8+8);
+    const ids=rows.map(c=>c.id);
+    function select(c){
+     selectedId=c.id;closeListPopup();
+     for(const card of grid.querySelectorAll('.rg-card'))card.setAttribute('aria-pressed',String(card.dataset.id===c.id));
+     for(const old of left.querySelectorAll('img[src^="blob:"]'))if(urls.delete(old.src))URL.revokeObjectURL(old.src);
+     left.replaceChildren();
+     const hero=node(left,'rg-hero');
+     if(c.assets.portrait)void picture(hero,c.assets.portrait,rev);
+     const plate=node(left,'rg-plate');node(plate,'rg-name',c.name);rating(c.rarity,plate);
+     node(plate,'rg-meta',[c.race,c.role].filter(Boolean).join('　/　'));
+     action(left,'rg-details','查看详情',()=>go(c.id,ids));
+    }
+    for(const c of visible){
+     const tile=node(grid,'rg-tile');
+     const card=action(tile,'rg-card',c.name+'，'+flag(c.id),()=>selectedId===c.id?go(c.id,ids):select(c));card.dataset.id=c.id;
+     const cover=node(card,'rg-cover');
+     if(c.assets.avatar)void picture(cover,c.assets.avatar,rev);
+     if(!level(c))node(card,owned.state==='unavailable'?'rg-pending':'rg-lock',owned.state==='unavailable'?'待同步':null);
+     else node(card,'rg-level','Lv.'+level(c));
+     const el=node(card,'rg-element',null,'img');el.src=elementIcon(c.element);el.alt=c.element;
+     node(card,'rg-caption',c.name);rating(c.rarity,card);
+     const pin=action(tile,'rg-pin','常用',()=>{
+      if(favorites.has(c.id))favorites.delete(c.id);else favorites.add(c.id);
+      if(favoritesOnly)paint();else mark()
+     });
+     function mark(){const pinned=favorites.has(c.id);pin.setAttribute('aria-pressed',String(pinned));pin.setAttribute('aria-label',(pinned?'取消常用：':'设为常用：')+c.name)}
+     mark()
+    }
+    select(visible.find(c=>c.id===rememberId)||visible.find(c=>c.id===selectedId)||visible[0]);rememberId=null
+   }
+   paint()
+  }
   function show(){
    openId=null;clear();route(null);onScreen('list');
    if(!list.length){listState('暂无已发布角色。','官方角色发布后会显示在图鉴；你的本地档案仍可使用。','重新同步');return}
+   if(topControls&&!isolated)return glassList();
    const toolbar=e('div',null,topControls||host);toolbar.className='catalog-tools';
    const brand=e('div',null,toolbar);brand.className='atlas-brand';
    const book=e('img',null,brand);book.src=atlas+'toolbar/atlas-emblem.png';book.alt='';
