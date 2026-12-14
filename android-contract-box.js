@@ -194,9 +194,6 @@
     }
     if(focus==='slot'||focus==='filter-first')grid.scrollTop=scroll;
     const panel=add(layout,'section','acb-panel acb-detail');panel.setAttribute('aria-label','契约物详情');
-    const entry=button(panel,'ael-entry acb-library',null,()=>window.AstralEquipmentGallery.open(entry,{type:'contract',onChange:()=>{if(s){s.items=records(s.read());s.previews.clear();render()}}}));
-    image(entry,'acb-mini','assets/contract-confirmed/paw.png');
-    add(entry,'span','','独立契约库');
     drawDetail(panel,v.slots.find(r=>r&&r.id===s.selected));
     const target={'filter':filter,'filter-first':root.querySelector('.acb-chip[aria-pressed="true"]'),'slot':root.querySelector('.acb-slot[aria-pressed="true"]'),
       'previous':previous.disabled?next:previous,'next':next.disabled?previous:next}[focus];

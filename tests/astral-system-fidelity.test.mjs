@@ -25,7 +25,7 @@ test('remaining four surfaces retain their data sources and have reference-speci
  assert.match(catalog,/打开元素筛选.*filter\.png/);
  assert.match(catalog,/该角色暂未公开战斗数值/);
  assert.match(catalog,/catalog-skill-emblem/);
- assert.match(weapons,/openLibrary\(change,w.ownerId\)/);
+ assert.doesNotMatch(weapons,/AstralEquipmentGallery|独立武器库/);
  assert.match(weapons,/const line=node\('summary'/);
  assert.match(contracts,/const SIZE=30/);
  assert.match(contracts,/契约档案/);

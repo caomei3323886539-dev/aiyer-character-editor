@@ -204,3 +204,51 @@ dialog#astralTitlePanel[data-kind=news] :is(.title-news-list,.title-news-detail)
   overscroll-behavior:none;
   touch-action:pan-y;
 }
+
+/* Match the title shortcuts to the login panel without clipping hit targets. */
+dialog.astral-account-dialog .aa-uid {user-select:text;overflow-wrap:anywhere}
+#launchTitle :is(#astralTitleTools button[data-panel],button.aa-title-entry) {
+  display:flex;align-items:center;justify-content:center;gap:.55em;
+  width:clamp(86px,13vw,140px);min-height:44px;padding:4px 10px;
+  border:0;isolation:isolate;background:transparent;box-shadow:none;
+  color:#132e68;font-weight:800;letter-spacing:.04em;
+}
+#launchTitle button.aa-title-entry {
+  font-size:clamp(12px,3.4dvh,15px);
+  bottom:max(5%,env(safe-area-inset-bottom));right:max(3%,env(safe-area-inset-right));
+}
+#launchTitle :is(#astralTitleTools button[data-panel],button.aa-title-entry)::before {
+  content:"";position:absolute;inset:3px 5px;z-index:-1;transform:skewX(-14deg);
+  border:1px solid #18c8ee;border-radius:7px;
+  background:linear-gradient(122deg,#f8fcfff5 72%,#d3f3ff 72% 78%,#e9f7fff5 78%);
+  box-shadow:0 3px 8px #143b7029;
+}
+#launchTitle :is(#astralTitleTools button[data-panel],button.aa-title-entry):active::before {
+  background:#cdf4ff;
+}
+#launchTitle .title-entry-icon {
+  position:relative;display:block;flex:none;width:1.15em;height:1.15em;
+}
+#launchTitle .title-bell {
+  background:currentColor;
+  mask:url("assets/title-menu-v1/bell.png") center/contain no-repeat;
+}
+#launchTitle .title-grid {
+  background:
+    linear-gradient(currentColor,currentColor) left top/42% 42% no-repeat,
+    linear-gradient(currentColor,currentColor) right top/42% 42% no-repeat,
+    linear-gradient(currentColor,currentColor) left bottom/42% 42% no-repeat,
+    linear-gradient(currentColor,currentColor) right bottom/42% 42% no-repeat;
+}
+#launchTitle .title-user::before,
+#launchTitle .title-user::after {
+  content:"";position:absolute;left:50%;transform:translateX(-50%);
+  border:1.5px solid currentColor;
+}
+#launchTitle .title-user::before {width:42%;height:42%;top:0;border-radius:50%}
+#launchTitle .title-user::after {width:78%;height:36%;bottom:0;border-radius:60% 60% 18% 18%}
+#launchTitle .aa-title-entry[data-signed-in="true"]::after {
+  content:"";position:absolute;top:7px;right:12px;width:7px;height:7px;
+  border:1px solid white;border-radius:50%;background:#16a76b;
+}
+#launchTitle #astralTitleTools .title-news-dot {right:11px;top:6px}

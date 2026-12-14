@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.17.13"
+val astralVersion = "0.17.14"
 // Astral Resource Engine V1 RC1 integration candidate; not published.
-val astralBuildCode = 245
+val astralBuildCode = 246
 android {
     namespace = "com.aiyer.astralarchive"
     packaging.dex.useLegacyPackaging = true
@@ -55,6 +55,12 @@ val syncWeb by tasks.registering(Sync::class) {
     }
     into(layout.buildDirectory.dir("generated/web"))
     exclude("android-build-version.js")
+    // Authoring and isolated installation tools are distributed separately from the game.
+    exclude("android-equipment-gallery.js", "android-equipment-gallery.css", "android-rc2-feed-ui.js", "astral-rc2-feed.js", "astral-release-studio.html", "astral-release-studio.js", "astral-release-studio-ui.js", "astral-release-studio.css", "astral-equipment-studio.html", "astral-equipment-studio-ui.js", "astral-studio-bridge.html", "astral-studio-bridge.js", "astral-studio-bridge-ui.js", "astral-studio-bridge.css", "astral-character-express.html", "astral-character-express-ui.js")
+    filesMatching("index.html") {
+        val authoringLink = Regex("""<a\b[^>]*href="\./astral-(?:studio-bridge|release-studio|character-express)\.html"[^>]*>[^<]*</a>""")
+        filter { line: String -> authoringLink.replace(line, "") }
+    }
     inputs.property("astralVersion", astralVersion)
     inputs.property("astralBuildCode", astralBuildCode)
     doLast {

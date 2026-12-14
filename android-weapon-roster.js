@@ -105,9 +105,8 @@
       const empty=node('div','awr-empty-center',null,panel);
       image(empty,'awr-empty-icon',fallback);
       node('h2','',s.items.length?'没有符合筛选的武器':'暂无武器档案',empty);
-      node('p','',s.items.length?'清除筛选可恢复当前档案中的武器。':'武器库或角色档案有武器资料后，会显示在这里。',empty);
+      node('p','',s.items.length?'清除筛选可恢复当前档案中的武器。':'角色获得武器后，会在这里显示。',empty);
       if(s.items.length)button('asu-action','清除筛选',empty,()=>{s.group='';s.filters.type='';s.filters.element='';s.open=false;s.scroll=0;render();s.host.querySelector('.awr-toolbar button')?.focus({preventScroll:true})});
-      else {const open=button('asu-action','打开独立武器库',empty,()=>openLibrary(open));}
     }
     for(const w of items){
       const el=button('awr-card',null,grid,()=>showCard(w));
@@ -152,9 +151,7 @@
     const owner=node('div','awr-equipped-owner',null,footer);
     if(w.ownerArt){const a=image(owner,'awr-owner-art',w.ownerArt);a.onerror=()=>a.remove();}
     node('strong','awr-owner',w.owner,owner);
-    const change=button('asu-action','更换装备',footer,()=>openLibrary(change,w.ownerId));
   }
-  function openLibrary(entry,characterId=''){window.AstralEquipmentGallery.open(entry,{type:'weapon',characterId,onChange:()=>{if(s){s.items=records(s.read());render()}}})}
   function drawTypeTabs(header){
     const types=['','单手剑','长柄','弓','法器','其他'],kind=t=>/单手剑/.test(t)?'单手剑':/长柄|长枪|长矛/.test(t)?'长柄':/弓/.test(t)?'弓':/法器|魔导书|法杖/.test(t)?'法器':'其他';
     const tabs=node('div','asu-tabs',null,header);tabs.setAttribute('aria-label','武器分类');
@@ -174,7 +171,6 @@
     window.AstralFourChrome?.enhance(header,()=>s.home());
     const tools=node('div','awr-controls',null,top);
     s.kind=drawTypeTabs(tools);
-    const entry=button('ael-entry','独立武器库',tools,()=>openLibrary(entry));
     drawList(node('div','awr-split',null,stage));
   }
   function sync(next=history.state){

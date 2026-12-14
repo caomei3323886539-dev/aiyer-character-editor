@@ -118,9 +118,19 @@ jobs:
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-landscape.html'
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-launch.js'
           APK=android/app/build/outputs/apk/release/app-release.apk
+          python3 - "$APK" <<'PYAPK'
+          import re, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              forbidden = re.compile(r'^assets/(?:android-equipment-gallery|android-rc2-feed-ui|astral-rc2-feed|astral-(?:release-studio|studio-bridge))(?:[.-]|$)')
+              assert not any(forbidden.match(name) for name in apk.namelist()), "Authoring files present in player APK"
+              for name in ("astral-equipment-studio.html", "astral-character-express.html"):
+                  assert "assets/" + name not in apk.namelist(), name
+              html = apk.read("assets/index.html").decode()
+              assert not re.search(r'href="\./astral-(?:studio-bridge|release-studio|character-express)\.html"', html)
+          PYAPK
           python3 android/tools/verify_world_art.py "$APK"
           unzip -Z1 "$APK" | grep -Fx 'assets/android-lobby-topbar.js'
-          for file in android-account-vault.js astral-rc2-feed.js android-rc2-feed-ui.js astral-account-client.js android-account-qa.js android-account-qa.css astral-equipment-version.js astral-equipment-update.js astral-equipment-cache.js astral-equipment-package.js astral-equipment-art.js android-equipment-gallery.js android-equipment-gallery.css astral-equipment-studio.js astral-equipment-library.js astral-character-protocol.js astral-character-resources.js astral-character-express.js astral-character-deployer.js combat-cycle-v5.js combat-adapter-v52.js astral-portrait-elements.js astral-portrait-synergy.js astral-portrait-skills.js astral-portrait-combat.js astral-portrait-team.js astral-hunt-progress.js astral-portrait-vfx.js astral-battle-cinematic.js android-battle-cinematic.css assets/battle-cinematic-v1/config.json android-portrait-battle.js android-portrait-battle.css assets/character/portrait-frame.png assets/terminal-atlas/hunt.png assets/astral-element-skill-art.json assets/battle-vfx-v1/atlas-0.png assets/battle-vfx-v1/atlas-1.png assets/battle-vfx-v1/atlas-2.png assets/audio/sfx/apb-hit.wav assets/audio/sfx/apb-element.wav assets/audio/sfx/apb-ultimate.wav assets/audio/sfx/apb-heal.wav assets/audio/sfx/apb-shield.wav assets/audio/sfx/apb-buff.wav; do
+          for file in android-account-vault.js astral-account-client.js android-account-qa.js android-account-qa.css astral-equipment-version.js astral-equipment-update.js astral-equipment-cache.js astral-equipment-package.js astral-equipment-art.js astral-equipment-studio.js astral-equipment-library.js astral-character-protocol.js astral-character-resources.js astral-character-express.js astral-character-deployer.js combat-cycle-v5.js combat-adapter-v52.js astral-portrait-elements.js astral-portrait-synergy.js astral-portrait-skills.js astral-portrait-combat.js astral-portrait-team.js astral-hunt-progress.js astral-portrait-vfx.js astral-battle-cinematic.js android-battle-cinematic.css assets/battle-cinematic-v1/config.json android-portrait-battle.js android-portrait-battle.css assets/character/portrait-frame.png assets/terminal-atlas/hunt.png assets/astral-element-skill-art.json assets/battle-vfx-v1/atlas-0.png assets/battle-vfx-v1/atlas-1.png assets/battle-vfx-v1/atlas-2.png assets/audio/sfx/apb-hit.wav assets/audio/sfx/apb-element.wav assets/audio/sfx/apb-ultimate.wav assets/audio/sfx/apb-heal.wav assets/audio/sfx/apb-shield.wav assets/audio/sfx/apb-buff.wav; do
             unzip -Z1 "$APK" | grep -Fx "assets/$file"
           done
           for element in 火 水 风 雷 冰 草 地 光 暗 空数; do

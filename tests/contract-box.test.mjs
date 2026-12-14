@@ -43,7 +43,7 @@ test('Android wires the independent page, shared navigation and small raster ass
   assert.match(css,/\.acb-art,.+object-fit:contain/);
   const js=get('android-contract-box.js').toString();
   assert.match(js,/AstralFourChrome\?\.mount/);
-  assert.match(js,/独立契约库/);
+  assert.doesNotMatch(js,/独立契约库/);
   assert.doesNotMatch(js,/acb-detail-nav|acb-head/);
   for(const name of ['archive-egg','white-feather','filter']){
     const png=get('assets/contract-box-v1/'+name+'.png');
