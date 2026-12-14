@@ -9,6 +9,7 @@ const level=el('span',identity,'at-level');
 const nickname=el('span',identity,'at-name');
 const xp=el('span',identity,'at-xp');
 const bar=el('i',xp);
+const xpText=el('span',identity,'at-xp-text');
 xp.setAttribute('aria-hidden','true');
 const permission={player:1,tester:3,admin:4,owner:5};
 function paintAccount(){
@@ -19,7 +20,8 @@ function paintAccount(){
  level.textContent='Lv. '+rank;
  nickname.textContent=a?.nickname||'访客';
  const progress=known?Math.min(100,current/limit*100):0;
- bar.style.width=progress+'%';
+ bar.style.setProperty('--progress',progress+'%');
+ xpText.textContent=known?valueText(current)+' / '+valueText(limit):'— / —';
  xp.classList.toggle('at-xp-filled',progress>0);
  const description=known?'经验 '+current+' / '+limit:'经验未同步';
  identity.setAttribute('aria-label',(a?.nickname||'访客')+'，'+(a?.level?'等级':'权限等级')+rank+'，'+description);
@@ -55,6 +57,7 @@ switchBoard.id='astralLobbySwitchCharacter';switchBoard.type='button';
 switchBoard.setAttribute('aria-label','切换角色');
 switchBoard.onclick=()=>window.AstralLobbyBoard?.open();
 setArt(switchBoard,'switch');
+actions.prepend(switchBoard);
 actions.append(settings);setArt(settings,'settings');
 for(const b of [mail,switchBoard,settings])b.classList.add('four-button');
 for(const b of [mail,switchBoard,settings]){let pressed=false;const clear=()=>{pressed=false;b.classList.remove('at-bounce')};b.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;clear();pressed=true});b.addEventListener('pointerup',()=>{if(!pressed)return;pressed=false;b.classList.add('at-bounce')});for(const ev of ['pointercancel','pointerleave','lostpointercapture','blur'])b.addEventListener(ev,clear);b.addEventListener('animationend',e=>{if(e.animationName==='astralTopBounce')b.classList.remove('at-bounce')})}
