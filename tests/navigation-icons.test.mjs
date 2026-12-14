@@ -42,15 +42,17 @@ test('lobby launches without the previous rail, plates or baked-in identity',()=
 });
 test('redrawn account plate exposes live nickname, level and XP',()=>{
  const js=get('android-lobby-topbar.js').toString();
- const ctx=vm.createContext({window:{},level:{},nickname:{},bar:{style:{}},xp:{classList:{toggle(){}}},identity:{setAttribute(_key,value){this.label=value}}});
+ const ctx=vm.createContext({window:{},level:{},nickname:{},xpText:{},bar:{style:{setProperty(k,v){this[k]=v}}},xp:{classList:{toggle(){}}},identity:{setAttribute(_key,value){this.label=value}}});
+ vm.runInContext(js.slice(js.indexOf('function valueText'),js.indexOf('function compactText')),ctx);
  vm.runInContext(js.slice(js.indexOf('const permission='),js.indexOf("window.addEventListener('astral-account-change'")),ctx);
  const paint=account=>{
   ctx.window.AstralAccountUI={state:()=>({account})};
   ctx.paintAccount();
-  return [ctx.level.textContent,ctx.nickname.textContent,ctx.bar.style.width];
+  return [ctx.level.textContent,ctx.nickname.textContent,ctx.bar.style['--progress']];
  };
  assert.deepEqual(paint({nickname:'<a>',level:8,experience:23,next_level_experience:50}),['Lv. 8','<a>','46%']
  ); assert.match(ctx.identity.label,/<a>/);
+ assert.equal(ctx.xpText.textContent,'23 / 50');
  assert.equal(paint({experience:100,next_level_experience:1})[2],'100%');
  assert.deepEqual(paint({authority:'player',nickname:'小羽'}),['Lv. 1','小羽','0%']);
  assert.deepEqual(paint(null),['Lv. —','访客','0%']);
@@ -100,9 +102,9 @@ test('startrack nav ships approved separate PNGs on every live lobby entry',()=>
  for(const {file,size} of files){
   const data=get('assets/lobby-startrack-nav/'+file);
   assert.equal(data[25],6,file);assert.deepEqual([data.readUInt32BE(16),data.readUInt32BE(20)],size);
-  if(file.startsWith('00'))assert.ok(css.includes(file));else assert.ok(js.includes(file.replace(/\.png$/,'')),file);
+  if(/^(00|07)/.test(file))assert.ok(!(js+css).includes(file.slice(0,-4)));else assert.ok(js.includes(file.replace(/\.png$/,'')),file);
  }
- assert.match(css,/pointer-events:none;background:url\('assets\/lobby-startrack-nav\/00-nav-rail.png'/);
+ assert.ok(css.includes('grid-template-columns:repeat(6,minmax(0,1fr))'));
 });
 
 test('lobby displays account information without a left-side button group',()=>{
@@ -125,12 +127,11 @@ test('lobby HUD swaps only the approved actions and keeps live wallet and accoun
  assert.match(text,/switchBoard\.onclick=\(\)=>window\.AstralLobbyBoard\?\.open\(\)/);
  assert.match(text,/level\.textContent='Lv\. '\+rank/);
  assert.match(text,/nickname\.textContent=a\?\.nickname/);
- assert.match(text,/bar\.style\.width=progress\+'%'/);
- assert.match(css,/\.at-actions \.four-icon\{width:min\(100%,var\(--hud-glyph\)\)/);
- assert.match(css,/grid-template-columns:minmax\(0,1fr\) repeat\(2,var\(--hud-currency-width\)\) repeat\(3,var\(--hud-action-width\)\)/);
- assert.match(css,/:is\(\.at-resource,\.at-actions button\)::before\{[^}]*assets\/lobby-suntrack\/currency-plate\.png/);
- assert.match(css,/:is\(\.at-resource,\.at-actions button\)::before\{[^}]*height:var\(--hud-plate-height\)/);
- assert.match(css,/\.at-actions button::before\{background-image:url\('assets\/lobby-suntrack\/action-plate\.png'\)/);
+ assert.ok(text.includes("setProperty('--progress',progress+'%')"));
+ assert.ok(text.includes('actions.prepend(switchBoard)'));
+ assert.ok(css.includes('repeat(2,17vw) repeat(3,var(--action))'));
+ assert.ok(css.includes('grid-column:2/-1'));
+ assert.doesNotMatch(css,/currency-plate|action-plate/);
  const action=get('assets/lobby-suntrack/action-plate.png');
  assert.deepEqual([action.readUInt32BE(16),action.readUInt32BE(20),action[25]],[512,512,6]);
  assert.match(get('service-worker.js').toString(),/assets\/lobby-suntrack\/action-plate\.png/);
@@ -139,7 +140,7 @@ test('lobby HUD swaps only the approved actions and keeps live wallet and accoun
 test('lobby removes the top archive shortcut and uses matching dual wallet art',()=>{
  const js=get('android-lobby-orbit.js').toString(), css=get('android-lobby-orbit.css').toString();
  assert.doesNotMatch(js+css,/four-files|打开档案|syncCount/);
- assert.match(css,/:is\(\.at-resource,\.at-actions button\)::before\{[^}]*assets\/lobby-suntrack\/currency-plate\.png/);
+ assert.ok(css.includes('.at-resource::after'));
  const plate=get('assets/lobby-suntrack/currency-plate.png');
  assert.deepEqual([plate.readUInt32BE(16),plate.readUInt32BE(20),plate[25]],[768,224,6]);
  assert.match(get('service-worker.js').toString(),/assets\/lobby-suntrack\/currency-plate\.png/);

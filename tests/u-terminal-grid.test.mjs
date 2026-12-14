@@ -27,7 +27,8 @@ test('five live-label cards share chrome and keep two archive utilities separate
  assert.equal(h.terminal.hidden,false);
  const b=h.grid.children;
  assert.deepEqual(b.map(x=>x.attrs['aria-label']),['讨伐','主线','角色编辑','世界记录','数据管理']);
- assert.deepEqual(h.utility.children.map(x=>x.attrs['aria-label']),['导入','导出']);
+ assert.equal(h.utility.children[0].textContent,'档案文件');
+ assert.deepEqual(h.utility.children.slice(1).map(x=>x.attrs['aria-label']),['导入','导出']);
  assert.deepEqual(b.map(x=>x.classList.contains('u-featured')),[true,true,true,false,false]);
  assert.equal(h.chrome.length,1);assert.equal(h.chrome[0][1].title,'U 终端');
  assert.equal(h.chrome[0][1].back,h.chrome[0][1].home);
@@ -35,7 +36,7 @@ test('five live-label cards share chrome and keep two archive utilities separate
    const [art,label]=b[i].children[0].children;
    assert.equal(label.textContent,b[i].attrs['aria-label']);
    const p=bytes(art.src);
-   assert.equal(p.readUInt32BE(16),i<3?276:437);assert.equal(p.readUInt32BE(20),i<3?244:252);assert.equal(p[25],3);
+   assert.equal(p.readUInt32BE(16),768);assert.equal(p.readUInt32BE(20),432);assert.equal(p[25],3);
  }
  assert.match(src('android-terminal.css'),/grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
  assert.doesNotMatch(src('android-terminal.js'),/hunt-feature|story-feature|edit-feature|archive-import|archive-export/);
