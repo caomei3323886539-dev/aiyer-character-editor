@@ -105,3 +105,8 @@ body.asu-catalog:not([data-screen=detail]){
  .asu-catalog:not([data-screen=detail]) #catalog-top-controls .catalog-tools{flex-wrap:wrap}
  .asu-catalog:not([data-screen=detail]) .catalog-groups{--atlas-cols:3}
 }
+/* The atlas uses the bare title inside the original common rail, not the old navy bezel. */
+.asu-catalog:not([data-screen=detail]) header #catalog-title{
+ background:none!important;justify-content:flex-start;min-height:44px;
+ padding:0 .35em!important;color:#162f57!important;font-style:italic;text-shadow:none;
+}

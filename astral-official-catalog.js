@@ -137,7 +137,8 @@ const SlaytiaR1=(()=>{
     const img=e('img',null,box);img.alt='';img.onload=()=>{box.classList.add('art-ready');if(box.classList.contains('card-portrait')&&img.naturalHeight>1.35*img.naturalWidth)box.classList.add('catalog-tall-avatar')};
     img.onerror=()=>{img.remove();if(urls.delete(url))URL.revokeObjectURL(url)};
     img.src=url;
-   }catch{}
+    return true;
+   }catch{return false}
   }
   function go(id,navigation=null){
    const c=list.find(x=>x.id===id);if(!c)return false;
@@ -311,7 +312,19 @@ const SlaytiaR1=(()=>{
      e('h2','没有符合条件的角色。',empty);
      btn('清除筛选',()=>{filter.query=filter.element=filter.role='';filter.ownership='all';favoritesOnly=false;show();topControls?.querySelector('input[type=search]')?.focus()},empty,'asu-action');
     }
-    if(win.IntersectionObserver)observer=new win.IntersectionObserver(entries=>{for(const x of entries)if(x.isIntersecting){observer?.unobserve(x.target);const c=list.find(c=>c.id===x.target.dataset.characterId);if(c?.assets.avatar?.bytes<=4*1024*1024)void picture(x.target,c.assets.avatar,rev)}},{rootMargin:'100px'});
+    async function loadCardArt(box,c){
+     if(!c)return;
+     const portrait=c.assets.portrait?.bytes<=3*1024*1024?c.assets.portrait:null;
+     if(portrait&&await picture(box,portrait,rev))return;
+     if(epoch===rev&&box.isConnected&&c.assets.avatar?.bytes<=4*1024*1024)
+      void picture(box,c.assets.avatar,rev);
+    }
+    if(win.IntersectionObserver)observer=new win.IntersectionObserver(entries=>{
+     for(const x of entries)if(x.isIntersecting){
+      observer?.unobserve(x.target);
+      void loadCardArt(x.target,shown.find(c=>c.id===x.target.dataset.characterId));
+     }
+    },{root:host,rootMargin:'100px'});
     for(const [label,source,unowned] of [['已持有',have,false],[owned.state==='unavailable'?'持有状态未同步':'未持有',rest,true]]){
      if(!source.some(c=>shownIds.has(c.id)))continue;
      const group=e('section',null,groups);group.className='catalog-group';
@@ -341,7 +354,7 @@ const SlaytiaR1=(()=>{
       }
       markPin();
       if(observer)observer.observe(cover);
-      else if(c.assets.avatar?.bytes<=4*1024*1024)void picture(cover,c.assets.avatar,rev);
+      else void loadCardArt(cover,c);
      }
     }
    }

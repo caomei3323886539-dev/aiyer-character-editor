@@ -174,6 +174,8 @@ with sync_playwright() as p:
   frame.locator('.atlas-tile').first.wait_for()
   assert frame.locator('.atlas-tile').count()==10 and frame.locator('.atlas-unowned').count()==8
   assert frame.locator('.atlas-level').all_inner_texts()==['Lv. 90','Lv. 65']
+  assert frame.locator('#catalog-title').inner_text()=='角色'
+  assert frame.locator('#catalog-title').evaluate("title=>getComputedStyle(title).backgroundImage==='none'")
   frame.locator('.portrait-element img').last.evaluate("el=>el.decode()")
   assert frame.locator('.portrait-element img').count()==10
   for w,h in lengths:
