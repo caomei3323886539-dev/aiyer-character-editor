@@ -147,20 +147,20 @@ function detail(c,root){
  const visual=make('div',body,'acr-profile-visual');
  const sheet=make('div',body,'acr-profile-sheet');
  if(c.src){const p=pic(visual,'acr-portrait',c.src);p.style.setProperty('--acr-x',c.pos.x+'%');p.style.setProperty('--acr-y',c.pos.y+'%');p.style.setProperty('--acr-zoom',String(c.pos.zoom/100));p.onerror=()=>p.remove();}
- const identity=make('div',visual,'acr-identity'),plate=make('div',identity,'acr-name-plate');
- if(c.stars){const stars=make('div',plate,'acr-stars');stars.setAttribute('aria-label',c.stars+'星');for(let i=0;i<c.stars;i++)icon(stars,'star')}
- make('h2',plate,'',c.name);
+ const identity=make('div',sheet,'acr-identity'),plate=make('div',identity,'acr-name-plate');
+ if(c.stars){const stars=make('div',plate,'acr-stars astral-star-rating');stars.setAttribute('aria-label',c.stars+'星');for(let i=0;i<c.stars;i++)pic(stars,'','assets/recruitment/startrack/rating-star.png')}
+ make('h2',plate,'',c.name);make('b',plate,'glass-lv',c.level?'Lv.'+c.level:'Lv. —');
  const chips=make('div',identity,'acr-chips');
  if(c.race)make('span',chips,'acr-chip acr-tile',c.race);
- if(c.element)elem(make('span',chips,'acr-chip acr-tile acr-chip-element'),c.element);
+ if(c.element){const chip=make('span',chips,'acr-chip acr-tile acr-chip-element');if(ELEMENTS.includes(c.element))pic(chip,'acr-element-img','assets/character-atlas/elements/'+encodeURIComponent(c.element)+'.png');make('span',chip,'',c.element)}
  if(c.role)make('span',chips,'acr-chip acr-tile',c.role);
  if(c.region)make('span',chips,'acr-chip acr-tile',c.region);
- const group=make('div',sheet,'acr-tabs');group.setAttribute('role','tablist');group.setAttribute('aria-label','角色详情分类');
+ const group=make('div',body,'acr-tabs');group.setAttribute('role','tablist');group.setAttribute('aria-label','角色详情分类');
  const pane=make('div',sheet,'acr-detail-pane');pane.setAttribute('role','tabpanel');pane.id='acr-content';
  const actions=make('div',sheet,'acr-profile-actions');
- const favor=button(actions,'acr-tile acr-detail-fav','常用',()=>{toggleFavorite(c);favor.setAttribute('aria-pressed',String(s.fav.has(c.id)))});
+ const favor=button(sheet,'acr-detail-fav glass-heart','常用',()=>{toggleFavorite(c);favor.setAttribute('aria-pressed',String(s.fav.has(c.id)))});
  make('span',favor,'acr-favorite-heart','♡');favor.setAttribute('aria-pressed',String(s.fav.has(c.id)));
- const grow=button(actions,'acr-action acr-tile','前往养成',()=>{s.sub='growth';update()},'next');make('span',grow,'','前往养成');
+ const grow=button(actions,'acr-action acr-tile','前往养成',()=>{s.sub='growth';update()},'next');make('span',grow,'','角色养成');
  const settle=window.aiyerSettlement350;
  const tabs=[];
  const related=filterNow();const order=related.some(x=>x.id===c.id)?related:s.list;
@@ -181,7 +181,7 @@ function detail(c,root){
  }
  function update(){
   pane.replaceChildren();pane.scrollTop=0;
-  grow.hidden=s.tab!=='detail'||Boolean(s.sub);
+  actions.hidden=s.tab!=='detail'||Boolean(s.sub);grow.hidden=s.tab!=='detail'||Boolean(s.sub);
   sheet.classList.toggle('acr-overview',s.tab==='detail'&&!s.sub);
   for(const [k,b] of tabs)b.setAttribute('aria-selected',String(s.tab===k));
   if(s.tab==='detail'){

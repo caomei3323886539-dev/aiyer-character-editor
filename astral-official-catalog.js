@@ -16,7 +16,7 @@ const SlaytiaR1=(()=>{
  ['神羽天击',1021,50,8,'消耗最大魔力的一半']
  ].map(([name,percent,costPct,cooldown,effect],i)=>({name,percent,costPct,cooldown,effect,slot:['普攻','主力','衍生','绝招'][i]}))
  const talents=[['星间回响','置换后的攻击加成由 18% 提高至 25%'],['天羽谐律','每次行动结束恢复 10 点基础魔力，受获取效率影响'],['空枢行迹','魔枪的魔力消耗降低 15%'],['裂界神辉','神羽天击伤害额外提高 20%']].map(([name,effect])=>({name,effect}))
- function matches(c){return c?.id===id&&c.revision===1&&c.name==='斯蕾缇娅'&&c.element==='空数'&&c.race==='天翼族'&&c.role==='输出'&&c.assets?.portrait?.sha256==='913421b7f6854193502189125a90e5625e82dec369e764dc8a94806e9379111a'&&skills.every((s,i)=>c.skills?.[i]?.name===s.name)}
+ function matches(c){return c?.id===id&&c.revision===1&&c.name==='斯蕾缇娅'&&c.element==='空数'&&c.race==='天翼族'&&c.role==='输出'&&['913421b7f6854193502189125a90e5625e82dec369e764dc8a94806e9379111a','a6e8400eafa9c01a56d5c7c0b53935d83dad99dbe89f81fd3463952caa0f7864'].includes(c.assets?.portrait?.sha256)&&skills.every((s,i)=>c.skills?.[i]?.name===s.name)}
  function start(level,unlocked=[]){
  if(!Array.isArray(unlocked)||unlocked.some(n=>!Number.isInteger(n)||n<1||n>4))throw RangeError('天赋槽无效')
  const base=stats(level);return {level,mp:base.mp,turn:1,ready:[1,1,1,1],unlocked:[...new Set(unlocked)],bonus:0}}
@@ -159,16 +159,22 @@ const SlaytiaR1=(()=>{
    const portrait=e('div',null,visual);portrait.className='detail-portrait';
    e('span','立绘暂不可用',portrait).className='art-empty';
    const sidebar=e('div',null,section);sidebar.className='detail-panel';
+   const fav=btn('♡',()=>{
+    if(favorites.has(c.id))favorites.delete(c.id);else favorites.add(c.id);
+    paintHeart()
+   },sidebar,'glass-heart');
+   function paintHeart(){const pin=favorites.has(c.id);fav.textContent=pin?'♥':'♡';fav.setAttribute('aria-label',pin?'取消常用':'设为常用');fav.setAttribute('aria-pressed',String(pin))}
+   paintHeart()
    const caption=e('div',null,sidebar);caption.className='detail-nameplate';
    const identity=e('div',null,caption);identity.className='catalog-identity';
-   for(const [name,src] of [[c.race,''],[c.element,c.element?elementIcon(c.element):''],[c.role,''],[c.region,'']]){
+   for(const [name,src] of [[c.element,c.element?elementIcon(c.element):''],[c.role,''],[c.race,''],[c.region,'']]){
     if(!name)continue;const tag=e('span',null,identity);
     if(src){const icon=e('img',null,tag);icon.src=src;icon.alt=''}
     e('span',name,tag);
    }
    rating(c.rarity,caption,'catalog-rank');
    const h=e('h2',c.name,caption);h.tabIndex=-1;h.focus({preventScroll:true});
-   e('span',flag(c.id),caption).className='detail-owned';
+   e('span',owned.levels.has(c.id)?'Lv.'+owned.levels.get(c.id):flag(c.id),caption).className='detail-owned';
    const toolbar=e('div',null,section);toolbar.className='detail-tabs clearblue-detail-nav';toolbar.setAttribute('role','tablist');toolbar.setAttribute('aria-label','角色资料');
    const basic=e('section',null,sidebar),bio=e('section',null,sidebar);basic.className=bio.className='detail-content';
    const skillPane=e('section',null,sidebar),talentPane=e('section',null,sidebar),gearPane=e('section',null,sidebar);
@@ -182,11 +188,12 @@ const SlaytiaR1=(()=>{
    const base=sl?SlaytiaR1.stats(lv):null;
    const metrics=e('div',null,basic);metrics.className='catalog-metrics';
    for(const [n,art] of [['生命','hp'],['魔力','mp'],['攻击','attack'],['防御','defense'],['速度','speed']]){
-    const v=e('div',null,metrics),i=e('img',null,v);i.src='assets/character-roster-v1/icon-'+art+'.png';i.alt='';e('small',n,v);e('strong',base?String(base[art]):'—',v);
+    const v=e('div',null,metrics),i=e('img',null,v);i.src='assets/character-roster-v1/icon-'+art+'.png';i.alt='';e('small',({hp:'生命值',mp:'魔力值',attack:'攻击力',defense:'防御力'})[art]||n,v);e('strong',base?String(base[art]):'—',v);
    }
    const metricNote=e('p',sl?'Lv.'+lv+' · 裸装基础值　暴击率 25%　暴击伤害 180%　魔力获取效率 120%　治疗加成 0%　元素伤害与抗性 15%':'该角色暂未公开战斗数值。',basic);metricNote.className='catalog-stat-note';metricNote.hidden=true;metricNote.setAttribute('role','status');
-   const metricBtn=btn('详情',ev=>{metricNote.hidden=!metricNote.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!metricNote.hidden))},metrics,'catalog-metrics-detail');
+   const metricBtn=btn('进阶属性',ev=>{metricNote.hidden=!metricNote.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!metricNote.hidden))},metrics,'catalog-metrics-detail');
    metricBtn.setAttribute('aria-expanded','false');
+   const detailText=e('p',c.description||'暂无公开角色介绍。',metricNote);detailText.className='glass-story'
    const metricIcon=e('img',null,metricBtn);metricIcon.src=iconPath+'icon-detail.png';metricIcon.alt='';metricBtn.prepend(metricIcon);
 
    e('h3','技能',skillPane).className='catalog-skill-section';
@@ -216,6 +223,19 @@ const SlaytiaR1=(()=>{
     const source=e('p','暂无公开获取途径。',foot);source.hidden=true;source.setAttribute('role','status');
     btn('获取途径',ev=>{source.hidden=!source.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!source.hidden))},foot,'asu-action').setAttribute('aria-expanded','false');
    }
+   if(owned.levels.has(c.id)&&!isolated){
+    const growth=e('section',null,sidebar);sidebar.insertBefore(growth,foot);growth.hidden=true;growth.className='glass-growth'
+    e('h3','角色养成',growth)
+    e('p','角色等级　Lv.'+lv+' / 90',growth)
+    if(sl){
+     const values=SlaytiaR1.stats(Math.min(90,lv+1))
+     for(const [k,l] of [['hp','生命值'],['mp','魔力值'],['attack','攻击力'],['defense','防御力'],['speed','速度']])
+      e('div',l+'　'+base[k]+(lv<90?'　→　'+values[k]:''),growth)
+     e('small',lv<90?'下一等级裸装属性预览':'已达最高等级',growth)
+    }
+    const grow=btn('角色养成',()=>{growth.hidden=!growth.hidden;basic.hidden=!growth.hidden;bio.hidden=!growth.hidden;grow.textContent=growth.hidden?'角色养成':'返回详情';sidebar.scrollTop=0},foot,'glass-grow')
+    sidebar.resetGrowth=i=>{growth.hidden=true;grow.hidden=i!==0;grow.textContent='角色养成'}
+   }
    const adjacent=navigation||filterRows(list,filter).map(x=>x.id);
    const idx=adjacent.indexOf(id);
    for(const [label,delta] of [['上一位',-1],['下一位',1]]){
@@ -223,9 +243,10 @@ const SlaytiaR1=(()=>{
     const nav=btn(delta<0?'‹':'›',()=>go(next,adjacent),visual,'catalog-arrow '+(delta<0?'prev':'next'));nav.setAttribute('aria-label',label);nav.disabled=!next;
    }
    const buttons=[['详情','detail'],['技能','skill'],['天赋','talent'],['魔装','gear']].map(([label,icon],i)=>{
-    const b=btn(null,()=>tab(i),toolbar);const img=e('img',null,b);img.src=iconPath+'icon-'+icon+'.png';img.alt='';e('span',label,b);return b
+    const b=btn(null,()=>tab(i),toolbar);b.setAttribute('aria-label',label);const img=e('img',null,b);img.src=iconPath+'icon-'+icon+'.png';img.alt='';e('span',label,b);return b
    });
    function tab(i){
+    sidebar.resetGrowth?.(i);
     panes.forEach((pane,j)=>{pane.hidden=i!==j;buttons[j].setAttribute('aria-selected',String(i===j));buttons[j].tabIndex=i===j?0:-1});bio.hidden=i!==0;sidebar.scrollTop=0;
    }
    buttons.forEach((x,i)=>{
