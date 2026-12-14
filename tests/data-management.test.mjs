@@ -31,7 +31,7 @@ test('approved data-management screen is Android-only, mounts from the real work
   const html=get('android-landscape.html').toString(), workspace=get('android-workspace.js').toString();
   assert.ok(html.indexOf('android-data-management.js') < html.indexOf('android-workspace.js'));
   assert.match(html,/href="android-data-management.css"/);
-  assert.match(workspace,/section==='数据管理'\)\{\$\('nav'\).hidden=true;window.AstralDataManagement.mount\(root,\{read:\(\)=>window.AstralArchiveStore.read\(\),leave:\(\)=>returnLobby\(\)\}\);return/);
+  assert.match(workspace,/section==='数据管理'\)\{\$\('nav'\).hidden=true;window.AstralDataManagement.mount\(root,\{read:\(\)=>window.AstralArchiveStore.read\(\),leave:\(\)=>returnLobby\(\),home:goLobbyHome\}\);return/);
   assert.doesNotMatch(get('index.html').toString(),/android-data-management/);
   for(const name of ['archive-core','general','companion'])assert.deepEqual([...get('assets/data-management-v1/'+name+'.png').subarray(0,8)],[137,80,78,71,13,10,26,10]);
 });
