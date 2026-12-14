@@ -1,8 +1,7 @@
-name: Astral online foundation
+name: Astral character acceptance v4
 on:
   push:
-    branches: ["release/slaytia-r1-prep"]
-  workflow_dispatch:
+    branches: ['release/acd-v4-template', 'release/acd4-chr-*']
 permissions:
   contents: read
 env:
@@ -10,59 +9,371 @@ env:
 jobs:
   account-client:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node $D/catalog.test.mjs
+      - run: |
+          node --input-type=module <<'ACD'
+          import assert from 'node:assert/strict'
+          import {readFileSync as read,writeFileSync as write} from 'node:fs'
+          import {createHash} from 'node:crypto'
+          import {execFileSync} from 'node:child_process'
+          import {resolve} from 'node:path'
+          import {pathToFileURL} from 'node:url'
+          const branch=process.env.GITHUB_REF_NAME
+          const fixture=branch==='release/acd-v4-template'
+          const match=fixture?['','900001','1','c878bc20eb0e']:/^release\/acd4-chr-([0-9]{6})-r([1-9][0-9]*)-([a-f0-9]{12})$/.exec(branch)
+          assert(match,'Unknown branch')
+          const [,number,r,prefix]=match,id='CHR-'+number,rev=Number(r)
+          const target=id+'/r'+r,source='official-characters/'+target+'/package.json'
+          const paths=[source,...['avatar','portrait','battle-portrait'].map(k=>'assets/character/official/'+target+'/'+k+'.png')]
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim()
+          const trusted='fe8ec95b7a315c4a36f8fd2a6ab98b12e71e370d'
+          const parent=fixture?'HEAD':'HEAD^'
+          assert.equal(git('rev-parse',parent+'^'),trusted)
+          assert.equal(git('diff','--name-only',trusted,parent),'.github/workflows/astral-online-foundation.yml')
+          if(!fixture){
+           assert.deepEqual(git('diff','--name-only','HEAD^','HEAD').split('\n').sort(),paths.sort())
+           assert.deepEqual(git('diff','--name-only','--diff-filter=A','HEAD^','HEAD').split('\n').sort(),paths.sort())
+          }
+          for(const p of paths)assert(git('ls-tree','HEAD','--',p).startsWith('100644 blob '))
+          const bytes=read(source),pkg=JSON.parse(bytes)
+          assert.equal(pkg.characterId,id);assert.equal(pkg.revision,rev)
+          assert.equal(createHash('sha256').update(bytes).digest('hex').slice(0,12),prefix)
+          const load=p=>import(pathToFileURL(resolve(p)).href)
+          const {verifyAssets,validatePackage}=await load('backend/astral-online/publisher.mjs')
+          const {canonicalBytes}=await load('backend/astral-online/official-resource-authority.mjs')
+          assert(bytes.equals(canonicalBytes(pkg)))
+          const row=validatePackage(pkg)
+          assert.equal(row.battle_config.engine,'APB-1.0-RC1-growth-v4')
+          assert.equal(row.battle_config.growth.levels.length,90)
+          const job=process.env.GITHUB_JOB
+          if(job==='publisher')await verifyAssets(pkg,'.')
+          if(job==='account-client'){
+           const {default:catalog}=await load('astral-official-catalog.js')
+           const [c]=catalog.readRows([row])
+           assert.equal(c.id,id);assert.equal(c.revision,rev);assert.equal(c.name,pkg.displayName)
+           assert.deepEqual(c.skills.map(s=>s.name),pkg.battleConfig.skills.map(s=>s.name))
+           assert.equal(catalog.ownership({state:'ready',rows:[]}).levels.has(id),false)
+           assert.equal(catalog.ownership({state:'ready',rows:[{character_id:id,level:1}]}).levels.get(id),1)
+           const f={fetcher:async path=>new Response(read(path))}
+           assert.equal((await catalog.verifiedPortrait(c.assets.portrait,f)).size,c.assets.portrait.bytes)
+           await assert.rejects(catalog.verifiedPortrait({...c.assets.portrait,sha256:'0'.repeat(64)},f))
+          }
+          if(job==='database'){
+           const hex=canonicalBytes(row).toString('hex')
+           write('candidate.sql',`BEGIN;
+           CREATE TEMP TABLE verified_candidate (payload jsonb NOT NULL CHECK (
+           (payload->>'character_id'='${id}' AND (payload->>'revision')::int=${rev}
+           AND jsonb_array_length(payload->'asset_manifest')=3
+           AND jsonb_array_length(payload#>'{battle_config,growth,levels}')=90
+           AND jsonb_array_length(payload#>'{battle_config,skills}')=4) IS TRUE));
+           INSERT INTO verified_candidate VALUES (convert_from(decode('${hex}','hex'),'UTF8')::jsonb);
+           ROLLBACK;`)
+          }
+          console.log(job,id,rev,prefix,'candidate validated')
+          ACD
+          node $D/catalog.test.mjs
   gateway:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node $D/gateway.test.mjs
+      - run: |
+          node --input-type=module <<'ACD'
+          import assert from 'node:assert/strict'
+          import {readFileSync as read,writeFileSync as write} from 'node:fs'
+          import {createHash} from 'node:crypto'
+          import {execFileSync} from 'node:child_process'
+          import {resolve} from 'node:path'
+          import {pathToFileURL} from 'node:url'
+          const branch=process.env.GITHUB_REF_NAME
+          const fixture=branch==='release/acd-v4-template'
+          const match=fixture?['','900001','1','c878bc20eb0e']:/^release\/acd4-chr-([0-9]{6})-r([1-9][0-9]*)-([a-f0-9]{12})$/.exec(branch)
+          assert(match,'Unknown branch')
+          const [,number,r,prefix]=match,id='CHR-'+number,rev=Number(r)
+          const target=id+'/r'+r,source='official-characters/'+target+'/package.json'
+          const paths=[source,...['avatar','portrait','battle-portrait'].map(k=>'assets/character/official/'+target+'/'+k+'.png')]
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim()
+          const trusted='fe8ec95b7a315c4a36f8fd2a6ab98b12e71e370d'
+          const parent=fixture?'HEAD':'HEAD^'
+          assert.equal(git('rev-parse',parent+'^'),trusted)
+          assert.equal(git('diff','--name-only',trusted,parent),'.github/workflows/astral-online-foundation.yml')
+          if(!fixture){
+           assert.deepEqual(git('diff','--name-only','HEAD^','HEAD').split('\n').sort(),paths.sort())
+           assert.deepEqual(git('diff','--name-only','--diff-filter=A','HEAD^','HEAD').split('\n').sort(),paths.sort())
+          }
+          for(const p of paths)assert(git('ls-tree','HEAD','--',p).startsWith('100644 blob '))
+          const bytes=read(source),pkg=JSON.parse(bytes)
+          assert.equal(pkg.characterId,id);assert.equal(pkg.revision,rev)
+          assert.equal(createHash('sha256').update(bytes).digest('hex').slice(0,12),prefix)
+          const load=p=>import(pathToFileURL(resolve(p)).href)
+          const {verifyAssets,validatePackage}=await load('backend/astral-online/publisher.mjs')
+          const {canonicalBytes}=await load('backend/astral-online/official-resource-authority.mjs')
+          assert(bytes.equals(canonicalBytes(pkg)))
+          const row=validatePackage(pkg)
+          assert.equal(row.battle_config.engine,'APB-1.0-RC1-growth-v4')
+          assert.equal(row.battle_config.growth.levels.length,90)
+          const job=process.env.GITHUB_JOB
+          if(job==='publisher')await verifyAssets(pkg,'.')
+          if(job==='account-client'){
+           const {default:catalog}=await load('astral-official-catalog.js')
+           const [c]=catalog.readRows([row])
+           assert.equal(c.id,id);assert.equal(c.revision,rev);assert.equal(c.name,pkg.displayName)
+           assert.deepEqual(c.skills.map(s=>s.name),pkg.battleConfig.skills.map(s=>s.name))
+           assert.equal(catalog.ownership({state:'ready',rows:[]}).levels.has(id),false)
+           assert.equal(catalog.ownership({state:'ready',rows:[{character_id:id,level:1}]}).levels.get(id),1)
+           const f={fetcher:async path=>new Response(read(path))}
+           assert.equal((await catalog.verifiedPortrait(c.assets.portrait,f)).size,c.assets.portrait.bytes)
+           await assert.rejects(catalog.verifiedPortrait({...c.assets.portrait,sha256:'0'.repeat(64)},f))
+          }
+          if(job==='database'){
+           const hex=canonicalBytes(row).toString('hex')
+           write('candidate.sql',`BEGIN;
+           CREATE TEMP TABLE verified_candidate (payload jsonb NOT NULL CHECK (
+           (payload->>'character_id'='${id}' AND (payload->>'revision')::int=${rev}
+           AND jsonb_array_length(payload->'asset_manifest')=3
+           AND jsonb_array_length(payload#>'{battle_config,growth,levels}')=90
+           AND jsonb_array_length(payload#>'{battle_config,skills}')=4) IS TRUE));
+           INSERT INTO verified_candidate VALUES (convert_from(decode('${hex}','hex'),'UTF8')::jsonb);
+           ROLLBACK;`)
+          }
+          console.log(job,id,rev,prefix,'candidate validated')
+          ACD
+          node $D/gateway.test.mjs
   publisher:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node $D/test.mjs && node $D/binding.test.mjs $D/manifest.unsigned.json
+      - run: |
+          node --input-type=module <<'ACD'
+          import assert from 'node:assert/strict'
+          import {readFileSync as read,writeFileSync as write} from 'node:fs'
+          import {createHash} from 'node:crypto'
+          import {execFileSync} from 'node:child_process'
+          import {resolve} from 'node:path'
+          import {pathToFileURL} from 'node:url'
+          const branch=process.env.GITHUB_REF_NAME
+          const fixture=branch==='release/acd-v4-template'
+          const match=fixture?['','900001','1','c878bc20eb0e']:/^release\/acd4-chr-([0-9]{6})-r([1-9][0-9]*)-([a-f0-9]{12})$/.exec(branch)
+          assert(match,'Unknown branch')
+          const [,number,r,prefix]=match,id='CHR-'+number,rev=Number(r)
+          const target=id+'/r'+r,source='official-characters/'+target+'/package.json'
+          const paths=[source,...['avatar','portrait','battle-portrait'].map(k=>'assets/character/official/'+target+'/'+k+'.png')]
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim()
+          const trusted='fe8ec95b7a315c4a36f8fd2a6ab98b12e71e370d'
+          const parent=fixture?'HEAD':'HEAD^'
+          assert.equal(git('rev-parse',parent+'^'),trusted)
+          assert.equal(git('diff','--name-only',trusted,parent),'.github/workflows/astral-online-foundation.yml')
+          if(!fixture){
+           assert.deepEqual(git('diff','--name-only','HEAD^','HEAD').split('\n').sort(),paths.sort())
+           assert.deepEqual(git('diff','--name-only','--diff-filter=A','HEAD^','HEAD').split('\n').sort(),paths.sort())
+          }
+          for(const p of paths)assert(git('ls-tree','HEAD','--',p).startsWith('100644 blob '))
+          const bytes=read(source),pkg=JSON.parse(bytes)
+          assert.equal(pkg.characterId,id);assert.equal(pkg.revision,rev)
+          assert.equal(createHash('sha256').update(bytes).digest('hex').slice(0,12),prefix)
+          const load=p=>import(pathToFileURL(resolve(p)).href)
+          const {verifyAssets,validatePackage}=await load('backend/astral-online/publisher.mjs')
+          const {canonicalBytes}=await load('backend/astral-online/official-resource-authority.mjs')
+          assert(bytes.equals(canonicalBytes(pkg)))
+          const row=validatePackage(pkg)
+          assert.equal(row.battle_config.engine,'APB-1.0-RC1-growth-v4')
+          assert.equal(row.battle_config.growth.levels.length,90)
+          const job=process.env.GITHUB_JOB
+          if(job==='publisher')await verifyAssets(pkg,'.')
+          if(job==='account-client'){
+           const {default:catalog}=await load('astral-official-catalog.js')
+           const [c]=catalog.readRows([row])
+           assert.equal(c.id,id);assert.equal(c.revision,rev);assert.equal(c.name,pkg.displayName)
+           assert.deepEqual(c.skills.map(s=>s.name),pkg.battleConfig.skills.map(s=>s.name))
+           assert.equal(catalog.ownership({state:'ready',rows:[]}).levels.has(id),false)
+           assert.equal(catalog.ownership({state:'ready',rows:[{character_id:id,level:1}]}).levels.get(id),1)
+           const f={fetcher:async path=>new Response(read(path))}
+           assert.equal((await catalog.verifiedPortrait(c.assets.portrait,f)).size,c.assets.portrait.bytes)
+           await assert.rejects(catalog.verifiedPortrait({...c.assets.portrait,sha256:'0'.repeat(64)},f))
+          }
+          if(job==='database'){
+           const hex=canonicalBytes(row).toString('hex')
+           write('candidate.sql',`BEGIN;
+           CREATE TEMP TABLE verified_candidate (payload jsonb NOT NULL CHECK (
+           (payload->>'character_id'='${id}' AND (payload->>'revision')::int=${rev}
+           AND jsonb_array_length(payload->'asset_manifest')=3
+           AND jsonb_array_length(payload#>'{battle_config,growth,levels}')=90
+           AND jsonb_array_length(payload#>'{battle_config,skills}')=4) IS TRUE));
+           INSERT INTO verified_candidate VALUES (convert_from(decode('${hex}','hex'),'UTF8')::jsonb);
+           ROLLBACK;`)
+          }
+          console.log(job,id,rev,prefix,'candidate validated')
+          ACD
+          node $D/test.mjs && node $D/binding.test.mjs $D/manifest.unsigned.json
   database:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 3
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - run: |
+          node --input-type=module <<'ACD'
+          import assert from 'node:assert/strict'
+          import {readFileSync as read,writeFileSync as write} from 'node:fs'
+          import {createHash} from 'node:crypto'
+          import {execFileSync} from 'node:child_process'
+          import {resolve} from 'node:path'
+          import {pathToFileURL} from 'node:url'
+          const branch=process.env.GITHUB_REF_NAME
+          const fixture=branch==='release/acd-v4-template'
+          const match=fixture?['','900001','1','c878bc20eb0e']:/^release\/acd4-chr-([0-9]{6})-r([1-9][0-9]*)-([a-f0-9]{12})$/.exec(branch)
+          assert(match,'Unknown branch')
+          const [,number,r,prefix]=match,id='CHR-'+number,rev=Number(r)
+          const target=id+'/r'+r,source='official-characters/'+target+'/package.json'
+          const paths=[source,...['avatar','portrait','battle-portrait'].map(k=>'assets/character/official/'+target+'/'+k+'.png')]
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim()
+          const trusted='fe8ec95b7a315c4a36f8fd2a6ab98b12e71e370d'
+          const parent=fixture?'HEAD':'HEAD^'
+          assert.equal(git('rev-parse',parent+'^'),trusted)
+          assert.equal(git('diff','--name-only',trusted,parent),'.github/workflows/astral-online-foundation.yml')
+          if(!fixture){
+           assert.deepEqual(git('diff','--name-only','HEAD^','HEAD').split('\n').sort(),paths.sort())
+           assert.deepEqual(git('diff','--name-only','--diff-filter=A','HEAD^','HEAD').split('\n').sort(),paths.sort())
+          }
+          for(const p of paths)assert(git('ls-tree','HEAD','--',p).startsWith('100644 blob '))
+          const bytes=read(source),pkg=JSON.parse(bytes)
+          assert.equal(pkg.characterId,id);assert.equal(pkg.revision,rev)
+          assert.equal(createHash('sha256').update(bytes).digest('hex').slice(0,12),prefix)
+          const load=p=>import(pathToFileURL(resolve(p)).href)
+          const {verifyAssets,validatePackage}=await load('backend/astral-online/publisher.mjs')
+          const {canonicalBytes}=await load('backend/astral-online/official-resource-authority.mjs')
+          assert(bytes.equals(canonicalBytes(pkg)))
+          const row=validatePackage(pkg)
+          assert.equal(row.battle_config.engine,'APB-1.0-RC1-growth-v4')
+          assert.equal(row.battle_config.growth.levels.length,90)
+          const job=process.env.GITHUB_JOB
+          if(job==='publisher')await verifyAssets(pkg,'.')
+          if(job==='account-client'){
+           const {default:catalog}=await load('astral-official-catalog.js')
+           const [c]=catalog.readRows([row])
+           assert.equal(c.id,id);assert.equal(c.revision,rev);assert.equal(c.name,pkg.displayName)
+           assert.deepEqual(c.skills.map(s=>s.name),pkg.battleConfig.skills.map(s=>s.name))
+           assert.equal(catalog.ownership({state:'ready',rows:[]}).levels.has(id),false)
+           assert.equal(catalog.ownership({state:'ready',rows:[{character_id:id,level:1}]}).levels.get(id),1)
+           const f={fetcher:async path=>new Response(read(path))}
+           assert.equal((await catalog.verifiedPortrait(c.assets.portrait,f)).size,c.assets.portrait.bytes)
+           await assert.rejects(catalog.verifiedPortrait({...c.assets.portrait,sha256:'0'.repeat(64)},f))
+          }
+          if(job==='database'){
+           const hex=canonicalBytes(row).toString('hex')
+           write('candidate.sql',`BEGIN;
+           CREATE TEMP TABLE verified_candidate (payload jsonb NOT NULL CHECK (
+           (payload->>'character_id'='${id}' AND (payload->>'revision')::int=${rev}
+           AND jsonb_array_length(payload->'asset_manifest')=3
+           AND jsonb_array_length(payload#>'{battle_config,growth,levels}')=90
+           AND jsonb_array_length(payload#>'{battle_config,skills}')=4) IS TRUE));
+           INSERT INTO verified_candidate VALUES (convert_from(decode('${hex}','hex'),'UTF8')::jsonb);
+           ROLLBACK;`)
+          }
+          console.log(job,id,rev,prefix,'candidate validated')
+          ACD
           sudo systemctl start postgresql
           sudo -u postgres createdb slaytia_ci
           tmp=$(mktemp -d)
-          cp "$D"/{database,fixture,migration}.sql "$tmp/"
+          cp "$D"/{database,fixture,migration}.sql candidate.sql "$tmp/"
           chmod 755 "$tmp"
-          sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d slaytia_ci -f "$tmp/fixture.sql"
+          sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d slaytia_ci -f "$tmp/fixture.sql" -f "$tmp/candidate.sql"
   hosted-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node $D/hosted.mjs
+      - run: |
+          node --input-type=module <<'ACD'
+          import assert from 'node:assert/strict'
+          import {readFileSync as read,writeFileSync as write} from 'node:fs'
+          import {createHash} from 'node:crypto'
+          import {execFileSync} from 'node:child_process'
+          import {resolve} from 'node:path'
+          import {pathToFileURL} from 'node:url'
+          const branch=process.env.GITHUB_REF_NAME
+          const fixture=branch==='release/acd-v4-template'
+          const match=fixture?['','900001','1','c878bc20eb0e']:/^release\/acd4-chr-([0-9]{6})-r([1-9][0-9]*)-([a-f0-9]{12})$/.exec(branch)
+          assert(match,'Unknown branch')
+          const [,number,r,prefix]=match,id='CHR-'+number,rev=Number(r)
+          const target=id+'/r'+r,source='official-characters/'+target+'/package.json'
+          const paths=[source,...['avatar','portrait','battle-portrait'].map(k=>'assets/character/official/'+target+'/'+k+'.png')]
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim()
+          const trusted='fe8ec95b7a315c4a36f8fd2a6ab98b12e71e370d'
+          const parent=fixture?'HEAD':'HEAD^'
+          assert.equal(git('rev-parse',parent+'^'),trusted)
+          assert.equal(git('diff','--name-only',trusted,parent),'.github/workflows/astral-online-foundation.yml')
+          if(!fixture){
+           assert.deepEqual(git('diff','--name-only','HEAD^','HEAD').split('\n').sort(),paths.sort())
+           assert.deepEqual(git('diff','--name-only','--diff-filter=A','HEAD^','HEAD').split('\n').sort(),paths.sort())
+          }
+          for(const p of paths)assert(git('ls-tree','HEAD','--',p).startsWith('100644 blob '))
+          const bytes=read(source),pkg=JSON.parse(bytes)
+          assert.equal(pkg.characterId,id);assert.equal(pkg.revision,rev)
+          assert.equal(createHash('sha256').update(bytes).digest('hex').slice(0,12),prefix)
+          const load=p=>import(pathToFileURL(resolve(p)).href)
+          const {verifyAssets,validatePackage}=await load('backend/astral-online/publisher.mjs')
+          const {canonicalBytes}=await load('backend/astral-online/official-resource-authority.mjs')
+          assert(bytes.equals(canonicalBytes(pkg)))
+          const row=validatePackage(pkg)
+          assert.equal(row.battle_config.engine,'APB-1.0-RC1-growth-v4')
+          assert.equal(row.battle_config.growth.levels.length,90)
+          const job=process.env.GITHUB_JOB
+          if(job==='publisher')await verifyAssets(pkg,'.')
+          if(job==='account-client'){
+           const {default:catalog}=await load('astral-official-catalog.js')
+           const [c]=catalog.readRows([row])
+           assert.equal(c.id,id);assert.equal(c.revision,rev);assert.equal(c.name,pkg.displayName)
+           assert.deepEqual(c.skills.map(s=>s.name),pkg.battleConfig.skills.map(s=>s.name))
+           assert.equal(catalog.ownership({state:'ready',rows:[]}).levels.has(id),false)
+           assert.equal(catalog.ownership({state:'ready',rows:[{character_id:id,level:1}]}).levels.get(id),1)
+           const f={fetcher:async path=>new Response(read(path))}
+           assert.equal((await catalog.verifiedPortrait(c.assets.portrait,f)).size,c.assets.portrait.bytes)
+           await assert.rejects(catalog.verifiedPortrait({...c.assets.portrait,sha256:'0'.repeat(64)},f))
+          }
+          if(job==='database'){
+           const hex=canonicalBytes(row).toString('hex')
+           write('candidate.sql',`BEGIN;
+           CREATE TEMP TABLE verified_candidate (payload jsonb NOT NULL CHECK (
+           (payload->>'character_id'='${id}' AND (payload->>'revision')::int=${rev}
+           AND jsonb_array_length(payload->'asset_manifest')=3
+           AND jsonb_array_length(payload#>'{battle_config,growth,levels}')=90
+           AND jsonb_array_length(payload#>'{battle_config,skills}')=4) IS TRUE));
+           INSERT INTO verified_candidate VALUES (convert_from(decode('${hex}','hex'),'UTF8')::jsonb);
+           ROLLBACK;`)
+          }
+          console.log(job,id,rev,prefix,'candidate validated')
+          ACD
+          node $D/hosted.mjs
