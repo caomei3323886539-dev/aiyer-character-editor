@@ -8,8 +8,75 @@ function announce(){const state=api.state(),entry=document.querySelector('#launc
 function close(){if(!dialog||!dialog.open)return false;if(busy)return true;dialog.close();dialog.remove();dialog=null;notice='';titleEntry=false;mfa=null;pendingSecret=null;operatorOpen=false;operator=null;return true}
 function input(parent,label,type,autocomplete){const l=node('label',parent,label,'aa-label');const x=node('input',l);x.type=type;x.autocomplete=autocomplete;x.required=true;x.maxLength=type==='email'?254:128;return x}
 function safelyGuest(){return api.state().mode==='guest'}
+function renderTitleLogin(){
+  dialog.id='astralAccount';
+  dialog.setAttribute('aria-labelledby','accountHeading');
+  dialog.innerHTML = `
+    <header><h2 id="accountHeading"></h2><small></small><button aria-label="关闭">×</button></header>
+    <form>
+      <label><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="5"/><path d="M2 22v-2a10 8 0 0 1 20 0v2z"/></svg>
+        <input type="email" name="email" autocomplete="username" placeholder="请输入账号（邮箱）" aria-label="邮箱账号" required></label>
+      <label><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M6 10V7a6 6 0 1 1 12 0v3"/></svg>
+        <input type="password" name="password" placeholder="请输入密码" aria-label="密码" required>
+        <button type="button" aria-label="显示密码" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="4"/><path class="slash" d="M2 2L22 22"/></svg></button></label>
+      <div class="account-options"><label><input type="checkbox" name="remember">记住账号</label>
+        <button type="button" data-mode="recover">忘记密码？</button></div>
+      <output class="aa-status" role="status"></output>
+      <button class="primary" type="submit"></button>
+      <div class="account-links"><button type="button" data-mode="signup">注册账号</button>
+        <button type="button" data-mode="login">返回登录</button>
+        <button type="button" class="local">游客进入</button></div>
+    </form>`;
+
+  const find = selector => dialog.querySelector(selector);
+  const form = find('form');
+  const {email,password,remember} = form.elements;
+  const signup = tab==='signup';
+  const recover = tab==='recover';
+  find('h2').textContent = signup?'注册账号':recover?'找回密码':'账号登录';
+  find('small').textContent = signup?'SIGN UP':recover?'RECOVERY':'LOGIN';
+  find('header button').onclick = close;
+  find('.primary').textContent = signup?'注册并验证邮箱':recover?'发送重置邮件':'登录';
+  find('.account-options').hidden = tab!=='login';
+  find('[data-mode=signup]').hidden = tab!=='login';
+  find('[data-mode=login]').hidden = tab==='login';
+  find('output').textContent = notice;
+  remember.checked = true;
+  remember.setAttribute('aria-label','记住账号，普通玩家可在设备上自动登录');
+  password.parentElement.hidden = password.disabled = recover;
+  password.autocomplete = signup?'new-password':'current-password';
+  if(signup)password.minLength=8;
+  password.maxLength=128;
+  email.maxLength=254;
+  const eye = find('[aria-pressed]');
+  eye.onclick = () => {
+    const show = password.type==='password';
+    password.type = show?'text':'password';
+    eye.setAttribute('aria-pressed',String(show));
+    eye.setAttribute('aria-label',show?'隐藏密码':'显示密码');
+  };
+  dialog.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+    tab=b.dataset.mode;notice='';render();
+    dialog.querySelector('[name=email]').value=email.value;
+  });
+  find('.local').onclick=()=>{
+    if(busy)return;
+    close();document.getElementById('launchEnter')?.click();
+  };
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const em=email.value,pw=password.value;
+    password.value='';
+    if(recover)run(()=>api.recover(em),'请查看邮箱并按重置邮件提示操作。');
+    else if(signup)run(()=>api.signup(em,pw),'注册请求已处理，请检查验证邮件，验证后返回登录。');
+    else run(()=>api.login(em,pw,remember.checked),'认证成功。');
+  };
+}
 function render(){
- if(!dialog)return;dialog.replaceChildren();const header=node('header',dialog,null,'aa-header');node('strong',header,titleEntry&&safelyGuest()?'登录星界账号':'星界账号');const quit=button(header,'关闭',close);quit.disabled=busy;
+ if(!dialog)return;
+ if(titleEntry&&safelyGuest())return renderTitleLogin();
+ dialog.removeAttribute('id');dialog.removeAttribute('aria-labelledby');
+ dialog.replaceChildren();const header=node('header',dialog,null,'aa-header');node('strong',header,titleEntry&&safelyGuest()?'登录星界账号':'星界账号');const quit=button(header,'关闭',close);quit.disabled=busy;
  const body=node('div',dialog,null,'aa-body'),s=api.state();
  node('p',body,'联网账号与私人档案独立。普通账号在 Android 上可自动登录，管理员账号需手动登录。','aa-note');
  if(s.mode==='account'){
@@ -54,13 +121,6 @@ function render(){
  }else if(!titleEntry){
   node('p',body,'登录请在标题页进行。');
   button(body,'返回标题登录',()=>location.reload());
- }else{
-  const tabs=node('div',body,null,'aa-tabs');for(const [id,label] of [['login','登录'],['signup','注册']]){const btn=button(tabs,label,()=>{tab=id;notice='';render()});btn.setAttribute('aria-pressed',String(tab===id))}
-  const form=node('form',body),email=input(form,'邮箱','email','email'),password=input(form,'密码','password',tab==='signup'?'new-password':'current-password');
-  if(tab==='signup')password.minLength=8;
-  const submit=node('button',form,tab==='signup'?'注册并验证邮箱':'登录','aa-button aa-primary');submit.type='submit';
-  form.onsubmit=e=>{e.preventDefault();const em=email.value,pw=password.value;password.value='';run(()=>tab==='signup'?api.signup(em,pw):api.login(em,pw),tab==='signup'?'注册请求已处理，请检查验证邮件，验证后返回登录。':'认证成功。')};
-  button(body,'继续离线使用',close);
  }
  const status=node('p',body,notice,'aa-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  if(titleEntry){
@@ -77,7 +137,7 @@ async function run(fn,success){if(busy)return;busy=true;notice='正在连接星�
 }
 function showAccount(options){
  if(dialog?.open)return true;
- titleEntry=options.titleEntry===true;notice=options.notice||'';
+ tab='login';titleEntry=options.titleEntry===true;notice=options.notice||'';
  dialog=node('dialog',document.body,null,'astral-account-dialog');
  dialog.setAttribute('aria-label','星界账号');
  dialog.addEventListener('cancel',e=>{e.preventDefault();close()});

@@ -7,6 +7,7 @@ class AccountError extends Error{constructor(code,status=0){super(code);this.cod
 const fail=(code,status)=>{throw new AccountError(code,status)};
 const known=new Set(['AUTH_REQUIRED','INVALID_SESSION','VERIFIED_ACCOUNT_REQUIRED','ACCOUNT_NOT_PROVISIONED','ACCOUNT_INACTIVE','INVALID_NICKNAME','RATE_LIMITED','UPSTREAM_UNAVAILABLE','ORIGIN_DENIED']);
 function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.crypto,vault=null}={}){
+ let rememberLogin=true;
  let session=null,account=null,working=false,epoch=0,restoring=false,rememberedUser=null;
  const state=()=>({mode:account?'account':session?'provision':'guest',account:account?{...account}:null,busy:working});
  function clear(){session=null;account=null;rememberedUser=null;epoch++}
@@ -14,7 +15,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
  async function forget(){rememberedUser=null;if(!vault)return true;try{await vault.clear();return true}catch{return false}}
  async function persist(uid){if(!vault||!session||!uid)return false;try{await vault.save({uid,refresh:session.refresh});return true}catch{return false}}
  async function enrollRemember(){
-  if(!vault||!eligible()){await forget();return false}
+  if(!rememberLogin||!vault||!eligible()){await forget();return false}
   // Rotate or replace any prior account atomically; if the write fails, remove the stale login.
   if(!await persist(account.user_id)){await forget();return false}
   rememberedUser=account.user_id;return true;
@@ -141,7 +142,13 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
    // Never adopt a signup response session; require an explicit verified login.
    return {mode:'verification_pending'}
   }),
-  login:(email,password)=>exclusive(async()=>{if(session)fail('LOGOUT_FIRST');const data=credentials(email,password,false);try{adopt(await request('/auth/v1/token?grant_type=password',{method:'POST',data}));const out=await loadAccount();await enrollRemember();return {...out,remembered:!!rememberedUser}}catch(e){clear();throw e}}),
+  recover:email=>exclusive(async()=>{
+   if(session)fail('LOGOUT_FIRST');
+   email=String(email||'').trim();
+   if(email.length>254||!/^\S+@\S+\.\S+$/.test(email))fail('INVALID_EMAIL');
+   await request('/auth/v1/recover',{method:'POST',data:{email}});
+  }),
+  login:(email,password,remember=true)=>exclusive(async()=>{if(session)fail('LOGOUT_FIRST');rememberLogin=remember;const data=credentials(email,password,false);try{adopt(await request('/auth/v1/token?grant_type=password',{method:'POST',data}));const out=await loadAccount();await enrollRemember();return {...out,remembered:!!rememberedUser}}catch(e){clear();throw e}}),
   provision:nickname=>exclusive(async()=>{if(account)fail('ALREADY_PROVISIONED');try{const out=verifyAccount(await protectedCall('/v1/account','POST',{nickname:nicknameValue(nickname)}));await enrollRemember();return {...out,remembered:!!rememberedUser}}catch(e){if(e.status===401||e.status===403)clear();throw e}}),
   sync:()=>exclusive(loadAccount),
   mfaStatus:()=>exclusive(mfaInfo),
