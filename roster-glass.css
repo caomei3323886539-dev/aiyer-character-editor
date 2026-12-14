@@ -1,0 +1,64 @@
+body.asu-catalog[data-screen=list]:has(.rg) main,body.asu-catalog[data-screen=list]:has(.rg) #catalog{margin:0!important;padding:0!important;position:fixed!important;inset:0!important;width:auto!important;height:auto!important;max-width:none!important;overflow:hidden!important}
+body.asu-catalog[data-screen=list]:has(.rg) main>header{position:fixed!important;inset:max(2dvh,env(safe-area-inset-top)) auto auto max(1.5vw,env(safe-area-inset-left))!important;display:flex!important;gap:.5vw!important;z-index:50!important;background:none!important;width:auto!important;height:auto!important;padding:0!important;border:none!important;box-shadow:none!important;transform:none!important}
+body.asu-catalog[data-screen=list]:has(.rg) :is(#catalog-top-controls,header h1,.astral-hud-currency){display:none!important}
+:is(.acr-profile .acr-head,body.asu-catalog[data-screen=list]:has(.rg) header) .astral-hud-actions{position:static!important;display:flex!important;margin:0!important;padding:0!important}
+body.asu-catalog[data-screen=list]:has(.rg) main::after{display:none}
+body.asu-catalog[data-screen=list]:has(.rg) .catalog-toolbar{position:fixed!important;inset:13dvh auto auto 1vw!important;width:auto!important;z-index:51!important;background:none!important}
+body.asu-catalog[data-screen=list] #catalog:has(.rg){display:block!important;background:none!important;border:0!important;box-shadow:none!important}
+#catalog .rg{position:absolute;inset:2.6dvh max(1.5vw,env(safe-area-inset-right)) 2.6dvh max(1.5vw,env(safe-area-inset-left));display:grid;grid-template-columns:34% 66%;font-size:min(3.1dvh,1.65vw);color:#193568;font-weight:700}
+#catalog .rg *{box-sizing:border-box;min-width:0;margin:0;padding:0;border:0;box-shadow:none;color:inherit;font:inherit;background-color:transparent;background-size:100% 100%;background-repeat:no-repeat}
+#catalog .rg button{display:block;cursor:pointer;min-height:0;border-radius:0;transform:none}
+#catalog .rg button:disabled{opacity:1;cursor:default}
+#catalog .rg :is(.rg-panel,.rg-left,.rg-tile){position:relative}
+#catalog .rg .rg-panel{background-image:url(assets/roster-glass/panel/roster.png)}
+#catalog .rg .rg-total{position:absolute;right:4%;top:3%}
+#catalog .rg .rg-tools{position:absolute;inset:12% 3% 80%;display:grid;grid-template-columns:2.1fr repeat(3,1fr);gap:1%}
+#catalog .rg .rg-search{width:100%;padding-left:16%;background-image:url(assets/roster-glass/tools/search.png)}
+#catalog .rg .rg-search::placeholder{color:#193568}
+#catalog .rg .rg-popup:not([hidden]){position:absolute;z-index:10;top:21%;left:2%;right:2%;display:flex;justify-content:space-evenly;background:white;padding:2% 0;border-radius:10px;box-shadow:0 5px 20px #4568}
+#catalog .rg .rg-popup>*{background:#e0f3ff;border-radius:5px;padding:.4em}
+#catalog .rg .rg-grid{position:absolute;inset:22% 2% 11%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:1%}
+#catalog .rg .rg-empty{grid-column:1/-1}
+#catalog .rg .rg-pager{position:absolute;inset:90% 0 2%;display:flex;align-items:center;justify-content:center;gap:3%}
+#catalog .rg .rg-pager button{height:100%;aspect-ratio:1}
+#catalog .rg .rg-hero{position:absolute;inset:-2.7dvh 0 -2.7dvh -1.5vw;overflow:hidden}
+#catalog .rg .rg-hero img{width:100%;height:100%;object-fit:cover;object-position:50% 6%}
+#catalog .rg .rg-plate{position:absolute;inset:71% 19% 15% 1%;background-image:url(assets/roster-glass/panel/nameplate.png);padding:1% 6%}
+#catalog .rg :is(.rg-name,.rg-meta,.rg-caption){overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#catalog .rg .rg-name{font-size:1.45em;width:55%}
+#catalog .rg .rg-plate .astral-star-rating{position:absolute;top:13%;right:10%;--star-size:min(2.5vw,5dvh)}
+#catalog .rg .rg-details{position:absolute;inset:87% 27% 2% 0;background-image:url(assets/roster-glass/panel/details.png)}
+#catalog .rg .rg-details:active{background-image:url(assets/roster-glass/panel/details-pressed.png)}
+#catalog .rg .rg-card{position:absolute;inset:0;width:100%;height:100%;background-image:url(assets/roster-glass/card/placeholder.png)}
+#catalog .rg .rg-card:after{content:'';position:absolute;inset:0;background:url(assets/roster-glass/card/frame.png) center/100% 100%;pointer-events:none}
+#catalog .rg .rg-card[aria-pressed=true]:after{background-image:url(assets/roster-glass/card/selected.png)}
+#catalog .rg .rg-cover{position:absolute;inset:5% 4.4%;border-radius:9%;overflow:hidden}
+#catalog .rg .rg-cover img{width:100%;height:100%;object-fit:cover}
+#catalog .rg .rg-lock{position:absolute;inset:0;background-image:url(assets/roster-glass/card/locked.png)}
+#catalog .rg .rg-pending{position:absolute;inset:40% 5% auto;background:#ffffffcd}
+#catalog .rg .rg-level{position:absolute;right:18%;top:6%;font-size:.84em;background-image:url(assets/roster-glass/card/level.png);padding:0 3%}
+#catalog .rg .rg-element{position:absolute;top:9%;left:7%;width:15%;height:auto}
+#catalog .rg .rg-caption{position:absolute;inset:78% 4.4% 5%;background-image:url(assets/roster-glass/card/name-strip.png);font-size:.88em;line-height:4.2dvh}
+#catalog .rg .rg-card .astral-star-rating{position:absolute;left:50%;transform:translateX(-50%);bottom:16%;--star-size:min(1.85vw,3.7dvh)}
+#catalog .rg .rg-pin{position:absolute;inset:24% auto auto 6%;width:19%;aspect-ratio:1;background:#ffffffce url(assets/roster-glass/card/favorite.png) center/70% no-repeat;border-radius:50%;filter:grayscale(1)}
+#catalog .rg .rg-pin[aria-pressed=true]{filter:none}
+@media(orientation:portrait){
+ #catalog .rg{grid-template-columns:1fr;grid-template-rows:40% 60%;font-size:2.6vw}
+ #catalog .rg .rg-hero img{object-fit:contain}
+ #catalog .rg .rg-plate{inset:65% 47% 15% 0}
+ #catalog .rg .rg-details{right:58%}
+ #catalog .rg .rg-caption{line-height:3.1dvh}
+}
+#catalog .rg .rg-fav{background-image:url(assets/roster-glass/tools/favorite.png)}
+#catalog .rg .rg-fav[aria-pressed=true]{background-image:url(assets/roster-glass/tools/favorite-active.png)}
+#catalog .rg .rg-filter{background-image:url(assets/roster-glass/tools/filter.png)}
+#catalog .rg .rg-filter:is(.filtered,[aria-expanded=true]){background-image:url(assets/roster-glass/tools/filter-active.png)}
+#catalog .rg .rg-sort{background-image:url(assets/roster-glass/tools/sort.png)}
+#catalog .rg .rg-sort[aria-pressed=true]{background-image:url(assets/roster-glass/tools/sort-active.png)}
+#catalog .rg .rg-prev{background-image:url(assets/roster-glass/tools/prev.png)}
+#catalog .rg .rg-prev:disabled{background-image:url(assets/roster-glass/tools/prev-disabled.png)}
+#catalog .rg .rg-next{background-image:url(assets/roster-glass/tools/next.png)}
+#catalog .rg .rg-next:disabled{background-image:url(assets/roster-glass/tools/next-disabled.png)}
+body.asu-catalog[data-screen=list]:has(.rg) main{display:block!important}
+#catalog .rg .rg-panel{grid-column:2}
+@media(orientation:portrait){#catalog .rg .rg-panel{grid-column:1}}

@@ -54,3 +54,22 @@ test('ownership distinguishes authenticated collection, guest and unknown, witho
  assert.equal(ownership({state:'ready',rows:[row,{...row}]}).state,'unavailable');
  assert.equal(ownership({state:'ready',rows:[{...row,level:91}]}).state,'unavailable');
 });
+
+test('the confirmed Slaytia R1 rarity is shown with the legacy public projection',()=>{
+ const row=make();
+ assert.equal(readRows([row])[0].rarity,5);
+ assert.equal(readRows([{...row,revision:2}])[0].rarity,null);
+ assert.equal(readRows([{...row,character_id:'CHR-900002'}])[0].rarity,null);
+ assert.equal(readRows([{...row,profile:{...row.profile,rarity:4}}])[0].rarity,4);
+});
+test('the prepared Android assets match the manifest of the published Slaytia revision',async()=>{
+ const prefix='assets/character/official/CHR-900001/r1/';
+ for(const [name,bytes,sha256] of [
+  ['avatar',117455,'dff27df8c37627140e515d6b077cf8bb92db356db8dd27e0903121e4672106c5'],
+  ['portrait',2254395,'a6e8400eafa9c01a56d5c7c0b53935d83dad99dbe89f81fd3463952caa0f7864'],
+ ]){
+  const path=prefix+name+'.png';
+  const data=fs.readFileSync(require.resolve('../resource-updates/231/2/'+path));
+  assert.equal((await verifiedPortrait({path,bytes,sha256},{fetcher:async()=>new Response(data)})).size,bytes);
+ }
+});

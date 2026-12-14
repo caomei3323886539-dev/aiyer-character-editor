@@ -16,7 +16,7 @@ const SlaytiaR1=(()=>{
  ['神羽天击',1021,50,8,'消耗最大魔力的一半']
  ].map(([name,percent,costPct,cooldown,effect],i)=>({name,percent,costPct,cooldown,effect,slot:['普攻','主力','衍生','绝招'][i]}))
  const talents=[['星间回响','置换后的攻击加成由 18% 提高至 25%'],['天羽谐律','每次行动结束恢复 10 点基础魔力，受获取效率影响'],['空枢行迹','魔枪的魔力消耗降低 15%'],['裂界神辉','神羽天击伤害额外提高 20%']].map(([name,effect])=>({name,effect}))
- function matches(c){return c?.id===id&&c.revision===1&&c.name==='斯蕾缇娅'&&c.element==='空数'&&c.race==='天翼族'&&c.role==='输出'&&c.assets?.portrait?.sha256==='913421b7f6854193502189125a90e5625e82dec369e764dc8a94806e9379111a'&&skills.every((s,i)=>c.skills?.[i]?.name===s.name)}
+ function matches(c){return c?.id===id&&c.revision===1&&c.name==='斯蕾缇娅'&&c.element==='空数'&&c.race==='天翼族'&&c.role==='输出'&&['913421b7f6854193502189125a90e5625e82dec369e764dc8a94806e9379111a','a6e8400eafa9c01a56d5c7c0b53935d83dad99dbe89f81fd3463952caa0f7864'].includes(c.assets?.portrait?.sha256)&&skills.every((s,i)=>c.skills?.[i]?.name===s.name)}
  function start(level,unlocked=[]){
  if(!Array.isArray(unlocked)||unlocked.some(n=>!Number.isInteger(n)||n<1||n>4))throw RangeError('天赋槽无效')
  const base=stats(level);return {level,mp:base.mp,turn:1,ready:[1,1,1,1],unlocked:[...new Set(unlocked)],bonus:0}}
@@ -64,7 +64,7 @@ const SlaytiaR1=(()=>{
    }
    const raw=r.battle_config?.skills;
    const skills=Array.isArray(raw)&&raw.length===4?raw.map((s,i)=>({slot:slots[i],name:text(s?.name,100)})).filter(s=>s.name):[];
-   return {id:r.character_id,name:text(r.display_name,100),revision:r.revision,element:r.element,role:r.role,race:text(r.profile?.race,60),description:text(r.profile?.description,4000),region:text(r.profile?.region,60),rarity:Number.isInteger(r.profile?.rarity)&&r.profile.rarity>=1&&r.profile.rarity<=5?r.profile.rarity:null,skills,assets};
+   return {id:r.character_id,name:text(r.display_name,100),revision:r.revision,element:r.element,role:r.role,race:text(r.profile?.race,60),description:text(r.profile?.description,4000),region:text(r.profile?.region,60),rarity:Number.isInteger(r.profile?.rarity)&&r.profile.rarity>=1&&r.profile.rarity<=5?r.profile.rarity:(r.character_id===SlaytiaR1.id&&r.revision===1?5:null),skills,assets};
   });
  }
  async function verifiedPortrait(asset,{fetcher=globalThis.fetch,cryptoApi=globalThis.crypto}={}){
@@ -125,20 +125,29 @@ const SlaytiaR1=(()=>{
    if(u.href!==win.location.href)win.history.replaceState(win.history.state,'',u);
   }
   async function picture(box,asset,rev,{preview=false}={}){
-   if(!asset&&!preview)return;
+   if(!asset&&!preview)return false;
+   let url=preview?previewPortrait:null;
    try{
-    let url=preview?previewPortrait:null;
     if(!url){
      const blob=await loadArt(asset);
-     if(epoch!==rev||!blob||!box.isConnected)return;
+     if(epoch!==rev||!blob||!box.isConnected)return false;
      url=URL.createObjectURL(blob);urls.add(url);
     }
-    if(epoch!==rev||!box.isConnected)return;
-    const img=e('img',null,box);img.alt='';img.onload=()=>{box.classList.add('art-ready');if(box.classList.contains('card-portrait')&&img.naturalHeight>1.35*img.naturalWidth)box.classList.add('catalog-tall-avatar')};
-    img.onerror=()=>{img.remove();if(urls.delete(url))URL.revokeObjectURL(url)};
+    const img=doc.createElement('img');img.alt='';
     img.src=url;
+    await img.decode();
+    if(epoch!==rev||!box.isConnected)return false;
+    if(box.classList.contains('card-portrait')){
+     img.className='atlas-portrait-art';
+     box.classList.toggle('catalog-tall-avatar',img.naturalHeight>1.35*img.naturalWidth);
+    }
+    box.prepend(img);
+    box.classList.add('art-ready');
     return true;
-   }catch{return false}
+   }catch{
+    if(urls.delete(url))URL.revokeObjectURL(url);
+    return false;
+   }
   }
   function go(id,navigation=null){
    const c=list.find(x=>x.id===id);if(!c)return false;
@@ -150,16 +159,22 @@ const SlaytiaR1=(()=>{
    const portrait=e('div',null,visual);portrait.className='detail-portrait';
    e('span','立绘暂不可用',portrait).className='art-empty';
    const sidebar=e('div',null,section);sidebar.className='detail-panel';
+   const fav=btn('♡',()=>{
+    if(favorites.has(c.id))favorites.delete(c.id);else favorites.add(c.id);
+    paintHeart()
+   },sidebar,'glass-heart');
+   function paintHeart(){const pin=favorites.has(c.id);fav.textContent=pin?'♥':'♡';fav.setAttribute('aria-label',pin?'取消常用':'设为常用');fav.setAttribute('aria-pressed',String(pin))}
+   paintHeart()
    const caption=e('div',null,sidebar);caption.className='detail-nameplate';
    const identity=e('div',null,caption);identity.className='catalog-identity';
-   for(const [name,src] of [[c.race,''],[c.element,c.element?elementIcon(c.element):''],[c.role,''],[c.region,'']]){
+   for(const [name,src] of [[c.element,c.element?elementIcon(c.element):''],[c.role,''],[c.race,''],[c.region,'']]){
     if(!name)continue;const tag=e('span',null,identity);
     if(src){const icon=e('img',null,tag);icon.src=src;icon.alt=''}
     e('span',name,tag);
    }
    rating(c.rarity,caption,'catalog-rank');
    const h=e('h2',c.name,caption);h.tabIndex=-1;h.focus({preventScroll:true});
-   e('span',flag(c.id),caption).className='detail-owned';
+   e('span',owned.levels.has(c.id)?'Lv.'+owned.levels.get(c.id):flag(c.id),caption).className='detail-owned';
    const toolbar=e('div',null,section);toolbar.className='detail-tabs clearblue-detail-nav';toolbar.setAttribute('role','tablist');toolbar.setAttribute('aria-label','角色资料');
    const basic=e('section',null,sidebar),bio=e('section',null,sidebar);basic.className=bio.className='detail-content';
    const skillPane=e('section',null,sidebar),talentPane=e('section',null,sidebar),gearPane=e('section',null,sidebar);
@@ -173,11 +188,12 @@ const SlaytiaR1=(()=>{
    const base=sl?SlaytiaR1.stats(lv):null;
    const metrics=e('div',null,basic);metrics.className='catalog-metrics';
    for(const [n,art] of [['生命','hp'],['魔力','mp'],['攻击','attack'],['防御','defense'],['速度','speed']]){
-    const v=e('div',null,metrics),i=e('img',null,v);i.src='assets/character-roster-v1/icon-'+art+'.png';i.alt='';e('small',n,v);e('strong',base?String(base[art]):'—',v);
+    const v=e('div',null,metrics),i=e('img',null,v);i.src='assets/character-roster-v1/icon-'+art+'.png';i.alt='';e('small',({hp:'生命值',mp:'魔力值',attack:'攻击力',defense:'防御力'})[art]||n,v);e('strong',base?String(base[art]):'—',v);
    }
    const metricNote=e('p',sl?'Lv.'+lv+' · 裸装基础值　暴击率 25%　暴击伤害 180%　魔力获取效率 120%　治疗加成 0%　元素伤害与抗性 15%':'该角色暂未公开战斗数值。',basic);metricNote.className='catalog-stat-note';metricNote.hidden=true;metricNote.setAttribute('role','status');
-   const metricBtn=btn('详情',ev=>{metricNote.hidden=!metricNote.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!metricNote.hidden))},metrics,'catalog-metrics-detail');
+   const metricBtn=btn('进阶属性',ev=>{metricNote.hidden=!metricNote.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!metricNote.hidden))},metrics,'catalog-metrics-detail');
    metricBtn.setAttribute('aria-expanded','false');
+   const detailText=e('p',c.description||'暂无公开角色介绍。',metricNote);detailText.className='glass-story'
    const metricIcon=e('img',null,metricBtn);metricIcon.src=iconPath+'icon-detail.png';metricIcon.alt='';metricBtn.prepend(metricIcon);
 
    e('h3','技能',skillPane).className='catalog-skill-section';
@@ -207,6 +223,19 @@ const SlaytiaR1=(()=>{
     const source=e('p','暂无公开获取途径。',foot);source.hidden=true;source.setAttribute('role','status');
     btn('获取途径',ev=>{source.hidden=!source.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!source.hidden))},foot,'asu-action').setAttribute('aria-expanded','false');
    }
+   if(owned.levels.has(c.id)&&!isolated){
+    const growth=e('section',null,sidebar);sidebar.insertBefore(growth,foot);growth.hidden=true;growth.className='glass-growth'
+    e('h3','角色养成',growth)
+    e('p','角色等级　Lv.'+lv+' / 90',growth)
+    if(sl){
+     const values=SlaytiaR1.stats(Math.min(90,lv+1))
+     for(const [k,l] of [['hp','生命值'],['mp','魔力值'],['attack','攻击力'],['defense','防御力'],['speed','速度']])
+      e('div',l+'　'+base[k]+(lv<90?'　→　'+values[k]:''),growth)
+     e('small',lv<90?'下一等级裸装属性预览':'已达最高等级',growth)
+    }
+    const grow=btn('角色养成',()=>{growth.hidden=!growth.hidden;basic.hidden=!growth.hidden;bio.hidden=!growth.hidden;grow.textContent=growth.hidden?'角色养成':'返回详情';sidebar.scrollTop=0},foot,'glass-grow')
+    sidebar.resetGrowth=i=>{growth.hidden=true;grow.hidden=i!==0;grow.textContent='角色养成'}
+   }
    const adjacent=navigation||filterRows(list,filter).map(x=>x.id);
    const idx=adjacent.indexOf(id);
    for(const [label,delta] of [['上一位',-1],['下一位',1]]){
@@ -214,9 +243,10 @@ const SlaytiaR1=(()=>{
     const nav=btn(delta<0?'‹':'›',()=>go(next,adjacent),visual,'catalog-arrow '+(delta<0?'prev':'next'));nav.setAttribute('aria-label',label);nav.disabled=!next;
    }
    const buttons=[['详情','detail'],['技能','skill'],['天赋','talent'],['魔装','gear']].map(([label,icon],i)=>{
-    const b=btn(null,()=>tab(i),toolbar);const img=e('img',null,b);img.src=iconPath+'icon-'+icon+'.png';img.alt='';e('span',label,b);return b
+    const b=btn(null,()=>tab(i),toolbar);b.setAttribute('aria-label',label);const img=e('img',null,b);img.src=iconPath+'icon-'+icon+'.png';img.alt='';e('span',label,b);return b
    });
    function tab(i){
+    sidebar.resetGrowth?.(i);
     panes.forEach((pane,j)=>{pane.hidden=i!==j;buttons[j].setAttribute('aria-selected',String(i===j));buttons[j].tabIndex=i===j?0:-1});bio.hidden=i!==0;sidebar.scrollTop=0;
    }
    buttons.forEach((x,i)=>{
@@ -225,7 +255,12 @@ const SlaytiaR1=(()=>{
     x.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=buttons.length,j=e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowLeft'?-1:1)+n)%n;tab(j);buttons[j].focus()};
    });
    tab(0);
-   void picture(portrait,c.assets.portrait||c.assets['battle-portrait'],rev,{preview:isolated&&!!previewPortrait});
+   void (async()=>{
+    if(isolated&&previewPortrait){await picture(portrait,null,rev,{preview:true});return}
+    for(const art of [c.assets.portrait,c.assets['battle-portrait'],c.assets.avatar]){
+     if(epoch!==rev||!portrait.isConnected||await picture(portrait,art,rev))return;
+    }
+   })();
    return true;
   }
   function listState(title,copy,action){
@@ -234,9 +269,91 @@ const SlaytiaR1=(()=>{
    e('h2',title,panel);if(copy)e('p',copy,panel);
    if(action)btn(action,refresh,panel,'asu-action');
   }
+  let pageIndex=0,selectedId='';
+  function glassList(){
+   const node=(parent,cls,text,tag='div')=>{const x=e(tag,text,parent);x.className=cls;return x};
+   const action=(parent,cls,label,fn)=>{
+    const b=btn(null,fn,parent,cls);b.setAttribute('aria-label',label);return b
+   };
+   const root=node(host,'rg'),left=node(root,'rg-left'),panel=node(root,'rg-panel');
+   node(panel,'rg-total',owned.state==='unavailable'?'持有状态待同步':owned.state==='guest'?'游客浏览 · '+list.length:'已持有　'+list.filter(c=>owned.levels.has(c.id)).length+' / '+list.length);
+   const tools=node(panel,'rg-tools'),search=node(tools,'rg-search',null,'input');
+   search.type='search';search.placeholder='搜索角色';search.value=filter.query;search.setAttribute('aria-label','搜索官方角色');
+   function reset(){pageIndex=0;selectedId='';paint()}
+   search.oninput=()=>{filter.query=search.value;reset()};
+   const fav=action(tools,'rg-fav','常用角色',()=>{favoritesOnly=!favoritesOnly;reset()});
+   const toggle=action(tools,'rg-filter','筛选',()=>{popup.hidden=!popup.hidden;toggle.setAttribute('aria-expanded',String(!popup.hidden))});
+   const sort=action(tools,'rg-sort','等级排序',()=>{levelDescending=!levelDescending;reset()});
+   const popup=node(panel,'rg-popup');popup.hidden=true;
+   closeListPopup=()=>{if(popup.hidden)return false;toggle.click();return true};
+   if(owned.state==='unavailable')filter.ownership='all';
+   for(const [key,title,values] of [['role','全部定位',roles],['element','全部元素',elements],['ownership','全部角色',['owned','unowned']]]){
+    const sel=node(popup,'',null,'select');sel.setAttribute('aria-label',title);
+    e('option',title,sel).value='';
+    for(const v of values)e('option',({owned:'已持有',unowned:'未持有'})[v]||v,sel).value=v;
+    sel.value=filter[key]==='all'?'':filter[key];sel.disabled=key==='ownership'&&owned.state==='unavailable';
+    sel.onchange=()=>{filter[key]=sel.value||(key==='ownership'?'all':'');reset();closeListPopup()}
+   }
+   btn('重新同步',refresh,popup);btn('收起',closeListPopup,popup);
+   const grid=node(panel,'rg-grid'),pager=node(panel,'rg-pager');
+   const prev=action(pager,'rg-prev','上一页',()=>{pageIndex--;paint()});
+   const position=node(pager,'rg-page');position.setAttribute('aria-live','polite');
+   const next=action(pager,'rg-next','下一页',()=>{pageIndex++;paint()});
+   function paint(){
+    stopArt();const rev=epoch;
+    grid.replaceChildren();left.replaceChildren();
+    fav.setAttribute('aria-pressed',String(favoritesOnly));sort.setAttribute('aria-pressed',String(!levelDescending));
+    sort.setAttribute('aria-label',levelDescending?'等级降序':'等级升序');
+    toggle.classList.toggle('filtered',!!filter.role||!!filter.element||filter.ownership!=='all');
+    const level=c=>owned.levels.get(c.id)||0;
+    const rows=filterRows(list,filter).filter(c=>(!favoritesOnly||favorites.has(c.id))&&(filter.ownership==='all'||!!level(c)===(filter.ownership==='owned')))
+     .sort((a,b)=>Number(!!level(b))-Number(!!level(a))||(level(b)-level(a))*(levelDescending?1:-1));
+    const pages=Math.ceil(rows.length/8);
+    pageIndex=Math.max(0,Math.min(pages-1,pageIndex));
+    prev.disabled=!pageIndex;next.disabled=pageIndex+1>=pages;
+    position.textContent=(pages?pageIndex+1:0)+' / '+pages;
+    if(!pages){
+     btn('没有符合条件的角色 · 清除筛选',()=>{filter.query=filter.role=filter.element=search.value='';filter.ownership='all';favoritesOnly=false;show()},grid,'rg-empty');return
+    }
+    const visible=rows.slice(pageIndex*8,pageIndex*8+8);
+    const ids=rows.map(c=>c.id);
+    function select(c){
+     selectedId=c.id;closeListPopup();
+     for(const card of grid.querySelectorAll('.rg-card'))card.setAttribute('aria-pressed',String(card.dataset.id===c.id));
+     for(const old of left.querySelectorAll('img[src^="blob:"]'))if(urls.delete(old.src))URL.revokeObjectURL(old.src);
+     left.replaceChildren();
+     const hero=node(left,'rg-hero');
+     if(c.assets.portrait)void picture(hero,c.assets.portrait,rev).then(ok=>{
+      if(!ok&&hero.isConnected)node(hero,'rg-pending','立绘暂不可用')
+     });
+     const plate=node(left,'rg-plate');node(plate,'rg-name',c.name);rating(c.rarity,plate);
+     node(plate,'rg-meta',[c.race,c.role].filter(Boolean).join('　/　'));
+     action(left,'rg-details','查看详情',()=>go(c.id,ids));
+    }
+    for(const c of visible){
+     const tile=node(grid,'rg-tile');
+     const card=action(tile,'rg-card',c.name+'，'+flag(c.id),()=>selectedId===c.id?go(c.id,ids):select(c));card.dataset.id=c.id;
+     const cover=node(card,'rg-cover');
+     if(c.assets.avatar)void picture(cover,c.assets.avatar,rev);
+     if(!level(c))node(card,owned.state==='unavailable'?'rg-pending':'rg-lock',owned.state==='unavailable'?'待同步':null);
+     else node(card,'rg-level','Lv.'+level(c));
+     const el=node(card,'rg-element',null,'img');el.src=elementIcon(c.element);el.alt=c.element;
+     node(card,'rg-caption',c.name);rating(c.rarity,card);
+     const pin=action(tile,'rg-pin','常用',()=>{
+      if(favorites.has(c.id))favorites.delete(c.id);else favorites.add(c.id);
+      if(favoritesOnly)paint();else mark()
+     });
+     function mark(){const pinned=favorites.has(c.id);pin.setAttribute('aria-pressed',String(pinned));pin.setAttribute('aria-label',(pinned?'取消常用：':'设为常用：')+c.name)}
+     mark()
+    }
+    select(visible.find(c=>c.id===rememberId)||visible.find(c=>c.id===selectedId)||visible[0]);rememberId=null
+   }
+   paint()
+  }
   function show(){
    openId=null;clear();route(null);onScreen('list');
    if(!list.length){listState('暂无已发布角色。','官方角色发布后会显示在图鉴；你的本地档案仍可使用。','重新同步');return}
+   if(topControls&&!isolated)return glassList();
    const toolbar=e('div',null,topControls||host);toolbar.className='catalog-tools';
    const brand=e('div',null,toolbar);brand.className='atlas-brand';
    const book=e('img',null,brand);book.src=atlas+'toolbar/atlas-emblem.png';book.alt='';
@@ -314,10 +431,13 @@ const SlaytiaR1=(()=>{
     }
     async function loadCardArt(box,c){
      if(!c)return;
-     const portrait=c.assets.portrait?.bytes<=3*1024*1024?c.assets.portrait:null;
-     if(portrait&&await picture(box,portrait,rev))return;
-     if(epoch===rev&&box.isConnected&&c.assets.avatar?.bytes<=4*1024*1024)
-      void picture(box,c.assets.avatar,rev);
+     // Use the published thumbnail where available. Keep the full-size
+     // portrait for detail, falling back to it only when the thumbnail fails.
+     for(const asset of [c.assets.avatar,c.assets.portrait,c.assets['battle-portrait']]){
+      if(epoch!==rev||!box.isConnected)return;
+      if(asset?.bytes<=4*1024*1024&&await picture(box,asset,rev))return;
+     }
+     if(epoch===rev&&box.isConnected)e('span','立绘暂不可用',box).className='atlas-art-empty';
     }
     if(win.IntersectionObserver)observer=new win.IntersectionObserver(entries=>{
      for(const x of entries)if(x.isIntersecting){
@@ -378,3 +498,4 @@ const SlaytiaR1=(()=>{
  }
  return Object.freeze({readRows,filterRows,assetLocation,verifiedPortrait,ownership,mount});
 });
+

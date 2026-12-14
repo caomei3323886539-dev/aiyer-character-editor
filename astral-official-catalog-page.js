@@ -19,10 +19,17 @@
   load:()=>client.worldCatalog(),
   loadOwned:()=>parentHost()?.readOwnership()??{state:'guest'},
   loadArt:async asset=>{
-   if(location.hostname==='appassets.androidplatform.net' && asset?.sha256==='913421b7f6854193502189125a90e5625e82dec369e764dc8a94806e9379111a' && asset.bytes===2254582){
-    try{return await catalog.verifiedPortrait(asset,{fetcher:(_,init)=>fetch('assets/official-art/slaytia-v1/portrait.png',{...init,cache:'no-store'})})}catch{}
+   const android=location.hostname==='appassets.androidplatform.net';
+   const pinned=/^assets\/character\/official\/CHR-900001\/r1\/(avatar|portrait)\.png$/.test(asset?.path);
+   if(android&&pinned){
+    try{return await catalog.verifiedPortrait(asset)}catch{/* always verify before using the public fallback */}
    }
-   return catalog.verifiedPortrait(asset,{fetcher:(path,init)=>fetch(catalog.assetLocation(path,location),init)})
+   try{return await catalog.verifiedPortrait(asset,{fetcher:(path,init)=>fetch(catalog.assetLocation(path,location),init)})}
+   catch(error){
+    if(!pinned)throw error;
+    const base='https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/fa3a1e98f0d8bf091ed6ba37c021c75e612c65f0/resource-updates/231/2/';
+    return catalog.verifiedPortrait(asset,{fetcher:(path,init)=>fetch(new URL(path,base),init)});
+   }
   },
   onScreen:screen=>{document.body.dataset.screen=screen;document.getElementById('catalog-title').lastChild.textContent=screen==='detail'?'角色详情':'角色';local.hidden=screen==='detail'||!parentHost();backButton.setAttribute('aria-label',screen==='detail'?'返回图鉴':'返回角色列表')}
  });
@@ -36,3 +43,4 @@
  window.AstralCatalogPage=Object.freeze({back:view.back});
  window.addEventListener('pagehide',event=>{if(!event.persisted)view.destroy()});
 })();
+
