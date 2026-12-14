@@ -11,7 +11,7 @@ test('centered title menu uses existing update APIs and keeps details separate',
  new vm.Script(js);new vm.Script(menu);
  for(const [key,native] of Object.entries({all:'check',client:'check',resource:'resourceCheck',announcement:'refreshAnnouncements',local:'importApk',share:'shareApk',cache:'clearUpdatePreviewCache',badge:'badgeDiagnostics'})){
    assert.match(js,new RegExp(key+':\\(\\)=>[^\\n]*bridge\\.'+native));
-   assert.ok(menu.includes("'"+key+"'"),key);
+   assert.equal(menu.includes("'"+key+"'"),['all','local'].includes(key),key);
  }
  assert.match(js,/if\(resourceRunning\|\|checking\|\|!Object\.hasOwn\(actions,key\)\)return/);
  assert.match(js,/if\(clientOnly\)\{clientOnly=false;return\}/);

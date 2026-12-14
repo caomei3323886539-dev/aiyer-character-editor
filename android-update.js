@@ -277,11 +277,11 @@ function networkNotice(kind){
  button(kind==='offline'?'返回':'取消',restore);
  if(kind!=='offline')button('继续下载',()=>{if(!networkRestore)return;networkRestore=null;footer.replaceChildren();bridge.networkDecision(true)},true)
 }
-function back(){const account=document.getElementById('astralAccount');if(account?.open&&!d.open){return window.AstralAccountUI.back()}if(networkRestore){networkRestore();return true}const panel=document.getElementById('astralTitlePanel');if(!d.open){if(!panel?.open)return false;if(panel.dataset.kind==='menu'&&activeTitleMenu?.back())return true;panel.close();return true;}if(state==='resourceOffer'){bridge.resourceDismiss();close()}else if(['offer','permission'].includes(state))bridge.dismiss();else if(!['waitingNetwork','connecting','retrying','cancelling','download','verify','install','checking','resourceChecking'].includes(state))close();return true}
+function back(){const account=document.getElementById('astralAccount');if(account?.open&&!d.open){return window.AstralAccountUI.back()}if(networkRestore){networkRestore();return true}const panel=document.getElementById('astralTitlePanel');if(!d.open){if(!panel?.open)return false;if(panel.dataset.kind==='menu'&&activeTitleMenu?.back())return true;if(panel.dataset.kind==='news'&&panel.querySelector('.title-news-back:not([hidden])')?.offsetWidth){panel.querySelector('.title-news-back').click();return true;}panel.close();return true;}if(state==='resourceOffer'){bridge.resourceDismiss();close()}else if(['offer','permission'].includes(state))bridge.dismiss();else if(!['waitingNetwork','connecting','retrying','cancelling','download','verify','install','checking','resourceChecking'].includes(state))close();return true}
 d.addEventListener('cancel',e=>{e.preventDefault();back()});
 let applyAnnouncementConfig=null;
 let applyStorageResult=null,activeTitleMenu=null,recordReleaseNotice=null;
-window.AstralUpdateUI={receive,back,networkNotice,hasUpdateDialog:()=>d.open,appForeground(active){inForeground=active===true;syncForeground()},announcementConfig(x){applyAnnouncementConfig?.(x)},announcementStatus(x){updateStatus.announcement=({checking:'检测中',verified:'已验证有效配置',cached:'离线缓存可用',offline:'使用内置公告'})[x]||'未知状态'},storageResult(x){applyStorageResult?.(x)},resourceEvent(x){if(x.state==='resourceMetadata'){recordReleaseNotice?.('resource',x);return}if(x.state==='passiveResourceOffer'){queueForegroundOffer('resource',x);return}if(x.state==='resourceOffer')pendingOffers.resource=null;lastResourceEvent=x;recordUpdate('resource',x);if(x.state==='resourceDownload'||x.state==='resourceVerify'){if(!resourceRunning){resourceRunning=true;close()}resourceStatus(x.state==='resourceVerify'?'正在校验资源':'后台下载资源 · '+resourceDetail(x),x.state==='resourceVerify'?100:(x.size?Math.floor(x.bytes/x.size*100):100));return}if(resourceRunning&&['resourceComplete','resourceError','resourceIdle','resourcePrefetched','resourceAudioComplete'].includes(x.state)){resourceRunning=false;resourceStatus(x.state==='resourceAudioComplete'?'音频更新完成 · 下次启动生效':x.state==='resourcePrefetched'?'音频已缓存 · 完整更新后生效':x.state==='resourceComplete'?'资源已就绪 · 下次启动生效':x.state==='resourceError'?'资源下载未完成 · '+x.message:'资源下载已结束',null,true);return}state=x.state;switch(state){case 'resourceChecking':show('检查更新','','','正在验证独立资源清单…');break;case 'resourceOffer':resourceAuto=false;if(x.version)shownOffers.resource.add(x.version);resourceOfferIndex=x.modules;show('发现独立资源更新','资源版本 R'+String(x.version).padStart(4,'0'),'无需重新安装客户端'+(resourceSummary(x)?'\n'+resourceSummary(x):'')+(x.modules&&Object.keys(x.modules).length?'\n'+moduleSummary(x.modules):''),'预计下载 '+mb(x.size)+' MB · '+x.count+' 项资源');button('稍后',()=>{bridge.resourceDismiss();close()});if(x.audioAvailable&&typeof bridge.resourceAcceptAudio==='function')button('仅更新音频 · '+mb(x.audioBytes)+' MB',()=>bridge.resourceAcceptAudio());button('下载资源',()=>bridge.resourceAccept(),true);break;case 'resourceDownload':show('正在下载资源',mb(x.bytes)+' / '+mb(x.size)+' MB · '+Number(x.speed||0).toFixed(2)+' MB/s\n'+(resourceLabels[x.category]?resourceLabels[x.category]+' · ':'')+x.path,x.size?Math.floor(x.bytes/x.size*100):100);break;case 'resourceVerify':titleLoading('正在校验资源','验证并切换资源版本',100);break;case 'resourceAudioComplete':show('音频独立更新完成','','','新音频已校验并保存，下次启动生效，其他资源保持原版本。');button('关闭',close,true);break;case 'resourceComplete':show('资源更新完成','资源版本 R'+String(x.version).padStart(4,'0'),'',x.reusedOnly?'已复用本地资源，无需下载资源文件。下次启动自动生效。':'资源已校验并保存，下次启动自动生效。');button('下次启动生效',close,true);break;case 'resourceError':if(resourceAuto){resourceAuto=false;close();break}show('资源更新未完成','','',x.message);button('关闭',close,true);break;case 'resourceCurrent':if(resourceAuto){resourceAuto=false;close();break}show('资源已是最新版本');button('关闭',close,true);break;default:close()}},resourceResult(x){if(state!=='resourcePreview')return;show(x.error?'资源检测未完成':'资源差异预览','','',x.error||('资源版本 '+x.resourceVersion+' · 未变更 '+x.unchanged+' 项 · 新增或变更 '+x.changed.length+' 项 · 移除 '+x.removed.length+' 项 · 预计 '+mb(x.downloadBytes)+' MB。仅预览，不安装。'));button('关闭',close,true)},start(){if(ready)return;ready=true;const title=document.getElementById('launchTitle');const b=document.createElement('button');b.id='astralUpdateCheck';b.textContent='检查更新';b.onclick=()=>{auto=false;bridge.check()};title?.append(b);const badge=document.createElement('button');badge.textContent='角标诊断';badge.dataset.badgeDiagnostics='true';badge.style.cssText='position:absolute;right:3%;bottom:28%;z-index:8;background:#edf8ffe8;color:#285b85;border:1px solid #9ac4e5;border-radius:6px;padding:8px 16px;min-height:44px;font:inherit';badge.onclick=()=>bridge.badgeDiagnostics();title?.append(badge);const resource=document.createElement('button');resource.id='astralResourceCheck';resource.textContent='资源更新';resource.style.cssText='position:absolute;right:3%;bottom:41%;z-index:8;background:#edf8ffe8;color:#285b85;border:1px solid #9ac4e5;border-radius:6px;padding:8px 16px;min-height:44px;font:inherit';resource.onclick=()=>{if(resourceRunning||checking||d.open)return;resourceAuto=false;state='resourceChecking';allCheck=false;show('检查更新','','','正在验证独立资源清单…');bridge.resourceCheck()};title?.append(resource);
+window.AstralUpdateUI={receive,back,networkNotice,hasUpdateDialog:()=>d.open,appForeground(active){inForeground=active===true;syncForeground()},announcementConfig(x){applyAnnouncementConfig?.(x)},announcementStatus(x){setNewsRefreshStatus?.(x);updateStatus.announcement=({checking:'检测中',verified:'已验证有效配置',cached:'离线缓存可用',offline:'使用内置公告'})[x]||'未知状态'},storageResult(x){applyStorageResult?.(x)},resourceEvent(x){if(x.state==='resourceMetadata'){recordReleaseNotice?.('resource',x);return}if(x.state==='passiveResourceOffer'){queueForegroundOffer('resource',x);return}if(x.state==='resourceOffer')pendingOffers.resource=null;lastResourceEvent=x;recordUpdate('resource',x);if(x.state==='resourceDownload'||x.state==='resourceVerify'){if(!resourceRunning){resourceRunning=true;close()}resourceStatus(x.state==='resourceVerify'?'正在校验资源':'后台下载资源 · '+resourceDetail(x),x.state==='resourceVerify'?100:(x.size?Math.floor(x.bytes/x.size*100):100));return}if(resourceRunning&&['resourceComplete','resourceError','resourceIdle','resourcePrefetched','resourceAudioComplete'].includes(x.state)){resourceRunning=false;resourceStatus(x.state==='resourceAudioComplete'?'音频更新完成 · 下次启动生效':x.state==='resourcePrefetched'?'音频已缓存 · 完整更新后生效':x.state==='resourceComplete'?'资源已就绪 · 下次启动生效':x.state==='resourceError'?'资源下载未完成 · '+x.message:'资源下载已结束',null,true);return}state=x.state;switch(state){case 'resourceChecking':show('检查更新','','','正在验证独立资源清单…');break;case 'resourceOffer':resourceAuto=false;if(x.version)shownOffers.resource.add(x.version);resourceOfferIndex=x.modules;show('发现独立资源更新','资源版本 R'+String(x.version).padStart(4,'0'),'无需重新安装客户端'+(resourceSummary(x)?'\n'+resourceSummary(x):'')+(x.modules&&Object.keys(x.modules).length?'\n'+moduleSummary(x.modules):''),'预计下载 '+mb(x.size)+' MB · '+x.count+' 项资源');button('稍后',()=>{bridge.resourceDismiss();close()});if(x.audioAvailable&&typeof bridge.resourceAcceptAudio==='function')button('仅更新音频 · '+mb(x.audioBytes)+' MB',()=>bridge.resourceAcceptAudio());button('下载资源',()=>bridge.resourceAccept(),true);break;case 'resourceDownload':show('正在下载资源',mb(x.bytes)+' / '+mb(x.size)+' MB · '+Number(x.speed||0).toFixed(2)+' MB/s\n'+(resourceLabels[x.category]?resourceLabels[x.category]+' · ':'')+x.path,x.size?Math.floor(x.bytes/x.size*100):100);break;case 'resourceVerify':titleLoading('正在校验资源','验证并切换资源版本',100);break;case 'resourceAudioComplete':show('音频独立更新完成','','','新音频已校验并保存，下次启动生效，其他资源保持原版本。');button('关闭',close,true);break;case 'resourceComplete':show('资源更新完成','资源版本 R'+String(x.version).padStart(4,'0'),'',x.reusedOnly?'已复用本地资源，无需下载资源文件。下次启动自动生效。':'资源已校验并保存，下次启动自动生效。');button('下次启动生效',close,true);break;case 'resourceError':if(resourceAuto){resourceAuto=false;close();break}show('资源更新未完成','','',x.message);button('关闭',close,true);break;case 'resourceCurrent':if(resourceAuto){resourceAuto=false;close();break}show('资源已是最新版本');button('关闭',close,true);break;default:close()}},resourceResult(x){if(state!=='resourcePreview')return;show(x.error?'资源检测未完成':'资源差异预览','','',x.error||('资源版本 '+x.resourceVersion+' · 未变更 '+x.unchanged+' 项 · 新增或变更 '+x.changed.length+' 项 · 移除 '+x.removed.length+' 项 · 预计 '+mb(x.downloadBytes)+' MB。仅预览，不安装。'));button('关闭',close,true)},start(){if(ready)return;ready=true;const title=document.getElementById('launchTitle');const b=document.createElement('button');b.id='astralUpdateCheck';b.textContent='检查更新';b.onclick=()=>{auto=false;bridge.check()};title?.append(b);const badge=document.createElement('button');badge.textContent='角标诊断';badge.dataset.badgeDiagnostics='true';badge.style.cssText='position:absolute;right:3%;bottom:28%;z-index:8;background:#edf8ffe8;color:#285b85;border:1px solid #9ac4e5;border-radius:6px;padding:8px 16px;min-height:44px;font:inherit';badge.onclick=()=>bridge.badgeDiagnostics();title?.append(badge);const resource=document.createElement('button');resource.id='astralResourceCheck';resource.textContent='资源更新';resource.style.cssText='position:absolute;right:3%;bottom:41%;z-index:8;background:#edf8ffe8;color:#285b85;border:1px solid #9ac4e5;border-radius:6px;padding:8px 16px;min-height:44px;font:inherit';resource.onclick=()=>{if(resourceRunning||checking||d.open)return;resourceAuto=false;state='resourceChecking';allCheck=false;show('检查更新','','','正在验证独立资源清单…');bridge.resourceCheck()};title?.append(resource);
 const tools=document.createElement('div');tools.id='astralTitleTools';tools.innerHTML='<button type="button" data-panel="news">通知</button><button type="button" data-panel="menu">菜单</button>';title?.append(tools);
 const panel=document.createElement('dialog');panel.id='astralTitlePanel';panel.setAttribute('aria-labelledby','astralTitlePanelHeading');document.body.append(panel);
 let configuredNotices=[
@@ -316,44 +316,75 @@ function markNews(id){readNews.add(id);try{localStorage.setItem(newsKey,JSON.str
 syncNewsDot();
 let announcementVersion=0;
 let refreshOpenNews=null;
+let setNewsRefreshStatus=null;
 applyAnnouncementConfig=x=>{if(!Number.isInteger(x?.configVersion)||x.configVersion<=announcementVersion||!Array.isArray(x.notices))return;announcementVersion=x.configVersion;configuredNotices=x.notices;syncNoticeFeed()};
 function renderNews(body){
  body.className='title-news-body';
  const node=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!=null)e.textContent=value;return e;};
  const tabs=node('nav','title-news-tabs');tabs.setAttribute('aria-label','公告分类');
  const columns=node('div','title-news-columns'),list=node('div','title-news-list'),detail=node('article','title-news-detail');
- list.setAttribute('aria-label','公告列表');detail.setAttribute('aria-label','公告正文');columns.append(list,detail);body.append(tabs,columns);
- const categories=['全部','更新公告','开发动态','问题通知'];let category='全部',selected=null;
- const filtered=()=>notices.filter(n=>category==='全部'||n.category===category);
+ list.setAttribute('aria-label','公告列表');detail.setAttribute('aria-label','公告正文');columns.append(list,detail);body.append(tabs,syncStatus,columns);
+ const categories=['全部','更新','维护与问题'];
+ let category='全部',selected=null,showArticle=false;
+ const refresh=node('button','title-news-refresh','刷新');
+ refresh.type='button';refresh.hidden=!bridge.refreshAnnouncements;
+ refresh.onclick=()=>bridge.refreshAnnouncements?.();
+ const syncStatus=node('p','title-news-sync');
+ syncStatus.setAttribute('role','status');
+ syncStatus.hidden=true;
+ setNewsRefreshStatus=state=>{
+  refresh.disabled=state==='checking';
+  const offline=state==='offline'||state==='cached';
+  refresh.textContent=offline?'重试':'刷新';
+  syncStatus.textContent=state==='checking'?'正在同步公告…':offline?'暂时无法连接，正在显示已有公告。':'';
+  syncStatus.hidden=!syncStatus.textContent;
+ };
+ tabs.append(refresh);
+ const returnToList=node('button','title-news-back','‹ 返回列表');
+ returnToList.type='button';returnToList.hidden=true;
+ returnToList.onclick=()=>{
+  showArticle=false;columns.dataset.article='false';returnToList.hidden=true;
+  list.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+ };
+
+ const filtered=()=>notices.filter(n=>category==='全部'||(n.category==='问题通知'?'维护与问题':'更新')===category);
  const tagFor=n=>{const tag=node('span','title-news-tag',n.category);tag.dataset.category=n.category;return tag;};
- function draw(chooseFirst=false){
+ function draw(chooseFirst=false,preserveArticle=false){
+  const articleScroll=preserveArticle?detail.scrollTop:0;
   const visible=filtered();
   let selection=visible.find(n=>n.id===selected);
   if(!selection&&chooseFirst)selection=visible[0];
   selected=selection?.id??null;
-  if(selection&&!readNews.has(selection.id))markNews(selection.id);
+  const listScroll=list.scrollTop;
   list.replaceChildren();
   for(const n of visible){
    const item=node('button','title-news-card');item.type='button';item.setAttribute('aria-pressed',String(selected===n.id));
-   const meta=node('div','title-news-meta');meta.append(tagFor(n));
+   const meta=node('div','title-news-meta');if(category==='全部')meta.append(tagFor(n));
    if(!readNews.has(n.id))meta.append(node('span','title-news-new','未读'));
    const date=node('time',null,n.date);date.dateTime=n.date.replaceAll('.','-');
    meta.append(date);item.append(meta,node('strong',null,n.title));
-   item.onclick=()=>{selected=n.id;draw();list.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});};
+   item.onclick=()=>{
+    selected=n.id;showArticle=true;markNews(n.id);draw();
+    if(returnToList.offsetWidth)returnToList.focus();
+    else list.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+   };
    list.append(item);
   }
-  detail.replaceChildren();
+  list.scrollTop=listScroll;
+  columns.dataset.article=String(showArticle);
+  returnToList.hidden=!showArticle;
+  detail.replaceChildren(returnToList);
   if(!selection){detail.append(node('p','title-news-empty',visible.length?'请选择公告查看详情':'当前分类暂无公告'));return;}
   const banner=node('header','title-news-banner'),content=node('div','title-news-article');
-  banner.append(tagFor(selection),node('h2',null,selection.title),node('time',null,(selection.live?'首次获取 · ':'')+selection.date));
-  content.append(node('p',null,selection.content));detail.append(banner,content);detail.scrollTop=0;
+  banner.append(tagFor(selection),node('h2',null,selection.title),node('time',null,selection.date));
+  content.append(node('p',null,selection.content));detail.append(banner,content);detail.scrollTop=articleScroll;
  }
  for(const c of categories){
   const tab=node('button',null,c);tab.type='button';tab.setAttribute('aria-pressed',String(c===category));
-  tab.onclick=()=>{category=c;selected=null;for(const t of tabs.children)t.setAttribute('aria-pressed',String(t===tab));draw(true);};
-  tabs.append(tab);
+  tab.onclick=()=>{category=c;selected=null;showArticle=false;list.scrollTop=0;for(const t of tabs.querySelectorAll('[aria-pressed]'))t.setAttribute('aria-pressed',String(t===tab));draw(true);};
+  tabs.insertBefore(tab,refresh);
  }
- refreshOpenNews=()=>draw(false);draw(true);
+ refreshOpenNews=()=>draw(false,true);draw(true);
 }
 function mountCenteredTitleMenu(){
  const details=document.createElement('div');
@@ -364,6 +395,9 @@ function mountCenteredTitleMenu(){
  storageLine.textContent='正在读取本地资源与缓存…';
  const modulePanel=document.createElement('div');
  modulePanel.className='atm-modules';
+ const moduleDetails=document.createElement('details');
+ const moduleHeading=document.createElement('summary');moduleHeading.textContent='资源模块';
+ moduleDetails.append(moduleHeading,modulePanel);
  const taskLine=document.createElement('div');
  taskLine.className='atm-tasks';
  const taskCards={};
@@ -372,7 +406,7 @@ function mountCenteredTitleMenu(){
   name.textContent=label;bar.max=100;bar.setAttribute('aria-label',label+'进度');bar.hidden=true;
   card.append(name,status,bar);taskLine.append(card);taskCards[key]={status,bar};
  }
- details.append(configLine,storageLine,modulePanel,taskLine);
+ details.append(configLine,storageLine,moduleDetails,taskLine);
  drawResourceModules(modulePanel,resourceIndex);
  const actions={
   all:()=>{allCheck=true;clientOnly=false;bridge.refreshAnnouncements?.();auto=false;bridge.check()},

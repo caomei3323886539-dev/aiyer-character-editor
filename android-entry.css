@@ -137,3 +137,40 @@ dialog#astralAccount header button:focus-visible {outline:2px solid #00a8d1;outl
 #astralAccount .account-options label {display:flex;align-items:center}
 #astralAccount input[type=checkbox] {padding:0;flex:none}
 #astralAccount .aa-status {line-height:1.4}
+
+/* Title menu and notices share the account dialog's palette. */
+dialog#astralTitlePanel:is([data-kind=menu],[data-kind=news]) {
+  color:#132e68;
+  background:linear-gradient(125deg,#f8fcff 62%,#e5efff);
+}
+dialog#astralTitlePanel:is([data-kind=menu],[data-kind=news])>header {
+  background:linear-gradient(120deg,#f8fcff 72%,#dceaff 72% 76%,#f3f8ff 76%);
+  border-bottom:2px solid #00cff7;
+}
+dialog#astralTitlePanel:is([data-kind=menu],[data-kind=news])>header::before {display:none}
+#astralTitlePanel :is(.atm-heading,.title-panel-heading b)::before {
+  content:"";display:inline-block;width:.27em;height:.8em;margin-right:.45em;
+  transform:skew(-22deg);background:#00cff7;
+}
+dialog#astralTitlePanel[data-kind=menu] button.atm-primary,
+dialog#astralTitlePanel[data-kind=news] .title-news-tabs button[aria-pressed=true] {
+  background:#00c9ef;color:#132e68;border:0;
+  clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);
+}
+#astralTitlePanel .atm-build {text-align:center;color:#49668a}
+#astralTitlePanel .atm-maintenance {margin-top:.65em}
+#astralTitlePanel summary {cursor:pointer;padding:.4em 0;font-weight:700}
+#astralTitlePanel .title-news-columns {grid-template-columns:minmax(0,34fr) minmax(0,66fr)}
+#astralTitlePanel .title-news-card[aria-pressed=true] {border-left-color:#00b8e5;background:#e0f6ff}
+#astralTitlePanel .title-news-new {
+  color:#a12647;
+}
+#astralTitlePanel .title-news-article {line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+#astralTitlePanel .title-news-back {display:none}
+@media(max-width:620px) {
+  #astralTitlePanel .title-news-columns {grid-template-columns:minmax(0,1fr)}
+  #astralTitlePanel .title-news-columns[data-article=false] .title-news-detail,
+  #astralTitlePanel .title-news-columns[data-article=true] .title-news-list {display:none}
+  #astralTitlePanel .title-news-back:not([hidden]) {display:block}
+}
+#astralTitlePanel .title-news-sync {margin:0;color:#49668a;font-size:.86em}
