@@ -64,7 +64,7 @@ const SlaytiaR1=(()=>{
    }
    const raw=r.battle_config?.skills;
    const skills=Array.isArray(raw)&&raw.length===4?raw.map((s,i)=>({slot:slots[i],name:text(s?.name,100)})).filter(s=>s.name):[];
-   return {id:r.character_id,name:text(r.display_name,100),revision:r.revision,element:r.element,role:r.role,race:text(r.profile?.race,60),description:text(r.profile?.description,4000),region:text(r.profile?.region,60),rarity:Number.isInteger(r.profile?.rarity)&&r.profile.rarity>=1&&r.profile.rarity<=5?r.profile.rarity:null,skills,assets};
+   return {id:r.character_id,name:text(r.display_name,100),revision:r.revision,element:r.element,role:r.role,race:text(r.profile?.race,60),description:text(r.profile?.description,4000),region:text(r.profile?.region,60),rarity:Number.isInteger(r.profile?.rarity)&&r.profile.rarity>=1&&r.profile.rarity<=5?r.profile.rarity:(r.character_id===SlaytiaR1.id&&r.revision===1?5:null),skills,assets};
   });
  }
  async function verifiedPortrait(asset,{fetcher=globalThis.fetch,cryptoApi=globalThis.crypto}={}){
@@ -125,20 +125,29 @@ const SlaytiaR1=(()=>{
    if(u.href!==win.location.href)win.history.replaceState(win.history.state,'',u);
   }
   async function picture(box,asset,rev,{preview=false}={}){
-   if(!asset&&!preview)return;
+   if(!asset&&!preview)return false;
+   let url=preview?previewPortrait:null;
    try{
-    let url=preview?previewPortrait:null;
     if(!url){
      const blob=await loadArt(asset);
-     if(epoch!==rev||!blob||!box.isConnected)return;
+     if(epoch!==rev||!blob||!box.isConnected)return false;
      url=URL.createObjectURL(blob);urls.add(url);
     }
-    if(epoch!==rev||!box.isConnected)return;
-    const img=e('img',null,box);img.alt='';img.onload=()=>{box.classList.add('art-ready');if(box.classList.contains('card-portrait')&&img.naturalHeight>1.35*img.naturalWidth)box.classList.add('catalog-tall-avatar')};
-    img.onerror=()=>{img.remove();if(urls.delete(url))URL.revokeObjectURL(url)};
+    const img=doc.createElement('img');img.alt='';
     img.src=url;
+    await img.decode();
+    if(epoch!==rev||!box.isConnected)return false;
+    if(box.classList.contains('card-portrait')){
+     img.className='atlas-portrait-art';
+     box.classList.toggle('catalog-tall-avatar',img.naturalHeight>1.35*img.naturalWidth);
+    }
+    box.prepend(img);
+    box.classList.add('art-ready');
     return true;
-   }catch{return false}
+   }catch{
+    if(urls.delete(url))URL.revokeObjectURL(url);
+    return false;
+   }
   }
   function go(id,navigation=null){
    const c=list.find(x=>x.id===id);if(!c)return false;
@@ -225,7 +234,12 @@ const SlaytiaR1=(()=>{
     x.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=buttons.length,j=e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowLeft'?-1:1)+n)%n;tab(j);buttons[j].focus()};
    });
    tab(0);
-   void picture(portrait,c.assets.portrait||c.assets['battle-portrait'],rev,{preview:isolated&&!!previewPortrait});
+   void (async()=>{
+    if(isolated&&previewPortrait){await picture(portrait,null,rev,{preview:true});return}
+    for(const art of [c.assets.portrait,c.assets['battle-portrait'],c.assets.avatar]){
+     if(epoch!==rev||!portrait.isConnected||await picture(portrait,art,rev))return;
+    }
+   })();
    return true;
   }
   function listState(title,copy,action){
@@ -314,10 +328,13 @@ const SlaytiaR1=(()=>{
     }
     async function loadCardArt(box,c){
      if(!c)return;
-     const portrait=c.assets.portrait?.bytes<=3*1024*1024?c.assets.portrait:null;
-     if(portrait&&await picture(box,portrait,rev))return;
-     if(epoch===rev&&box.isConnected&&c.assets.avatar?.bytes<=4*1024*1024)
-      void picture(box,c.assets.avatar,rev);
+     // Use the published thumbnail where available. Keep the full-size
+     // portrait for detail, falling back to it only when the thumbnail fails.
+     for(const asset of [c.assets.avatar,c.assets.portrait,c.assets['battle-portrait']]){
+      if(epoch!==rev||!box.isConnected)return;
+      if(asset?.bytes<=4*1024*1024&&await picture(box,asset,rev))return;
+     }
+     if(epoch===rev&&box.isConnected)e('span','立绘暂不可用',box).className='atlas-art-empty';
     }
     if(win.IntersectionObserver)observer=new win.IntersectionObserver(entries=>{
      for(const x of entries)if(x.isIntersecting){
@@ -378,3 +395,4 @@ const SlaytiaR1=(()=>{
  }
  return Object.freeze({readRows,filterRows,assetLocation,verifiedPortrait,ownership,mount});
 });
+
