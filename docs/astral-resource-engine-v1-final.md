@@ -45,3 +45,5 @@ Run the full same-commit release matrix for the official character atlas layout,
 ## Android 0.17.16.249 release candidate
 
 Validate the glass roster and character details together with the Android resource and OTA regression matrix.
+
+Check the updated sheet identity and favorite placement as part of the same release.

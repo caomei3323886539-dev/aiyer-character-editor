@@ -323,7 +323,9 @@ const SlaytiaR1=(()=>{
      for(const old of left.querySelectorAll('img[src^="blob:"]'))if(urls.delete(old.src))URL.revokeObjectURL(old.src);
      left.replaceChildren();
      const hero=node(left,'rg-hero');
-     if(c.assets.portrait)void picture(hero,c.assets.portrait,rev);
+     if(c.assets.portrait)void picture(hero,c.assets.portrait,rev).then(ok=>{
+      if(!ok&&hero.isConnected)node(hero,'rg-pending','立绘暂不可用')
+     });
      const plate=node(left,'rg-plate');node(plate,'rg-name',c.name);rating(c.rarity,plate);
      node(plate,'rg-meta',[c.race,c.role].filter(Boolean).join('　/　'));
      action(left,'rg-details','查看详情',()=>go(c.id,ids));

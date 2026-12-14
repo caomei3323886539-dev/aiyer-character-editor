@@ -22,7 +22,7 @@ body.asu-catalog[data-screen=list] #catalog:has(.rg){display:block!important;bac
 #catalog .rg .rg-pager{position:absolute;inset:90% 0 2%;display:flex;align-items:center;justify-content:center;gap:3%}
 #catalog .rg .rg-pager button{height:100%;aspect-ratio:1}
 #catalog .rg .rg-hero{position:absolute;inset:-2.7dvh 0 -2.7dvh -1.5vw;overflow:hidden}
-#catalog .rg .rg-hero img{width:100%;height:155%;object-fit:cover;object-position:50% top}
+#catalog .rg .rg-hero img{width:100%;height:100%;object-fit:cover;object-position:50% 6%}
 #catalog .rg .rg-plate{position:absolute;inset:71% 19% 15% 1%;background-image:url(assets/roster-glass/panel/nameplate.png);padding:1% 6%}
 #catalog .rg :is(.rg-name,.rg-meta,.rg-caption){overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #catalog .rg .rg-name{font-size:1.45em;width:55%}
