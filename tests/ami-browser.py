@@ -127,7 +127,7 @@ with sync_playwright() as p:
        &&document.querySelectorAll('.recruit-track').length===1
        &&(()=>{const s=[...document.querySelectorAll('#stars img')].map(n=>n.getBoundingClientRect()), name=box('#hero');
          return s.length===5 && Math.abs((s[0].left+s[4].right-name.left-name.right)/2)<.6
-           &&s.slice(1).every((star,i)=>star.left-s[i].right<-.9 && star.left-s[i].left>star.width*.83);
+           &&s.slice(1).every((star,i)=>Math.abs((star.left-s[i].left)/star.width-.71)<.012);
        })()
        &&(()=>{const cards=[...document.querySelectorAll('.recruit-tabs button')].map(e=>e.getBoundingClientRect());
          const nav=box('.directory nav');
