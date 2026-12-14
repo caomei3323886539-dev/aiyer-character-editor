@@ -11,7 +11,7 @@ on:
         type: string
         default: '正式版本更新'
   push:
-    branches: [main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
+    branches: [integration/soul-link-241, main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
       - 'android/**'
@@ -57,6 +57,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check AMI catalog, client and backpack
         run: |
+          node --test tests/soul-link.test.mjs tests/hunt-stages.test.mjs
           node --check android-backpack.js
           node --check android-account-qa.js
           node --test tests/acd-ami-materials.test.mjs tests/acd-ami-client.test.mjs

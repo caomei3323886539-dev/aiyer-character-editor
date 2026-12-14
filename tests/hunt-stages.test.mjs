@@ -17,7 +17,7 @@ class Node {
 }
 const walk=n=>[n,...n.children.flatMap(walk)];
 const stageButton=root=>walk(root).find(n=>n.attrs['aria-label']==='进入 星桥演练');
-const action=(root,text)=>walk(root).find(n=>n.tag==='button'&&(n.textContent===text||n.children.some(c=>c.className==='aht-demo-label'&&c.textContent===text)));
+const action=(root,text)=>walk(root).find(n=>n.tag==='button'&&(n.textContent===text||n.attrs['aria-label']===text||n.children.some(c=>c.className==='aht-demo-label'&&c.textContent===text)));
 function harness(){
   const calls=[], entries=[{workspace:'讨伐'}], history={get state(){return entries.at(-1)},pushState(s){entries.push(s);calls.push('push');},replaceState(s){entries[entries.length-1]=s;calls.push('replace');},back(){calls.push('back');}};
   let queued=null;

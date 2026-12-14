@@ -30,6 +30,7 @@
       (ctx.returnsToTerminal() ? '返回 U 终端' : '返回星辉大厅'));
   }
   function leavePage(ctx) {
+    ctx.soulCleanup?.();ctx.soulCleanup=null;
     closeIntel(ctx);
     ctx.teamCleanup?.(); ctx.teamCleanup=null;
     ctx.loadingCleanup?.(); ctx.loadingCleanup=null;
@@ -68,6 +69,15 @@
     const modes = make('div','ahs-modes',null,list);modes.setAttribute('aria-label','难度');
     const normal = make('span','ahs-selected', '普通',modes);normal.setAttribute('aria-current','true');
     const hard = button(modes,'ahs-locked','困难',null);hard.setAttribute('aria-label','困难，暂未开放');
+    if(window.AstralSoulTrial){
+      modes.classList.add('soul-modes')
+      button(modes,'soul-open','菲莉娅试战',()=>{
+        if(ctx.phase!=='list')return
+        const state={workspace:'讨伐',soulTrial:true}
+        history.pushState(state,'',stageURL('soul'))
+        sync(state)
+      })
+    }
     const rows = make('ol','ahs-rows',null,list);
     let first = null;
     for (const stage of STAGES) {
@@ -196,6 +206,14 @@
   function sync(state = history.state) {
     const ctx=session;if(!ctx)return false;
     ctx.backPending=false;
+    if(state?.soulTrial && window.AstralSoulTrial){
+      if(ctx.phase==='soul')return true
+      leavePage(ctx);setTitle(ctx,false);ctx.phase='soul'
+      ctx.heading.textContent='讨伐 · 灵魂系试战'
+      ctx.backButton.setAttribute('aria-label','返回选关')
+      ctx.soulCleanup=window.AstralSoulTrial(ctx.root)
+      return true
+    }
     const battle=openStage(state?.huntStage), team=openStage(state?.huntTeam), intel=openStage(state?.huntIntel);
     if(battle) {
       const character=state?.huntDemo===true ? (battle.training?null:undefined) : party(ctx);
@@ -235,8 +253,8 @@
     return sync(state);
   }
   function back() {
-    if(!session||!['intel','team','loading','battle'].includes(session.phase))return false;
-    if(history.state?.huntStage||history.state?.huntTeam||history.state?.huntIntel){
+    if(!session||!['intel','team','loading','battle','soul'].includes(session.phase))return false;
+    if(history.state?.soulTrial||history.state?.huntStage||history.state?.huntTeam||history.state?.huntIntel){
       if(!session.backPending){session.backPending=true;history.back();}
     }else showList(session,true);
     return true;

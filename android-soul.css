@@ -1,0 +1,29 @@
+.ahs-modes.soul-modes{grid-template-columns:1fr 1fr 1.6fr}
+.ahs-modes .soul-open{background:#347fc3;color:white;border-radius:.5em;white-space:nowrap}
+.sl-scene{display:grid;grid-template-columns:28% minmax(0,1fr);gap:1.6vw;height:100%;min-height:69dvh;color:#224974;font-size:clamp(12px,1.62vw,23px);line-height:1.4;text-align:left}
+.sl-scene aside,.sl-scene article{border-radius:1em;position:relative;overflow:auto;min-width:0;background:#f7fcffef;border:1px solid #afd4ed;padding:1em;box-shadow:0 .4em 1em #27538713}
+.sl-scene aside{background:radial-gradient(ellipse at 65% 26%,#f5fcff,#a7d8ff 60%,#9293db);display:flex;align-items:end;overflow:hidden}
+.sl-scene aside img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.sl-scene aside div{position:relative;padding:.65em;background:#ffffffdc;border-radius:.7em;width:100%}
+.sl-scene h2,.sl-scene p{margin:.5em 0}
+.sl-scene button,.sl-scene select,.sl-scene label{font:inherit;min-height:2.5em;min-width:0;white-space:normal;box-shadow:none;margin:0;border-radius:.55em;background:#e2f1ff;border:1px solid #bad4ef;padding:.38em .56em;color:#234f7d}
+.sl-scene button:disabled{opacity:.48}
+.sl-scene aside button{font-size:.85em;margin-top:.65em}
+.sl-scene button.sl-active{background:#2378c3;color:white;border-color:#2378c3}
+.sl-scene .sl-row{display:flex;align-items:center;gap:.55em;flex-wrap:wrap;margin:.5em 0}
+.sl-scene .sl-grid,.sl-scene .sl-skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.48em;margin:.5em 0}
+.sl-scene .sl-skills{grid-template-columns:repeat(4,minmax(0,1fr));font-size:.88em}
+.sl-scene label{display:flex;align-items:center;gap:.4em}
+.sl-scene input{width:1.2em;height:1.2em}
+.sl-scene .sl-ally,.sl-scene .sl-enemy{padding:.4em .75em;border-radius:.6em;background:#e2f2fd;accent-color:#1689dc}
+.sl-scene .sl-enemy{background:#f8eaf4;accent-color:#c55990}
+.sl-scene progress{width:100%;display:block;height:.65em}
+.sl-scene p{font-size:.91em}
+.sl-scene article{padding:.6em 1em}
+.sl-scene article .sl-row{margin:.2em 0}
+.sl-scene article p{font-size:.85em;margin:.3em 0}
+.sl-scene aside:has(img:not([hidden])) div{font-size:.85em;padding:.5em}
+.sl-scene aside:has(img:not([hidden])) h2{margin:.08em 0}
+.sl-scene aside:has(img:not([hidden])) small{display:none}
+.sl-scene article .sl-grid,.sl-scene article .sl-skills{margin:.35em 0}
+.sl-scene article .sl-ally,.sl-scene article .sl-enemy{padding:.3em .7em}
