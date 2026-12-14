@@ -14,6 +14,7 @@ const bubble=document.createElement('p');bubble.className='u-readiness';bubble.t
 const menu=document.createElement('div');menu.className='u-menu';menu.id='terminalCards';
 const cards=document.createElement('div');cards.className='u-card-grid';menu.append(cards);
 const utility=document.createElement('div');utility.className='u-utilities';utility.setAttribute('aria-label','档案操作');menu.append(utility);t.append(menu);document.body.append(t);
+const fileLabel=document.createElement('span');fileLabel.textContent='档案文件';utility.append(fileLabel);
 const picker=document.createElement('input');picker.type='file';picker.accept='.json,application/json';picker.hidden=true;t.append(picker);
 function enter(section){if(!active)return;return openWorkspace(section,true)}
 picker.addEventListener('change',()=>{const f=picker.files[0];picker.value='';if(!f||!active||busy)return;if(f.size>20*1024*1024){window.AstralMessage.notice('档案文件不得超过 20 MB',{title:'导入失败'});return}window.AstralCharacterEditor.queueImport(f);enter('角色编辑')});

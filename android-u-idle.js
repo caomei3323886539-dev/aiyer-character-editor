@@ -60,8 +60,8 @@ const fallback=terminal?.querySelector('.u-person');
 if(!fallback)return;
 const css=document.createElement('style');
 css.textContent=`
-#terminal.terminal-v3 .u-person{top:7.8dvh;height:171dvh!important}
-#terminal.terminal-v3 .u-rig{height:96.1875dvh!important}
+#terminal.terminal-v3 .u-person{top:0;height:215dvh!important}
+#terminal.terminal-v3 .u-rig{height:120.9375dvh!important}
 @media(orientation:portrait){
  #terminal.terminal-v3 .u-person{top:12dvh;height:190dvh!important}
  #terminal.terminal-v3 .u-rig{height:106.875dvh!important}
