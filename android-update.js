@@ -323,13 +323,14 @@ function renderNews(body){
  const node=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!=null)e.textContent=value;return e;};
  const tabs=node('nav','title-news-tabs');tabs.setAttribute('aria-label','公告分类');
  const columns=node('div','title-news-columns'),list=node('div','title-news-list'),detail=node('article','title-news-detail');
- list.setAttribute('aria-label','公告列表');detail.setAttribute('aria-label','公告正文');columns.append(list,detail);body.append(tabs,syncStatus,columns);
+ list.setAttribute('aria-label','公告列表');detail.setAttribute('aria-label','公告正文');columns.append(list,detail);
  const categories=['全部','更新','维护与问题'];
  let category='全部',selected=null,showArticle=false;
  const refresh=node('button','title-news-refresh','刷新');
  refresh.type='button';refresh.hidden=!bridge.refreshAnnouncements;
  refresh.onclick=()=>bridge.refreshAnnouncements?.();
  const syncStatus=node('p','title-news-sync');
+ body.append(tabs,syncStatus,columns);
  syncStatus.setAttribute('role','status');
  syncStatus.hidden=true;
  setNewsRefreshStatus=state=>{
