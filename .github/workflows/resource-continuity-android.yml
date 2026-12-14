@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Prepare high-resolution derived Hexa raster assets
         run: |
-          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0 fonttools==4.60.1 Brotli==1.1.0 imageio-ffmpeg==0.6.0
           python3 android/tools/prepare_hexa_hd.py
       - name: Prepare licensed embedded rounded fonts
         run: python3 android/tools/prepare_rounded_fonts.py
