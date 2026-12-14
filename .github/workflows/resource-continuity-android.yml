@@ -1,6 +1,11 @@
 name: Android resource continuity
 on:
   workflow_dispatch:
+    inputs:
+      upgrade_test:
+        description: Verify signed 240 to 242 upgrade on API 35
+        type: boolean
+        default: false
   push:
     branches: [main, feature/astral-resource-engine-v1, integration/astral-resource-engine-v1-rc1]
     paths:
@@ -11,6 +16,7 @@ permissions:
   contents: read
 jobs:
   continuity:
+    if: ${{ !inputs.upgrade_test }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -46,3 +52,55 @@ jobs:
           name: resource-continuity-test-results
           path: android/app/build/outputs/androidTest-results/
           if-no-files-found: warn
+  upgrade:
+    if: inputs.upgrade_test
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49213319092
+          name: AstralArchive-Android-v0.17.12-signed
+          path: old
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49229252905
+          name: AstralArchive-Android-v0.17.12-signed
+          path: new
+      - name: Verify exact APKs and enable KVM
+        run: |
+          echo '0c9627e7697f2bd9f08bf4bbb898025129ae2a65e3a418526b73cf1db6f2e131  old/app-release.apk' | sha256sum -c -
+          echo '779fa61935b0f707eed2b6fde4af76852ca6fd11397a39dec910a89687444a2f  new/app-release.apk' | sha256sum -c -
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install old/app-release.apk
+            adb shell dumpsys package com.aiyer.astralarchive | grep 'versionCode=240 '
+            adb shell am start -W -n com.aiyer.astralarchive/.MainActivity
+            sleep 22
+            adb shell pidof com.aiyer.astralarchive
+            adb shell dumpsys package com.aiyer.astralarchive | grep firstInstallTime > before.txt
+            adb install -r new/app-release.apk
+            adb shell dumpsys package com.aiyer.astralarchive | grep 'versionCode=242 '
+            adb shell dumpsys package com.aiyer.astralarchive | grep firstInstallTime > after.txt
+            diff before.txt after.txt
+            adb shell am start -W -n com.aiyer.astralarchive/.MainActivity
+            sleep 28
+            adb shell pidof com.aiyer.astralarchive
+            adb exec-out screencap -p > upgraded.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: upgrade-240-242
+          path: upgraded.png
