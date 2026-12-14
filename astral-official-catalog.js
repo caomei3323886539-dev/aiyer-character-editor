@@ -103,11 +103,20 @@ const SlaytiaR1=(()=>{
   const doc=host.ownerDocument,win=doc.defaultView;
   let epoch=0,list=[],openId=null,limit=12,owned=ownership(),observer=null,rememberId=null,closeListPopup=null;
   const urls=new Set();
-  let levelDescending=true;
+  let levelDescending=true, favoritesOnly=false;
+  const favorites=new Set();
+  const atlas='assets/character-atlas/';
+  const elementIcon=value=>atlas+'elements/'+encodeURIComponent(value)+'.png';
   const filter={query:'',element:'',role:'',ownership:'all'};
   const iconPath='assets/character-roster-v1/';
   const e=(tag,label,parent=host)=>{const el=doc.createElement(tag);if(label!=null)el.textContent=label;parent.append(el);return el};
   function btn(label,action,parent,cls){const b=e('button',label,parent);b.type='button';b.onclick=action;if(cls)b.className=cls;return b}
+  function rating(value,parent,extra=''){
+   if(!value)return;
+   const rank=e('span',null,parent);rank.className='astral-star-rating '+extra;
+   rank.setAttribute('role','img');rank.setAttribute('aria-label',value+'星');
+   for(let i=0;i<value;i++){const img=e('img',null,rank);img.src='assets/recruitment/startrack/rating-star.png';img.alt=''}
+  }
   function stopArt(){epoch++;observer?.disconnect();observer=null;for(const url of urls)URL.revokeObjectURL(url);urls.clear()}
   function clear(){stopArt();host.replaceChildren();topControls?.replaceChildren();closeListPopup=null}
   function flag(id){return owned.levels.has(id)?'已持有':owned.state==='unavailable'?'持有状态待同步':'未持有'}
@@ -142,12 +151,12 @@ const SlaytiaR1=(()=>{
    const sidebar=e('div',null,section);sidebar.className='detail-panel';
    const caption=e('div',null,sidebar);caption.className='detail-nameplate';
    const identity=e('div',null,caption);identity.className='catalog-identity';
-   for(const [name,src] of [[c.race,''],[c.element,c.element?'assets/elements/'+encodeURIComponent(c.element)+'.webp':''],[c.role,''],[c.region,'']]){
+   for(const [name,src] of [[c.race,''],[c.element,c.element?elementIcon(c.element):''],[c.role,''],[c.region,'']]){
     if(!name)continue;const tag=e('span',null,identity);
     if(src){const icon=e('img',null,tag);icon.src=src;icon.alt=''}
     e('span',name,tag);
    }
-   if(c.rarity){const rank=e('span','★'.repeat(c.rarity),caption);rank.className='catalog-rank';rank.setAttribute('aria-label',c.rarity+'星');}
+   rating(c.rarity,caption,'catalog-rank');
    const h=e('h2',c.name,caption);h.tabIndex=-1;h.focus({preventScroll:true});
    e('span',flag(c.id),caption).className='detail-owned';
    const toolbar=e('div',null,section);toolbar.className='detail-tabs clearblue-detail-nav';toolbar.setAttribute('role','tablist');toolbar.setAttribute('aria-label','角色资料');
@@ -220,7 +229,7 @@ const SlaytiaR1=(()=>{
   }
   function listState(title,copy,action){
    const panel=e('section',null);panel.className='catalog-state';panel.setAttribute('role','status');
-   const image=e('img',null,panel);image.src='assets/suntrack-systems/atlas.png';image.alt='';
+   const image=e('img',null,panel);image.src=atlas+'toolbar/atlas-emblem.png';image.alt='';
    e('h2',title,panel);if(copy)e('p',copy,panel);
    if(action)btn(action,refresh,panel,'asu-action');
   }
@@ -228,6 +237,9 @@ const SlaytiaR1=(()=>{
    openId=null;clear();route(null);onScreen('list');
    if(!list.length){listState('暂无已发布角色。','官方角色发布后会显示在图鉴；你的本地档案仍可使用。','重新同步');return}
    const toolbar=e('div',null,topControls||host);toolbar.className='catalog-tools';
+   const brand=e('div',null,toolbar);brand.className='atlas-brand';
+   const book=e('img',null,brand);book.src=atlas+'toolbar/atlas-emblem.png';book.alt='';
+   e('span','角色图鉴',brand);
    const ownBar=e('div',null,toolbar);ownBar.className='catalog-ownership';ownBar.setAttribute('aria-label','持有状态筛选');
    if(owned.state==='unavailable')filter.ownership='all';
    const ownButtons=[];
@@ -248,76 +260,86 @@ const SlaytiaR1=(()=>{
    let activeFly='';
    function shortcut(label,art,pane){
     const b=btn(null,()=>{
-     if(pane==='search'){if(activeFly)filterToggle.click();search.focus();return;}
+     if(pane==='search'&&activeFly==='search'){activeFly='';fly.hidden=true;b.setAttribute('aria-expanded','false');return;}
      activeFly=activeFly===pane?'':pane;
      fly.hidden=!activeFly;fly.dataset.mode=activeFly;
      filterToggle.setAttribute('aria-expanded',String(activeFly==='filters'));
-     if(activeFly)tabs.querySelector('button[aria-pressed=true]')?.focus();
+     searchToggle.setAttribute('aria-expanded',String(activeFly==='search'));
+     if(activeFly==='search')search.focus();
+     else if(activeFly)tabs.querySelector('button[aria-pressed=true]')?.focus();
     },controls,'catalog-icon-button');
-    b.setAttribute('aria-label',label);if(pane==='filters')b.setAttribute('aria-expanded','false');
-    const i=e('img',null,b);i.src=iconPath+art;i.alt='';return b;
+    b.setAttribute('aria-label',label);b.setAttribute('aria-expanded','false');
+    const i=e('img',null,b);i.src=atlas+'toolbar/'+art;i.alt='';e('span',pane==='search'?'搜索':'筛选',b);return b;
    }
    closeListPopup=()=>{
     if(!activeFly)return false;
     const origin=activeFly==='search'?searchToggle:filterToggle;
     origin.click();origin.focus({preventScroll:true});return true;
    };
-   const searchToggle=shortcut('打开搜索','icon-search.png','search');
-   const filterToggle=shortcut('打开元素筛选','icon-filter.png','filters');
-   const search=e('input',null,controls);search.type='search';search.placeholder='搜索姓名、编号、种族';search.setAttribute('aria-label','搜索官方角色');search.value=filter.query;
+   const searchToggle=shortcut('打开搜索','search.png','search');
+   const filterToggle=shortcut('打开元素筛选','filter.png','filters');
+   const search=e('input',null,fly);search.type='search';search.placeholder='搜索姓名、编号、种族';search.setAttribute('aria-label','搜索官方角色');search.value=filter.query;
    const filters=e('div',null,fly);filters.className='catalog-filter-options';
    const select=e('select',null,filters);select.setAttribute('aria-label','元素筛选');
    e('option','全部元素',select).value='';
    for(const v of elements)e('option',v,select).value=v;
    select.value=filter.element;select.onchange=()=>{filter.element=select.value;limit=12;paint()};
    btn('重新同步',refresh,filters);
-   btn(levelDescending?'等级 ↓':'等级 ↑',ev=>{
-    levelDescending=!levelDescending;ev.currentTarget.textContent=levelDescending?'等级 ↓':'等级 ↑';paint();
+   const favoriteToggle=btn(null,()=>{
+    favoritesOnly=!favoritesOnly;limit=12;favoriteToggle.setAttribute('aria-pressed',String(favoritesOnly));paint();
+   },controls,'catalog-icon-button atlas-favorites');
+   favoriteToggle.setAttribute('aria-pressed',String(favoritesOnly));
+   favoriteToggle.setAttribute('aria-label','常用角色');
+   const fav=e('img',null,favoriteToggle);fav.src=atlas+'toolbar/favorite.png';fav.alt='';e('span','常用',favoriteToggle);
+   const sort=btn(null,()=>{
+    levelDescending=!levelDescending;sort.dataset.order=levelDescending?'desc':'asc';sort.setAttribute('aria-label',levelDescending?'等级降序':'等级升序');paint();
    },controls,'catalog-sort');
-   const count=e('p');count.setAttribute('aria-live','polite');count.className='catalog-count';
-   const layout=e('div');layout.className='clearblue-catalog-grid';
-   const featured=e('aside',null,layout);featured.className='catalog-featured';
-   const listing=e('div',null,layout);listing.className='catalog-listing';
+   sort.dataset.order=levelDescending?'desc':'asc';sort.setAttribute('aria-label',levelDescending?'等级降序':'等级升序');
+   e('span','等级',sort);const arrow=e('img',null,sort);arrow.src=atlas+'toolbar/sort-down.png';arrow.alt='';
+   const count=e('p');count.setAttribute('aria-live','polite');count.className='catalog-count atlas-sr-only';
+   const listing=e('div');listing.className='catalog-listing';
    const groups=e('div',null,listing);groups.className='catalog-groups';
    const more=btn('显示更多',()=>{limit+=12;paint()},listing,'catalog-more');
    function paint(){
     stopArt();const rev=epoch;
-    const matched=filterRows(list,filter),have=matched.filter(c=>owned.levels.has(c.id)).sort((a,b)=>(owned.levels.get(a.id)-owned.levels.get(b.id))*(levelDescending?-1:1)),rest=matched.filter(c=>!owned.levels.has(c.id)),all=filter.ownership==='owned'?have:filter.ownership==='unowned'?rest:have.concat(rest);
+    const matched=filterRows(list,filter).filter(c=>!favoritesOnly||favorites.has(c.id)),have=matched.filter(c=>owned.levels.has(c.id)).sort((a,b)=>(owned.levels.get(a.id)-owned.levels.get(b.id))*(levelDescending?-1:1)),rest=matched.filter(c=>!owned.levels.has(c.id)),all=filter.ownership==='owned'?have:filter.ownership==='unowned'?rest:have.concat(rest);
     const shown=all.slice(0,limit),shownIds=new Set(shown.map(c=>c.id)),navIds=all.map(c=>c.id);
-    featured.replaceChildren();
-    const primary=all.find(c=>c.id===rememberId)||all[0];
-    featured.hidden=!primary;layout.classList.toggle('no-feature',!primary);
-    if(primary){
-     const imageBox=e('div',null,featured);imageBox.className='catalog-featured-art';
-     const caption=e('div',null,featured);caption.className='catalog-featured-caption';
-     e('h2',primary.name,caption);e('p',[primary.race,primary.element].filter(Boolean).join(' / '),caption);
-     const mark=flag(primary.id);
-     if(mark!=='已持有')e('span',mark,caption).className='detail-owned';
-     if(mark!=='已持有')imageBox.classList.add('catalog-featured-dim');
-     const source=primary.assets.portrait||primary.assets.avatar;
-     if(source)void picture(imageBox,source,rev);
-    }
     groups.replaceChildren();more.hidden=shown.length===all.length;
     count.textContent='已显示 '+shown.length+' / '+all.length+' 位角色'+(owned.state==='guest'?' · 游客浏览':owned.state==='unavailable'?' · 持有状态未同步':'');
     if(!all.length){
      const empty=e('section',null,groups);empty.className='catalog-state catalog-filter-state';empty.setAttribute('role','status');
      e('h2','没有符合条件的角色。',empty);
-     btn('清除筛选',()=>{filter.query=filter.element=filter.role='';filter.ownership='all';show();topControls?.querySelector('input[type=search]')?.focus()},empty,'asu-action');
+     btn('清除筛选',()=>{filter.query=filter.element=filter.role='';filter.ownership='all';favoritesOnly=false;show();topControls?.querySelector('input[type=search]')?.focus()},empty,'asu-action');
     }
     if(win.IntersectionObserver)observer=new win.IntersectionObserver(entries=>{for(const x of entries)if(x.isIntersecting){observer?.unobserve(x.target);const c=list.find(c=>c.id===x.target.dataset.characterId);if(c?.assets.avatar?.bytes<=4*1024*1024)void picture(x.target,c.assets.avatar,rev)}},{rootMargin:'100px'});
     for(const [label,source,unowned] of [['已持有',have,false],[owned.state==='unavailable'?'持有状态未同步':'未持有',rest,true]]){
      if(!source.some(c=>shownIds.has(c.id)))continue;
      const group=e('section',null,groups);group.className='catalog-group';
-     e('h2',label+' '+String(source.length).padStart(2,'0'),group).className='asu-section';
+     e('h2',label+' '+String(source.length).padStart(2,'0'),group).className='atlas-sr-only';
      const cards=e('div',null,group);cards.className='cards';
      for(const c of source.filter(c=>shownIds.has(c.id))){
-      const card=btn(null,()=>go(c.id,navIds),cards,'card'+(unowned?' card-dim':''));
-      card.classList.toggle('catalog-featured-card',c.id===primary?.id);card.dataset.characterId=c.id;card.setAttribute('aria-label',c.name+'，'+flag(c.id));
+      const tile=e('div',null,cards);tile.className='atlas-tile';
+      const card=btn(null,()=>go(c.id,navIds),tile,'card'+(unowned?' card-dim':''));
+      card.classList.toggle('catalog-featured-card',c.id===rememberId);card.dataset.characterId=c.id;
+      card.setAttribute('aria-label',[c.name,flag(c.id),c.rarity?c.rarity+'星':''].filter(Boolean).join('，'));
       const cover=e('div',null,card);cover.className='card-portrait';cover.dataset.characterId=c.id;
       const badge=e('span',null,cover);badge.className='portrait-element';badge.title=c.element+'元素';
-      const element=e('img',null,badge);element.src='assets/elements/'+encodeURIComponent(c.element)+'.webp';element.alt=c.element+'元素';
-      e('span',unowned?flag(c.id):'Lv.'+owned.levels.get(c.id),cover).className='card-tag';
+      const element=e('img',null,badge);element.src=elementIcon(c.element);element.alt=c.element+'元素';
+      if(unowned)e('span',flag(c.id),cover).className='atlas-unowned';
+      const foot=e('div',null,cover);foot.className='atlas-card-footer';
+      rating(c.rarity,foot);
+      if(!unowned)e('span','Lv. '+owned.levels.get(c.id),foot).className='atlas-level';
       e('strong',c.name,card);
+      const pin=btn(null,()=>{
+       if(favorites.has(c.id))favorites.delete(c.id);else favorites.add(c.id);
+       if(favoritesOnly){paint();favoriteToggle.focus()}else markPin()
+      },tile,'atlas-pin');
+      const pinImage=e('img',null,pin);pinImage.src=atlas+'toolbar/pin.png';pinImage.alt='';
+      function markPin(){
+       const pinned=favorites.has(c.id);pin.setAttribute('aria-pressed',String(pinned));
+       pin.setAttribute('aria-label',(pinned?'取消常用：':'设为常用：')+c.name)
+      }
+      markPin();
       if(observer)observer.observe(cover);
       else if(c.assets.avatar?.bytes<=4*1024*1024)void picture(cover,c.assets.avatar,rev);
      }

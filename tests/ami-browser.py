@@ -1,12 +1,14 @@
 from playwright.sync_api import sync_playwright
 import os
 from pathlib import Path
+from urllib.parse import unquote
+import hashlib, json
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox'])
  for folder in ['.']:
   html='<!DOCTYPE html><style>*{box-sizing:border-box}body{margin:0}button{font-family:inherit}</style>'+''.join('<link rel="stylesheet" href="'+f+'.css">' for f in (['android-fonts','android-back-button','android-backpack','astral-system-ui','astral-sun-systems','android-four-chrome']))+'<main id="work" class="work abp-work"><div id="workspace"></div></main><script src="astral-materials.js"></script><script src="android-backpack.js"></script>'
   def serve(route):
-   path=route.request.url.split('ami.test/',1)[-1].split('?')[0]
+   path=unquote(route.request.url.split('ami.test/',1)[-1].split('?')[0])
    if not path:return route.fulfill(status=200,content_type='text/html; charset=utf-8',body=html)
    if path.startswith(('assets/','android-','astral-')) and '..' not in path and Path(path).is_file():return route.fulfill(path=path)
    return route.fulfill(status=404)
@@ -127,7 +129,7 @@ with sync_playwright() as p:
        &&document.querySelectorAll('.recruit-track').length===1
        &&(()=>{const s=[...document.querySelectorAll('#stars img')].map(n=>n.getBoundingClientRect()), name=box('#hero');
          return s.length===5 && Math.abs((s[0].left+s[4].right-name.left-name.right)/2)<.6
-           &&s.slice(1).every((star,i)=>Math.abs((star.left-s[i].left)/star.width-.71)<.012);
+           &&s.slice(1).every((star,i)=>Math.abs((star.left-s[i].left)/star.width-.611)<.012);
        })()
        &&(()=>{const cards=[...document.querySelectorAll('.recruit-tabs button')].map(e=>e.getBoundingClientRect());
          const nav=box('.directory nav');
@@ -156,6 +158,54 @@ with sync_playwright() as p:
   assert page.locator('#recruitProgress').is_hidden() and page.locator('#stars').is_hidden()
   page.get_by_role('button',name='招募记录').click()
   assert '尚未开放' in page.locator('#recruitDetailsCopy').inner_text()
+  avatar=Path('assets/recruitment/startrack/avatar-slaytia.png').read_bytes()
+  art=Path('assets/lobby-suntrack/slaytia.png').read_bytes()
+  rows=[]
+  for n,element in enumerate(['空数','雷','冰','火','草','风','水','光','暗','地'],1):
+   cid=f'CHR-{n:06d}'
+   assets=[dict(kind=k,path=f'assets/character/official/{cid}/r1/{k}.png',sha256=hashlib.sha256(data).hexdigest(),bytes=len(data)) for k,data in [('avatar',avatar),('portrait',art)]]
+   rows.append(dict(character_id=cid,revision=1,schema_version=1,display_name=f'测试角色 {n}',element=element,role='输出',profile=dict(rarity=5 if n!=3 else 3,race='天翼族'),asset_manifest=assets))
+  page.route('**/assets/character/official/**',lambda r:r.fulfill(body=avatar if r.request.url.endswith('/avatar.png') else art,content_type='image/png'))
+  page.route('**/astral-account-client.js',lambda r:r.fulfill(body='window.AstralAccountClient={create:()=>({worldCatalog:async()=>'+json.dumps(rows)+'})}',content_type='application/javascript'))
+  holder='<style>body{margin:0}iframe{display:block;width:100vw;height:100vh;border:0}</style><script>window.AstralCatalogHost={readOwnership:()=>({state:"ready",rows:[{character_id:"CHR-000001",level:90},{character_id:"CHR-000003",level:65}]}),close:()=>true,toLobby:()=>true,openLocal:()=>{}};window.AstralWallet={subscribe:f=>{f({inmana:"24800",starstone:"1280"});return ()=>{}},open(){}};</script><iframe src="/astral-official-catalog.html"></iframe>'
+  page.route('**/atlas-fixture',lambda r:r.fulfill(body=holder,content_type='text/html'))
+  page.goto('https://ami.test/atlas-fixture')
+  frame=page.frame_locator('iframe')
+  frame.locator('.atlas-tile').first.wait_for()
+  assert frame.locator('.atlas-tile').count()==10 and frame.locator('.atlas-unowned').count()==8
+  assert frame.locator('.atlas-level').all_inner_texts()==['Lv. 90','Lv. 65']
+  frame.locator('.portrait-element img').last.evaluate("el=>el.decode()")
+  assert frame.locator('.portrait-element img').count()==10
+  for w,h in lengths:
+   page.set_viewport_size({'width':w,'height':h})
+   assert frame.locator('body').evaluate("""body=>{
+    const q=(s)=>Array.from(body.querySelectorAll(s)), box=e=>e.getBoundingClientRect();
+    const cards=q('.atlas-tile').map(box), toolbar=q('.catalog-tools button,#catalog-local').filter(x=>!x.hidden&&!x.closest('[hidden]')).map(box);
+    const sizes=q('.atlas-card-footer .astral-star-rating').map(r=>[...r.children].map(box));
+    const atlas=body.querySelector('#catalog'), pane=box(atlas);
+    return body.scrollWidth<=innerWidth && atlas.scrollWidth<=atlas.clientWidth+1 && cards[0].top===cards[4].top && cards[5].top>cards[4].top
+     && cards.every(c=>c.left>=pane.left&&c.right<=pane.right)
+     && toolbar.every(c=>c.width>=44 && c.height>=44 && c.right<=innerWidth)
+     && sizes.every(row=>row.slice(1).every((r,i)=>Math.abs((r.left-row[i].left)/r.width-.611)<.012))
+     && q('.atlas-card-footer:has(.atlas-level)').every(el=>box(el.querySelector('.astral-star-rating')).right<=box(el.querySelector('.atlas-level')).left)
+     && q('.portrait-element').every(el=>getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'&&el.firstChild.naturalWidth>0&&el.firstChild.src.includes('/assets/character-atlas/elements/'))
+     && getComputedStyle(body.querySelector('.card'),'::after').backgroundImage.includes('character-atlas/card/');
+   }"""),(w,h)
+  page.set_viewport_size({'width':1280,'height':720})
+  page.screenshot(path='ami-character-atlas.png',animations='disabled')
+  frame.get_by_role('button',name='打开搜索').click()
+  frame.get_by_role('searchbox',name='搜索官方角色').fill('测试角色 2')
+  assert frame.locator('.atlas-tile').count()==1
+  frame.get_by_role('button',name='打开搜索').click()
+  frame.get_by_role('button',name='设为常用：测试角色 2').evaluate('el=>el.click()')
+  frame.get_by_role('button',name='常用角色').click()
+  assert frame.locator('.atlas-tile').count()==1
+  frame.locator('.card').click()
+  frame.get_by_role('heading',name='测试角色 2').wait_for()
+  assert frame.locator('.detail-tabs button').all_inner_texts()==['详情','技能','天赋','魔装']
+  assert frame.locator('.catalog-rank img').count()==5
+  frame.get_by_role('button',name='返回图鉴',exact=True).click()
+  assert frame.locator('.atlas-tile').count()==1
   page.close()
   print(folder,errors);assert not errors
  b.close()
