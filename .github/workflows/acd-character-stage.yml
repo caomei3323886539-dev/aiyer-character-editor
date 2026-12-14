@@ -1,0 +1,138 @@
+name: Stage one approved character resource set
+run-name: ACD ${{ inputs.source }} / ${{ inputs.client }} / ${{ inputs.version }} / ${{ inputs.digest }}
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        type: string
+        required: true
+      ci:
+        type: string
+        required: true
+      client:
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
+      digest:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: acd-stage-${{ inputs.client }}
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main' && github.repository == 'caomei3323886539-dev/aiyer-character-editor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify immutable source and build full unsigned inventory
+        env:
+          INPUTS: ${{ toJSON(inputs) }}
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: android/tools
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import os,hashlib,json,base64,re,subprocess
+          from pathlib import Path
+          from resource_history import read_previous,predecessor
+          from resource_policy import supported
+          from resource_modules import index,validate
+          from resource_groups import validate_groups
+          def check(ok):
+              if not ok: raise ValueError('Candidate or predecessor does not match review')
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def api(path):return json.loads(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/'+path]))
+          v=json.loads(os.environ['INPUTS'])
+          commit=v['source']
+          check(re.fullmatch('[0-9a-f]{40}',commit) and re.fullmatch('[0-9a-f]{64}',v['digest']))
+          for k in ['client','version','ci']:check(re.fullmatch('[1-9][0-9]{0,15}',v[k]))
+          code,version=int(v['client']),int(v['version'])
+          check(code>=131)
+          run=api('actions/runs/'+v['ci'])
+          repo=os.environ['GITHUB_REPOSITORY']
+          check(run['head_sha']==commit and run['head_repository']['full_name']==repo and run['event']=='push' and run['path']=='.github/workflows/astral-online-foundation.yml' and run['conclusion']=='success')
+          branch=run['head_branch']
+          match=re.fullmatch('release/acd4-chr-([0-9]{6})-r([1-9][0-9]*)-([a-f0-9]{12})',branch)
+          check(match)
+          jobs=api('actions/runs/'+v['ci']+'/attempts/'+str(run['run_attempt'])+'/jobs?per_page=100')
+          check(jobs['total_count']==5 and sorted(j['name'] for j in jobs['jobs'])==['account-client','database','gateway','hosted-smoke','publisher'] and all(j['conclusion']=='success' and j['head_sha']==commit for j in jobs['jobs']))
+          meta=api('commits/'+commit)
+          check([p['sha'] for p in meta['parents']]==['c41e25c03e34438291248fd5c2801292d7eb7068'])
+          target='CHR-'+match[1]+'/r'+match[2]
+          package='official-characters/'+target+'/package.json'
+          art='assets/character/official/'+target+'/'
+          paths={art+k+'.png' for k in ('portrait','battle-portrait','avatar')}
+          check({f['filename'] for f in meta['files']}==paths|{package} and all(f['status']=='added' for f in meta['files']))
+          def blob(path):
+              ent=next(f for f in meta['files'] if f['filename']==path)
+              raw=api('git/blobs/'+ent['sha'])
+              check(raw['size']<=20971520 and raw['encoding']=='base64')
+              return base64.b64decode(raw['content'])
+          raw=blob(package)
+          check(sha(raw)[:12]==match[3])
+          pkg=json.loads(raw)
+          check(pkg['characterId']=='CHR-'+match[1] and pkg['revision']==int(match[2]) and {f['path'] for f in pkg['assets']}==paths)
+          pub=Path('resource-public.der')
+          pub.write_bytes(base64.b64decode(Path('android/app/src/main/assets/resource-signing-public.b64').read_text()))
+          check(sha(pub.read_bytes())=='a87bfd455a4b592de7d6ef18d40a80a21d01bfc417fad50ea31821f8d80fa59c')
+          base=Path('resource-updates')/str(code)
+          previous=read_previous(base/'manifest.json',pub,code)
+          check(previous and previous[0]['resourceVersion']+1==version)
+          old=previous[0]
+          files=list(old['files'])
+          check(not paths.intersection(f['path'] for f in files))
+          stage=Path('staged')/str(code)
+          root=stage/str(version)
+          for a in pkg['assets']:files.append(dict(path=a['path'],size=a['bytes'],sha256=a['sha256']))
+          check(len(files)<=10000 and sum(f['size'] for f in files)<=250000000)
+          for f in files:
+              p=f['path']
+              check(supported(p,code))
+              src=base/str(version-1)/p
+              if p in paths:b=blob(p)
+              else:
+                  check(src.resolve()==Path.cwd()/src and src.is_file())
+                  b=src.read_bytes()
+              check(len(b)==f['size'] and sha(b)==f['sha256'])
+              dst=root/p
+              dst.parent.mkdir(exist_ok=True,parents=True)
+              dst.write_bytes(b)
+          files.sort(key=lambda f:f['path'])
+          result=dict(old,files=files,modules=index(files,old['modules']),predecessor=predecessor(previous),resourceVersion=version)
+          validate(result)
+          validate_groups(files,code,lambda p:(root/p).read_bytes())
+          raw=json.dumps(result,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
+          check(len(raw)<=2000000 and sha(raw)==v['digest'])
+          (stage/'manifest.json').write_bytes(raw)
+          PY
+      - name: Sign only the verified resource manifest
+        env:
+          RESOURCE_PRIVATE_KEY: ${{ secrets.ASTRAL_RESOURCE_PRIVATE_KEY }}
+          CODE: ${{ inputs.client }}
+          DIGEST: ${{ inputs.digest }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$RESOURCE_PRIVATE_KEY" > "$key"
+          unset RESOURCE_PRIVATE_KEY
+          printf '%s  %s\n' "$DIGEST" "staged/$CODE/manifest.json" | sha256sum -c -
+          openssl dgst -sha256 -sign "$key" -out "staged/$CODE/manifest.sig" "staged/$CODE/manifest.json"
+          openssl pkey -pubin -inform DER -in resource-public.der -out resource-public.pem
+          openssl dgst -sha256 -verify resource-public.pem -signature "staged/$CODE/manifest.sig" "staged/$CODE/manifest.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-signed-resource-staging
+          path: staged/
+          if-no-files-found: error
+          retention-days: 3
