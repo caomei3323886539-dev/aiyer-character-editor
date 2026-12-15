@@ -17,3 +17,22 @@ test('unrecognized conditional or repeated effects disabled; no silent fallback'
 test('shield absorbs enemy hit, self heal, mana recovery and buff expiry',()=>{const cfg=profile([skill('获得700点护盾'),skill('为自身恢复1000点生命；自身恢复10点魔力'),skill('自身攻击力提高50%，持续2回合'),skill('造成攻击力的100%伤害')]);assert.equal(cfg.skills.filter(k=>k.enabled).length,4);let s=E.create(a,b,cfg);s=E.step(s,0);s=allyTurn(s);assert.equal(s.ally.hp,a.hp);assert.equal(s.ally.shield,200);s=E.step(s,2);s=allyTurn(s);assert.equal(s.ally.buffs[0].remaining,2);s=E.step(s,3);assert.equal(s.log.at(-1).damage,1440);assert.equal(s.ally.buffs[0].remaining,1);s=allyTurn(s);s=E.step(s,1);assert.equal(s.ally.buffs.length,0);assert.equal(s.ally.hp,a.hp)});
 test('confirmed V5 values, explicit no-effect fields and unconfirmed disabled',()=>{const x={cost:10,interval:3,damage:800,heal:0,shield:0,manaGain:0,hpCost:0,supportTurns:0,minRound:2,conditionsConfirmed:true};const cfg=profile([skill('复杂原描述'),skill('造成100点伤害')],{numericDesign:{cycleV54:{enabled:true,manaRegen:5,skills:{0:x,1:{conditionsConfirmed:false}}}}});assert.equal(cfg.skills[0].enabled,true);assert.equal(cfg.skills[0].cooldown,2);assert.equal(cfg.skills[1].enabled,false);let s=E.create(a,b,cfg);assert.equal(E.available(s,0),false);s=allyTurn(E.step(s,-1));assert.equal(E.available(s,0),true);s=E.step(s,0);assert.equal(s.ally.mp,95);assert.equal(s.log.at(-1).damage,640)});
 test('companion uses isolated profile and does not mutate archive',()=>{const c={characterType:'companion',skills:[skill('造成999点伤害')],companionProfile472:{skills:[skill('造成123点伤害')]}};const before=JSON.stringify(c),cfg=S.compile(c,{base:a});assert.equal(cfg.skills[0].effects[0].value,123);assert.equal(JSON.stringify(c),before)});
+
+test('hunt-only commands for an entirely unparsed legacy profile preserve the archive and MP gates',()=>{
+ const c={name:'斯蕾缇娅',element:'空数',skills:['空·置换','空·传送','空·魔枪','空·天击'].map(name=>({name}))};
+ const before=JSON.stringify(c);
+ assert.ok(S.compile(c,{base:a}).skills.every(k=>!k.enabled));
+ const cfg=S.compileHunt(c,{base:a},E.skills);
+ assert.ok(cfg.skills.every(k=>k.generic&&k.enabled));
+ let s=E.create(a,b,cfg);
+ s=allyTurn(E.step(s,1));
+ assert.ok(s.enemy.hp<b.hp);
+ assert.equal(s.ally.mp,a.mp-E.skills[1].cost);
+ assert.equal(E.available(s,1),false);
+ assert.equal(E.available(E.create({...a,mp:0},b,cfg),3),false);
+ assert.equal(JSON.stringify(c),before);
+ c.skills[0]=skill('造成100点伤害');
+ const partial=S.compileHunt(c,{base:a},E.skills);
+ assert.equal(partial.skills[0].enabled,true);
+ assert.equal(partial.skills[1].enabled,false);
+});

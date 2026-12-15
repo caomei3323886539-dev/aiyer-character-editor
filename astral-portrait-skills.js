@@ -53,5 +53,20 @@ function compile(c,snapshot){
  const regen=configured?number(cfg.manaRegen):null;
  const synergy=Y.compile(c,snapshot);return {skills:result,synergy,regen:regen??0,regenSource:regen===null?'未配置，不自动恢复':'V5.6模拟配置',warnings:['当前仅执行已支持的直接技能效果；已明确的元素伤害参与结算；普通、物理及魔法伤害未明确元素时按非元素伤害处理。已确认的动态天赋及可识别武器触发参与结算；未识别机制保留待确认。','独立行动回合冷却；初始魔力为满值。']};
 }
-return Object.freeze({compile,parse});
+// Only hunt encounters may substitute the existing training commands. Never
+// partially interpret an invalid description or rewrite the character archive.
+function compileHunt(c,snapshot,commands){
+ const config=compile(c,snapshot);
+ if(config.skills.some(k=>k.enabled))return config;
+ const skills=config.skills.map((k,i)=>{
+  const command=commands[i];
+  const effects=[{type:'damage',stat:'attack',percent:command.mult*100,element:'innate'}];
+  if(command.gain)effects.push({type:'manaGain',value:command.gain});
+  return {slot:k.slot,name:k.name,cost:command.cost,cooldown:command.cooldown,
+    minAction:1,effects,enabled:true,issues:[],generic:true,
+    source:'讨伐通用指令 · '+command.name+'（原技能未确认）'};
+ });
+ return {...config,skills};
+}
+return Object.freeze({compile,compileHunt,parse});
 });
