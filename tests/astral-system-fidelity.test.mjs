@@ -16,7 +16,7 @@ test('backpack does not turn capacity into a synthetic item',async()=>{
  const {runInNewContext}=await import('node:vm'),ctx={window:{}};
  runInNewContext(get('android-backpack.js'),ctx);
  assert.equal(ctx.window.AstralBackpack.inventory({backpack:{capacity:120}}).items.length,0);
- assert.match(get('astral-system-ui.css'),/\.abp-slot-empty\{border:1px dashed/);
+ assert.match(get('android-backpack.css'),/\.abp-slot-empty::before\{[^}]*border:1px dashed/);
 });
 test('remaining four surfaces retain their data sources and have reference-specific controls',()=>{
  const catalog=get('astral-official-catalog.js'),weapons=get('android-weapon-roster.js'),contracts=get('android-contract-box.js'),css=get('astral-system-ui.css');
@@ -26,7 +26,7 @@ test('remaining four surfaces retain their data sources and have reference-speci
  assert.match(catalog,/该角色暂未公开战斗数值/);
  assert.match(catalog,/catalog-skill-emblem/);
  assert.doesNotMatch(weapons,/AstralEquipmentGallery|独立武器库/);
- assert.match(weapons,/const line=node\('summary'/);
+ assert.match(weapons,/固有能力','共鸣效果.*selectAbility/);
  assert.match(contracts,/const SIZE=30/);
  assert.match(contracts,/契约档案/);
  assert.match(contracts,/相遇记录/);
@@ -47,7 +47,7 @@ test('clearblue detail navigation and ownership labels are live and scoped',()=>
 test('Clearblue full-screen workspaces are independent of archive item count',()=>{
  const css=get('astral-system-ui.css'),weapons=get('android-weapon-roster.js'),contracts=get('android-contract-box.js'),catalog=get('astral-official-catalog.js');
  assert.match(css,/\.work :is\(\.abp-stage,\.awr-stage,\.acb-stage,\.acr-stage\)\{position:absolute;inset:0;width:100%;height:100%/);
- assert.match(css,/\.abp-grid:has\(>:nth-child\(19\)\)/);
+ assert.ok(get('android-backpack.css').includes('grid-auto-rows:max(44px,calc((100% - 2.8dvh)/3))'));
  assert.match(weapons,/if\(shown\)paintDetails/);
  assert.match(weapons,/没有符合筛选的武器/);
  assert.match(contracts,/acb-empty-center/);
@@ -78,7 +78,7 @@ test('all five systems use independent approved raster assets and no retired chr
    assert.match(get(page),/android-back-button\.css/);
  }
  assert.match(get('astral-official-catalog.js'),/持有状态筛选/);
- assert.match(get('astral-sun-systems.css'),/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+ assert.match(get('android-backpack.css'),/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 });
 
 test('Sunny Startrack controls use their PNG silhouette and have compact-screen hit targets',()=>{

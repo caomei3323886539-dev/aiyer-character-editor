@@ -28,7 +28,7 @@
         const level=levelStr!==''&&/^\d+$/.test(levelStr)&&Number.isSafeInteger(Number(levelStr))?Number(levelStr):null;
         if(![name,attack,damage,inherent,resonance,artwork,scalar(w.inherentName),scalar(w.resonanceName)].some(Boolean))return;
         result.push({id:JSON.stringify([index,scalar(c.id),kind,slot]),name:name||'未命名武器',owner,element:first(w.element,w.elementType).replace(/元素$/,'').replace(/^木$/,'草'),type:first(w.generationWeaponType,w.weaponType,w.type,legacy.type),
-          role:first(w.generationRole,w.role),attack,damage,inherent,inherentName:first(w.inherentName),resonance,resonanceName:first(w.resonanceName),level,artwork,ownerId:scalar(c.id),ownerArt});
+          stars:Number(first(w.stars,w.star,w.starLevel)),role:first(w.generationRole,w.role),attack,damage,inherent,inherentName:first(w.inherentName),resonance,resonanceName:first(w.resonanceName),level,artwork,ownerId:scalar(c.id),ownerArt});
       }
       add(e.exclusive,'专属','exclusive',{name:first(cp.weaponName,c.weaponName),effect:first(cp.weaponEffect,cp.weaponAbility,c.weaponAbility,c.weaponEffect),type:first(cp.weaponType,c.weaponType),progress:e.progression46?.weapon?.level});
       if(obj(e.slots))for(const [type,items] of Object.entries(e.slots))if(Array.isArray(items))items.forEach((w,i)=>add(w,[type,i],'slot',{type}));
@@ -60,6 +60,12 @@
     if(w.artwork)img.onerror=()=>{img.onerror=null;img.classList.add('awr-fallback');img.src=fallback;};
     return img;
   }
+  function rating(parent,w){
+    if(!Number.isInteger(w.stars)||w.stars<1||w.stars>5)return;
+    const row=node('span','awr-rating',null,parent);
+    row.setAttribute('aria-label',w.stars+'星');
+    for(let i=0;i<w.stars;i++)image(row,'','assets/recruitment/startrack/rating-star.png');
+  }
   function showCard(w){
     s.selected=w.id;
     paintDetails(s.host.querySelector('.awr-split-detail'),w);
@@ -77,7 +83,7 @@
         el.setAttribute('aria-pressed',String(s.filters[key]===v));el.dataset.filterKey=key;
       }
     };
-    draw('element','元素',distinct('element'));draw('type','武器类型',distinct('type'));
+    draw('element','元素',distinct('element'));
   }
   function drawList(stage){
     const panel=node('section','awr-panel awr-list',null,stage);
@@ -114,8 +120,11 @@
       const frame=node('span','awr-frame',null,el);art(w,frame);
       const src=elementIcon(w.element);
       if(src)image(frame,'awr-element',src,w.element+'元素').title=w.element+'元素';
-      if(w.level!==null)node('span','awr-level','Lv.'+w.level,frame);
-      node('span','awr-card-name',w.name,el);
+
+      const meta=node('span','awr-meta',null,el);
+      node('span','awr-card-name',w.name,meta);
+      rating(meta,w);
+      if(w.level!==null)node('span','awr-card-level','Lv.'+w.level,meta);
     }
     if(shown)paintDetails(node('section','awr-panel awr-split-detail',null,stage),shown);
     grid.scrollTop=s.scroll;grid.onscroll=()=>{if(s&&grid.isConnected)s.scroll=grid.scrollTop;};
@@ -127,33 +136,46 @@
     const top=node('section','awr-hero-info',null,pane);
     const hero=node('div','awr-hero',null,top);art(w,hero);
     const info=node('article','awr-info',null,top);
-    node('h2','',w.name,info);
+    rating(node('h2','',w.name,info),w);
     const tags=node('div','awr-tags',null,info);
     if(w.element){
       const tag=node('span','awr-tag',null,tags),src=elementIcon(w.element);
       if(src)image(tag,'awr-mini',src);
       node('span','',w.element,tag);
     }
-    for(const label of [w.type,w.role,w.level===null?'':'Lv.'+w.level])if(label)node('span','awr-tag',label,tags);
+    for(const label of [s.kind(w.type)||w.type,w.role,w.level===null?'':'Lv.'+w.level])if(label)node('span','awr-tag',label,tags);
 
     const rows=node('dl','awr-stats',null,info);
     const damage=w.damage&&/^[+-]?\d+(?:\.\d+)?$/.test(w.damage)?(Number(w.damage)>0&&!w.damage.startsWith('+')?'+':'')+w.damage+'%':w.damage;
     for(const [label,value] of [['基础攻击',w.attack],[(w.element?w.element+'属性伤害':'元素伤害加成'),damage]]){
       const row=node('div','awr-stat',null,rows);const term=node('dt','',label,row);const icon=image(term,'awr-stat-icon',assets+(label==='基础攻击'?'icon-attack.png':'icon-star.png'));term.prepend(icon);node('dd','',value||'未记录',row);
     }
-    for(const [label,name,body] of [['固有能力',w.inherentName,w.inherent],['共鸣效果',w.resonanceName,w.resonance]]){
-      const box=node('details','awr-effect',null,info);
-      const line=node('summary','',null,box);image(line,'awr-effect-icon',assets+'icon-talent.png');
-      node('strong','',label,line);if(name)node('span','awr-effect-name',name,line);node('span','awr-effect-chevron','›',line).setAttribute('aria-hidden','true');
-      node('p','',body||'未记录',box);
+    const tabs=node('div','awr-abilities',null,info);
+    const effect=node('section','awr-description',null,info);
+    function selectAbility(i){
+      const [name,body]=i?[w.resonanceName,w.resonance]:[w.inherentName,w.inherent];
+      Array.from(tabs.children).forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)));
+      effect.replaceChildren();
+      if(name)node('strong','',name,effect);
+      node('p','',body||'未记录',effect);
     }
+    ['固有能力','共鸣效果'].forEach((label,i)=>button('asu-tab',label,tabs,()=>selectAbility(i)));
+    selectAbility(0);
     const footer=node('footer','awr-equipped',null,info);
     const owner=node('div','awr-equipped-owner',null,footer);
     if(w.ownerArt){const a=image(owner,'awr-owner-art',w.ownerArt);a.onerror=()=>a.remove();}
     node('strong','awr-owner',w.owner,owner);
   }
   function drawTypeTabs(header){
-    const types=['','单手剑','长柄','弓','法器','其他'],kind=t=>/单手剑/.test(t)?'单手剑':/长柄|长枪|长矛/.test(t)?'长柄':/弓/.test(t)?'弓':/法器|魔导书|法杖/.test(t)?'法器':'其他';
+    const types=['','单手剑','大剑','长柄','弓','魔法器'];
+    function kind(t){
+      if(/单手剑|短剑/.test(t))return '单手剑';
+      if(/大剑|巨剑|双手剑|重剑/.test(t))return '大剑';
+      if(/长柄|长枪|长矛|长镰|戟/.test(t))return '长柄';
+      if(/弓/.test(t))return '弓';
+      if(/法器|魔导书|法杖|法球/.test(t))return '魔法器';
+      return '';
+    }
     const tabs=node('div','asu-tabs',null,header);tabs.setAttribute('aria-label','武器分类');
     for(const type of types){const x=button('asu-tab',type||'全部',tabs,()=>{s.group=type;s.filters.type='';s.scroll=0;render()});x.setAttribute('aria-pressed',String(s.group===type))}
     return kind;

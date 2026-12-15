@@ -250,7 +250,8 @@ test('Android backpack reads archive items by category without writing to storag
  assert.match(get('android-workspace.js'),/section==='背包'[^}]+AstralBackpack\.mount/);
  assert.match(get('android-landscape.html'),/android-backpack\.js.*android-workspace\.js/);
  const first=JSON.parse(get('assets/backpack-v1/manifest.json'));
- assert.equal(first.assets.length,9);
+ assert.equal(first.assets.length,8);
+ assert.ok(first.assets.every(a=>/^(category|item)-/.test(a.file)));
  for(const {file,width,height} of first.assets){
   const im=readFileSync(new URL('../assets/backpack-v1/'+file,import.meta.url));
   assert.equal(im.readUInt32BE(0),0x89504e47);

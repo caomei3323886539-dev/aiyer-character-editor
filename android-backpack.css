@@ -22,7 +22,7 @@
 .abp-confirmed .abp-fallback-head{position:absolute;inset:0 0 auto;height:var(--four-head,44px);padding:3px var(--abp-gutter);display:flex;gap:.65em;align-items:center;background:#e9f2ffdf}
 .abp-confirmed .abp-fallback-head h1{font-size:1.25em}
 .abp-confirmed :is(.abp-tab,.abp-cell,.abp-sort,.abp-filter-toggle,.abp-obtain,.abp-clear){
- border:0;margin:0;padding:0;background:none;color:inherit;font:inherit;font-weight:820;cursor:pointer;
+ border:0;margin:0;padding:0;background:none;box-shadow:none;color:inherit;font:inherit;font-weight:820;cursor:pointer;
  min-width:var(--abp-hit);min-height:var(--abp-hit);touch-action:manipulation;-webkit-tap-highlight-color:transparent
 }
 .abp-confirmed :is(.abp-tab,.abp-cell,.abp-sort,.abp-filter-toggle,.abp-obtain,.abp-clear):active{transform:scale(.975)}
@@ -41,7 +41,12 @@
 .abp-confirmed .abp-tabs .abp-tab[aria-pressed=true]::before{background:linear-gradient(145deg,#3d567a,#284971);border-bottom:3px solid #0dd4ef}
 .abp-confirmed .abp-tab-icon,.abp-confirmed .abp-filter-toggle img{width:min(1.45em,9vw);height:min(1.45em,9vw);object-fit:contain;flex:none;pointer-events:none}
 .abp-confirmed .abp-tools{grid-column:2;display:flex;justify-content:flex-end;gap:3px}
-.abp-confirmed .abp-sort{padding-inline:1em}
+.abp-confirmed .abp-tools :is(.abp-filter-toggle,.abp-sort){height:max(44px,var(--asu-u,8.4dvh));border-radius:0}
+.abp-confirmed .abp-tools .abp-filter-toggle{width:max(44px,var(--asu-u,8.4dvh));padding:0}
+.abp-confirmed .abp-filter-toggle:disabled{opacity:.65;cursor:default}
+.abp-confirmed .abp-tools .abp-sort{padding-inline:.75em;min-width:9vw}
+.abp-confirmed .abp-summary .ami-btn,.abp-confirmed .ami-panel button{box-shadow:none}
+.abp-confirmed .abp-empty-copy{line-height:1.5}
 .abp-confirmed .abp-filter-panel{
  position:absolute;z-index:4;right:var(--abp-gutter);top:calc(var(--four-head,44px) + var(--abp-hit) + var(--abp-edge)*2);
  display:flex;flex-wrap:wrap;gap:.5em;max-width:calc(100% - 2*var(--abp-gutter));padding:.65em;
@@ -168,7 +173,7 @@
 .abp-stage.abp-confirmed .abp-summary .ami-status{margin:0;padding-left:.5em;border-left:.38em solid #05d6ed}
 .abp-stage.abp-confirmed .abp-summary .ami-btn{order:2;border:0;border-radius:.4em}
 .abp-stage.abp-confirmed .abp-summary .ami-btn:not([hidden]){background:#e6f3ff}
-.abp-stage.abp-confirmed .abp-summary .abp-summary-count{margin-right:auto}
+.abp-stage.abp-confirmed .abp-summary .abp-summary-count{margin-right:auto;font-size:.82em;color:#436388;white-space:nowrap}
 .abp-stage [data-rank="金"]{--t:#ffe1a6;--accent:#e79516}
 .abp-stage [data-rank="红"]{--t:#f6b8c7;--accent:#da5367}
 .abp-stage [data-rank="紫"]{--t:#d3c5fd;--accent:#8a5bcd}

@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "assets": [
     {
       "file": "category-all.png",
@@ -56,13 +56,6 @@
       "height": 320,
       "alpha": true,
       "sha256": "68a28fba88a042ff0035463e068e1e5f311a35bb54a2f6fdeed43d88ecb762f4"
-    },
-    {
-      "file": "panel.png",
-      "width": 256,
-      "height": 256,
-      "alpha": true,
-      "sha256": "9204fa0675e644895156beb5bec453f4078dc6701a4ac0c319a9eb3535f403a8"
     }
   ]
 }

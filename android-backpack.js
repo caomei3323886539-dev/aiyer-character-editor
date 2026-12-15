@@ -71,20 +71,25 @@
     const count=node('strong','abp-summary-count',null,heading);count.setAttribute('aria-live','polite');
     const currency=node('span','abp-currency',null,heading);
     const toolbar=node('div','abp-tools',null,categories);
-    const filterToggle=button('abp-filter-toggle',null,toolbar,()=>{filterPanel.hidden=!filterPanel.hidden;filterToggle.setAttribute('aria-expanded',String(!filterPanel.hidden));if(!filterPanel.hidden)filterPanel.querySelector('select:not([hidden])')?.focus()});
+    function setFilterOpen(open){
+      filterPanel.hidden=!open;
+      filterToggle.setAttribute('aria-expanded',String(open));
+      if(open)filterPanel.querySelector('select:not([hidden]), .astral-select-trigger')?.focus();
+    }
+    const filterToggle=button('abp-filter-toggle',null,toolbar,()=>setFilterOpen(filterPanel.hidden));
     filterToggle.setAttribute('aria-label','筛选');filterToggle.setAttribute('aria-expanded','false');
     const filterIcon=node('img','',null,filterToggle);filterIcon.src='assets/character-roster-v1/icon-filter.png';filterIcon.alt='';
-    const filter=button('abp-sort','品质 ↓',toolbar,()=>{quality=-quality;filter.textContent='品质 '+(quality<0?'↓':'↑');render(true)});
+    const filter=button('abp-sort','品质 ↓',toolbar,()=>{setFilterOpen(false);quality=-quality;filter.textContent='品质 '+(quality<0?'↓':'↑');render(true)});
     const filterPanel=node('div','abp-filter-panel',null,stage);filterPanel.hidden=true;filterPanel.setAttribute('aria-label','背包筛选');
     const filterMenu=node('select','abp-choose-quality',null,filterPanel);filterMenu.setAttribute('aria-label','品质筛选');
-    filterPanel.addEventListener('keydown',ev=>{if(ev.key==='Escape'){filterPanel.hidden=true;filterToggle.setAttribute('aria-expanded','false');filterToggle.focus();}});
+    filterPanel.addEventListener('keydown',ev=>{if(ev.key==='Escape'){setFilterOpen(false);filterToggle.focus();}});
     const status=node('span','ami-status','读取中…',heading);
     const refresh=button('ami-btn','同步',heading,()=>sync(true));
     const ledger=button('ami-btn','收支',heading,()=>openPanel());
     const mode=button('ami-btn','本地档案',heading,()=>{
-      local=!local;invalidate();selected=null;qualityKey='';tab='全部';filterPanel.hidden=true;
+      local=!local;invalidate();selected=null;qualityKey='';tab='全部';setFilterOpen(false);
       mode.textContent=local?'账号材料':'本地档案';refresh.hidden=ledger.hidden=local;
-      const picker=filterPanel.querySelector('.ami-picker');if(picker)picker.hidden=!local;
+      const picker=filterPanel.querySelector('.ami-picker');if(picker)picker.hidden=!local||profiles.length<2;
       if(local){status.textContent='本地物品';data=inventory(profile);render(true)}
       else{status.textContent=failed?'图鉴读取失败':'读取中…';display();sync(true)}
     });
@@ -99,7 +104,7 @@
     const grid=node('div','abp-grid',null,left);grid.setAttribute('aria-label','物品列表');
     const detail=node('section','abp-panel abp-detail',null,body);detail.setAttribute('aria-label','物品详情');
     const controls=tabs.map((label,i)=>{
-      const control=button('abp-tab',null,filters,()=>{tab=label;render(true);});
+      const control=button('abp-tab',null,filters,()=>{tab=label;setFilterOpen(false);render(true);});
       const img=node('img','abp-tab-icon',null,control);
       img.alt=''; img.draggable=false; img.src=base+'category-'+tabIcons[i]+'.png';
       node('span','abp-tab-label',label,control);
@@ -159,7 +164,9 @@
       if((data.items.length||local||status.textContent==='账号库存')&&!qualities.includes(qualityKey))qualityKey='';
       filterMenu.replaceChildren(new Option('全部品质',''),...qualities.map(q=>new Option(q,q)));filterMenu.value=qualityKey;
       filterMenu.hidden=!qualities.length;
-      filterMenu.onchange=()=>{qualityKey=filterMenu.value;render(true)};
+      filterToggle.disabled=!qualities.length&&!(local&&profiles.length>1);
+      if(filterToggle.disabled)setFilterOpen(false);
+      filterMenu.onchange=()=>{qualityKey=filterMenu.value;setFilterOpen(false);render(true)};
       controls.forEach((control,i)=>control.setAttribute('aria-pressed',String(tabs[i]===tab)));
       const visible=data.items.filter(i=>(tab==='全部'||i.tab===tab)&&(!qualityKey||i.quality===qualityKey));
       if(quality){const rank={普通:1,优秀:2,稀有:3,史诗:4,传说:5};const level=i=>i.catalogOnly?i.quality.length-1:rank[i.quality]||Number(i.quality)||0;visible.sort((a,b)=>!level(a)?(level(b)?1:0):!level(b)?-1:quality*(level(a)-level(b)));}
