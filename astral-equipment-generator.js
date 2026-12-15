@@ -65,16 +65,21 @@ function gearGenerate(input,{role='',locked=[],randomSource=Math.random}={}){
  const p=clone(input);if(p.type!=='gear'||!Array.isArray(p.data?.affixes)||p.data.affixes.length!==3)throw Error('需要三槽魔装设计');
  if(role!==''&&!E.ROLES.includes(role))throw Error('未知定位');
  if(!Array.isArray(locked)||locked.length>2||new Set(locked).size!==locked.length||locked.some(i=>!Number.isInteger(i)||i<0||i>2))throw Error('最多锁定两条不同词条');
- const keep=new Map(locked.map(i=>[i,p.data.affixes[i]])),all=pool();
+ p.data.affixes=reroll(p.data.affixes,locked,role,randomSource);
+ return {design:E.validate(p),locked:[...locked],note:'沿用原重铸分类权重与品质倍率；技能固定+1级；锁定词条不变，主属性不变。'}
+}
+function reroll(affixes,locked,role,randomSource=Math.random){
+ if(!Array.isArray(affixes)||affixes.length<1||affixes.length>4||locked.length>2||locked.length>=affixes.length||new Set(locked).size!==locked.length||locked.some(i=>!Number.isInteger(i)||!affixes[i]))throw Error('请检查锁定词条');
+ const keep=new Map(locked.map(i=>[i,affixes[i]])),all=pool();
  for(const a of keep.values())if(!a||!all.some(x=>identity(x)===identity(a)))throw Error('锁定词条无效');
  if(new Set([...keep.values()].map(identity)).size!==keep.size)throw Error('锁定词条重复');
  const available=all.filter(x=>![...keep.values()].some(a=>identity(a)===identity(x))),rows=[];
- for(let i=0;i<3;i++){if(keep.has(i)){rows.push(clone(keep.get(i)));continue}
+ for(let i=0;i<affixes.length;i++){if(keep.has(i)){rows.push(clone(keep.get(i)));continue}
  const raw=available.map(a=>(favored[role]||[]).includes(a.key)?3:1),sums={};available.forEach((a,n)=>{const k=category(a);sums[k]=(sums[k]||0)+raw[n]});const weights=available.map((a,n)=>budgets[category(a)]*raw[n]/sums[category(a)]);
  let r=rand(randomSource)*weights.reduce((a,b)=>a+b,0),j=0;while(j<weights.length-1&&r>=weights[j]){r-=weights[j];j++}
  const {key,max,unit,element}=available.splice(j,1)[0],roll=rand(randomSource),quality=roll<.15?0:roll<.40?1:roll<.70?2:roll<.90?3:4;
  const value=unit==='级'?1:unit==='%'?Math.round(max*factors[quality]*10)/10:Math.max(1,Math.round(max*factors[quality]));rows.push({key,value,unit,element,quality})}
- p.data.affixes=rows;return {design:E.validate(p),locked:[...locked],note:'沿用原重铸分类权重与品质倍率；技能固定+1级；锁定词条不变，主属性不变。'}
+ return rows
 }
-return Object.freeze({weaponGenerate,contractGenerate,gearGenerate,pool});
+return Object.freeze({weaponGenerate,contractGenerate,gearGenerate,pool,reroll});
 });

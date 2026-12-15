@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const ROOT='assets/character-roster-v1/', FAV='astral_character_roster_favorites_v1';
-const TABS=[['detail','详情'],['skill','技能'],['talent','天赋'],['gear','魔装']];
+const TABS=[['detail','详情'],['growth','养成'],['skill','技能'],['talent','天赋'],['gear','魔装']];
 const STATS=[['hp','生命'],['mp','魔力'],['attack','攻击'],['defense','防御'],['speed','速度']];
 const ADV=[['critRate','暴击率'],['critDamage','暴击伤害'],['energyEfficiency','魔力获取效率'],['healingBonus','治疗加成'],['elementDamage','元素伤害加成'],['elementResistance','元素抗性']];
 const SLOTS=[['attack','星锋魔装'],['defense','星御魔装'],['speed','星翼魔装']];
@@ -133,6 +133,11 @@ function renderList(root){
    if(c.src){
     const art=pic(media,'acr-card-art',c.src);art.loading='lazy';art.onerror=()=>art.remove();
    }
+   if(c.stars){
+    const rating=make('span',media,'astral-star-rating cp-rating');
+    rating.setAttribute('aria-label',c.stars+'星');
+    for(let j=0;j<c.stars;j++)pic(rating,'','assets/recruitment/startrack/rating-star.png');
+   }
    const cap=make('span',layout,'acr-card-caption');if(c.level!==null)make('span',cap,'acr-card-level','Lv.'+c.level);make('strong',cap,'',c.name);
   }
  }
@@ -160,7 +165,7 @@ function detail(c,root){
  const actions=make('div',sheet,'acr-profile-actions');
  const favor=button(sheet,'acr-detail-fav glass-heart','常用',()=>{toggleFavorite(c);favor.setAttribute('aria-pressed',String(s.fav.has(c.id)))});
  make('span',favor,'acr-favorite-heart','♡');favor.setAttribute('aria-pressed',String(s.fav.has(c.id)));
- const grow=button(actions,'acr-action acr-tile','前往养成',()=>{s.sub='growth';update()},'next');make('span',grow,'','角色养成');
+ const grow=button(actions,'acr-action acr-tile','前往养成',()=>{s.tab='growth';s.activeItem=0;update()},'next');make('span',grow,'','角色养成');
  const settle=window.aiyerSettlement350;
  const tabs=[];
  const related=filterNow();const order=related.some(x=>x.id===c.id)?related:s.list;
@@ -171,25 +176,16 @@ function detail(c,root){
   const b=button(group,'acr-tab acr-tile',label,()=>{s.tab=k;s.sub=null;s.activeItem=0;update()});make('span',b,'',label);
   b.setAttribute('role','tab');b.setAttribute('aria-controls','acr-content');tabs.push([k,b]);
  }
- function choices(items,callback,iconName,images){
-  const row=make('div',pane,'acr-choice-row');
-  items.forEach((label,i)=>{
-   const b=button(row,'acr-subchoice',label,()=>{s.activeItem=i;callback();pane.querySelectorAll('.acr-subchoice')[i]?.focus({preventScroll:true})},images?null:iconName);
-   if(images)pic(b,'acr-gear-art','assets/astral-crystal/gear/'+images[i]+'.png');
-   make('span',b,'',label);b.setAttribute('aria-pressed',String(s.activeItem===i));
-  });
- }
  function update(){
   pane.replaceChildren();pane.scrollTop=0;
   actions.hidden=s.tab!=='detail'||Boolean(s.sub);grow.hidden=s.tab!=='detail'||Boolean(s.sub);
   sheet.classList.toggle('acr-overview',s.tab==='detail'&&!s.sub);
   for(const [k,b] of tabs)b.setAttribute('aria-selected',String(s.tab===k));
   if(s.tab==='detail'){
-   if(s.sub==='advanced'||s.sub==='growth'){
-    const heading=make('div',pane,'acr-pane-heading');panelTitle(heading,s.sub==='advanced'?'进阶属性':'角色养成');button(heading,'acr-sub-back astral-back-button','返回',()=>{s.sub=null;update()});
+   if(s.sub==='advanced'){
+    const heading=make('div',pane,'acr-pane-heading');panelTitle(heading,'进阶属性');button(heading,'acr-sub-back astral-back-button','返回',()=>{s.sub=null;update()});
     if(s.sub==='advanced')for(const [k,l] of ADV)space(pane,l,settle?nfmt(settle.advanced({...c.source,element:c.element},k,c.element).total)+'%':'—');
     if(s.sub==='advanced'&&c.bio)caption(pane,'档案简介',c.bio);
-    if(s.sub==='growth'){space(pane,'角色等级',c.level===null?'—':c.level+' / 90','rank');space(pane,'突破次数',c.stage===null?'—':c.stage+' / 8','rank')}
     return;
    }
    const progress=make('div',pane,'acr-progress');
@@ -201,34 +197,8 @@ function detail(c,root){
    const stats=make('div',pane,'acr-stat-grid');
    for(const [k,l] of STATS)space(stats,l,nfmt(metric(c,k,settle)),k);
 
-  }else if(s.tab==='skill'){
-   panelTitle(pane,'角色技能');choices(SKILLS,update,'skill');
-   const skill=c.skills[s.activeItem]||{};
-   if(!first(skill.name,skill.description,skill.effect,skill.cost,skill.cooldown)){make('p',pane,'acr-panel-empty','该技能尚未填写');return}
-   make('h4',pane,'',first(skill.name,SKILLS[s.activeItem]));
-   if(first(skill.cost))space(pane,'魔力消耗',text(skill.cost),'mp');
-   if(first(skill.cooldown))space(pane,'冷却回合',text(skill.cooldown));
-   const skillTotal=settle?.skill({...c.source,skills:c.skills},s.activeItem).total??num(skill.level);
-   if(num(skill.level)!==null||skillTotal>1){
-    const v=skillTotal;
-    if(v!==null)space(pane,'技能等级',nfmt(v));
-   }
-   caption(pane,'技能描述',text(skill.description));caption(pane,'技能效果',text(skill.effect));
-  }else if(s.tab==='talent'){
-   panelTitle(pane,'角色天赋');choices(['Ⅰ','Ⅱ','Ⅲ','Ⅳ'],update,'talent');
-   const t=c.talents[s.activeItem]||{};
-   if(first(t.name,t.effect,t.bonus)){make('h4',pane,'',first(t.name,'天赋 '+(s.activeItem+1)));space(pane,'状态',t.active===true?'已激活':'未激活');caption(pane,'属性加成',text(t.bonus));caption(pane,'天赋效果',text(t.effect))}
-   else make('p',pane,'acr-panel-empty','该天赋尚未填写');
-   if(c.trait.name||c.trait.body)caption(pane,c.trait.name||'种族天赋',c.trait.body||'暂无效果说明');
   }else{
-   panelTitle(pane,'角色魔装');choices(SLOTS.map(([,n])=>n),update,'gear',SLOTS.map(([k])=>k));
-   const [k,slot]=SLOTS[s.activeItem],g=gearInfo(c,k);
-   make('h4',pane,'',g.name||slot);const src=c.gear[k]?.artwork;if(typeof src==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(src))pic(pane,'acr-gear-art',src);
-   if(!g.equipped){make('p',pane,'acr-panel-empty','未装备');return}
-   if(g.main)space(pane,'主属性',g.main);
-   if(!g.rows.length)make('p',pane,'acr-panel-empty','暂无附加词条');
-   const aff={hp:'生命',mp:'魔力',attack:'攻击',defense:'防御',speed:'速度',critRate:'暴击率',critDamage:'暴击伤害',energyEfficiency:'魔力获取效率',healingBonus:'治疗加成',elementDamage:'元素伤害加成',elementResistance:'元素抗性',elementPen:'元素穿透',neutralResistance:'无视元素抗性',skillLevel0:'普攻等级',skillLevel1:'主力技能等级',skillLevel2:'衍生技能等级',skillLevel3:'绝招等级'};
-   for(const r of g.rows){const row=space(pane,first(r.label,(text(r.element)+first(aff[r.key],r.key)),'词条'),num(r.value)===null?'—':'+'+nfmt(r.value)+text(r.unit));if(['legend','legendary','传说'].includes(first(r.rarity,r.quality,r.grade)))row.classList.add('acr-legend');}
+   window.AstralCharacterPlayer.show(pane,c,s.tab,s.activeItem,i=>{s.activeItem=i;update()},render);
   }
  }
  update();
