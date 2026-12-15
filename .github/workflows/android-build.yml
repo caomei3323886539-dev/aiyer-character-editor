@@ -163,7 +163,7 @@ jobs:
             unzip -Z1 "$APK" | grep -Fx "assets/assets/fonts/$font"
           done
           for art in settings; do
-            unzip -Z1 "$APK" | grep -Fx "assets/assets/lobby-topbar/$art.png"
+            unzip -Z1 "$APK" | grep -Fx "assets/assets/lobby-suntrack/$art.png"
           done
           for art in inmana starstone; do
             unzip -Z1 "$APK" | grep -Fx "assets/assets/currency/$art.png"
@@ -238,8 +238,10 @@ jobs:
                       assert preview.width == (540 if path.endswith('.png') else 720), path
                       preview.verify()
               # pack_png.py losslessly repacks plain toolbar PNGs. Compare decoded art.
-              for key, size in [('currency-plate',(768,224)), ('action-plate',(512,512))]:
-                  path=f'assets/lobby-suntrack/{key}.png'
+              for old in ['lobby-suntrack/action-plate','lobby-suntrack/currency-plate','lobby-topbar/settings']:
+                  assert 'assets/assets/'+old+'.png' not in z.namelist()
+              for key, size in [('shared-ui/inmana-counter',(1254,310)), ('shared-ui/starstone-counter',(1254,310)), ('shared-ui/universal-back',(752,336)), ('suntrack-profile/home',(752,336)), ('shared-ui/system-top-rail',(1504,126))]:
+                  path=f'assets/{key}.png'
                   with Image.open(path) as source, Image.open(io.BytesIO(z.read('assets/'+path))) as packed:
                       assert source.size == packed.size == size, path
                       assert source.mode == packed.mode == 'RGBA', path

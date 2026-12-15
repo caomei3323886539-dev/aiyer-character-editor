@@ -16,7 +16,6 @@
 /* Approved three-part rail. Stretch the blank middle, not the finished ends. */
 .astral-system-bar{
   --astral-bar-height:clamp(54px,9.4dvh,82px);
-  --astral-hud-plate-height:clamp(24px,5.2dvh,34px);
   --astral-hud-left-inset:clamp(9px,1.25vw,16px);
   position:relative;isolation:isolate;box-sizing:border-box;min-height:var(--astral-bar-height);
   min-width:0;align-items:center;gap:clamp(5px,1vw,16px);
@@ -40,10 +39,11 @@
 }
 .astral-system-bar button.astral-hud-currency{
   display:flex;align-items:center;justify-content:space-between;gap:clamp(2px,.55vw,9px);
-  width:clamp(69px,11.5vw,145px);height:44px!important;min-height:44px!important;padding:0 clamp(4px,.75vw,12px)!important;
-  background:transparent url('assets/lobby-suntrack/currency-plate.png') center/100% var(--astral-hud-plate-height) no-repeat!important;
+  width:var(--aa-width);height:max(44px,calc(var(--aa-width)*.2472))!important;min-height:44px!important;padding:0 calc(var(--aa-width)*.108) 0 calc(var(--aa-width)*.292)!important;
+  box-sizing:border-box;--aa-width:min(16vw,34dvh,calc((var(--astral-bar-height) - 10px)*4));
+  background:transparent var(--aa-counter) center/contain no-repeat!important;
   border:0!important;box-shadow:none!important;border-radius:0!important;filter:none!important;
-  color:#214f83;font:700 clamp(11px,2.65dvh,23px)/1 system-ui;text-shadow:none!important
+  color:#214f83;font:700 calc(var(--aa-width)*.083)/1 Arial,sans-serif;text-shadow:none!important
 }
 .astral-system-bar button.astral-hud-currency:disabled{opacity:1}
 .astral-system-bar button.astral-hud-currency :is(span,strong){min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -80,7 +80,7 @@ button.astral-home-button:focus-visible{outline:2px solid #175dbe;outline-offset
 .adm-stage .adm-head.astral-system-bar{height:auto}
 @media(max-width:500px){
  .astral-system-bar{padding-inline:max(9px,env(safe-area-inset-left)) max(9px,env(safe-area-inset-right))!important;gap:4px}
- .astral-system-bar button.astral-hud-currency{width:clamp(46px,18vw,78px);padding-inline:4px!important}
+ .astral-system-bar button.astral-hud-currency{--aa-width:clamp(46px,18vw,78px)}
  .astral-system-bar.recruit-head h1{font-size:4vw}
  .awr-controls{flex-wrap:wrap}
 }
@@ -98,8 +98,17 @@ button.astral-home-button:focus-visible{outline:2px solid #175dbe;outline-offset
 .astral-system-bar #recruitSettings.astral-hud-settings{
   flex:none;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
   padding:0!important;border:0!important;box-shadow:none!important;filter:none!important;
-  background:transparent url('assets/lobby-suntrack/action-plate.png') center/40px 32px no-repeat!important
+  background:transparent none!important
 }
 .astral-system-bar #recruitSettings.astral-hud-settings img{
   width:25px;height:25px;object-fit:contain;filter:none
 }
+
+/* Counter art includes the calibrated icon. The live balance remains text. */
+button[data-wallet="inmana"]{--aa-counter:url('assets/shared-ui/inmana-counter.png')}
+button[data-wallet="starstone"]{--aa-counter:url('assets/shared-ui/starstone-counter.png')}
+.astral-system-bar button.astral-hud-currency :is(span,strong){
+ font:inherit!important;letter-spacing:0;flex:1;text-align:center
+}
+.astral-system-bar #recruitSettings.astral-hud-settings img{width:100%!important;height:100%!important;object-fit:contain}
+.awr-stage .awr-head.astral-system-bar{min-height:var(--astral-bar-height)}

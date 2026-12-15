@@ -62,13 +62,13 @@ with sync_playwright() as p:
      const h=head.getBoundingClientRect(), back=head.querySelector('.astral-back-button').getBoundingClientRect();
      const plate=[...head.querySelectorAll('.astral-hud-currency')].map(c=>{
        const b=c.getBoundingClientRect(), size=getComputedStyle(c).backgroundSize.split(' ').pop();
-       const bannerH=Number.parseFloat(size);
+       if(size!=='contain'||!getComputedStyle(c).backgroundImage.includes(c.dataset.wallet+'-counter.png'))throw Error('counter missing'); const bannerH=b.width*310/1254;
        return {hit:b.height,art:bannerH,y0:(b.top+b.bottom-bannerH)/2-h.top,y1:h.bottom-(b.top+b.bottom+bannerH)/2};
      });
      return {left:back.left-h.left,backHit:back.height,plate,rail:getComputedStyle(head,'::before').borderImageSource};
     }""")
     assert 8.5<=result['left']<=17 and result['backHit']>=44 and 'system-top-rail.png' in result['rail'],(name,w,h,result)
-    assert len(result['plate'])==2 and all(p['hit']>=44 and 23<=p['art']<=35 and min(p['y0'],p['y1'])>=5 for p in result['plate']),(name,w,h,result)
+    assert len(result['plate'])==2 and all(p['hit']>=44 and 22<=p['art']<=73 and min(p['y0'],p['y1'])>=5 for p in result['plate']),(name,w,h,result)
    print(name, len(lengths),'landscape viewports passed')
   check_hud('.four-header.astral-system-bar','Backpack')
   page.evaluate('AstralBackpack.unmount()')
@@ -106,7 +106,7 @@ with sync_playwright() as p:
   settings=page.locator('#recruitSettings')
   assert settings.locator('img').get_attribute('src')=='assets/lobby-suntrack/settings.png'
   settings.evaluate("(el)=>el.hidden=false")
-  assert settings.evaluate("(el)=>getComputedStyle(el).backgroundImage.includes('action-plate.png')&&el.getBoundingClientRect().width>=44")
+  assert settings.evaluate("(el)=>el.querySelector('img').naturalWidth===466&&el.getBoundingClientRect().width>=44")
   assert page.locator('#recruitProgress').is_hidden() and page.locator('#stars').is_hidden()
   page.locator('#limitedTab').click()
   page.wait_for_function("document.querySelector('.recruit-art').currentSrc.endsWith('/slaytia.webp') && !document.querySelector('.recruit-art').hidden")

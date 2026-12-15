@@ -8,7 +8,7 @@ const skin='assets/shared-ui/universal-back.png';
 test('return controls share one lossless 512×224 RGBA asset and unscaled aspect ratio',()=>{
   const css=source('android-back-button.css'),png=get(skin);
   assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);
-  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[25]],[512,224,6]);
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[25]],[752,336,6]);
   assert.match(css,/url\('assets\/shared-ui\/universal-back\.png'\) center\/contain/);
   assert.match(css,/min-width:44px!important;min-height:44px!important/);
   assert.match(css,/focus-visible/);
@@ -57,7 +57,7 @@ test('modal dismiss and previous-character buttons remain separate',()=>{
 
 test('approved shared system rail keeps real controls and retires old home artwork',()=>{
   const css=source('android-four-chrome.css'), chrome=source('android-four-chrome.js');
-  for(const [path,w,h] of [['assets/suntrack-profile/home.png',512,224],['assets/shared-ui/system-top-rail.png',1536,112]]){
+  for(const [path,w,h] of [['assets/suntrack-profile/home.png',752,336],['assets/shared-ui/system-top-rail.png',1504,126]]){
     const png=get(path);assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[25]],[w,h,6]);
     assert.ok(source('service-worker.js').includes(path),path);
   }
@@ -79,9 +79,9 @@ test('world record keeps a measurable title after hiding its old header art',()=
 
 test('currency plates fit inside the rail without shrinking touch targets, and recruit uses the live lobby gear',()=>{
  const css=source('android-four-chrome.css'), recruit=source('astral-recruit.html');
- assert.match(css,/--astral-hud-plate-height:clamp\(24px,5\.2dvh,34px\)/);
+ assert.ok(css.includes("--aa-width:min(16vw,34dvh"));
  assert.match(css,/--astral-hud-left-inset:clamp\(9px,1\.25vw,16px\)/);
- assert.match(css,/height:44px!important;min-height:44px!important/);
+ assert.ok(css.includes("height:max(44px,calc(var(--aa-width)*.2472))!important;min-height:44px!important"));
  assert.match(recruit,/id="recruitSettings"[^>]*><img src="assets\/lobby-suntrack\/settings\.png"/);
  assert.doesNotMatch(recruit,/assets\/lobby-topbar\/settings\.png/);
  assert.match(source('astral-recruit.js'),/host\.AstralRecruit\.close\(\)\) settings\.click\(\)/);

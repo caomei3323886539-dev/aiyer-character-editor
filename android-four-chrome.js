@@ -9,7 +9,7 @@ function image(parent,src){const im=node('img',parent,'four-icon');im.src=src;im
 function wallet(parent,api=window.AstralWallet){
  const buttons=[['inmana','因玛那'],['starstone','星石']].map(([id,label])=>{
   const b=button(parent,label,()=>api?.open(),'four-currency astral-hud-currency');b.disabled=!api?.open;
-  image(b,'assets/currency/'+id+'.png');return[id,node('span',b,'four-value','—')];
+  b.dataset.wallet=id;return[id,node('span',b,'four-value','—')];
  });
  const stop=api?.subscribe?.(balances=>{for(const [id,n] of buttons){const raw=balances?.[id];const v=typeof raw==='string'?raw:Number.isSafeInteger(raw)?String(raw):'';n.textContent=/^[0-9]+$/.test(v)?v.replace(/\B(?=(\d{3})+(?!\d))/g,','):'—';n.parentElement.setAttribute('aria-label',(id==='inmana'?'因玛那':'星石')+'：'+(n.textContent==='—'?'余额未同步':n.textContent));}});
  if(stop){const observer=new MutationObserver(()=>{if(!parent.isConnected){stop();observer.disconnect()}});observer.observe(document.body,{childList:true,subtree:true});}

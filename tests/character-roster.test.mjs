@@ -99,6 +99,6 @@ test('profile home uses its own transparent raster rather than the lobby navigat
  const art=read('assets/suntrack-profile/home.png');
  assert.match(js,/AstralFourChrome\?\.enhance\(head,\(\)=>state\.api\.home\(\)\)/);
  assert.doesNotMatch(js,/assets\/navigation\/lobby\.png/);
- assert.equal(art.readUInt32BE(16),512);assert.equal(art.readUInt32BE(20),224);assert.equal(art[25],6);
+ assert.equal(art.readUInt32BE(16),752);assert.equal(art.readUInt32BE(20),336);assert.equal(art[25],6);
  assert.match(read('service-worker.js').toString(),/\.\/assets\/suntrack-profile\/home\.png/);
 });

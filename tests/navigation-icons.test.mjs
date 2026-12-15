@@ -120,10 +120,10 @@ test('lobby HUD swaps only the approved actions and keeps live wallet and accoun
  for(const [node,slot] of [['mail','mail'],['settings','settings'],['switchBoard','switch']]){
   assert.ok(text.includes(`setArt(${node},'${slot}')`));
   const art=get('assets/lobby-suntrack/'+slot+'.png');
-  assert.deepEqual([art.readUInt32BE(16),art.readUInt32BE(20),art[25]],[512,512,6]);
+  assert.deepEqual([art.readUInt32BE(16),art.readUInt32BE(20),art[25]],[466,376,6]);
  }
  assert.match(text,/resource\('因玛那','inmana'\),starstone=resource\('星石','starstone'\)/);
- assert.match(text,/im\.src='assets\/currency\/'\+icon/);
+ assert.ok(text.includes('panel.dataset.wallet=icon'));
  assert.match(text,/switchBoard\.onclick=\(\)=>window\.AstralLobbyBoard\?\.open\(\)/);
  assert.match(text,/level\.textContent='Lv\. '\+rank/);
  assert.match(text,/nickname\.textContent=a\?\.nickname/);
@@ -132,18 +132,19 @@ test('lobby HUD swaps only the approved actions and keeps live wallet and accoun
  assert.ok(css.includes('repeat(2,17vw) repeat(3,var(--action))'));
  assert.ok(css.includes('grid-column:2/-1'));
  assert.doesNotMatch(css,/currency-plate|action-plate/);
- const action=get('assets/lobby-suntrack/action-plate.png');
- assert.deepEqual([action.readUInt32BE(16),action.readUInt32BE(20),action[25]],[512,512,6]);
- assert.match(get('service-worker.js').toString(),/assets\/lobby-suntrack\/action-plate\.png/);
+ for(const key of ['currency','action'])assert.equal(existsSync(new URL('../assets/lobby-suntrack/'+key+'-plate.png',import.meta.url)),false);
 });
 
 test('lobby removes the top archive shortcut and uses matching dual wallet art',()=>{
  const js=get('android-lobby-orbit.js').toString(), css=get('android-lobby-orbit.css').toString();
  assert.doesNotMatch(js+css,/four-files|打开档案|syncCount/);
  assert.ok(css.includes('.at-resource::after'));
- const plate=get('assets/lobby-suntrack/currency-plate.png');
- assert.deepEqual([plate.readUInt32BE(16),plate.readUInt32BE(20),plate[25]],[768,224,6]);
- assert.match(get('service-worker.js').toString(),/assets\/lobby-suntrack\/currency-plate\.png/);
+ for(const id of ['inmana','starstone']){
+  const file='assets/shared-ui/'+id+'-counter.png', plate=get(file);
+  assert.deepEqual([plate.readUInt32BE(16),plate.readUInt32BE(20),plate[25]],[1254,310,6]);
+  assert.ok(get('service-worker.js').toString().includes('./'+file));
+  assert.ok(get('android-four-chrome.css').toString().includes(file));
+ }
  assert.match(get('android-lobby-topbar.js').toString(),/panel\.onclick=\(\)=>window\.AstralWallet\?\.open\(\)/);
 });
 
