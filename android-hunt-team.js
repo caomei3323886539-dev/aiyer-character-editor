@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const SIZE = 4;
+  const SIZE = 3;
   const ELEMENTS = ['火','水','风','雷','冰','草','地','光','暗','空数'];
   const profile = c => c?.characterType === 'companion' ? c.companionProfile472 : null;
   const name = c => String(profile(c)?.name || c?.name || '未命名角色');
@@ -63,32 +63,19 @@
     const wrap = el(root,'section','aht-layout');
     wrap.setAttribute('aria-label','选择出战角色');
     const top = el(wrap,'header','aht-top');
-    el(top,'span','aht-eyebrow','✦  ASTRAL TEAM');
-    el(top,'h2','', '选择出战角色');
     el(top,'span','aht-stage',stage.id+' · '+stage.title);
+    el(top,'span','','敌方属性');badge(top,intel.enemy);
+    el(top,'span','','推荐元素');badge(top,intel.recommended);
     const core = el(wrap,'div','aht-core');
-    const countPanel = el(core,'aside','aht-side aht-count');
+    const countPanel = el(top,'div','aht-count');
     el(countPanel,'h3','','编队人数');
     const countLabel = el(countPanel,'strong','aht-number');
-    const dots = el(countPanel,'div','aht-dots');
-    const dotNodes = Array.from({length:SIZE},()=>el(dots,'span','','⬡'));
-    dots.setAttribute('aria-hidden','true');
-    el(countPanel,'p','', '点击槽位，再选择角色。');
     const grid = el(core,'div','aht-slots');
-    const matchPanel = el(core,'aside','aht-side aht-match');
-    el(matchPanel,'h3','','元素克制');
-    const pair = el(matchPanel,'div','aht-pair');
-    const weaknesses = summarize([],intel).weaknesses;
-    for (const k of weaknesses) badge(pair,k);
-    if (weaknesses.length) el(pair,'span','','→');
-    badge(pair,intel.enemy);
-    el(matchPanel,'small','','全队克制加成');
-    const bonus = el(matchPanel,'strong','aht-number');
-    const matches = el(matchPanel,'p','');
-    el(matchPanel,'small','aht-preview','按成员弱点相加，仅供编队参考；实际伤害按各自技能元素结算');
     const bottom = el(wrap,'footer','aht-bottom');
     const bench = el(bottom,'div','aht-bench');
-    el(bench,'h3','','角色头像');
+    el(bench,'h3','','选择角色 · 再次点击已编入的角色可移除');
+    bench.hidden=true;
+    button(bench,'aht-close','关闭',()=>{bench.hidden=true;cards[draft.focus].focus()});
     const bar = el(bench,'div','aht-bar');
     const prev = button(bar,'aht-nav','‹',()=>go(-1),'上一组角色');
     const pool = el(bar,'div','aht-pool');
@@ -101,8 +88,9 @@
     }
     pool.addEventListener('scroll',arrows,{passive:true});
     const actions = el(bottom,'div','aht-actions');
-    const status = el(actions,'p','', '支持1至4名角色出战');
+    const status = el(actions,'p','', '支持1至3名角色出战');
     status.setAttribute('role','status');
+    const bonus=el(actions,'span','aht-number');
     const launch = button(actions,'aht-launch','确认出战 ›',()=>{
       const party=draft.slots.filter(i=>Number.isInteger(i)&&roster[i]).map(i=>roster[i]);
       if(party.length)confirm(party);
@@ -118,20 +106,24 @@
           const nextEmpty = draft.slots.indexOf(null);
           if (nextEmpty !== -1) draft.focus = nextEmpty;
         }
-        draw();
+        bench.hidden=true;draw();cards[draft.focus].focus?.({preventScroll:true});
       },name(c));
       picture(b,c,true);
       el(b,'span','aht-role-name',name(c));
       return b;
     });
-    const cards = Array.from({length:SIZE},(_,i)=>button(grid,'aht-card',null,()=>{draft.focus=i;draw();}));
+    const cards = Array.from({length:SIZE},(_,i)=>button(grid,'aht-card',null,()=>{
+      draft.focus=i;draw();bench.hidden=false;arrows();
+      picks[0]?.focus({preventScroll:true});
+    }));
     function draw() {
-      const count=draft.slots.filter(i=>Number.isInteger(i)&&roster[i]).length;
+
       const summary = summarize(draft.slots.map(i=>roster[i]),intel);
+      const count=summary.count;
       countLabel.textContent = summary.count+' / '+SIZE;
       bonus.textContent = '+'+summary.bonus+'%';
-      matches.textContent = summary.matches+' 名克制角色';
-      dotNodes.forEach((d,i)=>{ d.textContent = i<summary.count?'⬢':'⬡'; });
+      bonus.title='队伍元素克制参考，按成员弱点合计。实际按技能元素结算。';
+      bonus.hidden=!summary.matches;
       picks.forEach((b,i)=>b.setAttribute('aria-pressed',String(draft.slots.includes(i))));
       cards.forEach((b,i)=>{
         const c=roster[draft.slots[i]];
@@ -146,16 +138,27 @@
           const line=el(b,'span','aht-slot-name');
           badge(line,element(c));
           el(line,'span','',name(c));
-          el(b,'span','aht-lead','出战');
+          const p=profile(c)||c;
+          const info=el(b,'span','aht-meta');
+          const stars=Number(p.rarity??c.rarity??p.stars);
+          const rating=el(info,'span','aht-rating');
+          if(Number.isInteger(stars)&&stars>=1&&stars<=5){
+            rating.setAttribute('aria-label',stars+'星');
+            for(let j=0;j<stars;j++){const star=el(rating,'img','');star.src='assets/recruitment/startrack/rating-star.png';star.alt='';}
+          }
+          el(info,'span','',p.role||c.role||'');
+          el(b,'span','aht-lead','Lv.'+(p.level||c.level||'—'));
         } else {
           el(b,'span','aht-add','＋');
-          el(b,'span','aht-slot-name','未编入');
+          el(b,'span','aht-slot-name','添加角色');
         }
       });
       launch.disabled = !summary.count;
-      status.textContent = count ? '确认 '+count+' 名成员共同出战' : '支持1至4名角色出战';
+      status.textContent = count ? '确认 '+count+' 名成员共同出战' : '支持1至3名角色出战';
     }
     draw(); arrows();
+    const escape=e=>{if(e.key==='Escape'&&!bench.hidden){bench.hidden=true;cards[draft.focus].focus()}};
+    wrap.addEventListener('keydown',escape);
     if (typeof ResizeObserver === 'function') {
       const observer = new ResizeObserver(()=>{
         if (!wrap.isConnected) observer.disconnect();
@@ -166,5 +169,5 @@
     }
     return ()=>{};
   }
-  window.AstralHuntTeam = Object.freeze({mount,summarize,portrait:art});
+  window.AstralHuntTeam = Object.freeze({SIZE,mount,summarize,portrait:art});
 })();

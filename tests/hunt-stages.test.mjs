@@ -12,7 +12,7 @@ class Node {
   focus(){this.focused=true;}
   addEventListener(k,fn){this.events[k]=fn;}
   remove(){this.parent.children=this.parent.children.filter(n=>n!==this);}
-  showModal(){this.open=true;}
+  show(){this.open=true;}
   close(){this.open=false;}
 }
 const walk=n=>[n,...n.children.flatMap(walk)];
@@ -32,7 +32,7 @@ test('stage 01-01 opens intel, no battle starts, and locked stages are disabled'
   const h=harness();h.api.mount(h.root,h.options);
   assert.deepEqual(h.calls,[]);assert.equal(h.heading.textContent,'讨伐 · 关卡选择');
   const b=walk(h.root).filter(n=>n.tag==='button');
-  assert.deepEqual(b.map(x=>x.disabled===true),[true,false,true,true]);
+  assert.deepEqual(b.map(x=>x.disabled===true),[false,true,true,false]);
   stageButton(h.root).onclick();stageButton(h.root).onclick();
   assert.deepEqual(h.calls,['push']);assert.equal(h.history.state.huntIntel,'01-01');
   const dialog=walk(h.root).find(n=>n.tag==='dialog'),txt=walk(dialog).map(n=>n.textContent).join(' ');
@@ -55,21 +55,21 @@ test('close or Escape consumes only the intel history entry and restores stage f
 const startTeam=h=>{h.api.mount(h.root,h.options);stageButton(h.root).onclick();action(h.root,'选择出战角色 ›').onclick();};
 const klass=(root,cls)=>walk(root).filter(n=>n.className===cls);
 const backOne=h=>{h.api.back();h.entries.pop();h.api.sync(h.history.state);};
-test('intel opens independent 4-slot team with live projected bonuses and no duplicates',()=>{
+test('intel opens independent 3-slot team with live projected bonuses and no duplicates',()=>{
   const h=harness();startTeam(h);
   assert.equal(h.history.state.huntTeam,'01-01');
   assert.deepEqual(h.calls,['push','push']);assert.equal(h.heading.textContent,'讨伐 · 编队');
   const cards=klass(h.root,'aht-card'), picks=klass(h.root,'aht-pick');
   const [count,bonus]=klass(h.root,'aht-number');
   const launch=action(h.root,'确认出战 ›');
-  assert.equal(cards.length,4);assert.equal(picks.length,5);
-  assert.equal(count.textContent,'0 / 4');assert.equal(bonus.textContent,'+0%');assert.ok(launch.disabled);
+  assert.equal(cards.length,3);assert.equal(picks.length,5);
+  assert.equal(count.textContent,'0 / 3');assert.equal(bonus.textContent,'+0%');assert.ok(launch.disabled);
   launch.onclick();assert.equal(h.history.state.huntStage,undefined);
   picks[0].onclick();picks[1].onclick();picks[2].onclick();
-  assert.equal(count.textContent,'3 / 4');assert.equal(bonus.textContent,'+30%');
-  picks[0].onclick();assert.equal(count.textContent,'2 / 4');assert.equal(bonus.textContent,'+15%');
+  assert.equal(count.textContent,'3 / 3');assert.equal(bonus.textContent,'+30%');
+  picks[0].onclick();assert.equal(count.textContent,'2 / 3');assert.equal(bonus.textContent,'+15%');
   cards[1].onclick();picks[3].onclick();picks[4].onclick();picks[0].onclick();
-  assert.equal(count.textContent,'4 / 4');assert.equal(bonus.textContent,'+30%');
+  assert.equal(count.textContent,'3 / 3');assert.equal(bonus.textContent,'+30%');
 });
 test('confirmation passes all selected members; successive Back restores team, intel and stage',()=>{
   const h=harness();startTeam(h);
@@ -84,10 +84,10 @@ test('confirmation passes all selected members; successive Back restores team, i
   h.api.back();h.api.back();assert.equal(h.calls.filter(c=>c==='back').length,1);
   h.entries.pop();h.api.sync(h.history.state);
   assert.equal(h.calls.filter(c=>c==='unmount').length,1);
-  assert.equal(klass(h.root,'aht-number')[0].textContent,'2 / 4');
+  assert.equal(klass(h.root,'aht-number')[0].textContent,'2 / 3');
   backOne(h);assert.ok(walk(h.root).some(n=>n.tag==='dialog'&&n.open));
   action(h.root,'选择出战角色 ›').onclick();
-  assert.equal(klass(h.root,'aht-number')[0].textContent,'2 / 4');
+  assert.equal(klass(h.root,'aht-number')[0].textContent,'2 / 3');
   backOne(h);backOne(h);assert.ok(stageButton(h.root).focused);
   h.api.unmount();assert.equal(h.work.classes.has('ahs-work'),false);
 });
@@ -102,7 +102,7 @@ test('the explicit training role does not replace any archived member',()=>{
   action(h.root,'使用训练角色').onclick();
   assert.equal(h.history.state.huntDemo,true);h.finishLoading();
   assert.equal(h.calls.at(-1).read().length,0);
-  backOne(h);assert.equal(klass(h.root,'aht-number')[0].textContent,'1 / 4');
+  backOne(h);assert.equal(klass(h.root,'aht-number')[0].textContent,'1 / 3');
 });
 test('router syncs the full history state and retains APB defaults elsewhere',()=>{
   assert.match(read('android-portrait-battle.js'),/autoStart=true/);
@@ -125,7 +125,7 @@ test('canceling the comic returns to the untouched formation and cannot open a s
   stale.cancel();stale.complete();assert.equal(h.calls.at(-1),'back');
   h.entries.pop();h.api.sync(h.history.state);
   stale.complete();assert.equal(h.calls.filter(c=>typeof c==='object').length,0);
-  assert.equal(klass(h.root,'aht-number')[0].textContent,'1 / 4');
+  assert.equal(klass(h.root,'aht-number')[0].textContent,'1 / 3');
 });
 test('bundled loading comic is a square PNG and the live battle exposes roles and elapsed time',()=>{
   const comic=fs.readFileSync(new URL('../assets/character/hunt/sortie-comic.png',import.meta.url));

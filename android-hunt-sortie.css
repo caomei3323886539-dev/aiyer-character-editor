@@ -59,3 +59,32 @@
 
 /* RC1 result states; reuse existing blue-white UI, no new art. */
 .apb-hunt-result{max-width:100%;padding:.55em;background:#f7fbff;color:#254e73}.apb-result-title{display:block;color:#246d9f;font-size:1.2em;margin-bottom:.3em}.apb-hunt-result[data-outcome=lose] .apb-result-title{color:#a44c66}.apb-hunt-result[data-outcome=draw] .apb-result-title{color:#64728b}.apb-result-stats{font-size:.8em;color:#496986;margin:.25em 0}.apb-hunt-result button{min-height:44px}.ahs-save-warning{color:#9a4751!important;font-weight:650;overflow-wrap:anywhere}
+
+/* Landscape hunt: preserve the live combat board, targets and VFX layers. */
+@media(orientation:landscape){
+ #workspace.apb-workspace:has(.apb-hunt){background:linear-gradient(#b6dcff42,#eef7ff66),url('assets/character/hunt/skybridge-cover.png') center/cover;padding:1.6dvh max(2.7vw,env(safe-area-inset-right)) 2dvh max(2.7vw,env(safe-area-inset-left))!important}
+ .apb-panel.apb-hunt{gap:1.2dvh;grid-template-rows:auto minmax(0,1fr) 15dvh}
+ .apb-panel.apb-hunt .apb-board{padding:0;grid-template-columns:minmax(0,1fr) minmax(126px,.56fr) minmax(0,1fr)}
+ .apb-panel.apb-hunt .apb-card{border:0;background:none;box-shadow:none;gap:0;padding:0}
+ .apb-panel.apb-hunt .apb-visual{border:none;box-shadow:none;background:none;overflow:hidden}
+ .apb-panel.apb-hunt .apb-visual:before{content:'';position:absolute;bottom:3%;left:21%;width:58%;height:11%;border-radius:50%;background:#558be566;border:.2vw solid #c3ffff;box-shadow:0 0 0 .24vw #4edaff88,0 0 1vw white}
+ .apb-panel.apb-hunt .enemy .apb-visual:before{background:#dd718955;border-color:#fff1fb;box-shadow:0 0 0 .24vw #ff92b777}
+ .apb-panel.apb-hunt .apb-orbit,.apb-hunt .apb-brand,.apb-party-strip:has(>:only-child){display:none}
+ .apb-panel.apb-hunt .apb-portrait{filter:drop-shadow(0 0 3px white) drop-shadow(0 .3vw .45vw #2837704d);padding:0 0 2%}
+ .apb-panel.apb-hunt .enemy .apb-portrait{padding:2% 0 5%}
+ .apb-panel.apb-hunt .apb-cardtitle,.apb-panel.apb-hunt .apb-stats{background:#fbfdfff7;padding:.25em .8em;border-left:.3vw solid #00cef2}
+ .apb-panel.apb-hunt .apb-cardtitle{border-radius:.6em .6em 0 0}
+ .apb-panel.apb-hunt .enemy :is(.apb-cardtitle,.apb-stats){border-color:#f68ea9}
+ .apb-hunt .apb-party-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .apb-hunt .apb-center .apb-dial{aspect-ratio:auto;width:100%;border:0;border-bottom:.22vw solid #10d8f7;border-radius:.55em;box-shadow:none;background:#fbfdfff5;padding:.58em}
+ .apb-hunt .apb-dial .apb-active{font-size:1.45em}
+ .apb-hunt .apb-commands{display:flex;align-items:center;gap:1vw;padding:1.35dvh 1.25vw}
+ .apb-hunt .apb-actions{flex:1;min-width:0;height:100%;gap:.8vw}
+ .apb-panel.apb-hunt .apb-actions button{height:100%;padding:.4vw .75vw;gap:.75vw;border-radius:.65vw;border:1px solid #96caf4;border-bottom:.32vw solid #0bcfef;background:linear-gradient(118deg,#f7feff,#def3ff)}
+ .apb-panel.apb-hunt .apb-actions button:disabled{opacity:1;background:#e6eefa;color:#617293;border-color:#aebfda}
+ .apb-hunt .apb-actions button:disabled img{filter:grayscale(.9);opacity:.68}
+ .apb-panel.apb-hunt .apb-actions button strong{font-size:min(1.6vw,3.6dvh)}
+ .apb-panel.apb-hunt .apb-actions button small{font-size:min(1.22vw,2.8dvh);color:#265788}
+ .apb-panel.apb-hunt .apb-actions .apb-skill-art{width:min(4.55vw,10dvh);height:min(4.55vw,10dvh)}
+ .apb-hunt .apb-commands .apb-pass{font-size:1em;padding:.6em 1em;min-height:38px;background:white;box-shadow:0 2px 5px #133c7440;transform:skew(-10deg)}
+}

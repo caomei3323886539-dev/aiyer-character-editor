@@ -43,46 +43,35 @@
     ctx.root.replaceChildren();
     const layout = make('section', 'ahs-layout', null, ctx.root);
     layout.setAttribute('aria-label','讨伐关卡选择');
-    const area = make('section','ahs-tile ahs-area',null,layout);
-    const areaHead = make('header','ahs-area-head',null,area);
-    const seq = make('span','ahs-area-seq',null,areaHead);
-    make('small','', '第 01 区',seq);
-    make('strong','', '01',seq);
-    const titles = make('div','ahs-area-title',null,areaHead);
-    make('h2','', '星桥演练',titles);
-    make('p','', '神之谷 / 星桥训练区',titles);
-    make('span','ahs-chip','讨伐区域 01',areaHead);
-    const fig = make('figure','ahs-cover',null,area);
-    const img = make('img','',null,fig);img.alt='神之谷浮空岛之间的白石星桥';img.decoding='async';img.src=cover;
-    make('figcaption','', '✦ 星桥训练区',fig);
-    const progress = make('div','ahs-progress',null,area);
-    const phead = make('div','ahs-progress-head',null,progress);
-    const saved=readProgress(),problem=progressError(),available=STAGES.filter(stage=>P.open(stage.id,saved)).length;
-    make('strong','', '关卡开放',phead);
-    make('span','', available + ' / ' + STAGES.length,phead);
-    const meter = make('progress','',null,progress);meter.value=available;meter.max=STAGES.length;meter.setAttribute('aria-label','关卡开放');
-    make('p',problem?'ahs-save-warning':'',problem?'本地讨伐存档读取异常；原始数据未覆盖。训练可用，暂不能保存进度。':'本地讨伐凭证 '+P.total(saved)+' · 已通关 '+Object.keys(saved.clears).length+' / '+STAGES.length,progress);
-    const list = make('section','ahs-tile ahs-stages',null,layout);
-    const listHead = make('header','ahs-list-head',null,list);
-    make('h2','', '关卡列表',listHead);make('span','ahs-chip','✦ 区域 01',listHead);
-    const modes = make('div','ahs-modes',null,list);modes.setAttribute('aria-label','难度');
-    const normal = make('span','ahs-selected', '普通',modes);normal.setAttribute('aria-current','true');
-    const hard = button(modes,'ahs-locked','困难',null);hard.setAttribute('aria-label','困难，暂未开放');
-    const rows = make('ol','ahs-rows',null,list);
-    let first = null;
-    for (const stage of STAGES) {
-      const isOpen=P.open(stage.id,saved);
-      const row = make('li','ahs-entry'+(isOpen?' is-open':''),null,rows);
-      const code=make('strong','ahs-code',stage.id,row);
-      const marks=make('span','ahs-marks',saved.clears[stage.id]?'已通关':'✧ ✧ ✧',code);marks.setAttribute('aria-hidden','true');
-      const name=make('div','ahs-stage-name',null,row);
-      make('h3','',stage.title,name);make('p','',stage.detail+(isOpen?'': ' · 通关前一关解锁'),name);
-      const b=button(row,isOpen?'ahs-enter':'ahs-locked',isOpen?'进入 ›':'未开放',isOpen?()=>enter(stage.id):null);
-      b.setAttribute('aria-label',isOpen?'进入 '+stage.title:stage.title+'，未开放');
-      if(isOpen&&!first)first=b;
+    const saved=readProgress(),problem=progressError();
+    const area=make('div','ahs-area',null,layout);
+    make('small','','第 01 章　/　神之谷',area);
+    make('h2','','星桥训练区',area);
+    make('div','ahs-progress',problem?'本地讨伐存档读取异常；原始数据未覆盖。训练可用，暂不能保存进度。':
+      '讨伐凭证　'+P.total(saved)+'　 ·　已通关 '+Object.keys(saved.clears).length+' / '+STAGES.length,layout);
+    const recent=saved.history[0];
+    if(recent)make('div','ahs-recent','最近　'+recent.stage+'　'+({win:'胜利',lose:'失败',draw:'平局'}[recent.result])+' · '+recent.turns+' 行动',layout);
+    const map=make('div','ahs-route',null,layout);
+    const footer=make('footer','ahs-strip',null,layout);
+    const current=STAGES.find(stage=>P.open(stage.id,saved)&&!saved.clears[stage.id])||STAGES.at(-1);
+    let focus;
+    for(const stage of STAGES){
+      const unlocked=P.open(stage.id,saved);
+      const b=button(map,'ahs-node',null,unlocked?()=>enter(stage.id):null);
+      b.setAttribute('aria-label',unlocked?'进入 '+stage.title:stage.title+'，未开放');
+      b.setAttribute('aria-current',String(stage===current));
+      make('b','',stage.id,make('span','ahs-code',null,b));
+      make('strong','',stage.title,b);
+      if(saved.clears[stage.id])make('small','','已通关',b);
+      if(!unlocked)make('small','','通关 '+stage.requires+' 解锁',b);
+      if(stage.id===(ctx.lastStage||current.id))focus=b;
     }
-    const recent=saved.history[0];make('p','ahs-foot',recent?'最近：'+recent.stage+' '+({win:'胜利',lose:'失败',draw:'平局'}[recent.result])+' · '+recent.turns+' 行动':'✦ 进入关卡后可查看讨伐情报',list);
-    if(restoreFocus)first?.focus({preventScroll:true});
+    make('strong','',current.id+'　'+current.title,footer);
+    make('span','ahs-kind',current.training?'训练关':current.detail,footer);
+    make('span','','推荐等级 Lv.'+current.intel.level,footer);
+    elemental(footer,current.intel.recommended,'推荐元素 '+current.intel.recommended);
+    button(footer,'ahs-open','关卡情报　»',()=>enter(current.id));
+    if(restoreFocus)focus?.focus({preventScroll:true});
   }
   function elemental(parent, kind, label, extra = '') {
     const pill = make('span','ahi-pill '+extra,null,parent);
@@ -101,17 +90,14 @@
     if(ctx.phase!=='list'){
       const draft=ctx.draft;showList(ctx);ctx.draft=draft;
     }
+    ctx.lastStage=stage.id;
+    ctx.heading.textContent='讨伐 · 关卡情报';
+    ctx.backButton.setAttribute('aria-label','返回选关');
     const a=stage.intel;
     const dialog=make('dialog','ahi-dialog',null,ctx.root);
     ctx.dialog=dialog;ctx.phase='intel';
     dialog.setAttribute('aria-labelledby','huntIntelTitle');
     dialog.addEventListener('cancel',event=>{event.preventDefault();back();});
-    const top=make('header','ahi-top',null,dialog);
-    make('span','ahi-brand','✦',top).setAttribute('aria-hidden','true');
-    const headings=make('div','ahi-heading',null,top);
-    make('small','','作战档案 / HUNT INTEL',headings);
-    const h=make('h2','', '讨伐情报',headings);h.id='huntIntelTitle';
-    const x=button(top,'ahi-close','×',()=>back());x.setAttribute('aria-label','关闭讨伐情报');
     const body=make('div','ahi-body',null,dialog);
     const left=make('section','ahi-brief',null,body);
     const coverPanel=make('div','ahi-cover',null,left);
@@ -123,14 +109,14 @@
     make('span','ahi-pill','推荐等级 Lv.'+a.level,recommended);
     elemental(recommended,a.recommended,'推荐元素 '+a.recommended);
     const ct=make('div','ahi-cover-title',null,coverPanel);
-    make('h3','',stage.title,ct);make('p','','神之谷 / 星桥训练区',ct);
+    make('h3','',stage.title,ct).id='huntIntelTitle';make('p','','神之谷 / 星桥训练区',ct);
     make('h3','ahi-section-title','行动简报',left);
     const details=make('dl','ahi-objectives',null,left);
-    for(const [k,v] of [['作战目标','击败全部 '+stage.enemies.length+' 名敌方单位'],['出战限制','1至4名档案角色出战']]){
+    for(const [k,v] of [['作战目标','击败全部 '+stage.enemies.length+' 名敌方单位'],['出战限制','1至3名档案角色出战']]){
       const row=make('div','ahi-objective',null,details);
       make('dt','',k,row);make('dd','',v,row);
     }
-    make('p','ahi-note','✦ 自由练习基础指令，不改动角色档案。',left);
+    make('p','ahi-note',stage.detail,left);
     const right=make('section','ahi-target',null,body);
     const info=make('header','ahi-target-head',null,right);
     make('h3','', '目标档案',info);make('span','ahi-pill','训练投影',info);
@@ -138,6 +124,24 @@
     const unit=make('img','',null,projection);unit.src='assets/character/hunt/training-sentinel.png';unit.alt='冰蓝色晶体训练魔物投影';unit.decoding='async';
     const unitRow=make('div','ahi-unit',null,right);
     make('strong','',stage.enemies.map(e=>e.name).join(' / '),unitRow);elemental(unitRow,a.enemy,a.enemy+'属性');
+    const stats=make('div','ahi-attributes',null,right);
+    function describe(enemy){
+      stats.replaceChildren();
+      for(const [k,title] of Object.entries({hp:'生命',mp:'魔力',attack:'攻击',defense:'防御',speed:'速度'})){
+        const cell=make('span','',title,stats);
+        make('strong','',enemy.base[k],cell);
+      }
+    }
+    describe(stage.enemies[0]);
+    if(stage.enemies.length>1){
+      unitRow.replaceChildren();
+      const tabs=stage.enemies.map(enemy=>button(unitRow,'ahi-enemy',enemy.name,()=>{
+        describe(enemy);
+        tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(stage.enemies[i]===enemy)));
+      }));
+      tabs[0].setAttribute('aria-pressed','true');
+      elemental(unitRow,a.enemy,a.enemy+'属性');
+    }
     const resistance=make('div','ahi-resist',null,right);
     make('strong','','元素抗性',resistance);
     for(const [kind,val] of a.resistance){
@@ -150,8 +154,8 @@
     const actions=make('div','ahi-actions',null,foot);
     button(actions,'astral-back-button',null,()=>back()).setAttribute('aria-label','返回选关');
     button(actions,'ahi-primary','选择出战角色 ›',()=>confirmStage(stage.id));
-    dialog.showModal();
-    x.focus({preventScroll:true});
+    dialog.show();
+    actions.lastElementChild?.focus({preventScroll:true});
   }
   function showTeam(ctx,stage) {
     if (ctx.phase==='team') return;
@@ -159,7 +163,7 @@
     ctx.phase='team';
     setTitle(ctx,false,true);
     ctx.root.replaceChildren();
-    ctx.draft ||= {roster:ctx.read().filter(Boolean), slots:[null,null,null,null], focus:0};
+    ctx.draft ||= {roster:ctx.read().filter(Boolean), slots:Array(window.AstralHuntTeam.SIZE).fill(null), focus:0};
     ctx.teamCleanup=window.AstralHuntTeam.mount(ctx.root,{
       stage,roster:ctx.draft.roster,draft:ctx.draft,confirm:c=>launchStage(stage.id,c)
     });
@@ -169,7 +173,7 @@
     if(!ctx.draft)return undefined;
     const {roster,slots}=ctx.draft;
     const selected=slots.filter(i=>Number.isInteger(i)&&roster[i]).map(i=>roster[i]);
-    return selected.length?selected:undefined;
+    return selected.length&&selected.length<=window.AstralHuntTeam.SIZE?selected:undefined;
   }
   function showLoading(ctx, stage, character) {
     if (ctx.phase==='loading'||ctx.phase==='battle') return;
@@ -235,6 +239,10 @@
     return sync(state);
   }
   function back() {
+    if(session?.phase==='team'){
+      const bench=session.root.querySelector?.('.aht-bench');
+      if(bench&&!bench.hidden){bench.hidden=true;return true;}
+    }
     if(!session||!['intel','team','loading','battle'].includes(session.phase))return false;
     if(history.state?.huntStage||history.state?.huntTeam||history.state?.huntIntel){
       if(!session.backPending){session.backPending=true;history.back();}

@@ -1,13 +1,14 @@
 """Touch all four commands from fresh 01-01 party encounters with a legacy archive."""
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse,unquote
 from playwright.sync_api import sync_playwright
 import os,re
 
 head=re.sub(r'<script.*?</script>', '', Path('android-landscape.html').read_text().split('</head>')[0],flags=re.S)
-doc=head+'</head><body><div class="work"><div id="workspace"></div></div>'
+head+="".join(re.findall(r'<link rel="stylesheet"[^>]*>',Path("android-landscape.html").read_text().split("</head>")[1]))
+doc=head+'</head><body><section id="work" class="work"><header></header><div id="workspace"></div></section>'
 def route(r):
-    path=urlparse(r.request.url).path.lstrip('/')
+    path=unquote(urlparse(r.request.url).path).lstrip('/')
     if not path:return r.fulfill(body=doc,content_type='text/html')
     if '..' not in path and Path(path).is_file():return r.fulfill(path=Path(path))
     r.abort()
