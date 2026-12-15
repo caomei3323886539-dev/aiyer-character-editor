@@ -8,7 +8,7 @@
 .awr-stage button:focus-visible{outline:2px solid #186cda;outline-offset:1px}
 .awr-stage button:active{transform:scale(.98)}
 .awr-stage .awr-head{display:flex;align-items:center;gap:.65vw;min-height:clamp(36px,8.1dvh,76px);background:none}
-.awr-title{min-width:min(24vw,240px);font-size:clamp(21px,4.7dvh,44px);font-weight:900;color:#fff;padding:.22em 1.3em .26em .65em;background:url('assets/suntrack-systems/title.png') left center/100% 100% no-repeat}
+.awr-title{min-width:0;font-size:clamp(17px,4.4dvh,41px);font-weight:900;font-style:italic;padding-inline:.65em}
 .awr-panel{min-height:0;min-width:0;border:2px solid white}
 .awr-list{display:flex;flex-direction:column;gap:.7dvh;overflow:hidden;padding:0 .65vw .45dvh}
 .awr-toolbar{display:flex;justify-content:flex-end;align-items:center;gap:.6vw;flex:none}
@@ -31,7 +31,7 @@
 .awr-detail{display:grid;grid-template-columns:1.08fr 1fr;gap:1.9vw;padding:1.1dvh 1.4vw;overflow:hidden}
 .awr-hero{min-width:0;position:relative;background:url('assets/suntrack-systems/star.png') center/contain no-repeat}
 .awr-hero .awr-art{padding:4%}
-.awr-hero .awr-fallback{padding:23%}
+.awr-hero .awr-fallback{padding:3vh}
 .awr-info{min-width:0;min-height:0;overflow:auto;scrollbar-width:thin;display:grid;align-content:start;gap:.58em;padding:.45em .55em .5em 0;overflow-wrap:anywhere}
 .awr-info h2{font-size:clamp(21px,4.8dvh,46px);color:#153872}
 .awr-tags{display:flex;flex-wrap:wrap;gap:.34em}

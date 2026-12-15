@@ -189,7 +189,7 @@
     const header=node('header','awr-head',null,top);
     const b=button('awr-back astral-back-button',null,header,()=>{if(!back())s.leave();});
     b.setAttribute('aria-label','返回星辉大厅');
-    window.AstralSystemUI?.title(node('h1','awr-title','武器',header),'weapon');
+    node('h1','awr-title','武器',header);
     window.AstralFourChrome?.enhance(header,()=>s.home());
     const tools=node('div','awr-controls',null,top);
     s.kind=drawTypeTabs(tools);
