@@ -61,6 +61,7 @@ jobs:
           node --test tests/official-training.test.cjs tests/hunt-stages.test.mjs
           python -m pip install playwright==1.55.0
           CHROME="$(which google-chrome)" python tests/roster-glass.py
+          CHROME="$(which google-chrome)" python tests/official-training-browser.py
           node --check android-backpack.js
           node --check android-account-qa.js
           node --test tests/acd-ami-materials.test.mjs tests/acd-ami-client.test.mjs
