@@ -59,3 +59,14 @@
 
 /* RC1 result states; reuse existing blue-white UI, no new art. */
 .apb-hunt-result{max-width:100%;padding:.55em;background:#f7fbff;color:#254e73}.apb-result-title{display:block;color:#246d9f;font-size:1.2em;margin-bottom:.3em}.apb-hunt-result[data-outcome=lose] .apb-result-title{color:#a44c66}.apb-hunt-result[data-outcome=draw] .apb-result-title{color:#64728b}.apb-result-stats{font-size:.8em;color:#496986;margin:.25em 0}.apb-hunt-result button{min-height:44px}.ahs-save-warning{color:#9a4751!important;font-weight:650;overflow-wrap:anywhere}
+
+/* Keep both portrait windows on the same grid line, even if only one side has a roster. */
+.apb-hunt .apb-board:has(.apb-party-strip:not([hidden]),.apb-enemy-strip:not([hidden])) .apb-card{
+ grid-template-rows:minmax(0,1fr) auto auto 1.75em;
+}
+.apb-hunt :is(.apb-party-strip,.apb-enemy-strip):not([hidden]){align-content:start;overflow:auto}
+.apb-hunt .apb-portrait{padding:.45em .8em}
+
+.apb-hunt .apb-board:has(.apb-party-strip>:nth-child(3),.apb-enemy-strip>:nth-child(3)) .apb-card{grid-template-rows:minmax(0,1fr) auto auto 3.45em}
+.apb-hunt .apb-unit-status{position:absolute;bottom:.26em;left:.48em;z-index:2;max-width:94%;background:#f5fbffee;border-radius:.3em;padding:.12em .3em}
+.apb-hunt :is(.apb-party-member,.apb-enemy-strip button){min-height:0;padding-block:0}

@@ -11,7 +11,7 @@ on:
         type: string
         default: '正式版本更新'
   push:
-    branches: [integration/character-glass-248, main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
+    branches: [fix/official-training-slaytia, integration/character-glass-248, main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
       - 'android/**'
@@ -58,6 +58,7 @@ jobs:
       - name: Check AMI catalog, client and backpack
         run: |
           node --test tests/character-glass.test.mjs
+          node --test tests/official-training.test.cjs tests/hunt-stages.test.mjs
           python -m pip install playwright==1.55.0
           CHROME="$(which google-chrome)" python tests/roster-glass.py
           node --check android-backpack.js

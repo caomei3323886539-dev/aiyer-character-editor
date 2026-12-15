@@ -205,6 +205,19 @@ async function readCatalogOwnership(){
   return {state:'ready',rows:rows.map(r=>({character_id:r?.character_id,level:r?.level}))};
  }catch{return {state:'unavailable'}}
 }
+async function readOfficialTraining(){
+ const actor=api.state().account?.user_id;
+ if(!actor)return {state:'guest',roster:[]};
+ const current=()=>api.state().account?.user_id===actor;
+ try{
+  const owned=await api.collection();
+  if(!current())return {state:'unavailable',roster:[]};
+  if(!owned.some(r=>r?.character_id==='CHR-900001'))return {state:'ready',roster:[]};
+  const world=await api.worldCatalog(), catalog=await api.catalog();
+  if(!current())return {state:'unavailable',roster:[]};
+  return {state:'ready',roster:window.AstralOfficialTraining.load(catalog,world,owned)};
+ }catch{return {state:'unavailable',roster:[]}}
+}
 async function readWallet(){
  const s=api.state();if(!s.account)return {state:'guest'};
  try{const wallet=window.AstralWalletData.parse(await api.wallet());
@@ -215,5 +228,5 @@ async function materials(fn){
  const actor=api.state().account?.user_id;
  try{return await fn()}finally{if(actor&&actor!==api.state().account?.user_id)announce()}
 }
-window.AstralAccountUI=Object.freeze({materialInventory:()=>materials(api.materialInventory),materialActions:()=>materials(api.materialActions),materialExecute:id=>materials(()=>api.materialExecute(id)),readWallet,open,titleReady,back:()=>close()||cancelPending(),state:api.state,readCatalogOwnership});
+window.AstralAccountUI=Object.freeze({materialInventory:()=>materials(api.materialInventory),materialActions:()=>materials(api.materialActions),materialExecute:id=>materials(()=>api.materialExecute(id)),readWallet,open,titleReady,back:()=>close()||cancelPending(),state:api.state,readCatalogOwnership,readOfficialTraining});
 })();

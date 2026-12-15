@@ -153,17 +153,39 @@
     dialog.showModal();
     x.focus({preventScroll:true});
   }
+  const accountId=()=>window.AstralAccountUI?.state()?.account?.user_id||null;
+  function officialTraining(stage){return stage.training&&typeof window.AstralAccountUI?.readOfficialTraining==='function'}
   function showTeam(ctx,stage) {
     if (ctx.phase==='team') return;
     leavePage(ctx);
     ctx.phase='team';
     setTitle(ctx,false,true);
     ctx.root.replaceChildren();
-    ctx.draft ||= {roster:ctx.read().filter(Boolean), slots:[null,null,null,null], focus:0};
-    ctx.teamCleanup=window.AstralHuntTeam.mount(ctx.root,{
-      stage,roster:ctx.draft.roster,draft:ctx.draft,confirm:c=>launchStage(stage.id,c)
+    const official=officialTraining(stage);
+    function render(roster,emptyText){
+      ctx.root.replaceChildren();
+      ctx.draft ||= {roster:roster.filter(Boolean),slots:[null,null,null,null],focus:0};
+      ctx.teamCleanup=window.AstralHuntTeam.mount(ctx.root,{
+        stage,roster:ctx.draft.roster,draft:ctx.draft,emptyText,confirm:c=>launchStage(stage.id,c)
+      });
+      ctx.backButton.focus({preventScroll:true});
+    }
+    if(!official){delete ctx.trainingAccount;render(ctx.read());return}
+    const actor=accountId(),prior=ctx.trainingAccount===actor?ctx.draft:null;
+    ctx.draft=null;
+    ctx.trainingAccount=actor;
+    const placeholder=make('p','','正在读取账号的正式出战角色…',ctx.root);
+    placeholder.setAttribute('role','status');
+    const pending=Symbol();ctx.officialLookup=pending;
+    void window.AstralAccountUI.readOfficialTraining().then(out=>{
+      if(session!==ctx||ctx.officialLookup!==pending||ctx.phase!=='team'||history.state?.huntTeam!==stage.id||ctx.backPending||ctx.trainingAccount!==accountId())return;
+      if(prior&&out.state==='ready'){
+        const indices=new Map(out.roster.map((c,i)=>[c.id,i]));
+        ctx.draft={roster:out.roster,slots:prior.slots.map(i=>indices.get(prior.roster[i]?.id)??null),focus:prior.focus};
+      }
+      render(out.roster,out.state==='guest'?'登录后可选择已持有的官方角色；游客可使用训练角色。':
+        out.state==='ready'?'当前账号未持有可用于此演练的官方角色。':'暂时无法核验官方角色；请联网后重新进入，或使用训练角色。');
     });
-    ctx.backButton.focus({preventScroll:true});
   }
   function party(ctx) {
     if(!ctx.draft)return undefined;
@@ -176,12 +198,28 @@
     leavePage(ctx);
     ctx.phase='loading';
     ctx.root.replaceChildren();
-    ctx.loadingCleanup=window.AstralHuntLoading.mount(ctx.root,{
-      stage,portrait:character?window.AstralHuntTeam.portrait(character[0]):'',cancel:()=>back(),
-      complete:()=>{
-        if(session!==ctx||ctx.phase!=='loading'||ctx.backPending||history.state?.huntStage!==stage.id)return;
-        showBattle(ctx,stage,character);
+    function animate(roster){
+      ctx.loadingCleanup=window.AstralHuntLoading.mount(ctx.root,{
+        stage,portrait:roster?window.AstralHuntTeam.portrait(roster[0]):'',cancel:()=>back(),
+        complete:()=>{
+          if(session!==ctx||ctx.phase!=='loading'||ctx.backPending||history.state?.huntStage!==stage.id)return;
+          if(roster&&officialTraining(stage)&&ctx.trainingAccount!==accountId()){back();return}
+          showBattle(ctx,stage,roster);
+        }
+      });
+    }
+    if(!character||!officialTraining(stage)){animate(character);return}
+    make('p','','正在确认正式角色的出战资格…',ctx.root).setAttribute('role','status');
+    const pending=Symbol();ctx.officialLookup=pending;
+    void window.AstralAccountUI.readOfficialTraining().then(out=>{
+      if(session!==ctx||ctx.officialLookup!==pending||ctx.phase!=='loading'||ctx.backPending||history.state?.huntStage!==stage.id)return;
+      if(ctx.trainingAccount!==accountId()||out.state!=='ready'||character.some(c=>!out.roster.some(r=>r.id===c.id))){
+        ctx.root.replaceChildren();
+        make('p','','无法确认所选角色的持有状态。请返回编队重试。',ctx.root).setAttribute('role','status');
+        button(ctx.root,'ahi-primary','返回编队',()=>back());
+        return;
       }
+      ctx.root.replaceChildren();animate(character.map(c=>out.roster.find(r=>r.id===c.id)));
     });
   }
   function showBattle(ctx, stage, character) {
@@ -253,5 +291,14 @@
     session={root,...options,phase:''};
     sync();
   }
+  window.addEventListener?.('astral-account-change',()=>{
+    const ctx=session;
+    if(!ctx||!Object.hasOwn(ctx,'trainingAccount')||ctx.trainingAccount===accountId())return;
+    ctx.officialLookup=null;
+    delete ctx.trainingAccount;
+    if(!['team','loading','battle'].includes(ctx.phase))return;
+    history.replaceState({workspace:'讨伐'},'',stageURL('').replace(/\/$/,''));
+    showList(ctx,true);
+  });
   window.AstralHuntStages = Object.freeze({mount, unmount, back, sync});
 })();
