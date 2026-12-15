@@ -43,21 +43,24 @@
     button(header, 'adm-back astral-back-button', null, leave, '返回');
     const heading = add(header, 'div', 'adm-heading');
     add(heading, 'h1', null, '数据管理');
-    add(heading, 'div', 'adm-overline', 'ASTRAL ARCHIVE / DATA MANAGEMENT');
+
     window.AstralFourChrome?.enhance(header,home);
 
+    const tools=add(stage,'div','adm-tools');
+    const tabs=add(tools,'div','adm-tabs');
+    add(tools,'span','adm-local','本地存档　·　只读');
     const columns = add(stage, 'div', 'adm-columns');
     const listPanel = add(columns, 'section', 'adm-panel adm-list');
     const listTitle = add(listPanel, 'div', 'adm-title');
     add(listTitle, 'h2', null, '本地档案');
     const count = add(listTitle, 'span', 'adm-count');
     count.setAttribute('aria-live', 'polite');
-    const tabs = add(listPanel, 'div', 'adm-tabs');
+
     tabs.setAttribute('role', 'group');
     tabs.setAttribute('aria-label', '档案类型');
     const rows = add(listPanel, 'div', 'adm-rows');
     const listFooter = add(listPanel, 'div', 'adm-list-footer');
-    add(listFooter, 'span', null, '选择档案查看摘要');
+
     const pager = add(listFooter, 'div', 'adm-pager');
     const previous = button(pager, null, '‹', () => showPage(page - 1, 'previous'), '上一页');
     const position = add(pager, 'span', 'adm-page');
@@ -65,13 +68,9 @@
 
     const detail = add(columns, 'section', 'adm-panel adm-detail');
     detail.setAttribute('aria-label', '档案摘要');
-    const visual = add(detail, 'div', 'adm-visual');
-    art(visual, ART + 'archive-core.png');
-    add(visual, 'span', 'adm-art-label', 'LOCAL ARCHIVE');
-    add(visual, 'span', 'adm-art-corner', 'U / DATA');
     const details = add(detail, 'div', 'adm-details');
     details.setAttribute('aria-live', 'polite');
-    add(add(stage, 'footer', 'adm-footer'), 'span', 'adm-local', '本地存档');
+
 
     let archive, unreadable = false;
     try { archive = read(); }
@@ -89,24 +88,28 @@
       render();
     })]);
 
+    for(const [key,control] of tabButtons){
+      art(control,key==='all'?'assets/world-v1/category-all.png':ART+key+'.png');
+    }
     function summary() {
       details.replaceChildren();
-      add(details, 'div', 'adm-minor', '档案摘要');
+      const hero=add(details,'div','adm-visual');
+      add(hero, 'div', 'adm-minor', '档案摘要');
       if (!selected) {
-        add(details, 'h2', null, unreadable ? '无法读取档案' : '暂无档案');
+        add(hero, 'h2', null, unreadable ? '无法读取档案' : '暂无档案');
       } else {
-        const name = add(details, 'div', 'adm-charhead');
+        const name = add(hero, 'div', 'adm-charhead');
         add(name, 'h2', null, nameOf(selected)).title = nameOf(selected);
-        badge(name, typeOf(selected));
+        add(name,'span','adm-tag','本地存档');
         const metadata = add(details, 'dl', 'adm-meta');
-        for (const [field, value] of [['档案编号', selected.id || '未记录'], ['存储位置','当前设备']]) {
+        for (const [field, value] of [['档案类型',labelOf(typeOf(selected))], ['档案编号', selected.id || '未记录'], ['存储位置','当前设备']]) {
           const row = add(metadata, 'div');
           add(row, 'dt', null, field);
           add(row, 'dd', field === '档案编号' ? 'adm-id' : null, value).title = value;
         }
       }
       const notice = add(details, 'p', 'adm-notice');
-      add(notice, 'b', null, 'i').setAttribute('aria-hidden', 'true');
+      art(notice,ART+'archive-core.png');
       add(notice, 'span', null, unreadable ? '本地存档未被修改。' : '此页面仅查看档案，不会修改存档。');
     }
     function showPage(target, direction) {
@@ -138,7 +141,13 @@
         });
         rowButtons.push([record, row]);
         row.setAttribute('aria-pressed', String(record === selected));
-        art(add(row,'span','adm-icon adm-' + type), ART + type + '.png');
+        const icon=add(row,'span','adm-icon adm-'+type);
+        const p=type==='companion'?record.companionProfile472:null;
+        const avatar=[p?.avatar,record.avatar,p?.portrait,record.portrait].find(src=>
+          typeof src==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(src));
+        const fallback=ART+type+'.png';
+        const image=art(icon,avatar||fallback);
+        if(avatar)image.onerror=()=>{image.onerror=null;image.src=fallback;};
         const identity = add(row, 'span', 'adm-identity');
         add(identity, 'strong', null, title).title = title;
         add(identity, 'small', 'adm-id', record.id || '未记录').title = record.id;
@@ -146,7 +155,7 @@
         add(row, 'span', 'adm-chevron', '›').setAttribute('aria-hidden', 'true');
       }
       if (!visible.length) add(rows, 'p', 'adm-empty', unreadable ? '无法读取本地档案，请返回后重试。' : (filter === 'all' ? '当前设备还没有已保存的档案。' : '此分类暂无档案。'));
-      previous.hidden = next.hidden = pages < 2;
+      previous.hidden = next.hidden = !pages;
       previous.disabled = page === 0;
       next.disabled = page + 1 >= pages;
       position.textContent = pages ? number(page + 1) + ' / ' + number(pages) : '';

@@ -184,3 +184,68 @@
 .aw-world .aw-item-record img{float:right;width:min(18vw,33dvh);margin:0 1vw 1em;background:radial-gradient(ellipse,#fff,#dcefff);border-radius:1vw}
 .aw-world .aw-item-record h3{border-left:.32em solid #00cce8;padding-left:.6em;margin:1em 0 .25em}
 .aw-world .aw-item-record p{margin:.2em 0}
+
+/* Three independent panes keep the catalog and long articles scrollable. */
+#work.aw-full{background:linear-gradient(#c2e0fc41,#d8eeff72),url(assets/world-v1/world-library-bg.png) center/cover}
+#work.aw-full .aw-title-en{display:none}
+#workspace.aw-world:not(.aw-focus-mode){
+ grid-template-columns:16vw 26vw minmax(0,1fr);grid-template-rows:max(36px,8dvh) minmax(0,1fr);
+ padding:2.4dvh max(2.7vw,env(safe-area-inset-right)) max(2.4dvh,env(safe-area-inset-bottom)) max(2.7vw,env(safe-area-inset-left));
+ gap:2.3dvh 1.2vw;color:#173862;font-size:clamp(12px,1.44vw,24px)
+}
+#workspace.aw-world:not(.aw-focus-mode) .aw-sidebar{display:contents}
+.aw-searchbar{grid-column:1/-1;grid-row:1;display:flex;align-items:stretch;justify-content:space-between;padding:0 .45vw}
+#workspace .aw-searchbar input{order:-1;width:44vw;background:#fafdfff5 url(assets/character-atlas/toolbar/search.png) 1.3vw center/1.7vw auto no-repeat;padding:0 1vw 0 4vw;border:2px solid white;min-height:0;font:inherit}
+#workspace .aw-searchbar .aw-new{width:15vw;min-height:0;font:italic 1.55vw "Astral Rounded",sans-serif;transform:skew(-12deg)}
+#workspace.aw-world :is(.aw-filter,.aw-directory,.aw-main){
+ min-height:0;min-width:0;box-sizing:border-box;overflow:auto;scrollbar-width:thin;background:#f9fcfff7;border:2px solid white;border-radius:1vw;box-shadow:0 .32vw .85vw #17457338;scrollbar-gutter:auto
+}
+#workspace .aw-filter{grid-column:1;grid-row:2;display:grid;grid-template-columns:1fr;grid-template-rows:repeat(9,minmax(29px,1fr));padding:1.2dvh .96vw;gap:.55dvh}
+#workspace .aw-filter button{background:none;border:0;box-shadow:none;min-height:0;transform:skew(-10deg);gap:.5vw;padding:0 .65vw;border-radius:.4vw;color:#173862}
+#workspace .aw-filter .aw-category-icon{width:2.5vw;height:2.5vw;transform:skew(10deg)}
+#workspace .aw-category-name{font-size:1.4vw}
+#workspace .aw-count{font:bold 1.15vw Arial;background:none;padding:0;border:0}
+#workspace .aw-filter button[aria-current=true],#workspace .aw-searchbar .aw-new{background:linear-gradient(115deg,#13eaff,#09d5f6 78%,#5cefff 78%);box-shadow:0 .18vw #0089c7;color:#173862}
+.aw-directory{grid-column:2;grid-row:2;padding:0 1vw;display:grid;grid-template-rows:9dvh minmax(0,1fr)}
+#workspace .aw-list-heading,.aw-item-record h3,.adm-title h2{display:flex;align-items:center;gap:.65vw;font-size:1.62vw;font-style:italic;color:#173862;margin:0}
+.aw-list-heading:before,.aw-item-record h3:before,.adm-title h2:before{content:'';height:1em;width:.42vw;transform:skew(-15deg);background:#00cef0}
+.aw-list-heading small{margin-left:auto;font-size:1.22vw;font-style:normal;color:#456386}
+#workspace .aw-list{display:flex;flex-direction:column;gap:1.1dvh;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#workspace .aw-list button{display:flex;align-items:center;gap:1vw;flex:none;min-height:11.4dvh;background:white;color:#173862;border:1px solid #cadff5;box-shadow:0 2px 4px #1c446617;padding:.45vw .85vw;font-size:1.42vw}
+#workspace .aw-list button[aria-current=true]{background:linear-gradient(115deg,#c6f5ff,#effaff 75%,#dbf6ff 75%);border:2px solid #00c9f1}
+.aw-list button[aria-current=true]:after{content:'›';font-size:2vw;color:#008bbd;margin-left:auto}
+#workspace .aw-list img{flex:none;width:4vw;height:4vw;object-fit:contain}
+.aw-list button span{min-width:0}
+.aw-list button :is(strong,small){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.aw-list button small{font-size:1.13vw;color:#456386}
+#workspace.aw-world:not(.aw-focus-mode) .aw-main{grid-column:3;grid-row:2;padding:1vw;background:white}
+#workspace.aw-world .aw-main:has(.aw-item-record){padding:0}
+#workspace .aw-item-record{font-size:clamp(12px,1.31vw,23px);line-height:1.5;padding:0 1.9vw 1vw;color:#385575}
+.aw-item-hero{display:flex;align-items:center;height:25dvh;gap:1vw;margin:0 -1.9vw 1.9dvh;background:linear-gradient(118deg,#d9eeff,#f4fbff 65%,#e1edff 65%,#e1f6ff);position:relative}
+.aw-item-hero:before,.aw-item-hero:after{content:'';position:absolute;left:1vw;width:19vw;height:10dvh;border:1px solid #79b6df87;transform:rotate(-14deg);border-radius:50%}
+.aw-item-hero:after{transform:rotate(20deg)}
+#workspace .aw-item-hero img{float:none;margin:0;max-height:100%;background:none}
+#workspace .aw-item-hero>img{position:relative;z-index:1;width:21vw;height:93%;object-fit:contain;filter:drop-shadow(0 .42vw .48vw #47477f49)}
+#workspace .aw-item-hero h2{font-size:2.65vw;font-style:italic;margin:.4dvh 0;color:#173862}
+.aw-quality{display:flex;gap:.6vw;align-items:center;font-size:1.18vw}
+#workspace .aw-quality img{width:2.15vw;height:2.15vw}
+#workspace .aw-quality img+img{margin-left:-.84vw}
+#workspace .aw-item-record h3{border:none;padding:0;margin:1.2dvh 0 .38dvh}
+@media(orientation:portrait){
+ #workspace.aw-world:not(.aw-focus-mode){grid-template-columns:36% 1fr;grid-template-rows:44px 28dvh minmax(0,1fr);font-size:14px;gap:8px}
+ #workspace.aw-world:not(.aw-focus-mode) .aw-main{grid-column:1/-1;grid-row:3}
+ #workspace .aw-searchbar input{width:62vw;padding-left:8vw;background-size:5vw}
+ #workspace .aw-searchbar .aw-new{width:29vw;font-size:14px}
+ #workspace .aw-filter .aw-category-name,#workspace .aw-count,#workspace .aw-list button,#workspace .aw-list small,#workspace .aw-list-heading,#workspace .aw-item-record h3,.aw-quality{font-size:13px}
+ #workspace .aw-list img,#workspace .aw-filter .aw-category-icon{width:6vw;height:6vw}
+ #workspace .aw-list button{min-height:50px}
+ .aw-directory{grid-template-rows:35px minmax(0,1fr)}
+ #workspace .aw-item-hero h2{font-size:5vw}
+ .aw-item-hero{height:14dvh}
+}
+@media(orientation:landscape) and (max-height:460px){
+ #workspace .aw-filter{grid-template-rows:repeat(9,minmax(24px,1fr));gap:.25dvh;padding-block:.65dvh}
+ .aw-item-hero{height:21dvh;margin-bottom:1dvh}
+ #workspace .aw-item-record{line-height:1.38}
+ #workspace .aw-item-record h3{margin:.75dvh 0 .2dvh}
+}

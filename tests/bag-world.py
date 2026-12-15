@@ -7,7 +7,7 @@ catalog=json.loads(Path('assets/materials/materials.json').read_text())['materia
 # Load the full Android stylesheet cascade, including global button defaults.
 source=re.sub(r'<script.*?</script>', '', Path('android-landscape.html').read_text().split('</head>')[0],flags=re.S)
 source+='</head><body><section class="work abp-work" id="work"><header></header><div id="workspace"></div></section>'
-for js in ['android-four-chrome','astral-materials','android-backpack','android-world-store','android-world']:
+for js in ['android-four-chrome','astral-materials','android-backpack','android-world-store','android-world-images','android-world-rich','android-world','android-data-management']:
     source+=f'<script src="{js}.js"></script>'
 def route(r):
     name=unquote(urlparse(r.request.url).path).lstrip('/')
@@ -67,7 +67,11 @@ with sync_playwright() as pw:
     p.locator('[title="最后的遗愿"]').click()
     p.wait_for_function("()=>Array.from(document.images).every(x=>x.complete)")
     p.screenshot(path='bag-owned.png')
+    p.set_viewport_size(dict(width=1280,height=591))
     p.evaluate("""()=>{
+      window.AstralMessage={notify(msg){window.message=msg},confirm:async()=>true};
+      work.querySelector('header').innerHTML='<button class="astral-back-button"></button><strong id="heading">世界记录</strong>';
+      AstralFourChrome.enhance(work.querySelector('header'),()=>{});
       AstralBackpack.unmount();workspace.replaceChildren();workspace.className='workspace-grid';work.className='work aw-full';
       const user={id:'abc',category:'物品记录',number:'1',title:'我的记录',body:'原文',summary:'',tags:'',createdAt:1,updatedAt:1};
       window.original=JSON.stringify({schema:1,revision:1,records:[user]});
@@ -75,18 +79,60 @@ with sync_playwright() as pw:
     }""")
     p.get_by_role('button',name='物品记录，14 条记录').click()
     for m in catalog:
-        p.locator('.aw-list button').filter(has_text=m['id']+' · '+m['name']).click()
+        p.locator('.aw-list button').filter(has_text=m['name']+'编号　'+m['id']).click()
         p.locator('.aw-item-record h2').filter(has_text=m['name']).wait_for()
         content=p.locator('.aw-item-record').text_content()
-        assert all(m[k].replace('\n','') in content for k in ('source','description','effect','quality'))
+        assert all(m[k].replace('\n','') in content for k in ('source','description','effect'))
+        assert m['quality'][0]+'色' in content
+        assert p.locator('.aw-quality img').count()==m['quality'].count('✦')
     p.locator('input[type=search]').fill('最后的遗愿')
     assert p.locator('.aw-list button').count()==1
     p.locator('.aw-list button').click()
     p.locator('input[type=search]').fill('')
-    p.locator('.aw-item-record img').evaluate("x=>x.decode()")
-    assert p.locator('.aw-item-record img').evaluate('e=>e.getBoundingClientRect().bottom<=innerHeight')
+    p.locator('.aw-item-hero > img').evaluate("x=>x.decode()")
+    assert p.locator('.aw-item-hero > img').evaluate('e=>e.getBoundingClientRect().bottom<=innerHeight')
     p.screenshot(path='bag-record.png')
     assert p.evaluate("localStorage.getItem('astral_world_records_v1')===original")
+    p.get_by_role('button',name='地理记录，0 条记录').click()
+    p.locator('input[type=search]').fill('特级魔导书')
+    assert p.locator('.aw-list button').count()==1
+    p.locator('input[type=search]').fill('')
+    p.get_by_role('button',name='物品记录，14 条记录').click()
+    p.locator('.aw-list button').filter(has_text='特级魔导书').click()
+    def check(view,selector):
+        for width,height in [(800,360),(844,390),(960,540),(1280,591)]:
+            p.set_viewport_size(dict(width=width,height=height))
+            if os.getenv('RECORD_SHOTS'):
+                p.screenshot(path=f'/tmp/{view}-{width}.png')
+            fit='.aw-filter' if view=='world' else '.adm-detail'
+            assert p.locator(fit).evaluate('e=>e.scrollHeight<=e.clientHeight+2'),(view,width,height)
+            assert p.locator(selector).evaluate('e=>e.scrollWidth<=e.clientWidth+2'),(view,width)
+    check('world','.aw-main')
+    p.click('.aw-new')
+    p.locator('.aw-fields input').nth(1).fill('星桥笔记')
+    p.locator('.aw-rich-body').fill('测试正文')
+    p.get_by_role('button',name='保存',exact=True).click()
+    p.wait_for_function("window.message==='世界记录已保存'")
+    assert p.evaluate("JSON.parse(localStorage.astral_world_records_v1).records.length===2")
+    p.evaluate("""async()=>{
+      AstralWorld.unmount();workspace.replaceChildren();workspace.className='workspace-grid';work.className='work adm-work';
+      const list=await Promise.all(['斯蕾缇娅','菲莉娅','星羽','第四份档案'].map(async(name,i)=>{
+        const x={name,id:'LOCAL-00'+(i+1),characterType:i===2?'companion':'general'};
+        if(i<2){
+          const blob=await (await fetch('assets/recruitment/startrack/avatar-'+(i?'felicia':'slaytia')+'.png')).blob();
+          x.avatar=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(blob)});
+        }
+        return x;
+      }));
+      window.archive={list,active:list[0].id};window.initial=JSON.stringify(archive);
+      AstralDataManagement.mount(workspace,{read:()=>archive,leave(){}});
+    }""")
+    check('data','.adm-detail')
+    p.get_by_role('button',name='下一页').click()
+    assert 'LOCAL-004' in p.locator('.adm-details').inner_text()
+    p.locator('.adm-tabs button').nth(2).click()
+    assert 'LOCAL-003' in p.locator('.adm-details').inner_text()
+    assert p.evaluate('JSON.stringify(archive)===initial')
     assert not errors,errors
     print('Inventory, scoped actions and 13 item records passed')
     b.close()
