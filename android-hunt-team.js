@@ -9,6 +9,7 @@
     return value === '木' ? '草' : ELEMENTS.includes(value) ? value : '';
   }
   function art(c) {
+    const issued=window.AstralOfficialTraining?.portrait(c);if(issued)return issued;
     const p = profile(c);
     if (p?.astralPortraitRemoved || (!p && c?.astralPortraitRemoved)) return '';
     const src = p?.portrait || p?.image || p?.avatar || (!c?.astralPortraitRemoved && c?.portrait);
@@ -58,7 +59,7 @@
       pic.src = src;
     }
   }
-  function mount(root, {stage, roster, draft, confirm}) {
+  function mount(root, {stage, roster, draft, confirm, emptyText}) {
     const intel = stage.intel;
     const wrap = el(root,'section','aht-layout');
     wrap.setAttribute('aria-label','选择出战角色');
@@ -93,7 +94,7 @@
     const prev = button(bar,'aht-nav','‹',()=>go(-1),'上一组角色');
     const pool = el(bar,'div','aht-pool');
     const next = button(bar,'aht-nav','›',()=>go(1),'下一组角色');
-    if (!roster.length) el(pool,'p','aht-empty','暂无本地角色档案');
+    if (!roster.length) el(pool,'p','aht-empty',emptyText||'暂无本地角色档案');
     function go(direction) { pool.scrollBy({left:direction*pool.clientWidth,behavior:'auto'}); }
     function arrows() {
       prev.disabled = pool.scrollLeft <= 1;

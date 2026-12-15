@@ -11,7 +11,7 @@ on:
         type: string
         default: '正式版本更新'
   push:
-    branches: [integration/character-glass-248, main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
+    branches: [fix/hud-253-official-training, integration/character-glass-248, main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
       - 'android/**'
@@ -60,6 +60,8 @@ jobs:
           node --test tests/character-glass.test.mjs
           python -m pip install playwright==1.55.0
           CHROME="$(which google-chrome)" python tests/roster-glass.py
+          node --test tests/official-training.test.cjs tests/hunt-stages.test.mjs
+          CHROME="$(which google-chrome)" python tests/official-training-browser.py
           node --check android-backpack.js
           node --check android-account-qa.js
           node --test tests/acd-ami-materials.test.mjs tests/acd-ami-client.test.mjs
