@@ -242,8 +242,8 @@ test('Android backpack reads archive items by category without writing to storag
  const profile={equipment:{inventory:{currency:'12',categories:{材料:[{name:'结晶',qty:0,note:'用于突破'}],消耗品:[{name:'药剂',qty:2}],任务道具:[{name:'航图',qty:'1'}],养成道具:[{name:'经验书',qty:4}]}}}};
  const before=JSON.stringify(profile), bag=inventory(profile);
  assert.equal(JSON.stringify(profile),before);assert.equal(bag.currency,'12');
- assert.deepEqual(bag.items.map(i=>[i.name,i.tab,i.qty]),[['结晶','材料','0'],['药剂','消耗品','2'],['航图','任务物品','1'],['经验书','全部','4']]);
- assert.equal(bag.items[0].note,'用于突破');
+ assert.deepEqual(bag.items.map(i=>[i.name,i.tab,i.qty]),[['药剂','消耗品','2'],['航图','任务物品','1'],['经验书','全部','4']]);
+ assert.equal(inventory({items:[],inventory:{items:[{name:'未知'},{name:'透支',qty:-1},{name:'无效',qty:'x'}]}}).items.length,0);
  for(const key of ['backpack','inventory','resources'])assert.equal(inventory({[key]:{items:[{name:'旧记录',quantity:6,icon:'javascript:bad'}]}}).items[0].image,'');
  assert.deepEqual(inventory({resources:{星石:5}}).items.map(i=>[i.name,i.qty]),[['星石','5']]);
  assert.deepEqual(inventory(undefined),{items:[],currency:''});

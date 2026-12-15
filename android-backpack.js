@@ -35,11 +35,11 @@
       }
     };
     read(record(bag)?bag.categories??bag.items??bag:bag);
-    return {items,currency:scalar(bag?.currency)};
+    return {items:items.filter(i=>/^\d+$/.test(i.qty)&&Number.isSafeInteger(Number(i.qty))&&Number(i.qty)>0),currency:scalar(bag?.currency)};
   }
   let cleanup=null;
   function unmount(){cleanup?.();cleanup=null}
-  function mount(root,{read,leave,home=leave,preferred}){
+  function mount(root,{read,leave,home=leave,preferred,train}){
     unmount();
     root.classList.add('abp-workspace');
     const {list,active}=read();
@@ -80,7 +80,7 @@
     filterPanel.addEventListener('keydown',ev=>{if(ev.key==='Escape'){filterPanel.hidden=true;filterToggle.setAttribute('aria-expanded','false');filterToggle.focus();}});
     const status=node('span','ami-status','读取中…',heading);
     const refresh=button('ami-btn','同步',heading,()=>sync(true));
-    const ledger=button('ami-btn','收支',heading,openPanel);
+    const ledger=button('ami-btn','收支',heading,()=>openPanel());
     const mode=button('ami-btn','本地档案',heading,()=>{
       local=!local;invalidate();selected=null;qualityKey='';tab='全部';filterPanel.hidden=true;
       mode.textContent=local?'账号材料':'本地档案';refresh.hidden=ledger.hidden=local;
@@ -111,7 +111,12 @@
         const empty=node('div','abp-empty',null,detail);
         icon({tab:'全部'},empty,'abp-empty-art');
         const filtering=tab!=='全部'||Boolean(qualityKey);
-        if(!local){node('h2','',loading?'正在读取材料图鉴':failed?'材料资源读取失败':'没有符合条件的物品',empty);return}
+        if(!local){
+          node('h2','',loading?'正在读取库存':failed?'材料资源读取失败':status.textContent!=='账号库存'?status.textContent:filtering?'没有符合条件的物品':'背包暂无物品',empty);
+          node('p','abp-empty-copy','在「世界记录 · 物品记录」中可查阅全部材料。',empty);
+          if(filtering)button('abp-clear','清除筛选',empty,()=>{tab='全部';qualityKey='';render(true)});
+          return;
+        }
         node('h2','',!profile?'暂无角色档案':filtering?'没有符合条件的物品':'背包暂无物品',empty);
         node('p','abp-empty-copy',!profile?'导入角色档案后，可在这里查看随档案保存的物品。':filtering?'清除筛选后，可查看背包中的其他物品。':'来自现有角色档案的物品会在左侧格子显示。',empty);
         if(profile&&filtering)button('abp-clear','清除筛选',empty,()=>{tab='全部';qualityKey='';render(true);controls[0].focus({preventScroll:true})});
@@ -123,17 +128,25 @@
       const metadata=node('div','abp-metadata',null,detail);
       const nameLine=node('div','abp-name-line',null,metadata);
       node('h2','abp-name',selected.name,nameLine);
-      node('span','abp-type',selected.catalogOnly?selected.quality+' · 材料':selected.category||'物品',nameLine);
-      const addRow=(name,value)=>{
-        const row=node('div','abp-stock',null,metadata);
-        node('span','',name,row); node('strong','',value||'未记录',row);
-      };
-      addRow('持有数量',selected.qty||(local?'未记录':'未同步'));
-      addRow('持有者',!local?(actor()?'星界账号':'未登录'):scalar(profile?.name??profile?.companionProfile472?.name));
-      if(selected.kind==='reserved-cap')node('p','abp-reserved','等级扩展暂未开放',metadata);
-      node('p','abp-note',selected.note||'暂无用途说明',metadata);
-      const route=button('abp-obtain','获取途径',metadata,()=>window.AstralMessage?.notice(selected.source||'该物品未配置获取途径。',{title:'获取途径'}));
-      route.setAttribute('aria-label','获取途径');
+      const material=catalog?.find(m=>selected.catalogOnly?m.id===selected.materialId:m.name===selected.name);
+      node('span','bag-owned','持有  '+selected.qty,nameLine);
+      const rarity=material?.quality||selected.quality;
+      if(rarity){
+        const stars=node('div','bag-stars',rarity.replace(/^[蓝紫金红](?=✦)/,''),metadata);
+        stars.dataset.rank=rarity[0];
+      }
+      if(material?.kind==='reserved-cap')node('p','abp-reserved','等级扩展暂未开放',metadata);
+      node('p','abp-note',(material?.effect||selected.note||'暂无用途说明').replaceAll('\n',''),metadata);
+      node('b','bag-source','获取途径',metadata);
+      node('p','abp-note',material?.source||selected.source||'暂无获取途径记录',metadata);
+      const footer=node('div','bag-footer',null,detail);
+      if(material)button('bag-story','物品故事  ›',footer,()=>window.AstralMessage?.notice(material.description,{title:material.name}));
+      if(material&&material.kind!=='reserved-cap'){
+        if(!local)button('bag-train','前往养成  »',footer,()=>openPanel(material.id));
+        else if(train)button('bag-train','前往养成  »',footer,()=>train(material.kind,profile?.id));
+      }
+      if(!footer.childElementCount)footer.remove();
+      detail.scrollTop=0;
     }
     function select(item){
       selected=item;
@@ -143,7 +156,7 @@
     function render(reset){
       currency.hidden=!data.currency;currency.textContent=data.currency?'货币 '+data.currency:'';
       const qualities=[...new Set(data.items.map(i=>i.quality).filter(Boolean))];
-      if(!qualities.includes(qualityKey))qualityKey='';
+      if((data.items.length||local||status.textContent==='账号库存')&&!qualities.includes(qualityKey))qualityKey='';
       filterMenu.replaceChildren(new Option('全部品质',''),...qualities.map(q=>new Option(q,q)));filterMenu.value=qualityKey;
       filterMenu.hidden=!qualities.length;
       filterMenu.onchange=()=>{qualityKey=filterMenu.value;render(true)};
@@ -152,18 +165,19 @@
       if(quality){const rank={普通:1,优秀:2,稀有:3,史诗:4,传说:5};const level=i=>i.catalogOnly?i.quality.length-1:rank[i.quality]||Number(i.quality)||0;visible.sort((a,b)=>!level(a)?(level(b)?1:0):!level(b)?-1:quality*(level(a)-level(b)));}
       summary.textContent=tab==='全部'?'全部物品':tab==='任务物品'?'任务物':tab;
       const capacity=local&&Number(profile?.backpack?.capacity??profile?.inventory?.capacity);
-      count.textContent=String(visible.length)+(Number.isSafeInteger(capacity)&&capacity>0?' / '+capacity:'');
+      count.textContent=visible.length+' 种'+(Number.isSafeInteger(capacity)&&capacity>0?' / '+capacity:'');
       if(!visible.includes(selected))selected=visible[0]??null;
       grid.replaceChildren();
       for(const item of visible){
         const cell=button('abp-cell abp-'+tones[item.tab],null,grid,()=>select(item));
+        cell.dataset.rank=(item.quality||catalog?.find(m=>m.name===item.name)?.quality||'')[0]||'';
         cell.inventoryItem=item;cell.title=item.name;
         cell.setAttribute('aria-label',item.qty?item.name+'，数量 '+item.qty:item.name);
         icon(item,cell,'abp-cell-icon');
         if(item.qty)node('span','abp-qty',item.qty,cell);
         node('span','abp-cell-caption',item.name,cell);
       }
-      for(let i=visible.length;i<20;i++){const cell=node('div','abp-cell abp-slot-empty','+',grid);cell.setAttribute('aria-hidden','true');}
+      for(let i=visible.length;i<15;i++){const cell=node('div','abp-cell abp-slot-empty','✦',grid);cell.setAttribute('aria-hidden','true');}
       if(reset)grid.scrollTop=0;
       select(selected);
     }
@@ -177,32 +191,31 @@
     function display(rows=[]){
       const chosen=selected?.materialId;
       const items=catalog?window.AstralMaterials.catalogItems(catalog):[];
-      const map=new Map(rows.map(m=>[m.id,String(m.amount)]));
+      const map=new Map(rows.filter(m=>Number.isSafeInteger(m.amount)&&m.amount>0).map(m=>[m.id,String(m.amount)]));
       for(const m of items)m.qty=map.get(m.materialId)??'';
-      data={items,currency:''};
+      data={items:items.filter(m=>map.has(m.materialId)),currency:''};
       selected=items.find(m=>m.materialId===chosen)||null;
       render(false);
     }
     function invalidate(){
       ++seq;closePanel();
       if(local||disposed)return;
-      display();status.textContent='库存未同步';
+      status.textContent='库存未同步';display();
     }
     async function sync(force=false){
       if(!live()||local||!catalog||sending||overlay)return;
       const n=++seq,user=actor();
-      if(force||!user||!online())display();
-      if(!user||!online()){status.textContent=user?'离线 · 图鉴':'未登录 · 图鉴';return}
-      status.textContent='同步中…';
+      if(!user||!online()){status.textContent=user?'离线，库存未同步':'登录后查看库存';display();return}
+      status.textContent='同步中…';if(force||!data.items.length)display()
       try{
         const rows=await api.materialInventory();
         if(!valid(n,user))return;
-        display(rows);status.textContent='账号库存';
-      }catch{if(n===seq&&live()){display();status.textContent=actor()?'同步失败':'请重新登录'}}
+        status.textContent='账号库存';display(rows);
+      }catch{if(n===seq&&live()){status.textContent=actor()?'同步失败':'请重新登录';display()}}
     }
     function accountChanged(){invalidate();sync(true)}
     function visibility(){if(document.hidden)invalidate();else sync(true)}
-    async function openPanel(){
+    async function openPanel(materialId){
       if(overlay||local||!catalog||sending)return;
       ++seq;
       const user=actor(),n=seq;
@@ -212,7 +225,7 @@
       panel.onclose=()=>{if(overlay===panel)overlay=null;if(!overlay&&live()&&!sending)sync(true)};
       panel.oncancel=e=>{e.preventDefault();closePanel()};
       const bar=node('div','ami-bar',null,panel);
-      node('strong','','材料收支',bar);button('ami-btn','关闭',bar,closePanel);
+      node('strong','',materialId?'材料养成':'材料收支',bar);button('ami-btn','关闭',bar,closePanel);
       const content=node('div','ami-list','正在读取…',panel);
       panel.showModal();
       if(!user||!online()){content.textContent=user?'联网后可查看收支。':'登录星界账号后可查看收支。';return}
@@ -244,6 +257,13 @@
           });
         };
         node('h3','',x.enabled?'奖励与养成':'奖励与养成暂未开放',content);
+        if(materialId){
+          const options=x.enabled?x.actions.filter(r=>r.changes[materialId]<0):[];
+          node('h3','',names.get(materialId),content);
+          if(!options.length)node('p','','当前没有可使用该材料的养成项目。',content);
+          options.forEach(r=>row(r,true));
+          return;
+        }
         if(x.enabled&&!x.actions.length)node('p','','暂无可领取奖励或可用养成项目',content);
         x.actions.forEach(r=>row(r,true));
         node('h3','','最近收支',content);
@@ -257,8 +277,8 @@
     const timer=setInterval(()=>{if(!document.hidden)sync()},45000);
     cleanup=()=>{disposed=true;invalidate();clearInterval(timer);for(const [event,fn] of listeners)window.removeEventListener(event,fn);document.removeEventListener('visibilitychange',visibility)};
     window.AstralMaterials.load().then(rows=>{
-      if(disposed)return;loading=false;catalog=rows;if(!local){display();sync()}
-    }).catch(()=>{if(disposed)return;loading=false;failed=true;status.textContent='图鉴读取失败';if(!local)render(true)});
+      if(disposed)return;loading=false;catalog=rows;if(!local){display();sync()}else render(false)
+    }).catch(()=>{if(disposed)return;loading=false;failed=true;if(!local){status.textContent='图鉴读取失败';render(true)}});
     render(true);
   }
   window.AstralBackpack=Object.freeze({mount,unmount,inventory});

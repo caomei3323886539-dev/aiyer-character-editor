@@ -153,3 +153,45 @@
 .abp-stage.abp-confirmed .ami-status{margin:0 auto 0 .55em}
 .abp-stage.abp-confirmed .ami-btn{cursor:pointer;font-family:inherit}
 .abp-stage.abp-confirmed .abp-reserved{color:#80611f}
+
+/* Inventory and item sheet */
+.abp-stage.abp-confirmed .abp-tabs .abp-tab[aria-pressed=true]{color:#143658}
+.abp-stage.abp-confirmed .abp-tabs .abp-tab[aria-pressed=true]::before{background:linear-gradient(110deg,#00e6fc,#04d4ee 77%,#57eafa 77%);border-bottom-color:#0285b7}
+.abp-stage.abp-confirmed .abp-tabs .abp-tab[aria-pressed=true] img{filter:none}
+@media(orientation:landscape){
+ .work .abp-stage.abp-confirmed .abp-body{grid-template-columns:57% minmax(0,1fr);gap:1.35vw}
+ .work .abp-stage.abp-confirmed .abp-body .abp-grid{grid-auto-rows:max(44px,calc((100% - 2.8dvh)/3));gap:1.4dvh .8vw}
+}
+.work .abp-stage.abp-confirmed .abp-panel.abp-left{background:#f6fbfff5;padding:1vw}
+.work .abp-stage.abp-confirmed .abp-panel.abp-detail{background:white;padding:0;gap:0}
+.abp-stage.abp-confirmed .abp-summary .abp-summary-count{display:inline;order:1;font-size:.82em;white-space:nowrap}
+.abp-stage.abp-confirmed .abp-summary .ami-status{margin:0;padding-left:.5em;border-left:.38em solid #05d6ed}
+.abp-stage.abp-confirmed .abp-summary .ami-btn{order:2;border:0;border-radius:.4em}
+.abp-stage.abp-confirmed .abp-summary .ami-btn:not([hidden]){background:#e6f3ff}
+.abp-stage.abp-confirmed .abp-summary .abp-summary-count{margin-right:auto}
+.abp-stage [data-rank="金"]{--t:#ffe1a6;--accent:#e79516}
+.abp-stage [data-rank="红"]{--t:#f6b8c7;--accent:#da5367}
+.abp-stage [data-rank="紫"]{--t:#d3c5fd;--accent:#8a5bcd}
+.work .abp-stage.abp-confirmed .abp-grid button.abp-cell{background:linear-gradient(135deg,#ffffffdb,transparent 75%),linear-gradient(155deg,#fff5 62%,transparent 62%),var(--t,#c2e5ff)}
+.work .abp-stage.abp-confirmed .abp-grid button.abp-cell::before{background:var(--accent,#4290dc);mask:none;clip-path:polygon(0 0,18% 0,0 20%)}
+.work .abp-stage.abp-confirmed .abp-grid button[aria-pressed=true]::after{content:'✓';display:grid;place-items:center;inset:0 0 auto auto;border:0;width:1.5em;height:1.4em;color:white;background:#00bfe5;border-radius:0 0 0 .55em;transform:none}
+.work .abp-stage.abp-confirmed .abp-grid .abp-cell-icon{height:88%;inset:1% 7% auto;width:86%;object-fit:contain}
+.work .abp-stage.abp-confirmed .abp-detail .abp-hero{flex:0 0 28dvh;border-radius:0;background:radial-gradient(ellipse,#fff,#e2f2ff);isolation:isolate;overflow:hidden}
+.work .abp-stage .abp-detail .abp-hero::before,.work .abp-stage .abp-detail .abp-hero::after{content:'';position:absolute;inset:23% 10%;border:1px solid #9fd5f5;border-radius:50%;transform:rotate(-14deg);background:none;opacity:1;z-index:-1}
+.work .abp-stage .abp-detail .abp-hero::after{inset:25% 15%;transform:rotate(16deg)}
+.work .abp-stage .abp-detail .abp-hero-icon{height:95%;top:2%;filter:drop-shadow(0 .5vw .4vw #215ab635)}
+.work .abp-stage.abp-confirmed .abp-detail .abp-metadata{padding:1.5dvh 1.6vw;gap:.7dvh;flex:1 0 auto}
+.work .abp-stage .abp-detail .abp-name{font-size:1.3em}
+.bag-owned{margin-left:auto;font-size:.88em}
+.bag-stars{color:var(--accent,#3986cc);letter-spacing:.1em}
+.work .abp-stage.abp-confirmed .abp-detail .abp-metadata .abp-note{border:none;padding:0;line-height:1.42;font-size:.9em}
+.bag-source{border-left:.35em solid #00d8ef;padding-left:.5em;margin-top:.6em;font-size:.9em}
+.bag-footer{display:flex;align-items:center;justify-content:space-between;background:#f0f8ff;border-top:1px solid #d8eafa;padding:.7dvh 1.6vw;flex:none}
+.work .abp-stage .bag-footer button{background:transparent;border:0;box-shadow:none;color:#14365b;font-family:inherit;font-weight:bold;font-size:.93em;min-height:44px;padding:0 .4em}
+.work .abp-stage .bag-footer .bag-train{margin-left:auto;min-width:11vw;background:linear-gradient(110deg,#03def7 76%,#42edff 76%);border-radius:.4em;transform:skewX(-12deg);padding:0 1.4em;font-size:1.05em}
+@media(max-height:480px){.work .abp-stage.abp-confirmed .abp-detail .abp-hero{flex-basis:21dvh}.bag-source{margin-top:.2em}}
+.work .abp-stage.abp-confirmed .abp-detail .abp-metadata{text-align:left}
+.work .abp-stage.abp-confirmed .abp-detail .bag-source,.work .abp-stage.abp-confirmed .abp-detail .bag-stars{align-self:flex-start}
+.work .abp-stage.abp-confirmed .abp-detail .abp-metadata .abp-note{text-align:left}
+.work .abp-stage.abp-confirmed .abp-detail .abp-name{flex:1;min-width:0}
+@media(orientation:landscape) and (max-height:400px){.work .abp-stage.abp-confirmed .abp-detail .abp-metadata{padding-block:1dvh;gap:.4dvh}}

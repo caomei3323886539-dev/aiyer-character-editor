@@ -35,7 +35,7 @@ test('remaining four surfaces retain their data sources and have reference-speci
 });
 test('clearblue detail navigation and ownership labels are live and scoped',()=>{
  const catalog=get('astral-official-catalog.js'),css=get('astral-system-ui.css'),back=get('android-back-button.css'), recruit=get('astral-recruit.html');
- assert.match(catalog,/\['详情','detail'\],\['技能','skill'\],\['天赋','talent'\],\['魔装','gear'\]/);
+ assert.match(catalog,/详情','detail'.*养成','rank'.*技能','skill'.*天赋','talent'.*魔装','gear'/);
  assert.match(catalog,/if\(!unowned\)e\('span','Lv\. '/);
  assert.match(catalog,/owned\.state==='unavailable'\?'持有状态待同步':'未持有'/);
  assert.match(css,/\.card-dim \.card-tag\{\s*inset:auto 4px 4px auto/);

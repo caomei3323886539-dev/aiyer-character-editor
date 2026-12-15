@@ -23,8 +23,8 @@ with sync_playwright() as p:
     AstralBackpack.mount(document.querySelector('#workspace'),{read:()=>({list:[{name:'a',backpack:{items:[{name:'私人',qty:'222'}]}}]}),leave:()=>{window.returned++},home:()=>{window.homed++}})
   }""")
   page.wait_for_selector('.abp-qty',timeout=8000)
-  assert page.locator('.abp-qty').count()==13
-  assert '0' in page.locator('.abp-qty').all_text_contents()
+  assert page.locator('.abp-qty').count()==12
+  assert '0' not in page.locator('.abp-qty').all_text_contents()
   page.evaluate('document.fonts.ready')
   assert page.evaluate("""document.fonts.check('700 16px "Astral Rounded"')""")
   page.wait_for_function("()=>[...document.querySelectorAll('.abp-cell-icon')].every(x=>x.naturalWidth===512)")

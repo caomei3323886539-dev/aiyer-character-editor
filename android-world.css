@@ -180,3 +180,7 @@
 /* Sidebar heading stays within the raster frame safe inset. */
 .aw-world .aw-sidebar{padding-block-start:10px}
 .aw-world .aw-sidebar h2{line-height:1.4;min-height:1.4em;padding-block:1px;overflow:visible}
+.aw-world .aw-item-record{padding:1.6vw;color:#173e70;line-height:1.6;overflow-wrap:anywhere}
+.aw-world .aw-item-record img{float:right;width:min(18vw,33dvh);margin:0 1vw 1em;background:radial-gradient(ellipse,#fff,#dcefff);border-radius:1vw}
+.aw-world .aw-item-record h3{border-left:.32em solid #00cce8;padding-left:.6em;margin:1em 0 .25em}
+.aw-world .aw-item-record p{margin:.2em 0}
