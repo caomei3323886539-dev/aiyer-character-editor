@@ -23,13 +23,15 @@ function compile(c,snap){
  }
  if(enabled){(c.combat?.talents||[]).slice(0,4).forEach((t,i)=>{if(t.active===true)add(t,cfg.talents?.[String(i)],String(t.name||'天赋'+(i+1)))});if(cfg.raceTalentConfirmed===true)add(null,{...cfg.raceTalent,confirmed:true},'种族天赋');if(cfg.profileTalentConfirmed===true)add(null,{...cfg.profileTalent,confirmed:true},'人物固有天赋')}
  else if((c?.combat?.talents||[]).some(t=>t.active===true))pending.push('动态天赋需启用并确认 V5.6 配置');
- const w=c?.equipment?.exclusive;let weapon={rules:[],inherentBonus:0,element:''};
+ const w=globalThis.AstralLoadout?globalThis.AstralLoadout.current(c?.equipment):c?.equipment?.exclusive;let weapon={rules:[],inherentBonus:0,element:''};
  if(w&&w.equipped!==false){const p=V.weaponLink(c,{...cfg,enemyHpPercentByTurn:[]});weapon={element:p.element,inherentBonus:num(p.inherentBonus,1000),rules:p.rules.filter(r=>Number.isFinite(r.value)&&r.value>=0&&r.value<=10&&Number.isInteger(r.interval)&&r.interval>0&&r.interval<=120)};pending.push(...p.pending)}
- const contract=c?.equipment?.contract;
+ const t=c?.equipment?.contractTypes463;
+ for(const contract of [c?.equipment?.contract,c?.characterType==="companion"&&t?.companion,...(t?.ordinary||[])]){
  if(contract?.ownerBonus2128===true){
   const rules=contractRules(contract.effect);
   if(rules===null)pending.push('契约物能力：条件未实现');
   else weapon.rules.push(...rules);
+ }
  }
  const adv=snap?.advanced||{};
  return {talents,weapon,healingBonus:num(adv.healingBonus,10000),energyEfficiency:typeof adv.energyEfficiency==='number'?num(adv.energyEfficiency,10000):100,pending};

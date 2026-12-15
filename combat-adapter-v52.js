@@ -55,9 +55,9 @@ function formulaValue(formula,stats){if(!formula||!['hp','mp','attack','defense'
 function resolveStats(c,config){const old=c.combat?.numericDesign?.stats||{};return Object.fromEntries(['hp','mp','attack','defense','speed'].map(k=>[k,number(config.attributeValues?.[k]??(k==='mp'?config.manaMax:k==='hp'?config.hpMax:undefined)??old[k]?.base)]))}
 
 function weaponLink(c={},config={}){
- const w=c.equipment?.exclusive||{},p=c.characterType==='companion'?c.companionProfile472||{}:c;
+ const w=(globalThis.AstralLoadout?globalThis.AstralLoadout.current(c.equipment):c.equipment?.exclusive)||{},p=c.characterType==='companion'?c.companionProfile472||{}:c;
  const norm=v=>plain(v).replace(/元素$/,'').replace(/^木$/,'草');
- const element=norm(w.element),holder=norm(p.element||p.attribute||c.element),enabled=config.weaponEnabled!==false&&!!(plain(w.name)||element)&&number(w.attack)!==null;
+ const element=norm(w.element),holder=norm(p.element||p.attribute||c.element),enabled=w.equipped!==false&&config.weaponEnabled!==false&&!!(plain(w.name)||element)&&number(w.attack)!==null;
  const attack=enabled?number(w.attack):0,bonus=enabled&&element?number(w.elementDamage)||0:0;
  const resonance=enabled&&!!element&&element===holder&&!!plain(w.resonanceEffect);
  const inherent=enabled?plain(w.inherentEffect):'',resonanceText=resonance?plain(w.resonanceEffect):'';

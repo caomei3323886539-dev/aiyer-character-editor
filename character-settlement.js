@@ -7,7 +7,7 @@ window.aiyerSettlement350=Object.freeze({
  magic(c){return window.aiyerMagicSettlement340.settle(c)},
  sources(c,k,element=c.element){
  const labels={hp:'生命',mp:'魔力',attack:'攻击',defense:'防御',speed:'速度',critRate:'暴击率',critDamage:'暴击伤害',energyEfficiency:'魔力获取效率',healingBonus:'治疗加成',elementDamage:element+'元素伤害加成',elementResistance:element+'元素抗性',neutralResistance:'无视'+element+'系抗性',elementPen:element+'元素穿透',skillLevel0:'普通攻击等级',skillLevel1:'主力技能等级',skillLevel2:'衍生技能等级',skillLevel3:'绝招等级'};
- const result={flat:0,percent:0,entries:[]},e=c.equipment||{},w=e.exclusive||{};
+ const result={flat:0,percent:0,entries:[]},e=c.equipment||{},w=(window.AstralLoadout?window.AstralLoadout.current(e):e.exclusive)||{};
  const sources=(c.combat?.talents||[]).filter(t=>t.active===true).map(t=>['天赋',t.bonus]);
  if(w.equipped!==false)sources.push(['固有能力',w.inherentEffect],['共鸣效果',w.resonanceEffect]);
  for(const [source,raw] of sources){const str=String(raw||'').trim();if(!str||/时|后|若|每|期间|持续|触发|概率|回合|目标|敌人|低于|高于/.test(str))continue;for(const line of str.split(/[\n，,；;、]/)){const m=line.trim().match(/^(?:常驻[:：]?\s*)?(.+?)\s*[:：]?\s*\+\s*(\d+(?:\.\d+)?)\s*(%|级)?$/);if(!m||m[1].trim().replace(/[:：]$/,'')!==labels[k])continue;const unit=m[3]||'',v=Number(m[2]);if(k.startsWith('skillLevel')?(unit!=='级'||!Number.isInteger(v)):k==='elementPen'?unit!=='':!['hp','mp','attack','defense','speed'].includes(k)&&unit!=='%')continue;result[unit==='%'?'percent':'flat']+=v;result.entries.push({source,value:v,unit});}}
@@ -15,9 +15,9 @@ window.aiyerSettlement350=Object.freeze({
  },
  contract(c,k){return Number(c.equipment?.ownerContractBonus2128?.[k])||0},
 
- base(c,k,core){const m=this.magic(c),e=c.equipment||{},flat=m.flat[k]||0,pct=m.percent[k]||0,weapon=k==='attack'&&e.exclusive?.equipped!==false?Number(e.exclusive?.attack)||0:0,contract=this.contract(c,k),extra=this.sources(c,k),other=extra.flat+core*extra.percent/100;return {flat,pct,magic:flat+core*pct/100,weapon,contract,other,total:core+flat+core*pct/100+weapon+contract+other}},
+ base(c,k,core){const m=this.magic(c),e=c.equipment||{},flat=m.flat[k]||0,pct=m.percent[k]||0,w=window.AstralLoadout?window.AstralLoadout.current(e):e.exclusive,weapon=k==='attack'&&w?.equipped!==false?Number(w?.attack)||0:0,contract=this.contract(c,k),extra=this.sources(c,k),other=extra.flat+core*extra.percent/100;return {flat,pct,magic:flat+core*pct/100,weapon,contract,other,total:core+flat+core*pct/100+weapon+contract+other}},
  skill(c,i){const base=Math.max(1,Number(c.skills?.[i]?.level)||1),bonus=this.magic(c).skills['skillLevel'+i]||0,other=this.sources(c,'skillLevel'+i).flat;return {base,bonus,other,total:base+bonus+other}},
- advanced(c,k,element,talent=0){const m=this.magic(c),defaults={critRate:5,critDamage:150,energyEfficiency:100,healingBonus:0,elementDamage:15,elementResistance:15,neutralResistance:0,elementPen:0};const magic=m.elements[element]?.[k]??m.advanced[k]??0,w=c.equipment?.exclusive;const weapon=k==='elementDamage'&&element===c.element&&w?.equipped!==false&&w?.element===element?Number(w.elementDamage)||0:0;const extra=this.sources(c,k,element),other=extra.flat+extra.percent;return {base:defaults[k]||0,magic,weapon,talent:other,total:(defaults[k]||0)+magic+weapon+other}}
+ advanced(c,k,element,talent=0){const m=this.magic(c),defaults={critRate:5,critDamage:150,energyEfficiency:100,healingBonus:0,elementDamage:15,elementResistance:15,neutralResistance:0,elementPen:0};const magic=m.elements[element]?.[k]??m.advanced[k]??0,w=window.AstralLoadout?window.AstralLoadout.current(c.equipment):c.equipment?.exclusive;const weapon=k==='elementDamage'&&element===c.element&&w?.equipped!==false&&w?.element===element?Number(w.elementDamage)||0:0;const extra=this.sources(c,k,element),other=extra.flat+extra.percent;return {base:defaults[k]||0,magic,weapon,talent:other,total:(defaults[k]||0)+magic+weapon+other}}
 });
 (function(){
 const keys=['hp','mp','attack','defense','speed'],units=[100,100,20,300,5];

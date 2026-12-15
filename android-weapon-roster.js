@@ -1,4 +1,4 @@
-/* Read-only weapon pages. The archive remains the only source of weapon records. */
+/* Player weapon pages. The archive remains the only source of weapon records. */
 (() => {
   'use strict';
   const section='武器系统';
@@ -18,6 +18,7 @@
       const e=c.equipment||{},cp=c.characterType==='companion'?c.companionProfile472||{}:{};
       const owner=first(cp.name,c.name)||'未命名角色';
       const ownerArt=[cp.avatar,c.avatar,cp.portrait,c.portrait].find(validArt)||'';
+      const snapshot=JSON.stringify(e);
       function add(raw,slot,kind,legacy={}){
         const w=obj(raw)?raw:{};
         const artwork=[w.artwork,w.image].find(validArt)||'';
@@ -27,7 +28,9 @@
         const levelStr=(Number(progress)>0?progress:'')||first(w.level);
         const level=levelStr!==''&&/^\d+$/.test(levelStr)&&Number.isSafeInteger(Number(levelStr))?Number(levelStr):null;
         if(![name,attack,damage,inherent,resonance,artwork,scalar(w.inherentName),scalar(w.resonanceName)].some(Boolean))return;
-        result.push({id:JSON.stringify([index,scalar(c.id),kind,slot]),name:name||'未命名武器',owner,element:first(w.element,w.elementType).replace(/元素$/,'').replace(/^木$/,'草'),type:first(w.generationWeaponType,w.weaponType,w.type,legacy.type),
+        const selected=e.activeWeapon255;
+        const active=(selected?selected.kind===kind&&JSON.stringify(selected.slot)===JSON.stringify(slot):kind==='exclusive')&&w.equipped!==false;
+        result.push({snapshot,index,kind,slot,active,id:JSON.stringify([index,scalar(c.id),kind,slot]),name:name||'未命名武器',owner,element:first(w.element,w.elementType).replace(/元素$/,'').replace(/^木$/,'草'),type:first(w.generationWeaponType,w.weaponType,w.type,legacy.type),
           stars:Number(first(w.stars,w.star,w.starLevel)),role:first(w.generationRole,w.role),attack,damage,inherent,inherentName:first(w.inherentName),resonance,resonanceName:first(w.resonanceName),level,artwork,ownerId:scalar(c.id),ownerArt});
       }
       add(e.exclusive,'专属','exclusive',{name:first(cp.weaponName,c.weaponName),effect:first(cp.weaponEffect,cp.weaponAbility,c.weaponAbility,c.weaponEffect),type:first(cp.weaponType,c.weaponType),progress:e.progression46?.weapon?.level});
@@ -164,7 +167,8 @@
     const footer=node('footer','awr-equipped',null,info);
     const owner=node('div','awr-equipped-owner',null,footer);
     if(w.ownerArt){const a=image(owner,'awr-owner-art',w.ownerArt);a.onerror=()=>a.remove();}
-    node('strong','awr-owner',w.owner,owner);
+    node('strong','awr-owner',w.owner+(w.active?' · 已装备':' · 未装备'),owner);
+    window.AstralLoadout?.controls(pane,w,()=>{s.items=records(s.read());render()});
   }
   function drawTypeTabs(header){
     const types=['','单手剑','大剑','长柄','弓','魔法器'];
@@ -201,6 +205,8 @@
     if(last&&!s.detail)Array.from(s.host.querySelectorAll('.awr-card')).find(el=>el.dataset.weapon===last)?.focus({preventScroll:true});
   }
   function back(){
+    const dialog=document.querySelector('dialog.loadout-dialog[open]');
+    if(dialog){dialog.close();return true;}
     if(!s)return false;
     if(s.detail){history.back();return true;}
     if(s.open){s.open=false;render();return true;}

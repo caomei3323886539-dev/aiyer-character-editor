@@ -1,4 +1,4 @@
-/* Android contract storage is a read-only view of the character archive. */
+/* Android contract storage uses the character archive. */
 (() => {
   'use strict';
   const ART='assets/contract-box-v1/';
@@ -25,6 +25,7 @@
       const equipment=c.equipment||{},types=equipment.contractTypes463||{};
       const companion=c.characterType==='companion';
       const cp=companion?c.companionProfile472||{}:{};
+      const snapshot=JSON.stringify(equipment);
       function add(x,slot,type) {
         if(!object(x))return;
         const artwork=[x.contractArtwork2126,x.image,x.imageUrl,x.portrait,x.avatar].find(localArt)||'';
@@ -37,7 +38,7 @@
           scalar(x.individualSeed294),object(x.initialSpeciesStats296)&&Object.keys(x.initialSpeciesStats296).length,Number(x.level)>1,stats].some(Boolean))return;
         const owner=(companion?[cp.name,cp.contractorName,cp.characterName,x.owner,x.master,c.name]:[x.owner,x.master,c.name])
           .map(scalar).find(value=>value&&!['未命名角色','未命名伴生器','未设定','—'].includes(value))||'';
-        out.push({id:i+':'+slot,type,name:name||'未命名契约物',artwork,pixel,element:rawElement,owner,number:mark(x),personality,meeting,description});
+        out.push({snapshot,index:i,ownerId:scalar(c.id),kind:"contract",slot,active:x.ownerBonus2128===true,level:x.level||1,values:x,id:i+':'+slot,type,name:name||'未命名契约物',artwork,pixel,element:rawElement,owner,number:mark(x),personality,meeting,description});
       }
       add(equipment.contract,'main','普通契约物');
       if(companion)add(types.companion,'companion','伴生物');
@@ -120,7 +121,7 @@
       add(empty,'h2','',s.items.length?'当前箱没有符合条件的契约物':'暂无契约物');
       add(empty,'p','',s.items.length?'试试切换收纳箱，或清除元素筛选。':'在契约档案中查看资料；有记录时会显示在收纳格。');
       if(s.element)button(empty,'acb-detail-choice','清除筛选',()=>{s.element='';s.open=false;render('filter')});
-      else if(!s.items.length)button(empty,'acb-detail-choice','查看契约档案',()=>s.host.querySelector('.acb-library')?.click());
+      else if(!s.items.length)button(empty,'acb-detail-choice','查看契约档案',()=>s.host.querySelector('.acb-archive')?.click());
       return;
     }
     const stage=add(panel,'div','acb-portrait');panel.classList.toggle('acb-detail-no-art',!record.artwork);
@@ -135,6 +136,14 @@
     const info=add(panel,'section','acb-info');
     const title=add(info,'div','acb-info-head');
     add(title,'h2','',record.name);
+    add(title,'span','acb-state','Lv. '+record.level+' · '+(record.active?'出战中':'休息中'));
+    const stats=add(info,'div','acb-six');
+    for(const [k,label] of Object.entries(window.AstralLoadout?.fields||{})){
+      const cell=add(stats,'div');
+      add(cell,'span','',label);
+      add(cell,'strong','',scalar(record.values[k])||'—');
+    }
+    window.AstralLoadout?.controls(panel,record,()=>{s.items=records(s.read());render('slot')});
     const fields=add(info,'dl','acb-fields');
     for(const [label,value] of [['契约类型',record.type],['属性',record.element],['主人',record.owner],['编号',record.number]]){
       const row=add(fields,'div');add(row,'dt','',label);
@@ -193,6 +202,18 @@
       if(elementIcon(r.element))image(cell,'acb-element',elementIcon(r.element),r.element+'元素');
     }
     if(focus==='slot'||focus==='filter-first')grid.scrollTop=scroll;
+    const usage=add(list,'div','acb-usage','已使用　'+v.occupied+' / '+SIZE);
+    const meter=add(usage,'progress');meter.max=SIZE;meter.value=v.occupied;
+    button(usage,'acb-archive','契约档案　›',()=>{
+      const d=add(document.body,'dialog','loadout-dialog');
+      add(d,'strong','','契约档案');
+      button(d,'','关闭',()=>d.close());
+      s.items.forEach((item,i)=>button(d,'archive-entry',item.name+' · '+(item.owner||'—')+' · '+(item.element||'—'),()=>{
+        s.box=Math.floor(i/SIZE);s.element='';s.open=false;s.selected=item.id;d.close();render('slot');
+      }));
+      if(!s.items.length)add(d,'p','','暂无契约物');
+      d.onclose=()=>d.remove();d.showModal();
+    });
     const panel=add(layout,'section','acb-panel acb-detail');panel.setAttribute('aria-label','契约物详情');
     drawDetail(panel,v.slots.find(r=>r&&r.id===s.selected));
     const target={'filter':filter,'filter-first':root.querySelector('.acb-chip[aria-pressed="true"]'),'slot':root.querySelector('.acb-slot[aria-pressed="true"]'),
@@ -203,6 +224,8 @@
     s.box+=step;s.selected='';render(step<0?'previous':'next');
   }
   function back(){
+    const dialog=document.querySelector('dialog.loadout-dialog[open]');
+    if(dialog){dialog.close();return true;}
     if(!s?.open)return false;
     s.open=false;render('filter');return true;
   }

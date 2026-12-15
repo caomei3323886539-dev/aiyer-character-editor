@@ -119,3 +119,32 @@
 .acb-stage.acb-confirmed .acb-fields>div{font-size:1em}
 .acb-stage.acb-confirmed .acb-story{border-top:1px dashed #98b4de;padding-top:.32em;font-size:1em}
 .acb-stage.acb-confirmed .acb-meeting{padding:0;border:0;color:inherit}
+
+/* Player loadout controls remain visible while long descriptions scroll. */
+.work .acb-stage.acb-confirmed .acb-layout{grid-template-columns:55fr 45fr}
+.work .acb-stage.acb-confirmed .acb-list{grid-template-rows:auto minmax(0,1fr) auto;background:#f8fcfff5}
+.work .acb-stage.acb-confirmed .acb-grid.has-records{grid-template-rows:repeat(5,minmax(0,1fr))}
+.work .acb-stage.acb-confirmed .acb-detail:not(.acb-detail-empty){grid-template-rows:30% minmax(0,1fr) auto;background:white;border-radius:1vw;border:2px solid white}
+.work .acb-stage.acb-confirmed .acb-detail .acb-portrait{background:radial-gradient(ellipse,#fff,#dbf0ff)}
+.work .acb-stage.acb-confirmed .acb-info{background:white;font-size:min(1.38vw,3.1dvh);padding:1dvh 1.3vw;gap:1dvh}
+.work .acb-stage .acb-fields{grid-template-columns:1fr 1fr;margin:0}
+.acb-six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8dvh .5vw}
+.acb-six div{display:flex;justify-content:space-between;background:#e4f4ff;border-left:.24vw solid #0bd5f5;padding:.6dvh .7vw;border-radius:.25vw}
+.acb-six strong{overflow-wrap:anywhere}
+.acb-state{margin-left:auto;white-space:nowrap}
+.acb-usage{display:flex;align-items:center;gap:1vw}
+.acb-usage progress{width:12vw;accent-color:#08c7ee;height:1em}
+.work .awr-stage .awr-split .awr-split-detail:has(.loadout-actions){display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.work .awr-stage .awr-split-detail:has(.loadout-actions) .awr-hero{height:20dvh}
+.loadout-actions{display:flex;gap:1vw;padding:1.15dvh 1.55vw 1.6dvh;background:white;border-top:1px solid #d9ecff}
+.work .loadout-actions button,.work .acb-usage .acb-archive,.loadout-dialog button{
+ flex:1;min-width:0;height:clamp(32px,7.4dvh,66px);background:#e4f1ff!important;color:#173863!important;
+ font:bold min(1.6vw,3.6dvh) "Astral Rounded",sans-serif;transform:skew(-11deg);border:0;border-radius:.55vw;box-shadow:0 2px 3px #23588742;cursor:pointer}
+.work .loadout-actions button:nth-child(2):enabled,.work .loadout-actions button:nth-child(3):enabled,.work .acb-usage .acb-archive,.loadout-dialog button:last-child{background:linear-gradient(112deg,#13e6ff,#10d4f4 76%,#56eafa 76%)!important}
+.work .loadout-actions button:disabled{opacity:.52;cursor:default}
+.work .acb-usage .acb-archive{flex:none;margin-left:auto;padding-inline:1.5vw}
+.loadout-dialog{width:min(480px,75vw);max-height:90dvh;overflow:auto;background:#f9fcff;color:#173863;border:2px solid white;border-radius:14px;font:clamp(14px,3.4dvh,22px) "Astral Rounded",sans-serif;padding:2vw}
+.loadout-dialog::backdrop{background:#10295d85}
+.loadout-dialog p{margin:1em 0;white-space:pre-line;line-height:1.45}
+.loadout-dialog button{padding:0 1.4em;margin:.3em;font-size:1em}
+.loadout-dialog .archive-entry{display:block;width:96%;height:auto;padding:.6em;overflow-wrap:anywhere}
