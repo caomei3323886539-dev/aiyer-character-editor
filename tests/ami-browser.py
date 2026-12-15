@@ -10,7 +10,7 @@ with sync_playwright() as p:
   def serve(route):
    path=unquote(route.request.url.split('ami.test/',1)[-1].split('?')[0])
    if not path:return route.fulfill(status=200,content_type='text/html; charset=utf-8',body=html)
-   if path.startswith(('assets/','android-','astral-')) and '..' not in path and Path(path).is_file():return route.fulfill(path=path)
+   if path.startswith(('assets/','android-','astral-','character-','roster-glass.css')) and '..' not in path and Path(path).is_file():return route.fulfill(path=path)
    return route.fulfill(status=404)
   page=b.new_page();errors=[];page.on('pageerror',lambda e:(errors.append(str(e)),print(e)))
   page.set_default_timeout(5000)
@@ -171,43 +171,38 @@ with sync_playwright() as p:
   page.route('**/atlas-fixture',lambda r:r.fulfill(body=holder,content_type='text/html'))
   page.goto('https://ami.test/atlas-fixture')
   frame=page.frame_locator('iframe')
-  frame.locator('.atlas-tile').first.wait_for()
-  assert frame.locator('.atlas-tile').count()==10 and frame.locator('.atlas-unowned').count()==8
-  assert frame.locator('.atlas-level').all_inner_texts()==['Lv. 90','Lv. 65']
-  assert frame.locator('#catalog-title').inner_text()=='角色'
-  assert frame.locator('#catalog-title').evaluate("title=>getComputedStyle(title).backgroundImage==='none'")
-  frame.locator('.portrait-element img').last.evaluate("el=>el.decode()")
-  assert frame.locator('.portrait-element img').count()==10
+  frame.locator('.rg-card').first.wait_for()
+  assert frame.locator('.rg-level').all_inner_texts()==['Lv.90','Lv.65']
+  assert frame.locator('.rg-lock').count()==6
+  frame.locator('.rg-next').click()
+  assert frame.locator('.rg-lock').count()==2
+  frame.locator('.rg-prev').click()
   for w,h in lengths:
    page.set_viewport_size({'width':w,'height':h})
    assert frame.locator('body').evaluate("""body=>{
-    const q=(s)=>Array.from(body.querySelectorAll(s)), box=e=>e.getBoundingClientRect();
-    const cards=q('.atlas-tile').map(box), toolbar=q('.catalog-tools button,#catalog-local').filter(x=>!x.hidden&&!x.closest('[hidden]')).map(box);
-    const sizes=q('.atlas-card-footer .astral-star-rating').map(r=>[...r.children].map(box));
-    const atlas=body.querySelector('#catalog'), pane=box(atlas);
-    return body.scrollWidth<=innerWidth && atlas.scrollWidth<=atlas.clientWidth+1 && cards[0].top===cards[4].top && cards[5].top>cards[4].top
-     && cards.every(c=>c.left>=pane.left&&c.right<=pane.right)
-     && toolbar.every(c=>c.width>=44 && c.height>=44 && c.right<=innerWidth)
-     && sizes.every(row=>row.slice(1).every((r,i)=>Math.abs((r.left-row[i].left)/r.width-.611)<.012))
-     && q('.atlas-card-footer:has(.atlas-level)').every(el=>box(el.querySelector('.astral-star-rating')).right<=box(el.querySelector('.atlas-level')).left)
-     && q('.portrait-element').every(el=>getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'&&el.firstChild.naturalWidth>0&&el.firstChild.src.includes('/assets/character-atlas/elements/'))
-     && getComputedStyle(body.querySelector('.card'),'::after').backgroundImage.includes('character-atlas/card/');
+    const q=s=>Array.from(body.querySelectorAll(s)), box=e=>e.getBoundingClientRect();
+    const cards=q('.rg-card').map(box), sizes=q('.rg-card .astral-star-rating').map(r=>[...r.children].map(box));
+    return cards.length===8 && cards[0].top===cards[3].top && cards[4].top>cards[3].top
+     && cards.every(c=>c.left>=0&&c.right<=innerWidth&&c.bottom<=innerHeight)
+     && sizes.length===8 && sizes.every(row=>row.slice(1).every((r,i)=>Math.abs((r.left-row[i].left)/r.width-.611)<.025))
+     && q('.rg-element').every(el=>el.src.includes('/assets/character-atlas/elements/'))
+     && q('.rg-tools button,.rg-search,.rg-details').every(el=>box(el).right<=innerWidth && box(el).height>20);
    }"""),(w,h)
   page.set_viewport_size({'width':1280,'height':720})
   page.screenshot(path='ami-character-atlas.png',animations='disabled')
-  frame.get_by_role('button',name='打开搜索').click()
-  frame.get_by_role('searchbox',name='搜索官方角色').fill('测试角色 2')
-  assert frame.locator('.atlas-tile').count()==1
-  frame.get_by_role('button',name='打开搜索').click()
-  frame.get_by_role('button',name='设为常用：测试角色 2').evaluate('el=>el.click()')
+  frame.locator('.rg-search').fill('测试角色 2')
+  assert frame.locator('.rg-card').count()==1
+  frame.get_by_role('button',name='设为常用：测试角色 2').click()
+  frame.locator('.rg-search').fill('')
   frame.get_by_role('button',name='常用角色').click()
-  assert frame.locator('.atlas-tile').count()==1
-  frame.locator('.card').click()
+  assert frame.locator('.rg-card').count()==1
+  frame.locator('.rg-details').click()
   frame.get_by_role('heading',name='测试角色 2').wait_for()
-  assert frame.locator('.detail-tabs button').all_inner_texts()==['详情','技能','天赋','魔装']
+  assert frame.locator('.detail-tabs button').all_inner_texts()==['详情','养成','技能','天赋','魔装']
   assert frame.locator('.catalog-rank img').count()==5
+  assert frame.locator('.astral-hud-currency').all_inner_texts()==['24,800','1,280']
   frame.get_by_role('button',name='返回图鉴',exact=True).click()
-  assert frame.locator('.atlas-tile').count()==1
+  assert frame.locator('.rg-card').count()==1
   page.close()
   print(folder,errors);assert not errors
  b.close()

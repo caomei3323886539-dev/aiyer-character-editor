@@ -62,3 +62,4 @@ body.asu-catalog[data-screen=list] #catalog:has(.rg){display:block!important;bac
 body.asu-catalog[data-screen=list]:has(.rg) main{display:block!important}
 #catalog .rg .rg-panel{grid-column:2}
 @media(orientation:portrait){#catalog .rg .rg-panel{grid-column:1}}
+#catalog .rg .astral-star-rating>img+img{margin-inline-start:calc(-.389 * var(--star-size,24px))}

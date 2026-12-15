@@ -12,13 +12,13 @@
  align-items:start;padding:0 1.65vw;gap:0;color:#102957;pointer-events:none
 }
 #lobby.four-lobby .top>*{pointer-events:auto}
-#lobby.four-lobby :is(.astral-topbar,.at-identity,#nav)::before{
+#lobby.four-lobby :is(.at-identity,#nav)::before{
  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
  background:white;border-left:.65vw solid #00d7ef;border-radius:.55vw;
  transform:skewX(-17deg);box-shadow:0 .25vw .72vw #16447955
 }
 #lobby.four-lobby .top.astral-topbar::before{
- grid-column:2/-1;inset:0 -1vw auto -1vw;height:max(44px,4.3vw);
+ content:"";position:absolute;z-index:-1;pointer-events:none;grid-column:2/-1;inset:0 -1vw auto -1vw;height:max(44px,4.3vw);
  background:transparent url(assets/shared-ui/system-top-rail.png) center/100% 100% no-repeat;border:0;transform:none
 }
 #lobby.four-lobby .at-identity{
@@ -39,7 +39,7 @@
  font:700 max(11px,1.67vw) Arial,sans-serif;color:inherit
 }
 #lobby.four-lobby .top.astral-topbar button::before{content:none}
-#lobby.four-lobby .top.astral-topbar .at-resource{padding-inline:4.95vw 1.8vw;gap:0;box-sizing:border-box;
+#lobby.four-lobby .top.astral-topbar .at-resource{padding-inline:5.2vw 1.65vw;gap:0;box-sizing:border-box;
  background:transparent var(--aa-counter) center/contain no-repeat;box-shadow:none;font-size:1.4vw}
 #lobby.four-lobby .at-resource::after{content:none}
 #lobby.four-lobby .at-resource .at-label{position:absolute;right:0;width:1px;height:52%;background:#bad3ed;transform:skewX(-17deg);overflow:hidden;font-size:0}
