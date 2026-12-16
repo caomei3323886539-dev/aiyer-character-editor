@@ -25,7 +25,7 @@ function fixtures(){
    if(opts.mode==='profile_down')return json({code:'UPSTREAM_UNAVAILABLE'},503);
    return json({account:{user_id:opts.current,uid:10000001,nickname:'测试账号',authority:opts.authority,status:'active'}});
   }
-  if(u.pathname.endsWith('/rpc/astral_account_level'))return json(opts.level);
+  if(u.pathname.endsWith('/rpc/astral_account_level_play'))return json(opts.level);
   if(u.pathname.endsWith('/v1/logout'))return new Response(null,{status:204});
   throw Error('Unexpected fixture request '+u.pathname);
  };
@@ -68,13 +68,13 @@ test('native session vault is confined to the real main frame and backed by Andr
 test('account level reads server progress independently of operator authority',async()=>{
  const f=fixtures();
  f.opts.authority='owner';
- f.opts.level={schemaVersion:1,user_id:uid,level:10,xp:2900,levelStartXp:2700,nextLevelXp:3300};
+ f.opts.level={schemaVersion:1,user_id:uid,level:10,xp:2900,levelStartXp:2700,nextLevelXp:3300,storyStep:3,rewardClaims:[]};
  const client=create(f);
  await assert.rejects(client.accountLevel(),/AUTH_REQUIRED/);
  await client.login('user@example.invalid','password');
  assert.deepEqual(await client.accountLevel(),f.opts.level);
  f.opts.level={...f.opts.level,user_id:other};
  await assert.rejects(client.accountLevel(),/INVALID_RESPONSE/);
- f.opts.level={schemaVersion:1,user_id:uid,level:42,xp:112200,levelStartXp:112200,nextLevelXp:null};
+ f.opts.level={schemaVersion:1,user_id:uid,level:42,xp:112200,levelStartXp:112200,nextLevelXp:null,storyStep:3,rewardClaims:[]};
  assert.equal((await client.accountLevel()).level,42);
 });

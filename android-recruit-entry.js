@@ -31,8 +31,9 @@
   if(['limitedTab','letterTab','regularTab'].includes(pool))frame.src+='#'+pool;
   overlay.append(frame);overlay.showModal();return frame;
  }
- function open(){return overlay.open||window.AstralTransition?.isBusy()?false:!!mount()}
+ function open(){if(window.AstralAccountLevel?.allows('招募')===false)return false;return overlay.open||window.AstralTransition?.isBusy()?false:!!mount()}
  function openFromNav(pool){
+  if(window.AstralAccountLevel?.allows('招募')===false)return false;
   if(pool){
    const show=done=>mount(done,pool);
    return window.AstralTransition?.openModal('招募',overlay,show)??(!overlay.open&&!!show());

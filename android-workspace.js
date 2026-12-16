@@ -26,6 +26,7 @@ if(perfEnabled){perfBox=document.createElement('output');perfBox.className='perf
 
 async function navigate(section,push=true,toHome=false){
 const requested=section;section=playerSection(section);
+if(window.AstralAccountLevel?.allows(section)===false)return;
 if(section==='角色'){
  if(currentSection){await navigate(null,true,true);}
  if(!push)history.replaceState(null,'',location.pathname+location.search);

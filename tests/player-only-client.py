@@ -34,7 +34,7 @@ def route(r):
           window.fixtureMode='guest';window.fixtureOwned=false;
           window.AstralAccountUI={...window.AstralAccountUI,
             state:()=>({mode:fixtureMode,account:fixtureMode==='guest'?null:{user_id:'fixture-user'}}),
-            accountLevel:async()=>({level:10,xp:2900,levelStartXp:2700,nextLevelXp:3300}),
+            accountLevel:async()=>({level:10,xp:2900,levelStartXp:2700,nextLevelXp:3300,storyStep:3,rewardClaims:[]}),
             bond:async()=>({level:1,xp:0,hp:0,attack:0,talkedToday:false,claimed:[]}),
             readCatalogOwnership:async()=>fixtureMode==='guest'?{state:'guest'}:
               fixtureMode==='offline'?{state:'unavailable'}:{state:'ready',rows:fixtureOwned?[{character_id:'CHR-900001',level:3}]:[]}};

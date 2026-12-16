@@ -22,6 +22,18 @@ close.onclick=()=>dialog.close();
 const summary=el('p',dialog);
 summary.setAttribute('role','status');
 el('h3',dialog,'','阶段奖励规划');
+const claim=el('button',dialog,'at-aal-action','领取累计升级货币');
+claim.type='button';
+claim.hidden=true;
+claim.onclick=async()=>{
+ claim.disabled=true;
+ try{
+  await window.AstralAccountUI.accountLevel('claim');
+  await syncAccountLevel();
+  void window.AstralWallet?.refresh();
+ }catch{summary.textContent='领取失败，请重试。'}
+ finally{claim.disabled=false}
+};
 const milestones=el('ol',dialog,'at-aal-milestones');
 let progress=null, rules=null, requestId=0, status='';
 function paintAccount(){
@@ -37,6 +49,7 @@ function paintAccount(){
  xpText.textContent=max?'已满级':limit?valueText(current)+' / '+valueText(limit):'— / —';
  xp.classList.toggle('at-xp-filled',percent>0);
  identity.setAttribute('aria-label',nickname.textContent+'，权限等级 '+rank+'，打开权限等级');
+ claim.hidden=!progress||!Array.isArray(progress.rewardClaims)||progress.rewardClaims.length>=progress.level-1;
  const stage=rules?.levels[rank-1]?.stage;
  summary.textContent=progress?'Lv. '+rank+(stage?' · '+stage:'')+'　累计 '+valueText(progress.xp)+' EXP'+
    (max?' · 已满级':' · 距升级 '+valueText(limit-current)+' EXP'):status;
@@ -78,6 +91,17 @@ identity.onclick=async()=>{
   paintAccount();
  }catch{el('li',milestones,'','阶段配置暂不可用。')}
 };
+window.AstralAccountLevel=Object.freeze({
+ refresh:syncAccountLevel,
+ allows(section){
+  const minimum={'讨伐':3,'招募':4,'背包':5,'契约物':12}[section];
+  if(!minimum||!window.AstralAccountUI?.state()?.account)return true;
+  if(progress?.level>=minimum)return true;
+  window.AstralMessage.notice(progress?'权限等级达到 Lv. '+minimum+' 后开放。':'权限等级暂未同步，请稍后重试。',{title:section});
+  if(!progress)void syncAccountLevel();
+  return false;
+ }
+});
 window.addEventListener('astral-account-change',syncAccountLevel);
 void syncAccountLevel();
 

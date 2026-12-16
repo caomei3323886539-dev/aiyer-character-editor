@@ -126,3 +126,12 @@
 }
 .at-aal-milestones li strong { white-space: nowrap; }
 .at-aal-milestones li span { overflow-wrap: anywhere; }
+
+.at-aal-action {
+  min-height: 44px;
+  color: #123655;
+  background: #b8effa;
+  border: 1px solid #66bad2;
+  border-radius: 7px;
+  padding: 6px 12px;
+}
