@@ -28,6 +28,7 @@ body .cp .cp-row button:is(.cp-main,[aria-pressed=true]):enabled{background:#08d
 body .cp .cp-row button:disabled{opacity:1!important;background:#e6ecf3!important;color:#56687e!important;border-color:transparent!important}
 body .cp .cp-choice button{flex:1;padding:.35em .15em!important;font-size:.9em!important}
 body .cp .cp-row img{display:block!important;position:static!important;width:6.8vh!important;height:6.8vh!important;object-fit:contain}
+body .cp .cp-choice .cp-talent-crystal[data-active=false]{filter:grayscale(1) brightness(.83)}
 body .cp .cp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7vh}
 body .cp .cp-grid>div{display:flex;align-items:center;justify-content:space-between;background:#eaf5ff;padding:.25em .5em;font-size:.92em;width:100%;box-sizing:border-box;border-radius:.5em}
 body .cp .cp-grid button{padding:.3em!important;flex:none}

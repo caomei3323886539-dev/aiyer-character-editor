@@ -63,7 +63,8 @@ function commit(c,change){
  if(localStorage.getItem(key)!==raw)throw Error('档案已更新，请重试');
  localStorage.setItem(key,JSON.stringify(doc));
 }
-let icons;
+const talentArt='assets/character-roster-v1/talent-star-crystal.png';
+let skillIcons;
 function show(box,c,page,i,select,saved){
  const local=!!saved, p=c.profile||{},stock=n=>inventory(p,n).amount;
  const el=(parent,tag,label,cls='')=>{
@@ -86,10 +87,11 @@ function show(box,c,page,i,select,saved){
  function pick(j,label,url){
   const b=action(choice,label,()=>select(j));b.setAttribute('aria-pressed',String(i===j));
   const img=image(b,url);
-  if(page==='skill'||page==='talent'){
-   icons??=fetch('assets/astral-element-skill-art.json').then(r=>r.json()).then(v=>v.icons).catch(()=>({}));
-   icons.then(map=>{const art=map[c.element]?.[j];if(art&&img.isConnected)img.src=art});
+  if(page==='skill'){
+   skillIcons??=fetch('assets/astral-element-skill-art.json').then(r=>r.json()).then(v=>v.icons).catch(()=>({}));
+   skillIcons.then(map=>{const art=map[c.element]?.[j];if(art&&img.isConnected)img.src=art});
   }
+  return img;
  }
  const footer=()=>row('cp-footer');
  if(page==='growth'){
@@ -151,12 +153,16 @@ function show(box,c,page,i,select,saved){
    profile.skills[i].level=lv+1;
   }),!local||!Number.isInteger(lv)||lv<1||stock('最后的遗愿')<mat||stock('因玛那')<gold,'cp-main');
  }else if(page==='talent'){
-  const progress=t=>t.active?10:Math.min(10,Math.max(0,Number(t.stones??0)));
+  const progress=t=>t.active===true?10:Math.min(10,Math.max(0,Number(t.stones??0)));
   const catalog=window.AstralOfficialCatalog;
   const talents=local&&catalog?.matchesSlaytiaArchive(c.source)
    ?catalog.slaytiaTalents.map(t=>({...t,...c.talents.find(v=>v.name===t.name)}))
    :c.talents;
-  talents.forEach((t,j)=>pick(j,(t.name||'天赋 '+(j+1))+'\n'+(local?progress(t):'—')+'/10','assets/character-roster-v1/icon-talent.png'));
+  talents.forEach((t,j)=>{
+   const img=pick(j,(t.name||'天赋 '+(j+1))+'\n'+(local?progress(t):'—')+'/10',talentArt);
+   img.className='cp-talent-crystal';
+   img.dataset.active=String(t.active===true);
+  });
   const t=talents[i];
   el(root,'div',[t?.effect,t?.bonus,c.trait?.body].filter(Boolean).join('　')||'暂无天赋资料');
   const left=t?10-progress(t):10,stone=c.name+'心魂石',f=footer();

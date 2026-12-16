@@ -64,6 +64,30 @@ with sync_playwright() as pw:
     catalog.locator('.rg-card').last.wait_for()
     assert catalog.locator('#catalog-local').count()==0
     assert catalog.get_by_text('斯蕾缇娅',exact=True).count()>0
+    catalog.get_by_role('button',name='查看详情',exact=True).click()
+    catalog.get_by_role('tab',name='天赋',exact=True).click()
+    talent=catalog.get_by_role('tabpanel').locator('.cp-choice button')
+    icons=talent.locator('img')
+    assert talent.count()==4
+    actual='assets/character-roster-v1/talent-star-crystal.png'
+    assert sha256((root/actual).read_bytes()).hexdigest()=='546ac7ca48eca8fc0eee7f5de5f9eff375c8dbf65f52e803fa14a7ac52cf6abb'
+    for j in range(4):
+        talent.nth(j).click()
+        assert icons.evaluate_all("(imgs,path)=>imgs.every(i=>i.getAttribute('src')===path && getComputedStyle(i).filter.includes('grayscale(1)'))",actual)
+    catalog.get_by_role('tab',name='技能',exact=True).click()
+    skill=catalog.get_by_role('tabpanel').locator('.cp-choice img')
+    skill.first.evaluate("(img)=>img.decode()")
+    assert skill.count()==4 and skill.evaluate_all("(imgs,path)=>imgs.every(i=>i.getAttribute('src')!==path)",actual)
+    catalog.get_by_role('tab',name='天赋',exact=True).click()
+    for img in icons.all(): img.evaluate("(img)=>img.decode()")
+    # Renderer fixture: only an explicit activated flag keeps the original cyan.
+    # The live official catalog remains read-only until its account state is available.
+    catalog.locator('body').evaluate("""body=>{
+      const node=body.appendChild(document.createElement('div'));
+      AstralCharacterPlayer.show(node,{talents:[{active:true},{active:false},{},{active:'true'}]},'talent',0,()=>{});
+      const isCyan=[...node.querySelectorAll('.cp-talent-crystal')].map(i=>getComputedStyle(i).filter==='none');
+      node.remove(); if(String(isCyan)!=='true,false,false,false')throw Error('Wrong activation colors: '+isCyan);
+    }""")
     p.evaluate('AstralCatalogHost.close()')
     p.locator('#terminalOpen').click()
     t=p.locator('#terminal')
