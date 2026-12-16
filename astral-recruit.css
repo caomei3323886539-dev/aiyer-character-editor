@@ -101,3 +101,5 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 .recruit-footer .recruit-count{text-align:left}
 .recruit-footer .recruit-pull{border-radius:.6vw;background:#e6f1ff;color:#173863;text-shadow:none;transform:skew(-10deg);box-shadow:0 2px 4px #22437240}
 .recruit-footer .recruit-pull-many{background:linear-gradient(112deg,#0be4ff,#14d8f7 74%,#56eafa 74%)}
+
+#recruitRates table{width:100%;border-collapse:collapse;text-align:left}#recruitRates td{border-bottom:1px solid #c6dff4;padding:.35em}.recruit-details-panel{overflow:auto}#recruitDetails{max-height:86dvh;overflow:auto}

@@ -1,0 +1,37 @@
+const test=require('node:test'), assert=require('node:assert/strict');
+const config=require('../assets/recruitment/season-one.json');
+const rules=require('../astral-recruitment-rules.js');
+const [slaytia,felicia,standard]=config.pools;
+const state=(misses,total=0,owned=[])=>({misses,total,owned,milestoneGranted:false});
+test('19 slots and three closed pools with valid base probabilities',()=>{
+ assert.equal(config.roster.length,19);
+ for(const pool of config.pools){
+  assert.equal(pool.enabled,false);
+  const groups=rules.groups(config,pool);
+  assert.equal(groups.reduce((n,g)=>n+g.weight,0),10000);
+  assert.equal(groups.at(-1).weight,9700);
+ }
+ assert.equal(standard.groups[0].character_keys.length,7);
+});
+test('limited soft pity boundaries and independent featured guarantees',()=>{
+ for(const [pool,key] of [[slaytia,'slaytia'],[felicia,'felicia']]){
+  for(const [draw,weight] of [[60,150],[61,350],[62,550],[79,3950]]){
+   assert.deepEqual(rules.groups(config,pool,draw).map(g=>g.weight),[weight,150,9850-weight]);
+  }
+  const miss=rules.settle(config,pool,state(60),1,n=>n===10000?350:0);
+  assert.equal(miss.state.misses,61);
+  assert.equal(miss.draws[0].character,'std-elf');
+  const result=rules.settle(config,pool,state(79,119,[key]),1,()=>0);
+  assert.equal(result.cost,120);
+  assert.equal(result.state.misses,0);
+  assert.equal(result.draws[0].character,key);
+  assert.deepEqual(result.draws[0].rewards.map(r=>r.quantity),[5,10]);
+ }
+});
+test('standard pity selects one of seven five-stars and ten pulls cost 1200',()=>{
+ const result=rules.settle(config,standard,state(79),10,n=>n-1);
+ assert.equal(result.cost,1200);
+ assert.equal(result.draws[0].character,standard.groups[0].character_keys[6]);
+ assert.equal(result.draws.filter(r=>r.pity).length,1);
+ assert.equal(result.draws[2].rewards[0].quantity,2);
+});
