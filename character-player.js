@@ -83,10 +83,11 @@ function show(box,c,page,i,select,saved){
  const choice=row('cp-choice');
  const stage=c.stage??Math.max(0,Math.min(8,Math.ceil(Number(c.level||1)/10)-1));
  const skillCap=stage===8?10:stage+1;
- function pick(j,label,url){
+ function pick(j,label,url,talentState){
   const b=action(choice,label,()=>select(j));b.setAttribute('aria-pressed',String(i===j));
   const img=image(b,url);
-  if(page==='skill'||page==='talent'){
+  if(talentState){img.className='cp-talent-icon';img.dataset.talentState=talentState;img.alt=({active:'已激活',inactive:'未激活',unavailable:'激活状态未同步'})[talentState]}
+  if(page==='skill'){
    icons??=fetch('assets/astral-element-skill-art.json').then(r=>r.json()).then(v=>v.icons).catch(()=>({}));
    icons.then(map=>{const art=map[c.element]?.[j];if(art&&img.isConnected)img.src=art});
   }
@@ -156,7 +157,10 @@ function show(box,c,page,i,select,saved){
   const talents=local&&catalog?.matchesSlaytiaArchive(c.source)
    ?catalog.slaytiaTalents.map(t=>({...t,...c.talents.find(v=>v.name===t.name)}))
    :c.talents;
-  talents.forEach((t,j)=>pick(j,(t.name||'天赋 '+(j+1))+'\n'+(local?progress(t):'—')+'/10','assets/character-roster-v1/icon-talent.png'));
+  talents.forEach((t,j)=>{
+   const state=t.active===true?'active':local||t.active===false||!c.owned?'inactive':'unavailable';
+   pick(j,(t.name||'天赋 '+(j+1))+'\n'+(local?progress(t):'—')+'/10','assets/character-roster-v1/talent-star-crystal.png',state);
+  });
   const t=talents[i];
   el(root,'div',[t?.effect,t?.bonus,c.trait?.body].filter(Boolean).join('　')||'暂无天赋资料');
   const left=t?10-progress(t):10,stone=c.name+'心魂石',f=footer();

@@ -48,3 +48,7 @@ body.asu-catalog #catalog .cp-wide .detail-nameplate,body .acr-stage.acr-profile
 body .acr-profile .acr-chips:empty{display:none!important}
 body.asu-catalog #catalog .cp-wide .glass-heart,body .acr-stage.acr-profile .glass-heart{left:30.5vw!important;bottom:14vh!important}
 }
+
+/* Talent status is independent of the selected tab and character element. */
+.cp-talent-icon[data-talent-state="inactive"],
+.cp-talent-icon[data-talent-state="unavailable"]{filter:grayscale(1)}

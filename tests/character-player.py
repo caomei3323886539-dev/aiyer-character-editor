@@ -41,8 +41,25 @@ with sync_playwright() as pw:
     click('升级技能')
     assert current()['skills'][0]['level']==10 and current()['inventory']['因玛那']==0
     tab('天赋')
+    icon=p.locator('.cp-choice img.cp-talent-icon')
+    def expect_talent(state, gray):
+        assert icon.get_attribute('data-talent-state')==state
+        assert icon.get_attribute('src')=='assets/character-roster-v1/talent-star-crystal.png'
+        assert icon.evaluate("(im)=>getComputedStyle(im).filter")==gray
+        p.wait_for_function("document.querySelector('.cp-talent-icon')?.naturalWidth > 0")
+    expect_talent('inactive','grayscale(1)')
     click('消耗 6 枚激活')
     assert current()['combat']['talents'][0]['active']
+    expect_talent('active','none')
+    p.reload()
+    mount()
+    tab('天赋')
+    expect_talent('active','none')
+    # Public definitions/ownership alone are not proof of talent activation.
+    p.evaluate("""()=>{const node=document.createElement('div');document.body.append(node);
+    AstralCharacterPlayer.show(node,{owned:true,talents:[{name:'公开天赋'}]},'talent',0,()=>{});}""")
+    assert p.locator('.cp-talent-icon[data-talent-state=unavailable]').evaluate("(im)=>getComputedStyle(im).filter")=='grayscale(1)'
+    assert p.locator('.cp-talent-icon[data-talent-state=unavailable]').get_attribute('alt')=='激活状态未同步'
     tab('魔装')
     click('锁定')
     click('锁定')
