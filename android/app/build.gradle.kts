@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.17.22"
+val astralVersion = "0.17.24"
 // Astral Resource Engine V1 RC1 integration candidate; not published.
-val astralBuildCode = 259
+val astralBuildCode = 261
 android {
     namespace = "com.aiyer.astralarchive"
     packaging.dex.useLegacyPackaging = true
@@ -54,6 +54,8 @@ val syncWeb by tasks.registering(Sync::class) {
     inputs.files(referenceFiles)
     val optimizer = rootProject.file("tools/pack_png.py")
     inputs.file(optimizer)
+    val slimUi = rootProject.file("tools/slim_ui.py")
+    inputs.file(slimUi)
     exclude { details ->
         details.path == "assets/landscape/$legacyArt" &&
             referenceFiles.none { it.readText().contains(legacyArt) }
@@ -72,6 +74,7 @@ val syncWeb by tasks.registering(Sync::class) {
         if (System.getenv("GITHUB_ACTIONS") == "true") {
             project.exec { commandLine("python3", optimizer.absolutePath, destinationDir.absolutePath) }
         }
+        project.exec { commandLine("python3", slimUi.absolutePath, destinationDir.absolutePath) }
         destinationDir.resolve("android-build-version.js").writeText("window.AstralBuildVersion = \"$astralVersion\";\nwindow.AstralBuildCode = $astralBuildCode;\n")
     }
 }

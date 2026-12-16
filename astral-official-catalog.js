@@ -513,12 +513,17 @@ const SlaytiaR1=(()=>{
   return {refresh,back,destroy:clear};
  }
  function matchesSlaytiaArchive(c){
-  if(!c||c.characterType==='companion')return false;
-  if(c.id===SlaytiaR1.id)return true;
-  if(c.name!=='斯蕾缇娅'||c.element!=='空数')return false;
-  const key=name=>String(name??'').normalize('NFKC').replace(/[·・\s]/g,'');
+  if(!c)return false;
+  const profile=c.characterType==='companion'?c.companionProfile472||{}:c;
+  if([c.id,c.character_id,profile.id,profile.character_id].includes(SlaytiaR1.id))return true;
+  const clean=value=>String(value??'').normalize('NFKC').replace(/[\s\u200b-\u200d\ufeff]/g,'');
+  const identity=clean(profile.name||c.name);
+  const element=clean(profile.element||c.element||c.attribute).replace(/(?:元素|属性)$/,'');
+  if(identity!=='斯蕾缇娅'||element!=='空数')return false;
+  const key=value=>clean(value).replace(/[·・•‧∙⋅.。:：]/g,'');
+  const saved=profile.skills??c.skills;
   return [['空置换','空传送','空魔枪','空天击'],SlaytiaR1.skills.map(k=>k.name)]
-   .some(names=>names.every((name,i)=>key(c.skills?.[i]?.name)===key(name)));
+   .some(names=>names.every((name,i)=>key(saved?.[i]?.name??saved?.[i])===key(name)));
  }
  return Object.freeze({matchesSlaytiaArchive,slaytiaTalents:Object.freeze(SlaytiaR1.talents.map(t=>Object.freeze({...t}))),slaytiaSkills:Object.freeze(SlaytiaR1.skills.map(skill=>Object.freeze({...skill}))),readRows,filterRows,assetLocation,verifiedPortrait,ownership,mount});
 });

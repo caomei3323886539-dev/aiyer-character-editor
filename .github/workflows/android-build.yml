@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check AMI catalog, client and backpack
         run: |
-          node --test tests/character-glass.test.mjs
+          node --test tests/character-glass.test.mjs tests/portrait-combat.test.cjs
           python -m pip install playwright==1.55.0
           CHROME="$(which google-chrome)" python tests/roster-glass.py
           node --check android-backpack.js
@@ -242,7 +242,7 @@ jobs:
                   assert 'assets/'+f in z.namelist(),f
               for f in ('lobby', 'character', 'backpack', 'weapon', 'contract', 'recruit', 'terminal', 'switch', 'mail', 'settings', 'slaytia','four-view','four-full'):
                   assert 'assets/assets/lobby-suntrack/'+f+'.png' in z.namelist(), f
-              for path in ('assets/lobby-account/nameplate.png','assets/lobby-suntrack/mail.png','assets/lobby-suntrack/settings.png','assets/lobby-suntrack/switch.png','android-lobby-topbar.js','android-lobby-orbit.css','android-lobby-orbit.js','android-recruit-entry.js','android-four-chrome.js','android-four-chrome.css','assets/suntrack-profile/home.png','assets/contract-confirmed/meeting.png','assets/contract-confirmed/paw.png',*(f'assets/terminal-atlas/{key}.png' for key in ('hunt','story','edit','world','data'))):
+              for path in ('assets/lobby-suntrack/mail.png','assets/lobby-suntrack/settings.png','assets/lobby-suntrack/switch.png','android-lobby-topbar.js','android-lobby-orbit.css','android-lobby-orbit.js','android-recruit-entry.js','android-four-chrome.js','android-four-chrome.css','assets/suntrack-profile/home.png','assets/contract-confirmed/meeting.png','assets/contract-confirmed/paw.png',*(f'assets/terminal-atlas/{key}.png' for key in ('hunt','story','edit','world','data'))):
                   assert hashlib.sha256(z.read('assets/'+path)).hexdigest()==hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest(), path
               recruit_specs = {"assets/recruitment/felicia.webp":"841a1224cfb570987d54ef0d9ee2deffbba3d687b1a03689ed216203fcc5664f","assets/lobby-recruit-carousel/limited-felicia.png":"485d6c4ee708d19d1923d8e15a6b4855bfbda5873fa6201c051edbade744b9f5","assets/lobby-recruit-carousel/limited-slaytia.png":"0cc27675b1a57019dde2314867ccd872a2463eb3f797034b954c7b7186988585","assets/recruitment/regular-stars-showcase.webp":"18d6b46fc94e4f2ca19f07a4df072569752790707f57f6caa5b1d6abafce7ab8","assets/lobby-recruit-carousel/regular-stars.png":"43c6c905bb0769a6182403f8b0a8d6b95f1b3bf8963d23001c812941eb5e362d","assets/recruitment/slaytia.webp":"33863483a7e13a2f0ff776b8bb37172037cd26617f41a58f0ce3b573590dd223"}
               for path, digest in recruit_specs.items():
@@ -277,14 +277,25 @@ jobs:
               for phase in ('day','sunset','night'):
                   assert 'assets/assets/lobby-orbit/terrace-'+phase+'.webp' in z.namelist(), phase
               assert 'assets/assets/lobby-orbit/terrace.png' not in z.namelist()
-              sun=json.loads(pathlib.Path('assets/suntrack-systems/manifest.json').read_text())
+              import sys
+              sys.path.insert(0,'android/tools')
+              from slim_ui import retired
+              assert len(retired)==len(set(retired))==19
+              original=json.loads(pathlib.Path('assets/suntrack-systems/manifest.json').read_text())
+              sun=json.loads(z.read('assets/assets/suntrack-systems/manifest.json'))
+              assert sun['files']==[item for item in original['files'] if 'assets/suntrack-systems/'+item['name'] not in retired]
+              assert set(sun['retired'])==set(original['retired'])|set(retired)
+              assert len([p for p in z.namelist() if p.startswith('assets/assets/roster-glass/') and p.endswith('.png')])==22
+              for item in ['toolbar/search','toolbar/atlas-emblem','background/sky-orbits']:
+                  assert 'assets/assets/character-atlas/'+item+'.png' in z.namelist()
+              assert b'assets/character-atlas/card/' not in z.read('assets/astral-character-atlas.css')
               for entry in sun['files']:
                   src='assets/assets/suntrack-systems/'+entry['name']
                   assert hashlib.sha256(z.read(src)).hexdigest()==entry['sha256'], src
               for path in sun['retired']:
                   assert 'assets/'+path not in z.namelist(), path
               for f in ('promise','letter','flowers','standard'):
-                  assert 'assets/assets/recruitment/star-orbit/'+f+'.png' in z.namelist(), f
+                  assert 'assets/assets/recruitment/star-orbit/'+f+'.png' not in z.namelist(), f
               for f in ('recruitment/star-court.png','system-ui-v2/clearblue-recruit.png','system-ui-v2/star-court-approved.png'):
                   assert 'assets/assets/'+f not in z.namelist(), f
           PY
