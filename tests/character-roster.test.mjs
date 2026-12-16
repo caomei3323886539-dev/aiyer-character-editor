@@ -8,7 +8,7 @@ const read=f=>readFileSync(new URL('../'+f,import.meta.url));
 const require=createRequire(import.meta.url);
 const {record,visible,gearInfo,metric,TABS,STATS}=require('../android-character-roster.js');
 test('verified ordered tabs and attributes match the confirmed profile',()=>{
- assert.deepEqual(TABS.map(x=>x[1]),['详情','养成','技能','天赋','魔装']);
+ assert.deepEqual(TABS.map(x=>x[1]),['详情','养成','技能','天赋','魔装','羁绊']);
  assert.deepEqual(STATS.map(x=>x[1]),['生命','魔力','攻击','防御','速度']);
 });
 test('roster includes archived characters without portraits and reads companion identity safely',()=>{

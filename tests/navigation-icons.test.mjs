@@ -42,19 +42,20 @@ test('lobby launches without the previous rail, plates or baked-in identity',()=
 });
 test('redrawn account plate exposes live nickname, level and XP',()=>{
  const js=get('android-lobby-topbar.js').toString();
- const ctx=vm.createContext({window:{},level:{},nickname:{},xpText:{},bar:{style:{setProperty(k,v){this[k]=v}}},xp:{classList:{toggle(){}}},identity:{setAttribute(_key,value){this.label=value}}});
+ const ctx=vm.createContext({window:{},claim:{},summary:{},level:{},nickname:{},xpText:{},bar:{style:{setProperty(k,v){this[k]=v}}},xp:{classList:{toggle(){}}},identity:{setAttribute(_key,value){this.label=value}}});
  vm.runInContext(js.slice(js.indexOf('function valueText'),js.indexOf('function compactText')),ctx);
- vm.runInContext(js.slice(js.indexOf('const permission='),js.indexOf("window.addEventListener('astral-account-change'")),ctx);
- const paint=account=>{
+ vm.runInContext(js.slice(js.indexOf('let progress='),js.indexOf('async function syncAccountLevel')),ctx);
+ const paint=(account,progress=null)=>{
   ctx.window.AstralAccountUI={state:()=>({account})};
-  ctx.paintAccount();
+  ctx.fixtureProgress=progress;
+  vm.runInContext('progress=fixtureProgress;paintAccount()',ctx);
   return [ctx.level.textContent,ctx.nickname.textContent,ctx.bar.style['--progress']];
  };
- assert.deepEqual(paint({nickname:'<a>',level:8,experience:23,next_level_experience:50}),['Lv. 8','<a>','46%']
+ assert.deepEqual(paint({nickname:'<a>'},{level:8,xp:123,levelStartXp:100,nextLevelXp:150}),['Lv. 8','<a>','46%']
  ); assert.match(ctx.identity.label,/<a>/);
  assert.equal(ctx.xpText.textContent,'23 / 50');
- assert.equal(paint({experience:100,next_level_experience:1})[2],'100%');
- assert.deepEqual(paint({authority:'player',nickname:'小羽'}),['Lv. 1','小羽','0%']);
+ assert.equal(paint({nickname:'小羽'},{level:42,xp:112200,levelStartXp:112200,nextLevelXp:null})[2],'100%');
+ assert.deepEqual(paint({authority:'player',nickname:'小羽'}),['Lv. —','小羽','0%']);
  assert.deepEqual(paint(null),['Lv. —','访客','0%']);
 });
 
@@ -80,7 +81,7 @@ test('terrace lighting uses real time, keeps the original fade schedule and stay
   assert.doesNotMatch(cycle,/getElementById\('portrait'\)|orbit-default/);
   const html=get('android-landscape.html').toString();
   assert.doesNotMatch(html,/orbit-default|terrace\.png/);
-  assert.match(html,/assets\/lobby-suntrack\/slaytia\.png/);
+  assert.doesNotMatch(html,/assets\/lobby-suntrack\/slaytia\.png/);
   assert.match(html,/hidePortrait:/);
   assert.match(html,/function showTerrace\(\)\{[\s\S]*?const img=\$\('portrait'\);img.hidden=true;img.removeAttribute\('src'\)/);
   assert.match(html,/android-lobby-cycle\.js[\s\S]*android-launch\.js/);
@@ -109,7 +110,7 @@ test('startrack nav ships approved separate PNGs on every live lobby entry',()=>
 
 test('lobby displays account information without a left-side button group',()=>{
  const js=get('android-lobby-topbar.js').toString(), html=get('android-landscape.html').toString();
- assert.match(js,/el\('div',top,'at-identity'\)/);
+ assert.match(js,/el\('button',top,'at-identity'\)/);
  assert.doesNotMatch(html,/id="(?:lobbyOpenAccount|choose|rolePick)"/);
  assert.doesNotMatch(get('android-lobby-orbit.js').toString(),/four-lobby-tools/);
  const art=get('assets/lobby-account/nameplate.png');assert.deepEqual([art.readUInt32BE(16),art.readUInt32BE(20),art[25]],[1024,320,6]);
@@ -127,7 +128,7 @@ test('lobby HUD swaps only the approved actions and keeps live wallet and accoun
  assert.match(text,/switchBoard\.onclick=\(\)=>window\.AstralLobbyBoard\?\.open\(\)/);
  assert.match(text,/level\.textContent='Lv\. '\+rank/);
  assert.match(text,/nickname\.textContent=a\?\.nickname/);
- assert.ok(text.includes("setProperty('--progress',progress+'%')"));
+ assert.ok(text.includes("setProperty('--progress',percent+'%')"));
  assert.ok(text.includes('actions.prepend(switchBoard)'));
  assert.ok(css.includes('repeat(2,17vw) repeat(3,var(--action))'));
  assert.ok(css.includes('grid-column:2/-1'));
@@ -195,6 +196,6 @@ test('login prompt is queued until the active page and any modal iframe are read
  for(const file of ['android-recruit-entry.js','android-official-catalog-entry.js']){
   const js=get(file).toString();assert.match(js,/page\.dataset\.astralReady='false'/);assert.match(js,/addEventListener\('load',\(\)=>\{page\.dataset\.astralReady='true'\}/);
  }
- assert.match(html,/restorePortrait:\(\)=>\{selector\.clear\(\);chooseBoard\(''\)\}/);
+ assert.doesNotMatch(html,/restorePortrait:\(\)=>\{selector\.clear\(\);chooseBoard\(''\)\}/);
  assert.doesNotMatch(html,/id="(?:lobbyOpenAccount|choose|rolePick)"/);
 });

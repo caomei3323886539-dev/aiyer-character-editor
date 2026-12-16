@@ -6,6 +6,7 @@ const bytes=p=>fs.readFileSync(new URL('../'+p,import.meta.url));
 const src=p=>bytes(p).toString();
 class El {
  constructor(){this.children=[];this.attrs={};this.events={};this.style={};const s=new Set();this.classList={add:(...xs)=>xs.forEach(x=>s.add(x)),remove:(...xs)=>xs.forEach(x=>s.delete(x)),contains:x=>s.has(x)};}
+ showModal(){this.open=true}
  append(...x){this.children.push(...x)}
  replaceChildren(){this.children=[]}
  setAttribute(k,v){this.attrs[k]=v}
@@ -15,12 +16,12 @@ class El {
 function harness(){
  const terminal=new El(),launcher=new El(),nodes={terminal,terminalOpen:launcher},dest=[],notices=[],chrome=[];
  const document={createElement:()=>new El(),head:new El(),body:new El(),addEventListener(){}};
- const window={AstralMessage:{notice:(...args)=>notices.push(args)},AstralFourChrome:{mount:(...args)=>chrome.push(args)}};
+ const window={addEventListener(){},AstralMessage:{notice:(...args)=>notices.push(args)},AstralFourChrome:{mount:(...args)=>chrome.push(args)}};
  vm.runInNewContext(src('android-terminal.js'),{document,window,$:id=>nodes[id],Image:El,matchMedia:()=>({matches:true}),openWorkspace:(...x)=>dest.push(x)});
  const menu=terminal.children.find(x=>x.className==='u-menu');
  const grid=menu.children.find(x=>x.className==='u-card-grid');
  const utility=menu.children.find(x=>x.className==='u-utilities');
- return {terminal,launcher,grid,utility,window,dest,notices,chrome};
+ return {terminal,launcher,grid,utility,window,dest,notices,chrome,prologue:document.body.children.find(x=>x.className==='at-aal')};
 }
 test('three player cards share chrome with a full-width codex',async()=>{
  const h=harness();await h.launcher.onclick();
@@ -41,7 +42,8 @@ test('three player cards share chrome with a full-width codex',async()=>{
  assert.doesNotMatch(src('android-terminal.js'),/hunt-feature|story-feature|edit-feature|archive-import|archive-export/);
  b[0].onclick();b[1].onclick();b[2].onclick();
  assert.deepEqual(h.dest,[['讨伐',true],['世界记录',true]]);
- assert.match(h.notices[0][0],/筹备中/);
+ assert.equal(h.prologue.open,true);
+ assert.match(h.prologue.children[2].textContent,/登录后可完成序章/);
  h.window.AstralTerminal.beforeWorkspace();assert.equal(h.terminal.hidden,true);
  assert.equal(h.window.AstralTerminal.beforeLobby(),true);assert.equal(h.terminal.hidden,false);
  await h.chrome[0][1].home();assert.equal(h.terminal.hidden,true);
