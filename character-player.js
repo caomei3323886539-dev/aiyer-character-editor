@@ -153,28 +153,28 @@ function show(box,c,page,i,select,saved){
    profile.skills[i].level=lv+1;
   }),!local||!Number.isInteger(lv)||lv<1||stock('最后的遗愿')<mat||stock('因玛那')<gold,'cp-main');
  }else if(page==='talent'){
-  const progress=t=>t.active===true?10:Math.min(10,Math.max(0,Number(t.stones??0)));
+  const progress=t=>t.active===true?5:Math.min(5,Math.max(0,Number(t.stones??0)));
   const catalog=window.AstralOfficialCatalog;
   const talents=local&&catalog?.matchesSlaytiaArchive(c.source)
    ?catalog.slaytiaTalents.map(t=>({...t,...c.talents.find(v=>v.name===t.name)}))
    :c.talents;
   talents.forEach((t,j)=>{
-   const img=pick(j,(t.name||'天赋 '+(j+1))+'\n'+(local?progress(t):'—')+'/10',talentArt);
+   const img=pick(j,(t.name||'天赋 '+(j+1))+'\n'+(local?progress(t):'—')+'/5',talentArt);
    img.className='cp-talent-crystal';
    img.dataset.active=String(t.active===true);
   });
   const t=talents[i];
   el(root,'div',[t?.effect,t?.bonus,c.trait?.body].filter(Boolean).join('　')||'暂无天赋资料');
-  const left=t?10-progress(t):10,stone=c.name+'心魂石',f=footer();
+  const left=t?5-progress(t):5,stone=c.name+'心魂石',f=footer();
   image(f,'assets/recruitment/startrack/heartstone.png');
-  el(f,'span','每项需 10 心魂石'+(local?'　持有 '+stock(stone):''));
+  el(f,'span','每项需 5 心魂石'+(local?'　持有 '+stock(stone):''));
   action(f,!left?'已激活':local?'消耗 '+left+' 枚激活':'激活',()=>save(src=>{
    inventory(c.comp?src.companionProfile472:src,stone).pay(left);
    src.combat??={};
    src.combat.talents??=[];
    let entry=src.combat.talents.find(v=>v.name===t.name);
    if(!entry){entry={name:t.name,effect:t.effect};src.combat.talents.push(entry)}
-   Object.assign(entry,{active:true,stones:10});
+   Object.assign(entry,{active:true,stones:Math.max(5,Number(entry.stones)||0)});
   }),!local||!t||!left||stock(stone)<left,'cp-main');
  }else{
   names.forEach((n,j)=>pick(j,n,'assets/astral-crystal/gear/'+slots[j]+'.png'));

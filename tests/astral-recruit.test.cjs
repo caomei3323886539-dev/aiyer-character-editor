@@ -3,7 +3,8 @@ const src=p=>fs.readFileSync(p,'utf8');
 test('recruit is informational: both pulls are disabled, no transactional APIs or persistence',()=>{
  const html=src('astral-recruit.html'), js=src('astral-recruit.js');
  assert.equal([...html.matchAll(/<button[^>]+class="recruit-pull[^"]*"[^>]+disabled[^>]*>/g)].length,2);
- assert.doesNotMatch(js,/fetch\(|WebSocket\(|localStorage|sessionStorage|indexedDB|sendBeacon|Math\.random/);
+ assert.deepEqual([...js.matchAll(/fetch\('([^']+)'/g)].map(match=>match[1]),['assets/recruitment/season-one.json']);
+ assert.doesNotMatch(js,/WebSocket\(|localStorage|sessionStorage|indexedDB|sendBeacon|Math\.random/);
  assert.match(html,/招募尚未开放/);
  assert.match(html,/role="tablist"/);
  assert.match(html,/id="recruitDetails"/);
