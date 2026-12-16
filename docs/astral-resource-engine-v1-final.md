@@ -52,3 +52,7 @@ Check the updated sheet identity and favorite placement as part of the same rele
 ## AAG V1.0 — Android 0.17.24 / 261 release candidate
 
 Device acceptance reported by owner. Candidate 42a67e0ca887bd2ea7a4b8448af949cb18b014a8 passed Android signing/build, resource governance, independent resource regression and resource publishing checks. Measured APK: 58,771,551 bytes. This documentation-only commit triggers the existing unified preflight and all nine required main-branch checks. No OTA approval or production release is included; publication must use the validated main build and the existing approved-ota gate.
+
+## Android 0.17.25 / 264 release candidate
+
+Player-only Android release with the approved star-crystal artwork for official talent slots. Candidate 6358d7156105063b838f5112a8bc9075952e35f1 passed the signed build and browser entry regression. Build 262 was installed on device; build 264 has not been separately device-tested. The owner requested publication of build 264 after the candidate handoff. This documentation change triggers the existing main-branch preflight, not OTA publication.
