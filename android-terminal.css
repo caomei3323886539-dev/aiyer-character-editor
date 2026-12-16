@@ -37,58 +37,53 @@ body.terminal-active #terminalOpen{visibility:hidden}
 }
 #terminal.terminal-v3 .u-menu{
  position:absolute;z-index:2;inset:calc(var(--four-head) + 4.5dvh) max(2.4vw,env(safe-area-inset-right)) max(4dvh,env(safe-area-inset-bottom)) 39%;
- display:grid;grid-template-rows:minmax(0,1fr) max(44px,10dvh);gap:2.5dvh;
+ display:grid;grid-template-rows:minmax(0,1fr);
  color:#102957;font-size:var(--u-font);font-weight:800
 }
 #terminal .u-card-grid{
- display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
- grid-template-rows:minmax(44px,1fr) max(44px,min(26dvh,11.6vw));gap:var(--u-gap)
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-rows:minmax(44px,1fr) minmax(44px,.64fr);gap:var(--u-gap)
 }
-#terminal .u-utilities{
- display:flex;align-items:center;gap:1vw;padding:0 .55vw 0 1.5vw;background:#fffffff0;color:#436087;
- border-radius:1vw;box-shadow:0 .35vw 1vw #21467933
-}
-#terminal .u-utilities>span{flex:1;display:flex;align-items:center;gap:1vw}
-#terminal .u-utilities>span::after{content:'';flex:1;height:1px;background:#bad3ed}
+
+
+
 #terminal.terminal-v3 .u-menu button{
  position:relative;display:block;margin:0;padding:.42vw;border:0;min-width:44px;min-height:44px;
- width:100%;height:100%;grid-column:span 3;background:white;color:inherit;font:inherit;
+ width:100%;height:100%;background:white;color:inherit;font:inherit;
  border-radius:1vw;box-shadow:0 .35vw 1vw #21467933;touch-action:manipulation;-webkit-tap-highlight-color:transparent
 }
-#terminal.terminal-v3 .u-menu .u-featured{grid-column:span 2}
+
 #terminal .u-face{
  display:grid;width:100%;height:100%;grid-template-columns:55% 1fr;pointer-events:none
 }
 #terminal .u-featured .u-face{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) 8.6dvh}
 #terminal .u-face img{width:100%;height:100%;min-height:0;object-fit:cover;border-radius:.7vw}
 #terminal .u-primary img{object-position:22% center}
-#terminal .u-featured:nth-child(3) img{object-position:38% center}
+
 #terminal .u-label{display:flex;align-items:center;white-space:nowrap;padding:0 .65vw;gap:.45vw;font-size:.95em}
 #terminal .u-featured .u-label{font-size:1em;padding:0 1vw;gap:.6vw}
 #terminal .u-card-grid .u-label::before{content:'';width:.8vw;height:1.15em;transform:skewX(-17deg);background:#00d7ef}
 #terminal .u-card-grid .u-label::after{content:'›';margin-left:auto;font:bold 1.5em Arial}
 #terminal .u-card-grid .u-story .u-label::after{content:'筹备中';font:700 max(10px,1.5vw) system-ui;color:#436087}
 #terminal .u-primary .u-label{background:#00d7ef;border-radius:.45vw}
-#terminal.terminal-v3 .u-utilities button{
- height:85%;width:12vw;color:#102957;background:#e1f3ff;border:1px solid #bad3ed;box-shadow:none
-}
-#terminal .u-utilities .u-face{display:flex;justify-content:center}
+
+
 @media(max-width:700px){
  #terminal .u-face{grid-template-columns:49% 1fr}
  #terminal .u-card-grid .u-label::after{font-size:1em}
 }
 @media(orientation:portrait){
- #terminal.terminal-v3 .u-menu{inset:34% 2% 4%;grid-template-rows:1fr 48px}
+ #terminal.terminal-v3 .u-menu{inset:34% 2% 4%;grid-template-rows:1fr}
  #terminal .u-card-grid{grid-template-rows:1fr 30%}
  #terminal .u-readiness{display:none}
- #terminal .u-utilities button{min-width:60px}
+
  #terminal .four-header :is(.four-back,.four-home){width:48px!important}
 }
-#terminal.terminal-v3 :is(.u-card-grid,.u-utilities) button:focus-visible{outline:2px solid #274faa;outline-offset:1px;border-radius:6px!important}
-#terminal.terminal-v3 :is(.u-card-grid,.u-utilities) button.u-pressed,#terminal.terminal-v3 :is(.u-card-grid,.u-utilities) button:active{transform:scale(.94);filter:brightness(1.09)}
-#terminal.terminal-v3 :is(.u-card-grid,.u-utilities) button.u-rebound{animation:uCardRebound 210ms cubic-bezier(.2,.7,.25,1) both!important}
+#terminal.terminal-v3 .u-card-grid button:focus-visible{outline:2px solid #274faa;outline-offset:1px;border-radius:6px!important}
+#terminal.terminal-v3 .u-card-grid button.u-pressed,#terminal.terminal-v3 .u-card-grid button:active{transform:scale(.94);filter:brightness(1.09)}
+#terminal.terminal-v3 .u-card-grid button.u-rebound{animation:uCardRebound 210ms cubic-bezier(.2,.7,.25,1) both!important}
 @keyframes uCardRebound{0%{transform:scale(.94);filter:brightness(1.09)}57%{transform:scale(1.022)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){
- #terminal.terminal-v3 :is(.u-card-grid,.u-utilities) button.u-rebound{animation:none!important}
- #terminal.terminal-v3 :is(.u-card-grid,.u-utilities) button.u-pressed,#terminal.terminal-v3 :is(.u-card-grid,.u-utilities) button:active{transform:none;filter:brightness(1.08)}
+ #terminal.terminal-v3 .u-card-grid button.u-rebound{animation:none!important}
+ #terminal.terminal-v3 .u-card-grid button.u-pressed,#terminal.terminal-v3 .u-card-grid button:active{transform:none;filter:brightness(1.08)}
 }

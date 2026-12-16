@@ -121,7 +121,7 @@ function renderList(root){
   count.textContent=String(rows.length);idx.textContent=String(s.page+1).padStart(2,'0')+' / '+String(pages).padStart(2,'0');
   prev.disabled=!s.page;next.disabled=s.page>=pages-1;
   grid.replaceChildren();grid.scrollTop=0;
-  if(!rows.length){const empty=make('div',grid,'acr-empty',s.list.length?'没有符合条件的角色':'还没有角色档案');if(!s.list.length)pill(empty,'前往角色编辑',s.api.edit);return}
+  if(!rows.length){make('div',grid,'acr-empty',s.list.length?'没有符合条件的角色':'暂无本地角色，可返回大厅查看官方角色图鉴。');return}
   for(const c of rows.slice(s.page*12,(s.page+1)*12)){
    const b=button(grid,'acr-card',c.name,()=>open(c));b.dataset.id=c.id;
    const layout=make('span',b,'acr-card-layout');

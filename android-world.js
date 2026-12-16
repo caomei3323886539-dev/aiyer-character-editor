@@ -5,14 +5,28 @@ const artBase='assets/world-v1/',categoryArt=['all','astral','geography','race',
 function categoryIcon(parent,cat){const img=el('img',parent,null,'aw-category-icon');img.alt='';img.src=artBase+'category-'+categoryArt[cat?S.categories.indexOf(cat)+1:0]+'.png';img.onerror=()=>img.remove();return img}
 function el(tag,parent,text,cls){const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;parent.append(x);return x}
 function button(parent,text,fn,cls){const b=el('button',parent,text,cls);b.type='button';b.onclick=fn;return b}
-function notify(message,kind='info'){window.AstralMessage.notify(message,kind)}
-async function canLeave(){const ctx=active;if(ctx?.saving||ctx?.editor?.busy()){notify('图片读取、保存或文字输入尚未完成，请完成后再离开');return false}if(!ctx||!ctx.dirty)return true;return window.AstralMessage.confirm('当前世界记录尚未保存，是否放弃本次修改？',{title:'未保存的世界记录',ok:'放弃修改'})}
+// The player codex renders validated local snapshots without editing them.
+function renderRecord(parent,nodes,images){
+ for(const n of nodes){
+  if(n.t==='text'){parent.append(document.createTextNode(n.v));continue}
+  if(n.t==='image'){
+   const image=el('img',parent,null,'aw-document-image');image.alt=n.alt;image.style.width=n.width+'%';image.decoding='async';
+   images?.urlFor(n.id).then(url=>{if(url&&image.isConnected)image.src=url}).catch(()=>{image.title='本地图片附件无法读取';image.classList.add('aw-image-missing')});
+   continue
+  }
+  const item=el(n.t==='a'?'span':n.t,parent);
+  if(n.t==='a')item.title=n.href;
+  if(n.a?.size)item.style.fontSize=n.a.size+'px';
+  if(n.a?.color)item.style.color=n.a.color;
+  if(n.a?.align)item.style.textAlign=n.a.align;
+  renderRecord(item,n.c,images);
+ }
+}
 function mount(root){
- const ctx={root,dirty:false,category:'',q:'',selected:null,draft:null,state:null,locked:false};active=ctx;root.classList.add('aw-world');root.classList.remove('aw-art-panels');
+ unmount();const ctx={root,category:'',q:'',selected:null,draft:null,state:null,images:null};active=ctx;root.classList.add('aw-world');root.classList.remove('aw-art-panels');
  const side=el('div',root,null,'aw-sidebar'),main=el('article',root,null,'aw-main');
  const tools=el('div',side,null,'aw-searchbar');
  try{ctx.state=S.open(localStorage)}catch(e){el('p',main,e.message,'aw-error');el('p',main,'原有数据已保留。本页面不会自动清空或覆盖不兼容记录。');return}
- button(tools,'＋ 新建记录',()=>change(()=>{const now=Date.now();ctx.selected=null;ctx.draft={id:crypto.randomUUID(),category:ctx.category||S.categories[0],number:'',title:'',summary:'',body:'',tags:'',createdAt:now,updatedAt:now};ctx.dirty=true;renderMain();renderList()}),'aw-primary aw-new');
  const search=el('input',tools);search.type='search';search.placeholder='搜索名称、编号或关键词';
  search.setAttribute('aria-label','搜索记录');
  search.oninput=()=>{
@@ -42,18 +56,15 @@ function mount(root){
   const scroll=list.scrollTop,rows=S.search(records(),ctx.category,ctx.q);
   list.replaceChildren();listHeading.textContent='记录目录';
   el('small',listHeading,rows.length+' 条');
-  if(!ctx.dirty&&(!ctx.draft||ctx.draft.material)&&!rows.some(r=>r.id===ctx.selected)){
-   // A filtered result may open a catalog item, never an editable player record.
-   const next=rows.find(r=>r.material);
-   if(next||ctx.draft){
-    ctx.selected=next?.id||null;ctx.draft=next?{...next}:null;renderMain();
-   }
+  if(!rows.some(r=>r.id===ctx.selected)){
+   const next=rows[0];
+   ctx.selected=next?.id||null;ctx.draft=next||null;renderMain();
   }
   if(!rows.length)el('p',list,'暂无符合条件的记录','aw-status');
   for(const r of rows){
-   const b=button(list,null,()=>change(()=>{
-    ctx.selected=r.id;ctx.draft={...r};ctx.dirty=false;renderMain();renderList();
-   }));
+   const b=button(list,null,()=>{
+    ctx.selected=r.id;ctx.draft=r;renderMain();renderList();
+   });
    if(r.material){const img=el('img',b);img.alt='';img.src=r.material.icon}
    else categoryIcon(b,r.category);
    const text=el('span',b);
@@ -63,9 +74,8 @@ function mount(root){
   }
   list.scrollTop=scroll;
  }
- async function change(fn){if(ctx.locked||ctx.editor?.busy())return;ctx.locked=true;try{if(ctx.dirty&&!await canLeave())return;if(active===ctx)fn()}finally{ctx.locked=false}}
  function renderMain(){
- ctx.editor?.destroy();ctx.editor=null;main.replaceChildren();main.scrollTop=0;
+ ctx.images?.destroy();ctx.images=null;main.replaceChildren();main.scrollTop=0;
  if(ctx.draft?.material&&builtins.some(r=>r.material===ctx.draft.material)){
   const m=ctx.draft.material;
   const page=el('section',main,null,'aw-item-record');
@@ -87,18 +97,21 @@ function mount(root){
   }
   return;
  }
- if(!ctx.draft){const decoration=el('img',main,null,'aw-empty-art');decoration.src=artBase+'decor-star.png';decoration.alt='';decoration.onerror=()=>decoration.remove();el('h2',main,'Astral World · 世界记录');el('p',main,'选择左侧记录，或新建独立的世界观资料。','aw-empty');el('p',main,'世界记录与角色档案独立保存。本地内容不会自动上传或同步。','aw-status');return}
- const bar=el('div',main,null,'aw-toolbar');el('h2',bar,ctx.selected?'编辑记录':'新建记录');const save=button(bar,'保存',async()=>{if(ctx.locked)return;ctx.locked=true;ctx.saving=true;main.inert=true;try{const snapshot=ctx.editor?.snapshot()||{};const candidate={...ctx.draft,...snapshot,updatedAt:Date.now()};S.validateRecord(candidate);if(S.open(localStorage).revision!==ctx.state.revision)throw Error('记录已在其他页面更新，请重新进入世界记录');await ctx.editor?.persist(candidate.bodyRich);if(active!==ctx)return;ctx.state=S.save(localStorage,ctx.state.revision,candidate);ctx.selected=ctx.draft.id;ctx.draft={...ctx.state.records.find(r=>r.id===ctx.selected)};ctx.dirty=false;const scroll=main.scrollTop,view=ctx.editor?.viewState();renderFilters();renderList();renderMain();ctx.editor?.restoreView(view);main.scrollTop=scroll;notify('世界记录已保存')}catch(e){notify(e.message,'error')}finally{ctx.locked=false;ctx.saving=false;main.inert=false}},'aw-primary');
- button(bar,'取消',()=>change(()=>{ctx.selected=null;ctx.draft=null;ctx.dirty=false;renderMain();renderList()}),'aw-cancel');
- if(ctx.selected)button(bar,'删除',async()=>{if(ctx.locked||ctx.editor?.busy())return;ctx.locked=true;try{if(!await window.AstralMessage.confirm('确定删除该世界记录？此操作不会删除角色档案。',{title:'删除世界记录',ok:'删除'}))return;if(active!==ctx)return;ctx.state=S.remove(localStorage,ctx.state.revision,ctx.selected);ctx.selected=null;ctx.draft=null;ctx.dirty=false;renderFilters();renderList();renderMain();notify('世界记录已删除')}catch(e){notify(e.message,'error')}finally{ctx.locked=false}},'aw-delete');
- const status=el('p',main,ctx.dirty?'尚未保存':'已保存','aw-status'),fields=el('div',main,null,'aw-fields');function dirty(key,value){ctx.draft[key]=value;ctx.dirty=true;status.textContent='尚未保存'}
- const catLabel=el('label',fields,'记录分类');const sel=el('select',catLabel);for(const cat of S.categories)sel.add(new Option(cat,cat));sel.value=ctx.draft.category;sel.onchange=()=>dirty('category',sel.value);window.AstralSelect?.enhance(sel,'记录分类');
- for(const [key,title,wide,area] of [['number','记录编号',false,false],['title','记录名称（必填）',true,false],['tags','关键词',true,false],['summary','简述',true,true]]){const l=el('label',fields,title,wide?'aw-wide':null),x=el(area?'textarea':'input',l);if(key==='body')x.classList.add('aw-body');x.maxLength=S.limits[key];x.value=ctx.draft[key];const counter=area?el('span',l,x.value.length+' / '+S.limits[key].toLocaleString(),'aw-counter'):null;x.oninput=()=>{dirty(key,x.value);if(counter)counter.textContent=x.value.length+' / '+S.limits[key].toLocaleString()}}
- ctx.editor=window.AstralWorldRich.mount(fields,ctx.draft,()=>{ctx.dirty=true;status.textContent='尚未保存'});
- const meta=el('div',main,null,'aw-meta');meta.textContent='创建时间：'+(ctx.selected?new Date(ctx.draft.createdAt).toLocaleString():'—')+'　｜　修改时间：'+(ctx.selected?new Date(ctx.draft.updatedAt).toLocaleString():'—')+'　｜　内部 ID：'+ctx.draft.id;
+ if(!ctx.draft){const decoration=el('img',main,null,'aw-empty-art');decoration.src=artBase+'decor-star.png';decoration.alt='';decoration.onerror=()=>decoration.remove();el('h2',main,'Astral World · 世界记录');el('p',main,'选择左侧条目查看世界资料。','aw-empty');el('p',main,'已有本地记录仍可阅读，不会自动上传或改写。','aw-status');return}
+ const record=ctx.draft,page=el('section',main,null,'aw-item-record');
+ el('small',page,[record.category,record.number].filter(Boolean).join('　/　'));
+ el('h2',page,record.title);
+ if(record.summary)el('p',page,record.summary,'aw-local-summary');
+ if(record.tags)el('small',page,'关键词：'+record.tags);
+ const body=el('div',page,null,'aw-rich-body aw-readonly-body');
+ if(record.bodyRich){
+  ctx.images=window.AstralWorldImages?.session();
+  renderRecord(body,record.bodyRich,ctx.images);
+ }else body.textContent=record.body;
+
  }
  renderFilters();renderList();renderMain();void loadItems();
 }
-function unmount(){active?.editor?.destroy();active=null}
-window.AstralWorld=Object.freeze({mount,canLeave,unmount,back:()=>active?.editor?.back()===true});
+function unmount(){active?.images?.destroy();active=null}
+window.AstralWorld=Object.freeze({mount,canLeave:()=>true,unmount,back:()=>false});
 })();

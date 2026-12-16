@@ -7,7 +7,7 @@ catalog=json.loads(Path('assets/materials/materials.json').read_text())['materia
 # Load the full Android stylesheet cascade, including global button defaults.
 source=re.sub(r'<script.*?</script>', '', Path('android-landscape.html').read_text().split('</head>')[0],flags=re.S)
 source+='</head><body><section class="work abp-work" id="work"><header></header><div id="workspace"></div></section>'
-for js in ['android-four-chrome','astral-materials','android-backpack','android-world-store','android-world-images','android-world-rich','android-world','android-data-management']:
+for js in ['android-four-chrome','astral-materials','android-backpack','android-world-store','android-world-images','android-world','android-data-management']:
     source+=f'<script src="{js}.js"></script>'
 def route(r):
     name=unquote(urlparse(r.request.url).path).lstrip('/')
@@ -108,12 +108,10 @@ with sync_playwright() as pw:
             assert p.locator(fit).evaluate('e=>e.scrollHeight<=e.clientHeight+2'),(view,width,height)
             assert p.locator(selector).evaluate('e=>e.scrollWidth<=e.clientWidth+2'),(view,width)
     check('world','.aw-main')
-    p.click('.aw-new')
-    p.locator('.aw-fields input').nth(1).fill('星桥笔记')
-    p.locator('.aw-rich-body').fill('测试正文')
-    p.get_by_role('button',name='保存',exact=True).click()
-    p.wait_for_function("window.message==='世界记录已保存'")
-    assert p.evaluate("JSON.parse(localStorage.astral_world_records_v1).records.length===2")
+    p.locator('.aw-list button').filter(has_text='我的记录').click()
+    assert p.locator('.aw-readonly-body').inner_text()=='原文'
+    assert not p.locator('.aw-new,.aw-fields,[contenteditable=true]').count()
+    assert p.evaluate("localStorage.getItem('astral_world_records_v1')===original")
     p.evaluate("""async()=>{
       AstralWorld.unmount();workspace.replaceChildren();workspace.className='workspace-grid';work.className='work adm-work';
       const list=await Promise.all(['斯蕾缇娅','菲莉娅','星羽','第四份档案'].map(async(name,i)=>{

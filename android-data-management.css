@@ -63,3 +63,5 @@
  .adm-meta>div{min-height:8.8dvh}
  .adm-detail .adm-notice{padding-block:.7dvh;margin-block:1.25dvh}
 }
+
+.adm-save-tools{display:flex;align-items:center;gap:.65vw}.adm-save-tools .adm-backup{min-height:44px;padding:.25em .8em;white-space:nowrap;color:#194771;background:#e1f3ff;border:1px solid #99bee2;border-radius:.65em}.adm-save-tools .adm-backup:disabled{opacity:.5}

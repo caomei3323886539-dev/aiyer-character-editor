@@ -11,7 +11,7 @@ on:
         type: string
         default: '正式版本更新'
   push:
-    branches: [maintenance/asset-governance-v1-round5, integration/character-glass-248, main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
+    branches: [feature/player-only-client, maintenance/asset-governance-v1-round5, integration/character-glass-248, main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
       - 'android/**'
@@ -61,6 +61,7 @@ jobs:
           node --test tests/character-glass.test.mjs tests/portrait-combat.test.cjs
           python -m pip install playwright==1.55.0
           CHROME="$(which google-chrome)" python tests/roster-glass.py
+          CHROME="$(which google-chrome)" python tests/player-only-client.py
           node --check android-backpack.js
           node --check android-account-qa.js
           node --test tests/acd-ami-materials.test.mjs tests/acd-ami-client.test.mjs
@@ -129,12 +130,16 @@ jobs:
               assert not any(forbidden.match(name) for name in apk.namelist()), "Authoring files present in player APK"
               for name in ("astral-equipment-studio.html", "astral-character-express.html"):
                   assert "assets/" + name not in apk.namelist(), name
-              html = apk.read("assets/index.html").decode()
-              assert not re.search(r'href="\./astral-(?:studio-bridge|release-studio|character-express)\.html"', html)
+              for name in ("index.html", "landscape.html", "development.html", "android-character-editor.js",
+                           "android-world-rich.js", "android-character-schema.js", "astral-character-express.js",
+                           "astral-character-deployer.js", "navigation800.js", "ocr754.js", "combat-workbench-v54.js",
+                           "effect-design-v57.js", "assets/terminal-atlas/edit.png"):
+                  assert "assets/" + name not in apk.namelist(), name
+              assert b"android-character-editor.js" not in apk.read("assets/android-landscape.html")
           PYAPK
           python3 android/tools/verify_world_art.py "$APK"
           unzip -Z1 "$APK" | grep -Fx 'assets/android-lobby-topbar.js'
-          for file in android-account-vault.js astral-account-client.js android-account-qa.js android-account-qa.css astral-equipment-version.js astral-equipment-update.js astral-equipment-cache.js astral-equipment-package.js astral-equipment-art.js astral-equipment-studio.js astral-equipment-library.js astral-character-protocol.js astral-character-resources.js astral-character-express.js astral-character-deployer.js combat-cycle-v5.js combat-adapter-v52.js astral-portrait-elements.js astral-portrait-synergy.js astral-portrait-skills.js astral-portrait-combat.js astral-portrait-team.js astral-hunt-progress.js astral-portrait-vfx.js astral-battle-cinematic.js android-battle-cinematic.css assets/battle-cinematic-v1/config.json android-portrait-battle.js android-portrait-battle.css assets/character/portrait-frame.png assets/terminal-atlas/hunt.png assets/astral-element-skill-art.json assets/battle-vfx-v1/atlas-0.png assets/battle-vfx-v1/atlas-1.png assets/battle-vfx-v1/atlas-2.png assets/audio/sfx/apb-hit.wav assets/audio/sfx/apb-element.wav assets/audio/sfx/apb-ultimate.wav assets/audio/sfx/apb-heal.wav assets/audio/sfx/apb-shield.wav assets/audio/sfx/apb-buff.wav; do
+          for file in android-account-vault.js astral-account-client.js android-account-qa.js android-account-qa.css astral-equipment-version.js astral-equipment-update.js astral-equipment-cache.js astral-equipment-package.js astral-equipment-art.js astral-equipment-studio.js astral-equipment-library.js astral-character-protocol.js astral-character-resources.js combat-cycle-v5.js combat-adapter-v52.js astral-portrait-elements.js astral-portrait-synergy.js astral-portrait-skills.js astral-portrait-combat.js astral-portrait-team.js astral-hunt-progress.js astral-portrait-vfx.js astral-battle-cinematic.js android-battle-cinematic.css assets/battle-cinematic-v1/config.json android-portrait-battle.js android-portrait-battle.css assets/character/portrait-frame.png assets/terminal-atlas/hunt.png assets/astral-element-skill-art.json assets/battle-vfx-v1/atlas-0.png assets/battle-vfx-v1/atlas-1.png assets/battle-vfx-v1/atlas-2.png assets/audio/sfx/apb-hit.wav assets/audio/sfx/apb-element.wav assets/audio/sfx/apb-ultimate.wav assets/audio/sfx/apb-heal.wav assets/audio/sfx/apb-shield.wav assets/audio/sfx/apb-buff.wav; do
             unzip -Z1 "$APK" | grep -Fx "assets/$file"
           done
           for element in 火 水 风 雷 冰 草 地 光 暗 空数; do
@@ -154,7 +159,6 @@ jobs:
           python3 android/tools/prepare_hexa_hd.py --verify-apk "$APK"
           python3 android/tools/verify_loading_art.py "$APK"
           python3 android/tools/verify_hexa_v6.py "$APK"
-          unzip -Z1 "$APK" | grep -Fx 'assets/android-world-rich.js'
           unzip -Z1 "$APK" | grep -Fx 'assets/android-world-images.js'
           for file in android-world-store.js android-world.js android-world.css; do
             unzip -Z1 "$APK" | grep -Fx "assets/$file"
@@ -170,7 +174,7 @@ jobs:
             unzip -Z1 "$APK" | grep -Fx "assets/assets/currency/$art.png"
           done
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-launch.css'
-          unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/index.html'
+          unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/android-landscape.html'
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/assets/landscape/metatelon-lobby.webp'
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging android/app/build/outputs/apk/release/app-release.apk | grep "application-icon-"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
@@ -242,7 +246,7 @@ jobs:
                   assert 'assets/'+f in z.namelist(),f
               for f in ('lobby', 'character', 'backpack', 'weapon', 'contract', 'recruit', 'terminal', 'switch', 'mail', 'settings', 'slaytia','four-view','four-full'):
                   assert 'assets/assets/lobby-suntrack/'+f+'.png' in z.namelist(), f
-              for path in ('assets/lobby-suntrack/mail.png','assets/lobby-suntrack/settings.png','assets/lobby-suntrack/switch.png','android-lobby-topbar.js','android-lobby-orbit.css','android-lobby-orbit.js','android-recruit-entry.js','android-four-chrome.js','android-four-chrome.css','assets/suntrack-profile/home.png','assets/contract-confirmed/meeting.png','assets/contract-confirmed/paw.png',*(f'assets/terminal-atlas/{key}.png' for key in ('hunt','story','edit','world','data'))):
+              for path in ('assets/lobby-suntrack/mail.png','assets/lobby-suntrack/settings.png','assets/lobby-suntrack/switch.png','android-lobby-topbar.js','android-lobby-orbit.css','android-lobby-orbit.js','android-recruit-entry.js','android-four-chrome.js','android-four-chrome.css','assets/suntrack-profile/home.png','assets/contract-confirmed/meeting.png','assets/contract-confirmed/paw.png',*(f'assets/terminal-atlas/{key}.png' for key in ('hunt','story','world','data'))):
                   assert hashlib.sha256(z.read('assets/'+path)).hexdigest()==hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest(), path
               recruit_specs = {"assets/recruitment/felicia.webp":"841a1224cfb570987d54ef0d9ee2deffbba3d687b1a03689ed216203fcc5664f","assets/lobby-recruit-carousel/limited-felicia.png":"485d6c4ee708d19d1923d8e15a6b4855bfbda5873fa6201c051edbade744b9f5","assets/lobby-recruit-carousel/limited-slaytia.png":"0cc27675b1a57019dde2314867ccd872a2463eb3f797034b954c7b7186988585","assets/recruitment/regular-stars-showcase.webp":"18d6b46fc94e4f2ca19f07a4df072569752790707f57f6caa5b1d6abafce7ab8","assets/lobby-recruit-carousel/regular-stars.png":"43c6c905bb0769a6182403f8b0a8d6b95f1b3bf8963d23001c812941eb5e362d","assets/recruitment/slaytia.webp":"33863483a7e13a2f0ff776b8bb37172037cd26617f41a58f0ce3b573590dd223"}
               for path, digest in recruit_specs.items():

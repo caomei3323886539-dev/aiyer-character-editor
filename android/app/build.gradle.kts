@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.17.24"
-// Astral Resource Engine V1 RC1 integration candidate; not published.
-val astralBuildCode = 261
+val astralVersion = "0.17.25"
+// Player-only candidate; no OTA approval is included.
+val astralBuildCode = 262
 android {
     namespace = "com.aiyer.astralarchive"
     packaging.dex.useLegacyPackaging = true
@@ -64,10 +64,10 @@ val syncWeb by tasks.registering(Sync::class) {
     exclude("android-build-version.js")
     // Authoring and isolated installation tools are distributed separately from the game.
     exclude("android-equipment-gallery.js", "android-equipment-gallery.css", "android-rc2-feed-ui.js", "astral-rc2-feed.js", "astral-release-studio.html", "astral-release-studio.js", "astral-release-studio-ui.js", "astral-release-studio.css", "astral-equipment-studio.html", "astral-equipment-studio-ui.js", "astral-studio-bridge.html", "astral-studio-bridge.js", "astral-studio-bridge-ui.js", "astral-studio-bridge.css", "astral-character-express.html", "astral-character-express-ui.js")
-    filesMatching("index.html") {
-        val authoringLink = Regex("""<a\b[^>]*href="\./astral-(?:studio-bridge|release-studio|character-express)\.html"[^>]*>[^<]*</a>""")
-        filter { line: String -> authoringLink.replace(line, "") }
-    }
+    // Standalone web authoring can continue outside the player APK.
+    exclude("index.html", "landscape.html", "development.html", "android-character-editor.js", "android-character-schema.js", "android-world-rich.js",
+        "astral-character-express.js", "astral-character-deployer.js",
+        "navigation800.js", "ocr754.js", "combat-workbench-v54.js", "effect-design-v57.js", "assets/terminal-atlas/edit.png")
     inputs.property("astralVersion", astralVersion)
     inputs.property("astralBuildCode", astralBuildCode)
     doLast {

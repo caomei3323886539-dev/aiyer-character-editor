@@ -22,14 +22,13 @@ function harness(){
  const utility=menu.children.find(x=>x.className==='u-utilities');
  return {terminal,launcher,grid,utility,window,dest,notices,chrome};
 }
-test('five live-label cards share chrome and keep two archive utilities separate',async()=>{
+test('four player cards share chrome in a two-by-two grid',async()=>{
  const h=harness();await h.launcher.onclick();
  assert.equal(h.terminal.hidden,false);
  const b=h.grid.children;
- assert.deepEqual(b.map(x=>x.attrs['aria-label']),['讨伐','主线','角色编辑','世界记录','数据管理']);
- assert.equal(h.utility.children[0].textContent,'档案文件');
- assert.deepEqual(h.utility.children.slice(1).map(x=>x.attrs['aria-label']),['导入','导出']);
- assert.deepEqual(b.map(x=>x.classList.contains('u-featured')),[true,true,true,false,false]);
+ assert.deepEqual(b.map(x=>x.attrs['aria-label']),['讨伐','主线','世界记录','数据管理']);
+ assert.equal(h.utility,undefined);
+ assert.deepEqual(b.map(x=>x.classList.contains('u-featured')),[true,true,false,false]);
  assert.equal(h.chrome.length,1);assert.equal(h.chrome[0][1].title,'U 终端');
  assert.equal(h.chrome[0][1].back,h.chrome[0][1].home);
  for(let i=0;i<b.length;i++){
@@ -38,10 +37,10 @@ test('five live-label cards share chrome and keep two archive utilities separate
    const p=bytes(art.src);
    assert.equal(p.readUInt32BE(16),768);assert.equal(p.readUInt32BE(20),432);assert.equal(p[25],3);
  }
- assert.match(src('android-terminal.css'),/grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+ assert.match(src('android-terminal.css'),/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.doesNotMatch(src('android-terminal.js'),/hunt-feature|story-feature|edit-feature|archive-import|archive-export/);
- b[0].onclick();b[1].onclick();b[2].onclick();b[3].onclick();b[4].onclick();
- assert.deepEqual(h.dest,[['讨伐',true],['角色编辑',true],['世界记录',true],['数据管理',true]]);
+ b[0].onclick();b[1].onclick();b[2].onclick();b[3].onclick();
+ assert.deepEqual(h.dest,[['讨伐',true],['世界记录',true],['数据管理',true]]);
  assert.match(h.notices[0][0],/筹备中/);
  h.window.AstralTerminal.beforeWorkspace();assert.equal(h.terminal.hidden,true);
  assert.equal(h.window.AstralTerminal.beforeLobby(),true);assert.equal(h.terminal.hidden,false);

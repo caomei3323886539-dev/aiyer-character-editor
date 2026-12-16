@@ -249,3 +249,5 @@
  #workspace .aw-item-record{line-height:1.38}
  #workspace .aw-item-record h3{margin:.75dvh 0 .2dvh}
 }
+
+.aw-readonly-body{white-space:pre-wrap;overflow-wrap:anywhere;min-height:0;margin-top:1em}.aw-local-summary{white-space:pre-wrap;overflow-wrap:anywhere}

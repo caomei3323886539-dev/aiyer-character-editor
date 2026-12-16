@@ -48,7 +48,8 @@
 
     const tools=add(stage,'div','adm-tools');
     const tabs=add(tools,'div','adm-tabs');
-    add(tools,'span','adm-local','本地存档　·　只读');
+    const backupGroup=add(tools,'div','adm-save-tools');
+    add(backupGroup,'span','adm-local','本地存档　·　只读');
     const columns = add(stage, 'div', 'adm-columns');
     const listPanel = add(columns, 'section', 'adm-panel adm-list');
     const listTitle = add(listPanel, 'div', 'adm-title');
@@ -91,7 +92,38 @@
     for(const [key,control] of tabButtons){
       art(control,key==='all'?'assets/world-v1/category-all.png':ART+key+'.png');
     }
+    let backingUp=false;
+    const backup=button(backupGroup,'adm-backup','导出 JSON 备份',async()=>{
+      if(!selected||backingUp)return;
+      const record=selected;backingUp=true;backup.disabled=true;
+      const report=message=>{if(selected===record){const status=details.querySelector('.adm-export-status');if(status)status.textContent=message}};
+      try{
+        const copy=structuredClone(record);
+        await window.AstralPortraitVault.restore(copy);
+        const text=JSON.stringify(copy,null,2);
+        const filename=nameOf(record).replace(/[\\/:*?"<>|]/g,'_')+'.json';
+        const native=window.AstralSaveBackup;
+        if(native?.postMessage){
+          const result=await new Promise((resolve,reject)=>{
+            native.onmessage=({data})=>{native.onmessage=null;resolve(data)};
+            try{native.postMessage(JSON.stringify({text,filename}))}catch(e){native.onmessage=null;reject(e)}
+          });
+          if(result==='error')throw Error('未能保存备份，请重试。');
+          report(result==='ok'?'备份已保存。':'已取消保存，原存档未更改。');
+        }else if(window.AstralDevice){
+          throw Error('当前系统 WebView 不支持保存此备份。');
+        }else{
+          const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+          const link=document.createElement('a');link.href=url;link.download=filename;link.click();
+          setTimeout(()=>URL.revokeObjectURL(url),30000);
+          report('已请求下载备份，原存档未更改。');
+        }
+
+      }catch(e){report(e.message||'备份失败，请重试。')}
+      finally{backingUp=false;backup.disabled=!selected}
+    });
     function summary() {
+      backup.disabled=backingUp||!selected;
       details.replaceChildren();
       const hero=add(details,'div','adm-visual');
       add(hero, 'div', 'adm-minor', '档案摘要');
@@ -110,7 +142,7 @@
       }
       const notice = add(details, 'p', 'adm-notice');
       art(notice,ART+'archive-core.png');
-      add(notice, 'span', null, unreadable ? '本地存档未被修改。' : '此页面仅查看档案，不会修改存档。');
+      add(notice, 'span', 'adm-export-status', unreadable ? '本地存档未被修改。' : '此页面仅查看档案，不会修改存档。');
     }
     function showPage(target, direction) {
       const visible = visibleRecords();
