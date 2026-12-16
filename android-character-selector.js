@@ -1,7 +1,7 @@
 /* Astral Character Selector V2: local board preferences only; never writes archive records. */
 (function(){
 'use strict';
-const LIMIT=10, KEY='astral_board_candidates_v1', BASE='assets/character-selector-v1/';
+const LIMIT=10, KEY='astral_official_board_selector_v1', BASE='assets/character-selector-v1/';
 // Share the approved raster states with the separate role roster.
 const LEVEL_ART='assets/character-roster-v1/toolbar-level.png';
 const FILTER_ART=Object.freeze({
@@ -44,7 +44,7 @@ function render(reset=false){if(!state||!dialog)return;const s=state;const old=d
  const byId=new Map(s.list.map(c=>[c.id,c]));
  s.ids.forEach((id,i)=>{const chip=make('span',order,'asc-chip');make('span',chip,'asc-chip-rank',String(i+1));make('span',chip,'asc-chip-name',byId.get(id).name)});
  dialog.querySelector('.asc-hint').textContent=s.random?'大厅将随机展示一名已选角色。':'关闭随机展示时，大厅将显示第一顺位角色。';
- if(!list.length)make('p',old,'asc-empty',s.list.length?'没有符合条件的角色':'尚无可用立绘，请先在档案中设置立绘');
+ if(!list.length)make('p',old,'asc-empty',s.list.length?'没有符合条件的角色':'暂无可切换的官方立绘');
  for(const c of list){const index=s.ids.indexOf(c.id),b=button(old,'asc-card',c.name,()=>{if(!state)return;if(!state.ids.includes(c.id)&&state.ids.length>=LIMIT){dialog.querySelector('.asc-status').textContent='最多选择十名角色';return}state.ids=toggle(state.ids,c.id);dialog.querySelector('.asc-status').textContent='';render()});b.textContent='';b.dataset.id=c.id;b.setAttribute('aria-pressed',String(index>=0));const pic=make('div',b,'asc-avatar');const img=make('img',pic);img.alt='';img.loading='lazy';img.decoding='async';img.src=c.src;img.onerror=()=>{img.hidden=true;pic.classList.add('asc-image-error')};if(c.level!==null)make('span',pic,'asc-level','Lv.'+c.level);if(c.rarity!==null)make('span',pic,'asc-rarity','★'+c.rarity);if(c.element)make('span',pic,'asc-element',c.element);if(index>=0)make('span',b,'asc-badge',String(index+1));make('span',b,'asc-name',c.name)}
  old.scrollTop=reset?0:pos;
 }
@@ -83,7 +83,7 @@ function open(api){
  const filterButtons=[];
  function syncFilters(){let count=0;for(const [key,b,value] of filterButtons)b.setAttribute('aria-pressed',String(state.filters[key]===value));for(const key of ['race','element','type'])if(state.filters[key])count++;filterCount.textContent=String(count);filterCount.hidden=!count}
  button(filterHeader,'asc-reset','重置',()=>{for(const key of ['race','element','type'])state.filters[key]='';syncFilters();render(true)});
- for(const [key,label] of [['race','种族'],['element','元素'],['type','档案类型']]){
+ for(const [key,label] of [['race','种族'],['element','元素']]){
   const row=make('div',filters,'asc-filter-row');make('strong',row,'asc-filter-label',label);const group=make('div',row,'asc-filter-choices');group.setAttribute('role','group');group.setAttribute('aria-label',label);
   for(const value of ['',...[...new Set(list.map(c=>c[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN'))]){
    const b=button(group,'asc-choice',value||'全部',()=>{state.filters[key]=value;syncFilters();render(true)});filterButtons.push([key,b,value])

@@ -25,11 +25,11 @@ function bindCardFeedback(b){
 }
 const modules=[
  ['讨伐','hunt','讨伐'],['主线','story',null],
- ['世界记录','world','世界记录'],['数据管理','data','数据管理']
+ ['世界记录','world','世界记录']
 ];
 for(const [index,[title,art,section]] of modules.entries()){
  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',title);
- if(index<2)b.classList.add('u-featured');
+ if(index<2)b.classList.add('u-featured');else b.style.gridColumn='1 / -1';
  if(title==='讨伐')b.classList.add('u-primary');
  if(title==='主线'){b.classList.add('u-story');b.setAttribute('aria-description','章节筹备中')}
  const face=document.createElement('span');face.className='u-face';

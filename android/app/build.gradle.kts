@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 val astralVersion = "0.17.25"
 // Player-only candidate; no OTA approval is included.
-val astralBuildCode = 262
+val astralBuildCode = 263
 android {
     namespace = "com.aiyer.astralarchive"
     packaging.dex.useLegacyPackaging = true
@@ -27,7 +27,7 @@ val syncWeb by tasks.registering(Sync::class) {
     from(rootProject.file("recruit-preview"))
     // Ship byte-identical official art, still checked against the live manifest.
     from(rootProject.projectDir.parentFile.resolve("resource-updates/231/2/assets/character/official/CHR-900001/r1")) {
-        include("avatar.png", "portrait.png")
+        include("avatar.png", "portrait.png", "battle-portrait.png")
         into("assets/character/official/CHR-900001/r1")
     }
     from(rootProject.projectDir.parentFile) { exclude("assets/lobby-recruit-carousel/limited-slaytia.png","assets/lobby-recruit-carousel/limited-felicia.png","assets/lobby-recruit-carousel/regular-stars.png","assets/recruitment/slaytia.webp","assets/recruitment/felicia.webp","assets/recruitment/regular-stars-showcase.webp"); include("*.html", "*.js", "*.css", "*.webmanifest", "assets/**"); exclude("service-worker.js", "assets/icons/icon-1024-truecolor.png")
@@ -68,6 +68,9 @@ val syncWeb by tasks.registering(Sync::class) {
     exclude("index.html", "landscape.html", "development.html", "android-character-editor.js", "android-character-schema.js", "android-world-rich.js",
         "astral-character-express.js", "astral-character-deployer.js",
         "navigation800.js", "ocr754.js", "combat-workbench-v54.js", "effect-design-v57.js", "assets/terminal-atlas/edit.png")
+    exclude("archive-store.js", "android-data-management.js", "android-data-management.css",
+        "android-character-roster.js", "android-loadout.js", "android-world-images.js",
+        "assets/data-management-v1/**", "assets/terminal-atlas/data.png")
     inputs.property("astralVersion", astralVersion)
     inputs.property("astralBuildCode", astralBuildCode)
     doLast {

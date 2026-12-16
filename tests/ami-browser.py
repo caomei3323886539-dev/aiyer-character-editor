@@ -37,8 +37,8 @@ with sync_playwright() as p:
    assert page.locator('.four-header').evaluate("""head=>{const controls=[...head.querySelectorAll('.astral-back-button,.astral-home-button,.astral-hud-currency')],h=head.getBoundingClientRect(),r=controls.map(el=>el.getBoundingClientRect());return getComputedStyle(head,'::before').borderImageSource.includes('system-top-rail.png')&&r.length===4&&r[0].left-h.left>=8.5&&r[0].left-h.left<=17&&r.every((b,i)=>b.width>=44&&b.height>=44&&b.left>=h.left&&b.right<=h.right&&b.top>=h.top&&b.bottom<=h.bottom&&(!i||r[i-1].right<=b.left))}"""),(w,h)
    page.screenshot(path='ami-'+str(w)+'.png')
   assert page.locator('.ami-btn').count()>=3
-  page.get_by_text('本地档案',exact=True).click();assert '222' in page.locator('.abp-qty').all_text_contents()
-  page.get_by_text('账号材料',exact=True).click();page.wait_for_selector('.abp-qty');assert '222' not in page.locator('.abp-qty').all_text_contents()
+  assert page.get_by_text('本地档案',exact=True).count()==0 and '222' not in page.locator('.abp-qty').all_text_contents()
+  page.wait_for_selector('.abp-qty');assert '222' not in page.locator('.abp-qty').all_text_contents()
   page.get_by_text('收支',exact=True).click();page.get_by_text('确认消耗',exact=True).click()
   assert page.evaluate('executed')==0
   page.get_by_text('再次点击确认',exact=True).click();assert page.evaluate('executed')==1

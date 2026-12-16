@@ -506,7 +506,7 @@ const SlaytiaR1=(()=>{
     if(epoch!==rev)return;
     list=readRows(rows);owned=ownership(ownedRows);
     if(!(requested&&go(requested)))show();
-   }catch(err){if(epoch===rev){list=[];owned=ownership();host.replaceChildren();listState(err?.status===404?'当前服务器尚未开放全服图鉴。':'暂时无法同步角色图鉴。','本地档案不受影响。','重试')}}
+   }catch(err){if(epoch===rev){list=[];owned=ownership();host.replaceChildren();listState(err?.status===404?'当前服务器尚未开放全服图鉴。':'暂时无法同步角色图鉴。','请检查网络后重试。','重试')}}
   }
   function back(){if(!openId)return closeListPopup?.()??false;show();return true}
   void refresh();
@@ -525,6 +525,6 @@ const SlaytiaR1=(()=>{
   return [['空置换','空传送','空魔枪','空天击'],SlaytiaR1.skills.map(k=>k.name)]
    .some(names=>names.every((name,i)=>key(saved?.[i]?.name??saved?.[i])===key(name)));
  }
- return Object.freeze({matchesSlaytiaArchive,slaytiaTalents:Object.freeze(SlaytiaR1.talents.map(t=>Object.freeze({...t}))),slaytiaSkills:Object.freeze(SlaytiaR1.skills.map(skill=>Object.freeze({...skill}))),readRows,filterRows,assetLocation,verifiedPortrait,ownership,mount});
+ return Object.freeze({matchesSlaytiaArchive,validateSlaytiaRelease:SlaytiaR1.matches,slaytiaStats:SlaytiaR1.stats,slaytiaTalents:Object.freeze(SlaytiaR1.talents.map(t=>Object.freeze({...t}))),slaytiaSkills:Object.freeze(SlaytiaR1.skills.map(skill=>Object.freeze({...skill}))),readRows,filterRows,assetLocation,verifiedPortrait,ownership,mount});
 });
 

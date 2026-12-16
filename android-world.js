@@ -5,28 +5,10 @@ const artBase='assets/world-v1/',categoryArt=['all','astral','geography','race',
 function categoryIcon(parent,cat){const img=el('img',parent,null,'aw-category-icon');img.alt='';img.src=artBase+'category-'+categoryArt[cat?S.categories.indexOf(cat)+1:0]+'.png';img.onerror=()=>img.remove();return img}
 function el(tag,parent,text,cls){const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;parent.append(x);return x}
 function button(parent,text,fn,cls){const b=el('button',parent,text,cls);b.type='button';b.onclick=fn;return b}
-// The player codex renders validated local snapshots without editing them.
-function renderRecord(parent,nodes,images){
- for(const n of nodes){
-  if(n.t==='text'){parent.append(document.createTextNode(n.v));continue}
-  if(n.t==='image'){
-   const image=el('img',parent,null,'aw-document-image');image.alt=n.alt;image.style.width=n.width+'%';image.decoding='async';
-   images?.urlFor(n.id).then(url=>{if(url&&image.isConnected)image.src=url}).catch(()=>{image.title='本地图片附件无法读取';image.classList.add('aw-image-missing')});
-   continue
-  }
-  const item=el(n.t==='a'?'span':n.t,parent);
-  if(n.t==='a')item.title=n.href;
-  if(n.a?.size)item.style.fontSize=n.a.size+'px';
-  if(n.a?.color)item.style.color=n.a.color;
-  if(n.a?.align)item.style.textAlign=n.a.align;
-  renderRecord(item,n.c,images);
- }
-}
 function mount(root){
- unmount();const ctx={root,category:'',q:'',selected:null,draft:null,state:null,images:null};active=ctx;root.classList.add('aw-world');root.classList.remove('aw-art-panels');
+ unmount();const ctx={root,category:'',q:'',selected:null,draft:null};active=ctx;root.classList.add('aw-world');root.classList.remove('aw-art-panels');
  const side=el('div',root,null,'aw-sidebar'),main=el('article',root,null,'aw-main');
  const tools=el('div',side,null,'aw-searchbar');
- try{ctx.state=S.open(localStorage)}catch(e){el('p',main,e.message,'aw-error');el('p',main,'原有数据已保留。本页面不会自动清空或覆盖不兼容记录。');return}
  const search=el('input',tools);search.type='search';search.placeholder='搜索名称、编号或关键词';
  search.setAttribute('aria-label','搜索记录');
  search.oninput=()=>{
@@ -38,7 +20,7 @@ function mount(root){
  const listHeading=el('h3',directory,'记录目录','aw-list-heading'),list=el('div',directory,null,'aw-list');
  // Published definitions are a read-only view, never persisted with player notes.
  let builtins=[];
- const records=()=>ctx.state.records.concat(builtins);
+ const records=()=>builtins;
  async function loadItems(){
   try{
    const materials=await window.AstralMaterials.load();
@@ -75,7 +57,7 @@ function mount(root){
   list.scrollTop=scroll;
  }
  function renderMain(){
- ctx.images?.destroy();ctx.images=null;main.replaceChildren();main.scrollTop=0;
+ main.replaceChildren();main.scrollTop=0;
  if(ctx.draft?.material&&builtins.some(r=>r.material===ctx.draft.material)){
   const m=ctx.draft.material;
   const page=el('section',main,null,'aw-item-record');
@@ -97,21 +79,11 @@ function mount(root){
   }
   return;
  }
- if(!ctx.draft){const decoration=el('img',main,null,'aw-empty-art');decoration.src=artBase+'decor-star.png';decoration.alt='';decoration.onerror=()=>decoration.remove();el('h2',main,'Astral World · 世界记录');el('p',main,'选择左侧条目查看世界资料。','aw-empty');el('p',main,'已有本地记录仍可阅读，不会自动上传或改写。','aw-status');return}
- const record=ctx.draft,page=el('section',main,null,'aw-item-record');
- el('small',page,[record.category,record.number].filter(Boolean).join('　/　'));
- el('h2',page,record.title);
- if(record.summary)el('p',page,record.summary,'aw-local-summary');
- if(record.tags)el('small',page,'关键词：'+record.tags);
- const body=el('div',page,null,'aw-rich-body aw-readonly-body');
- if(record.bodyRich){
-  ctx.images=window.AstralWorldImages?.session();
-  renderRecord(body,record.bodyRich,ctx.images);
- }else body.textContent=record.body;
+ if(!ctx.draft){const decoration=el('img',main,null,'aw-empty-art');decoration.src=artBase+'decor-star.png';decoration.alt='';decoration.onerror=()=>decoration.remove();el('h2',main,'Astral World · 世界记录');el('p',main,'选择左侧条目查看世界资料。','aw-empty');return}
 
  }
  renderFilters();renderList();renderMain();void loadItems();
 }
-function unmount(){active?.images?.destroy();active=null}
+function unmount(){active=null}
 window.AstralWorld=Object.freeze({mount,canLeave:()=>true,unmount,back:()=>false});
 })();

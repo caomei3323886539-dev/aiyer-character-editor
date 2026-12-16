@@ -15,7 +15,8 @@ test('approved limited banner art is separate from live currency and controllers
 test('backpack does not turn capacity into a synthetic item',async()=>{
  const {runInNewContext}=await import('node:vm'),ctx={window:{}};
  runInNewContext(get('android-backpack.js'),ctx);
- assert.equal(ctx.window.AstralBackpack.inventory({backpack:{capacity:120}}).items.length,0);
+ assert.equal(ctx.window.AstralBackpack.inventory,undefined);
+ assert.doesNotMatch(get('android-backpack.js'),/profile\?\.backpack|capacity|本地档案/);
  assert.match(get('android-backpack.css'),/\.abp-slot-empty::before\{[^}]*border:1px dashed/);
 });
 test('remaining four surfaces retain their data sources and have reference-specific controls',()=>{

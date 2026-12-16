@@ -119,9 +119,9 @@
       const empty=add(panel,'div','acb-empty-center');
       image(empty,'acb-empty-emblem',ART+'archive-egg.png');
       add(empty,'h2','',s.items.length?'当前箱没有符合条件的契约物':'暂无契约物');
-      add(empty,'p','',s.items.length?'试试切换收纳箱，或清除元素筛选。':'在契约档案中查看资料；有记录时会显示在收纳格。');
+      add(empty,'p','',s.items.length?'试试切换收纳箱，或清除元素筛选。':'当前版本尚未接入官方契约物库存。');
       if(s.element)button(empty,'acb-detail-choice','清除筛选',()=>{s.element='';s.open=false;render('filter')});
-      else if(!s.items.length)button(empty,'acb-detail-choice','查看契约档案',()=>s.host.querySelector('.acb-archive')?.click());
+
       return;
     }
     const stage=add(panel,'div','acb-portrait');panel.classList.toggle('acb-detail-no-art',!record.artwork);

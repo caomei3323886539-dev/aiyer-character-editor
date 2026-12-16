@@ -14,9 +14,6 @@ import android.webkit.*
 import android.content.Intent
 import android.net.Uri
 import androidx.webkit.WebViewAssetLoader
-import androidx.webkit.WebViewCompat
-import androidx.webkit.WebViewFeature
-import androidx.webkit.JavaScriptReplyProxy
 import org.json.JSONObject
 
 class MainActivity : Activity() {
@@ -296,34 +293,6 @@ class MainActivity : Activity() {
         }
         catch (e: Exception) { Log.e("AstralArchive", "Immersive mode", e) }
     }
-    private val backupRequest = 137
-    private var pendingArchiveBackup: Pair<ByteArray, JavaScriptReplyProxy>? = null
-    private fun installArchiveBackup() {
-        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
-        WebViewCompat.addWebMessageListener(web, "AstralSaveBackup", setOf("https://$host")) { view, message, origin, mainFrame, reply ->
-            if (!mainFrame || origin.scheme != "https" || origin.host != host ||
-                Uri.parse(view.url ?: "").path != "/assets/android-landscape.html") return@addWebMessageListener
-            val raw = runCatching { message.data }.getOrNull()
-            if (raw == null || raw.length > 20 * 1024 * 1024 || pendingArchiveBackup != null) {
-                reply.postMessage("error");return@addWebMessageListener
-            }
-            try {
-                val payload = JSONObject(raw)
-                val bytes = payload.getString("text").toByteArray(Charsets.UTF_8)
-                require(bytes.size in 2..(20 * 1024 * 1024))
-                val base = payload.getString("filename").take(100).filterNot { it.isISOControl() || it in "/\\:*?\"<>|" }.removeSuffix(".json")
-                pendingArchiveBackup = bytes to reply
-                startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "application/json"
-                    putExtra(Intent.EXTRA_TITLE, (base.ifBlank { "星界档案备份" }) + ".json")
-                }, backupRequest)
-            } catch (_: Exception) {
-                pendingArchiveBackup = null
-                reply.postMessage("error")
-            }
-        }
-    }
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         UpdateBadge.channel(this)
@@ -337,7 +306,6 @@ class MainActivity : Activity() {
         web = WebView(this)
         accountSessionVault = AccountSessionVault(applicationContext, host)
         accountSessionVault.install(web)
-        installArchiveBackup()
         setContentView(web)
         web.addJavascriptInterface(DisplayBridge(), "AstralDisplay")
         web.addJavascriptInterface(DeviceBridge(), "AstralDevice")
@@ -408,19 +376,6 @@ class MainActivity : Activity() {
     @Deprecated("Legacy file chooser callback")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == backupRequest) {
-            val (bytes, reply) = pendingArchiveBackup ?: return
-            pendingArchiveBackup = null
-            val destination = data?.data
-            if (resultCode != RESULT_OK || destination == null) { runCatching { reply.postMessage("cancel") }; return }
-            Thread {
-                val result = runCatching {
-                    requireNotNull(contentResolver.openOutputStream(destination, "wt")).use { it.write(bytes) }
-                }
-                runOnUiThread { if (!isDestroyed) runCatching { reply.postMessage(if (result.isSuccess) "ok" else "error") } }
-            }.start()
-            return
-        }
         if (requestCode == 135) { if(resultCode==RESULT_OK) data?.data?.let { recruitPack.start(it) };return }
         if (requestCode == 134) { if(resultCode==RESULT_OK) data?.data?.let { memorialPack.start(it) };return }
         if (requestCode == 129) { if(resultCode==RESULT_OK) data?.data?.let { portraitPack.start(it) };return }
@@ -430,5 +385,5 @@ class MainActivity : Activity() {
         if (requestCode == 101) { chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data)); chooser = null }
     }
     @Deprecated("Legacy back navigation")
-    override fun onBackPressed() { if (!::web.isInitialized) { super.onBackPressed(); return }; web.evaluateJavascript("(window.nightDialog ? (window.nightDialog.close(),true) : false) || (window.AstralUpdateUI?.hasUpdateDialog() === true && window.AstralUpdateUI.back() === true) || window.AstralRecruit?.back() === true || window.AstralCatalogHost?.back() === true || window.AstralWallet?.back() === true || window.AstralAccountUI?.back() === true || window.AstralMessage?.back() === true || window.AstralSelect?.back() === true || window.AstralUpdateUI?.back() === true || window.AstralTransition?.back() === true || window.AstralSettingsReturn?.back() === true || window.AstralTerminal?.back() === true || window.AstralWorld?.back() === true || window.AstralCharacterRoster?.back(true) === true || window.AstralWeaponRoster?.back() === true || window.AstralContractBox?.back() === true") { handled -> if (handled != "true") { if (web.canGoBack()) web.goBack() else finish() } } }
+    override fun onBackPressed() { if (!::web.isInitialized) { super.onBackPressed(); return }; web.evaluateJavascript("(window.nightDialog ? (window.nightDialog.close(),true) : false) || (window.AstralUpdateUI?.hasUpdateDialog() === true && window.AstralUpdateUI.back() === true) || window.AstralRecruit?.back() === true || window.AstralCatalogHost?.back() === true || window.AstralWallet?.back() === true || window.AstralAccountUI?.back() === true || window.AstralMessage?.back() === true || window.AstralSelect?.back() === true || window.AstralUpdateUI?.back() === true || window.AstralTransition?.back() === true || window.AstralSettingsReturn?.back() === true || window.AstralTerminal?.back() === true || window.AstralWorld?.back() === true || window.AstralWeaponRoster?.back() === true || window.AstralContractBox?.back() === true") { handled -> if (handled != "true") { if (web.canGoBack()) web.goBack() else finish() } } }
 }

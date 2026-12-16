@@ -58,7 +58,7 @@
       pic.src = src;
     }
   }
-  function mount(root, {stage, roster, draft, confirm}) {
+  function mount(root, {stage, roster, draft, confirm,official=false,message="",retry=null}) {
     const intel = stage.intel;
     const wrap = el(root,'section','aht-layout');
     wrap.setAttribute('aria-label','选择出战角色');
@@ -80,7 +80,7 @@
     const prev = button(bar,'aht-nav','‹',()=>go(-1),'上一组角色');
     const pool = el(bar,'div','aht-pool');
     const next = button(bar,'aht-nav','›',()=>go(1),'下一组角色');
-    if (!roster.length) el(pool,'p','aht-empty','暂无本地角色档案');
+    if (!roster.length) el(pool,'p','aht-empty',message||'暂无可出战角色');
     function go(direction) { pool.scrollBy({left:direction*pool.clientWidth,behavior:'auto'}); }
     function arrows() {
       prev.disabled = pool.scrollLeft <= 1;
@@ -88,15 +88,16 @@
     }
     pool.addEventListener('scroll',arrows,{passive:true});
     const actions = el(bottom,'div','aht-actions');
-    const status = el(actions,'p','', '支持1至3名角色出战');
+    const status = el(actions,'p','',message||'支持1至3名角色出战');
+    if(retry)button(actions,'aht-launch','重新同步',retry);
     status.setAttribute('role','status');
     const bonus=el(actions,'span','aht-number');
     const launch = button(actions,'aht-launch','确认出战 ›',()=>{
       const party=draft.slots.filter(i=>Number.isInteger(i)&&roster[i]).map(i=>roster[i]);
       if(party.length)confirm(party);
     });
-    const demo = button(actions,'aht-demo',null,()=>confirm(null));
-    el(demo,'span','aht-demo-label','使用训练角色');demo.hidden=!stage.training;demo.disabled=!stage.training;
+    if(!official){const demo=button(actions,'aht-demo',null,()=>confirm(null));
+    el(demo,'span','aht-demo-label','使用训练角色');demo.hidden=!stage.training;demo.disabled=!stage.training;}
     const picks = roster.map((c,i)=>{
       const b = button(pool,'aht-pick',null,()=>{
         const existing = draft.slots.indexOf(i);
@@ -154,7 +155,7 @@
         }
       });
       launch.disabled = !summary.count;
-      status.textContent = count ? '确认 '+count+' 名成员共同出战' : '支持1至3名角色出战';
+      if(!message||roster.length)status.textContent = count ? '确认 '+count+' 名成员共同出战' : '支持1至3名角色出战';
     }
     draw(); arrows();
     const escape=e=>{if(e.key==='Escape'&&!bench.hidden){bench.hidden=true;cards[draft.focus].focus()}};

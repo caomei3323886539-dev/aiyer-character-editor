@@ -1,96 +1,115 @@
-"""Exercise the actual game entry and U Terminal; no accounts or live writes."""
+"""Actual Android entry. Mock only server responses; use shipped art and battle engine."""
 import json, os
+from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urlsplit, unquote, quote
 from playwright.sync_api import sync_playwright
 
 root=Path.cwd()
 host='https://appassets.androidplatform.net'
-archive_key='aiyer_character_editor_v2'
-world_key='astral_world_records_v1'
-hero={'id':'legacy-player','name':'旧角色','story':'完整档案保留','skills':[]}
-archive=json.dumps({'list':[hero],'active':hero['id']},ensure_ascii=False)
-world=json.dumps({'schema':1,'revision':2,'records':[{'id':'note-1','category':'星界记录','title':'旧航行记录',
-    'number':'02','summary':'旧摘要','tags':'星轨','body':'原始正文','bodyRich':[{'t':'b','c':[{'t':'text','v':'原始正文'}]}],
-    'createdAt':1,'updatedAt':1}]},ensure_ascii=False)
-removed={'index.html','landscape.html','development.html','android-character-editor.js','android-character-schema.js','android-world-rich.js',
-         'astral-character-express.js','astral-character-deployer.js'}
-def local_route(r):
-    url=urlsplit(r.request.url)
-    if url.netloc!='appassets.androidplatform.net' or not url.path.startswith('/assets/'):
+old={'aiyer_character_editor_v2':json.dumps({'list':[{'id':'CHR-900001','name':'旧测试角色','backpack':{'items':[{'name':'旧私人物品','qty':'999'}]}}]}),
+     'astral_world_records_v1':json.dumps({'schema':1,'revision':2,'records':[{'id':'old','title':'旧私人记录'}]})}
+art='assets/character/official/CHR-900001/r1/'
+fixtures=root/'resource-updates/231/2'
+manifest=[]
+for kind in ['avatar','portrait','battle-portrait']:
+    path=art+kind+'.png'
+    data=(fixtures/path).read_bytes()
+    manifest.append(dict(kind=kind,path=path,bytes=len(data),sha256=sha256(data).hexdigest()))
+row=dict(schema_version=1,display_name='斯蕾缇娅',role='输出',character_id='CHR-900001',revision=1,element='空数',
+         profile=dict(race='天翼族',rarity=5),asset_manifest=manifest,battle_config={'skills':[dict(name=n) for n in ['空之镰·裁断','空域魔枪','虚空置换','神羽天击']]})
+removed={'index.html','landscape.html','development.html','android-character-editor.js','archive-store.js','android-character-roster.js',
+         'android-data-management.js','android-loadout.js','android-world-images.js','astral-character-deployer.js'}
+def route(r):
+    u=urlsplit(r.request.url)
+    if u.path.endswith('/v1/world-catalog'):
+        return r.fulfill(json={'schema':1,'characters':[row]},headers={'Access-Control-Allow-Origin':'*'})
+    if u.netloc!='appassets.androidplatform.net' or not u.path.startswith('/assets/'):
         return r.abort()
-    name=unquote(url.path[len('/assets/'):])
-    p=root/name
-    if name in removed or '..' in Path(name).parts or not p.is_file():
-        return r.fulfill(status=404,body='')
-    return r.fulfill(path=p)
-
+    name=unquote(u.path[len('/assets/'):])
+    file=(fixtures if name.startswith(art) else root)/name
+    if name in removed or '..' in Path(name).parts or not file.is_file():return r.fulfill(status=404,body='')
+    if name=='android-account-qa.js':
+        return r.fulfill(content_type='text/javascript',body=file.read_text()+"""
+          window.fixtureMode='guest';window.fixtureOwned=false;
+          window.AstralAccountUI={...window.AstralAccountUI,
+            state:()=>({mode:fixtureMode,account:fixtureMode==='guest'?null:{user_id:'fixture-user'}}),
+            readCatalogOwnership:async()=>fixtureMode==='guest'?{state:'guest'}:
+              fixtureMode==='offline'?{state:'unavailable'}:{state:'ready',rows:fixtureOwned?[{character_id:'CHR-900001',level:3}]:[]}};
+        """)
+    return r.fulfill(path=file)
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROME','/usr/bin/chromium'),args=['--no-sandbox'])
     p=b.new_page(viewport={'width':1280,'height':720},reduced_motion='reduce',has_touch=True)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.set_default_timeout(12000)
-    p.route('**/*',local_route)
-    p.add_init_script(f"""if (location.origin==={json.dumps(host)}) {{
-        if(localStorage.getItem({json.dumps(archive_key)})===null)localStorage.setItem({json.dumps(archive_key)},{json.dumps(archive)});
-        if(localStorage.getItem({json.dumps(world_key)})===null)localStorage.setItem({json.dumps(world_key)},{json.dumps(world)});
-        window.AstralSaveBackup={{onmessage:null,postMessage(payload){{
-            window.testBackup=JSON.parse(payload);
-            setTimeout(()=>this.onmessage?.({{data:'ok'}}),0);
-        }}}};
+    p.route('**/*',route)
+    p.add_init_script(f"""if(location.origin==={json.dumps(host)}){{
+      for(const [key,raw] of Object.entries({json.dumps(old)}))localStorage.setItem(key,raw);
+      const get=Storage.prototype.getItem;
+      window.legacyReads=[];
+      Storage.prototype.getItem=function(key){{if(Object.hasOwn({json.dumps(old)},key))legacyReads.push(key);return get.call(this,key)}}
     }}""")
-    page_url=host+'/assets/android-landscape.html'
-    p.goto(page_url)
-    assert p.evaluate("typeof AstralCharacterEditor==='undefined' && typeof AstralQuickTrial==='undefined' && typeof AstralWorldRich==='undefined'")
+    url=host+'/assets/android-landscape.html'
+    p.goto(url)
+    assert p.evaluate("typeof AstralCharacterEditor==='undefined' && typeof AstralArchiveStore==='undefined'")
     p.locator('#launchEnter').click(timeout=35000)
     guest=p.get_by_role('button',name='游客进入',exact=True)
-    if guest.count() and guest.first.is_visible():
-        guest.first.click()
+    if guest.count() and guest.first.is_visible():guest.first.click()
     p.locator('#launchTitle').wait_for(state='hidden')
+    roles=p.locator('#nav button[data-section="角色"]')
+    roles.click()
+    catalog=p.frame_locator('#androidOfficialCatalog iframe')
+    catalog.locator('.rg-card').last.wait_for()
+    assert catalog.locator('#catalog-local').count()==0
+    assert catalog.get_by_text('斯蕾缇娅',exact=True).count()>0
+    p.evaluate('AstralCatalogHost.close()')
     p.locator('#terminalOpen').click()
     t=p.locator('#terminal')
-    t.wait_for()
     cards=t.locator('.u-card-grid button')
-    assert cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label'))")==['讨伐','主线','世界记录','数据管理']
+    assert cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label'))")==['讨伐','主线','世界记录']
     for width,height in [(640,360),(800,360),(915,422),(1280,720)]:
         p.set_viewport_size({'width':width,'height':height})
         assert cards.evaluate_all("""bs=>{
-          const rr=bs.map(b=>b.getBoundingClientRect());
-          return rr.every(r=>r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight)
-             && Math.abs(rr[0].top-rr[1].top)<1 && Math.abs(rr[2].top-rr[3].top)<1
-             && rr[0].right<=rr[1].left&&rr[0].bottom<=rr[2].top
-             && Math.abs(rr[0].left-rr[2].left)<1&&Math.abs(rr[1].left-rr[3].left)<1;
-        }"""), (width,height)
-    p.get_by_role('button',name='主线',exact=True).click()
-    p.get_by_text('主线章节筹备中，暂未开放。',exact=True).wait_for()
-    p.evaluate('AstralMessage.back()')
-    p.get_by_role('button',name='讨伐',exact=True).click()
+          const [a,b,c]=bs.map(b=>b.getBoundingClientRect());
+          return [a,b,c].every(r=>r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight)
+           && a.right<=b.left&&a.bottom<=c.top&&Math.abs(a.left-c.left)<1&&Math.abs(b.right-c.right)<1;
+        }"""),(width,height)
+    t.get_by_role('button',name='世界记录',exact=True).click()
+    p.locator('.aw-item-record').wait_for()
+    assert '旧私人记录' not in p.locator('.aw-world').inner_text()
+    p.evaluate('returnLobby()')
+    t.wait_for()
+    t.get_by_role('button',name='讨伐',exact=True).click()
     p.wait_for_function("history.state?.workspace==='讨伐'")
-    p.wait_for_function("document.querySelector('#terminal').hidden")
-    p.evaluate("returnLobby()")
-    t.wait_for()
-    p.get_by_role('button',name='世界记录',exact=True).click()
-    p.locator('.aw-list button').filter(has_text='旧航行记录').click()
-    assert p.locator('.aw-readonly-body b').inner_text()=='原始正文'
-    assert not p.locator('.aw-new,.aw-fields,[contenteditable=true]').count()
-    p.evaluate("returnLobby()")
-    t.wait_for()
-    p.get_by_role('button',name='数据管理',exact=True).click()
-    p.get_by_role('button',name='导出 JSON 备份').click()
-    p.get_by_text('备份已保存。').wait_for()
-    assert p.evaluate('JSON.parse(testBackup.text)')==hero
-    assert p.evaluate('testBackup.filename')=='旧角色.json'
-    p.evaluate("""()=>{history.replaceState({workspace:'角色编辑'},'','#'+encodeURIComponent('角色编辑'));
-            dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}""")
-    p.wait_for_function("history.state?.workspace==='数据管理'")
-    assert p.locator('.adm-stage').is_visible()
-    assert p.evaluate('k=>localStorage.getItem(k)',archive_key)==archive
-    assert p.evaluate('k=>localStorage.getItem(k)',world_key)==world
+    p.locator('.ahs-card').first.click() if p.locator('.ahs-card').count() else p.get_by_text('星桥演练',exact=False).first.click()
+    p.get_by_role('button',name='选择出战角色 ›').click()
+    p.get_by_text('登录并持有正式角色后即可编队。',exact=True).last.wait_for()
+    assert p.locator('.aht-demo,.aht-pick').count()==0
+    for mode,owned,expected in [('ready',False,'当前账号尚未持有已发行角色。'),('offline',True,'暂时无法同步官方角色，请重试。')]:
+        p.evaluate("([mode,owned])=>{fixtureMode=mode;fixtureOwned=owned;dispatchEvent(new Event('astral-account-change'))}",[mode,owned])
+        p.get_by_text(expected,exact=True).last.wait_for()
+        assert p.locator('.aht-pick').count()==0
+    p.evaluate("fixtureMode='ready';fixtureOwned=true;dispatchEvent(new Event('astral-account-change'))")
+    p.locator('.aht-pick').filter(has_text='斯蕾缇娅').wait_for(state='attached')
+    p.locator('.aht-card').first.click()
+    p.locator('.aht-pick').filter(has_text='斯蕾缇娅').click()
+    p.get_by_role('button',name='确认出战 ›').click()
+    commands=p.locator('.apb-actions button')
+    commands.first.wait_for(timeout=20000)
+    assert commands.locator('strong').all_text_contents()==['空之镰·裁断','空域魔枪','虚空置换','神羽天击']
+    p.locator('.apb-card.ally .apb-portrait').wait_for()
+    commands.first.click()
+    p.wait_for_function("document.querySelector('.apb-turn').textContent!=='行动 0'")
+    p.evaluate("fixtureMode='guest';dispatchEvent(new Event('astral-account-change'))")
+    p.get_by_text('登录并持有正式角色后即可编队。',exact=True).last.wait_for()
+    assert p.locator('.apb-actions,.aht-pick').count()==0
+    assert p.evaluate('legacyReads')==[]
+    for key,value in old.items():assert p.evaluate('(key)=>localStorage[key]',key)==value
     assert not errors,errors
-    # A URL saved on an older build must not re-open the editor after reload.
-    p.goto(page_url+'#'+quote('角色编辑'))
-    p.wait_for_function("history.state?.workspace==='数据管理'")
-    assert p.evaluate("typeof AstralCharacterEditor==='undefined'")
+    p.goto(url+'#'+quote('角色编辑'))
+    p.locator('#androidOfficialCatalog iframe').wait_for(state='attached')
+    assert p.evaluate("typeof AstralArchiveStore==='undefined'")
     b.close()
-    print('Player-only client: actual title, terminal at 4 sizes, quests, read-only world, backup and legacy history passed.')
+    print('Official-only: real entry, catalog, 4 landscape sizes, legacy bytes untouched, guest/unowned/offline, real battle code and account change.')

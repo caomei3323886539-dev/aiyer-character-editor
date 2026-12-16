@@ -113,8 +113,8 @@
       grid.hidden=true;
       const empty=node('div','awr-empty-center',null,panel);
       image(empty,'awr-empty-icon',fallback);
-      node('h2','',s.items.length?'没有符合筛选的武器':'暂无武器档案',empty);
-      node('p','',s.items.length?'清除筛选可恢复当前档案中的武器。':'角色获得武器后，会在这里显示。',empty);
+      node('h2','',s.items.length?'没有符合筛选的武器':'暂无可展示的武器',empty);
+      node('p','',s.items.length?'清除筛选可查看其他武器。':'当前版本尚未接入官方武器库存。',empty);
       if(s.items.length)button('asu-action','清除筛选',empty,()=>{s.group='';s.filters.type='';s.filters.element='';s.open=false;s.scroll=0;render();s.host.querySelector('.awr-toolbar button')?.focus({preventScroll:true})});
     }
     for(const w of items){

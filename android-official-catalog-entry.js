@@ -43,6 +43,5 @@
  function open(){return dialog.open||window.AstralTransition?.isBusy()?false:!!mount()}
  function openFromNav(){return window.AstralTransition?.openModal('角色',dialog,mount)??open()}
  dialog.addEventListener('cancel',e=>{e.preventDefault();back()});
- function openLocal(){if(!close())return;openWorkspace('角色')}
- window.AstralCatalogHost=Object.freeze({open,openFromNav,close,back,openSlaytia,readOwnership,openLocal,toLobby(){if(!close())return false;if(!document.getElementById('work').hidden)openWorkspace(null);return true}});
+ window.AstralCatalogHost=Object.freeze({open,openFromNav,close,back,openSlaytia,readOwnership,toLobby(){if(!close())return false;if(!document.getElementById('work').hidden)openWorkspace(null);return true}});
 })();

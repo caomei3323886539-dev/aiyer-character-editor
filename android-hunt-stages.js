@@ -163,14 +163,32 @@
     ctx.phase='team';
     setTitle(ctx,false,true);
     ctx.root.replaceChildren();
-    ctx.draft ||= {roster:ctx.read().filter(Boolean), slots:Array(window.AstralHuntTeam.SIZE).fill(null), focus:0};
-    ctx.teamCleanup=window.AstralHuntTeam.mount(ctx.root,{
-      stage,roster:ctx.draft.roster,draft:ctx.draft,confirm:c=>launchStage(stage.id,c)
+    const saved=ctx.draft;
+    const previous=saved?.slots.map(i=>saved.roster[i]?.id)||[];
+    const render = (roster=[],message='',retry=null) => {
+      ctx.teamCleanup?.();ctx.root.replaceChildren();
+      ctx.draft=(!ctx.loadRoster&&saved)||{roster,slots:Array.from({length:window.AstralHuntTeam.SIZE},(_,i)=>{
+        const idx=previous[i]?roster.findIndex(c=>c.id===previous[i]):-1;return idx<0?null:idx;
+      }),focus:saved?.focus||0};
+      ctx.teamCleanup=window.AstralHuntTeam.mount(ctx.root,{
+        stage,roster,draft:ctx.draft,message,retry,official:Boolean(ctx.loadRoster),
+        confirm:c=>launchStage(stage.id,c)
+      });
+    };
+    if(!ctx.loadRoster){render(ctx.read().filter(Boolean));return;}
+    ctx.release=null;
+    render([],'正在同步官方角色…');
+    const request=++ctx.rosterRequest;
+    ctx.loadRoster().then(result=>{
+      if(session!==ctx||ctx.phase!=='team'||ctx.rosterRequest!==request||
+        history.state?.huntTeam!==stage.id||!window.AstralPlayerRoster.current(result))return;
+      ctx.release=result;
+      render(result.roster.filter(window.AstralPlayerRoster.canBattle),result.message,
+        result.state==='unavailable'?()=>{ctx.phase='';showTeam(ctx,stage)}:null);
     });
-    ctx.backButton.focus({preventScroll:true});
   }
   function party(ctx) {
-    if(!ctx.draft)return undefined;
+    if(!ctx.draft||ctx.loadRoster&&(!ctx.release||!window.AstralPlayerRoster.current(ctx.release)))return undefined;
     const {roster,slots}=ctx.draft;
     const selected=slots.filter(i=>Number.isInteger(i)&&roster[i]).map(i=>roster[i]);
     return selected.length&&selected.length<=window.AstralHuntTeam.SIZE?selected:undefined;
@@ -193,7 +211,7 @@
     leavePage(ctx);
     ctx.phase='battle';
     setTitle(ctx,true);
-    window.AstralPortraitBattle.mount(ctx.root,{read:()=>character||[],partyMode:!!character,leave:()=>back(),
+    window.AstralPortraitBattle.mount(ctx.root,{read:()=>character||[],partyMode:!!character,official:Boolean(ctx.loadRoster),leave:()=>back(),
       initialRole:character?'0':'demo',lockRole:true,portrait:window.AstralHuntTeam.portrait,autoStart:true,stageTitle:stage.title,encounter:{id:stage.id,enemyElement:stage.intel.enemy,resistance:stage.intel.resistance,enemies:stage.enemies,training:stage.training,reward:stage.reward},onResult:result=>{if(session!==ctx||ctx.phase!=='battle'||history.state?.huntStage!==stage.id)throw Error('战斗会话已结束');return P.save(window.localStorage,{...result,stage:stage.id,demo:!character})}});
   }
   const openStage=id=>P.open(id,readProgress())?P.find(id):undefined;
@@ -202,7 +220,7 @@
     ctx.backPending=false;
     const battle=openStage(state?.huntStage), team=openStage(state?.huntTeam), intel=openStage(state?.huntIntel);
     if(battle) {
-      const character=state?.huntDemo===true ? (battle.training?null:undefined) : party(ctx);
+      const character=state?.huntDemo===true ? (battle.training&&!ctx.loadRoster?null:undefined) : party(ctx);
       if(character!==undefined)showLoading(ctx,battle,character);
       else {
         const fallback={workspace:'讨伐',huntTeam:battle.id};
@@ -231,7 +249,7 @@
   function launchStage(id, character) {
     if(!session||session.phase!=='team'||session.backPending||history.state?.huntTeam!==id||
        !openStage(id)||character===undefined)return false;
-    if(character===null&&!openStage(id).training)return false;
+    if(character===null&&(session.loadRoster||!openStage(id).training))return false;
     const expected=party(session);
     if(character!==null&&(!Array.isArray(character)||!expected||character.length!==expected.length||character.some((c,i)=>c!==expected[i])))return false;
     const state={workspace:'讨伐',huntStage:id,huntDemo:character===null};
@@ -258,8 +276,15 @@
   }
   function mount(root, options) {
     unmount();
-    session={root,...options,phase:''};
+    session={root,...options,phase:'',rosterRequest:0};
     sync();
   }
+  window.addEventListener?.('astral-account-change',()=>{
+    const ctx=session;if(!ctx?.loadRoster||!['team','loading','battle'].includes(ctx.phase))return;
+    const stage=openStage(history.state?.huntTeam||history.state?.huntStage);if(!stage)return;
+    leavePage(ctx);ctx.draft=null;ctx.phase='';
+    history.replaceState({workspace:'讨伐',huntTeam:stage.id},'',stageURL(stage.id)+'/team');
+    showTeam(ctx,stage);
+  });
   window.AstralHuntStages = Object.freeze({mount, unmount, back, sync});
 })();

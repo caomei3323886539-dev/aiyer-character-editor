@@ -1,50 +1,16 @@
-/* Read-only inventory view: existing archive records, never a separate item store. */
+/* Official material definitions and authenticated player inventory. */
 (() => {
   'use strict';
   const base='assets/backpack-v1/';
   const tabs=['全部','材料','消耗品','任务物品'];
   const tabIcons=['all','material','consumable','quest'];
-  const aliases=new Map([['材料','材料'],['material','材料'],['materials','材料'],['消耗品','消耗品'],['consumable','消耗品'],['consumables','消耗品'],['任务道具','任务物品'],['任务物品','任务物品'],['quest','任务物品']]);
   const art={材料:'item-material',消耗品:'item-consumable',任务物品:'item-quest',全部:'item-general'};
   const tones={材料:'blue',消耗品:'violet',任务物品:'teal',全部:'blue'};
-  const scalar=v=>typeof v==='string'||typeof v==='number'?String(v).trim():'';
-  const record=v=>v!=null&&typeof v==='object'&&!Array.isArray(v);
-  const imageSrc=v=>typeof v==='string'&&/^data:image\/(?:png|webp|jpeg|gif);base64,[a-z0-9+/=]+$/i.test(v)?v:'';
-  function inventory(profile){
-    const bag=profile?.backpack??profile?.inventory??profile?.resources??profile?.equipment?.inventory;
-    const items=[];
-    const add=(row,group='',key='')=>{
-      if(!record(row)&&!scalar(row))return;
-      if(!record(row))row=key?{name:key,qty:row}:{name:row};
-      const category=scalar(row.category??row.type)||group;
-      const label=scalar(row.name??row.title??row.label)||key;
-      const qty=scalar(row.qty??row.quantity??row.count??row.amount),quality=scalar(row.quality??row.rarity??row.stars);
-      const note=scalar(row.note??row.description??row.use),source=scalar(row.source??row.obtain??row.obtainFrom);
-      if(!label&&!qty&&!note)return;
-      items.push({name:label||'未命名物品',category:aliases.get(category)??category,tab:aliases.get(category)??'全部',qty,note,...(source?{source}:{}),...(quality?{quality}:{}),image:imageSrc(row.image??row.icon)});
-    };
-    const read=(data,group='')=>{
-      if(Array.isArray(data)){data.forEach(row=>add(row,group));return;}
-      if(!record(data))return;
-      if('name' in data||'title' in data||'label' in data){add(data,group);return;}
-      for(const [key,value] of Object.entries(data)){
-        if(['currency','categories','items','capacity'].includes(key))continue;
-        if(Array.isArray(value))value.forEach(row=>add(row,key));
-        else if(record(value)&&aliases.has(key)&&!['name','title','label','qty','quantity','count','amount'].some(field=>field in value))read(value,key);
-        else add(value,group,key);
-      }
-    };
-    read(record(bag)?bag.categories??bag.items??bag:bag);
-    return {items:items.filter(i=>/^\d+$/.test(i.qty)&&Number.isSafeInteger(Number(i.qty))&&Number(i.qty)>0),currency:scalar(bag?.currency)};
-  }
   let cleanup=null;
   function unmount(){cleanup?.();cleanup=null}
-  function mount(root,{read,leave,home=leave,preferred,train}){
+  function mount(root,{leave,home=leave}){
     unmount();
     root.classList.add('abp-workspace');
-    const {list,active}=read();
-    const profiles=list.filter(record);
-    let profile=profiles.find(c=>preferred!=null&&String(c.id)===String(preferred))??profiles.find(c=>active!=null&&String(c.id)===String(active))??profiles[0];
     let loading=true,failed=false,data={items:[],currency:''},tab='全部',selected=null,quality=-1,qualityKey='';
     const node=(tag,cls,txt,parent)=>{const el=document.createElement(tag);el.className=cls;if(txt!=null)el.textContent=txt;parent?.append(el);return el;};
     const button=(cls,label,parent,click)=>{const el=node('button',cls,label,parent);el.type='button';el.onclick=click;return el;};
@@ -86,21 +52,6 @@
     const status=node('span','ami-status','读取中…',heading);
     const refresh=button('ami-btn','同步',heading,()=>sync(true));
     const ledger=button('ami-btn','收支',heading,()=>openPanel());
-    const mode=button('ami-btn','本地档案',heading,()=>{
-      local=!local;invalidate();selected=null;qualityKey='';tab='全部';setFilterOpen(false);
-      mode.textContent=local?'账号材料':'本地档案';refresh.hidden=ledger.hidden=local;
-      const picker=filterPanel.querySelector('.ami-picker');if(picker)picker.hidden=!local||profiles.length<2;
-      if(local){status.textContent='本地物品';data=inventory(profile);render(true)}
-      else{status.textContent=failed?'图鉴读取失败':'读取中…';display();sync(true)}
-    });
-    mode.hidden=!profiles.length;
-    if(profiles.length){
-      const picker=node('div','ami-picker',null,filterPanel);picker.hidden=true;
-      const pick=node('select','abp-profile',null,picker);pick.setAttribute('aria-label','选择角色背包');
-      profiles.forEach((c,i)=>{const label=scalar(c.name??c.companionProfile472?.name)||'未命名角色';pick.add(new Option(label,String(i),false,c===profile));});
-      pick.onchange=()=>{if(!local)return;profile=profiles[Number(pick.value)];data=inventory(profile);selected=null;render(true);};
-      window.AstralSelect?.enhance(pick,'选择角色背包');
-    }
     const grid=node('div','abp-grid',null,left);grid.setAttribute('aria-label','物品列表');
     const detail=node('section','abp-panel abp-detail',null,body);detail.setAttribute('aria-label','物品详情');
     const controls=tabs.map((label,i)=>{
@@ -116,15 +67,9 @@
         const empty=node('div','abp-empty',null,detail);
         icon({tab:'全部'},empty,'abp-empty-art');
         const filtering=tab!=='全部'||Boolean(qualityKey);
-        if(!local){
-          node('h2','',loading?'正在读取库存':failed?'材料资源读取失败':status.textContent!=='账号库存'?status.textContent:filtering?'没有符合条件的物品':'背包暂无物品',empty);
-          node('p','abp-empty-copy','在「世界记录 · 物品记录」中可查阅全部材料。',empty);
-          if(filtering)button('abp-clear','清除筛选',empty,()=>{tab='全部';qualityKey='';render(true)});
-          return;
-        }
-        node('h2','',!profile?'暂无角色档案':filtering?'没有符合条件的物品':'背包暂无物品',empty);
-        node('p','abp-empty-copy',!profile?'导入角色档案后，可在这里查看随档案保存的物品。':filtering?'清除筛选后，可查看背包中的其他物品。':'来自现有角色档案的物品会在左侧格子显示。',empty);
-        if(profile&&filtering)button('abp-clear','清除筛选',empty,()=>{tab='全部';qualityKey='';render(true);controls[0].focus({preventScroll:true})});
+        node('h2','',loading?'正在读取库存':failed?'材料资源读取失败':status.textContent!=='账号库存'?status.textContent:filtering?'没有符合条件的物品':'背包暂无物品',empty);
+        node('p','abp-empty-copy','在「世界记录 · 物品记录」中可查阅全部材料。',empty);
+        if(filtering)button('abp-clear','清除筛选',empty,()=>{tab='全部';qualityKey='';render(true)});
         return;
       }
       const hero=node('div','abp-hero',null,detail);
@@ -147,8 +92,7 @@
       const footer=node('div','bag-footer',null,detail);
       if(material)button('bag-story','物品故事  ›',footer,()=>window.AstralMessage?.notice(material.description,{title:material.name}));
       if(material&&material.kind!=='reserved-cap'){
-        if(!local)button('bag-train','前往养成  »',footer,()=>openPanel(material.id));
-        else if(train)button('bag-train','前往养成  »',footer,()=>train(material.kind,profile?.id));
+        button('bag-train','前往养成  »',footer,()=>openPanel(material.id));
       }
       if(!footer.childElementCount)footer.remove();
       detail.scrollTop=0;
@@ -161,18 +105,17 @@
     function render(reset){
       currency.hidden=!data.currency;currency.textContent=data.currency?'货币 '+data.currency:'';
       const qualities=[...new Set(data.items.map(i=>i.quality).filter(Boolean))];
-      if((data.items.length||local||status.textContent==='账号库存')&&!qualities.includes(qualityKey))qualityKey='';
+      if((data.items.length||status.textContent==='账号库存')&&!qualities.includes(qualityKey))qualityKey='';
       filterMenu.replaceChildren(new Option('全部品质',''),...qualities.map(q=>new Option(q,q)));filterMenu.value=qualityKey;
       filterMenu.hidden=!qualities.length;
-      filterToggle.disabled=!qualities.length&&!(local&&profiles.length>1);
+      filterToggle.disabled=!qualities.length;
       if(filterToggle.disabled)setFilterOpen(false);
       filterMenu.onchange=()=>{qualityKey=filterMenu.value;setFilterOpen(false);render(true)};
       controls.forEach((control,i)=>control.setAttribute('aria-pressed',String(tabs[i]===tab)));
       const visible=data.items.filter(i=>(tab==='全部'||i.tab===tab)&&(!qualityKey||i.quality===qualityKey));
       if(quality){const rank={普通:1,优秀:2,稀有:3,史诗:4,传说:5};const level=i=>i.catalogOnly?i.quality.length-1:rank[i.quality]||Number(i.quality)||0;visible.sort((a,b)=>!level(a)?(level(b)?1:0):!level(b)?-1:quality*(level(a)-level(b)));}
       summary.textContent=tab==='全部'?'全部物品':tab==='任务物品'?'任务物':tab;
-      const capacity=local&&Number(profile?.backpack?.capacity??profile?.inventory?.capacity);
-      count.textContent=visible.length+' 种'+(Number.isSafeInteger(capacity)&&capacity>0?' / '+capacity:'');
+      count.textContent=visible.length+' 种';
       if(!visible.includes(selected))selected=visible[0]??null;
       grid.replaceChildren();
       for(const item of visible){
@@ -189,7 +132,7 @@
       select(selected);
     }
     const api=window.AstralAccountUI;
-    let seq=0,disposed=false,catalog=null,overlay=null,local=false,sending=false;
+    let seq=0,disposed=false,catalog=null,overlay=null,sending=false;
     const actor=()=>api?.state()?.account?.user_id;
     const live=()=>!disposed&&stage.isConnected&&!root.closest('.work')?.hidden;
     const online=()=>!document.hidden&&navigator.onLine!==false;
@@ -206,11 +149,11 @@
     }
     function invalidate(){
       ++seq;closePanel();
-      if(local||disposed)return;
+      if(disposed)return;
       status.textContent='库存未同步';display();
     }
     async function sync(force=false){
-      if(!live()||local||!catalog||sending||overlay)return;
+      if(!live()||!catalog||sending||overlay)return;
       const n=++seq,user=actor();
       if(!user||!online()){status.textContent=user?'离线，库存未同步':'登录后查看库存';display();return}
       status.textContent='同步中…';if(force||!data.items.length)display()
@@ -223,7 +166,7 @@
     function accountChanged(){invalidate();sync(true)}
     function visibility(){if(document.hidden)invalidate();else sync(true)}
     async function openPanel(materialId){
-      if(overlay||local||!catalog||sending)return;
+      if(overlay||!catalog||sending)return;
       ++seq;
       const user=actor(),n=seq;
       overlay=node('dialog','ami-panel',null,stage);
@@ -284,9 +227,9 @@
     const timer=setInterval(()=>{if(!document.hidden)sync()},45000);
     cleanup=()=>{disposed=true;invalidate();clearInterval(timer);for(const [event,fn] of listeners)window.removeEventListener(event,fn);document.removeEventListener('visibilitychange',visibility)};
     window.AstralMaterials.load().then(rows=>{
-      if(disposed)return;loading=false;catalog=rows;if(!local){display();sync()}else render(false)
-    }).catch(()=>{if(disposed)return;loading=false;failed=true;if(!local){status.textContent='图鉴读取失败';render(true)}});
+      if(disposed)return;loading=false;catalog=rows;display();sync()
+    }).catch(()=>{if(disposed)return;loading=false;failed=true;status.textContent='图鉴读取失败';render(true)});
     render(true);
   }
-  window.AstralBackpack=Object.freeze({mount,unmount,inventory});
+  window.AstralBackpack=Object.freeze({mount,unmount});
 })();
