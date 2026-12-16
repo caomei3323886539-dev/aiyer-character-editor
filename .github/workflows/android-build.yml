@@ -11,7 +11,7 @@ on:
         type: string
         default: '正式版本更新'
   push:
-    branches: [integration/character-glass-248, main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
+    branches: [maintenance/asset-governance-v1-round5, integration/character-glass-248, main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
       - 'android/**'
@@ -34,6 +34,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Exercise six screen sizes and account lifecycle
         run: |
+          python3 -m pip install fonttools==4.60.1 Brotli==1.1.0
           python3 android/tools/prepare_rounded_fonts.py
           python -m pip install playwright==1.55.0
           CHROME="$(which google-chrome)" python tests/ami-browser.py
@@ -173,6 +174,21 @@ jobs:
           unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/assets/landscape/metatelon-lobby.webp'
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging android/app/build/outputs/apk/release/app-release.apk | grep "application-icon-"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
+      - name: Verify compact font package
+        run: |
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('android/app/build/outputs/apk/release/app-release.apk') as z:
+              for weight in ('regular','bold'):
+                  assert z.read('assets/assets/fonts/rounded-'+weight+'.woff2')[:4] == b'wOF2'
+                  assert 'assets/assets/fonts/rounded-'+weight+'.ttf' not in z.namelist()
+          PY
+          python3 tools/apk_size_audit.py android/app/build/outputs/apk/release/app-release.apk --baseline-bytes 70098039 > apk-round5.json
+          python3 -c 'import json; r=json.load(open("apk-round5.json")); print("APK bytes",r["apkBytes"],"delta",r["deltaBytes"],"fonts",r["groups"].get("assets/assets/fonts"))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: round5-apk-comparison
+          path: apk-round5.json
       - name: Read built APK version
         id: apk_version
         shell: bash
