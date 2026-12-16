@@ -46,11 +46,22 @@ def prepare():
             with TTFont(src) as font:
                 original = set(font.getBestCmap())
                 ranges = [(0x20, 0x024f), (0x2000, 0x206f), (0x2190, 0x22ff),
-                          (0x3000, 0x30ff), (0x3400, 0x4dbf),
-                          (0x4e00, 0x9fff), (0xff00, 0xffef)]
+                          (0x3000, 0x30ff), (0xff00, 0xffef)]
                 wanted = {cp for cp in original if any(a <= cp <= b for a,b in ranges)}
                 for path in ROOT.glob("*"):
                     if path.suffix in {".js", ".css", ".html"} and path.is_file():
+                        wanted.update(map(ord, path.read_text(encoding="utf-8")))
+                # GB2312 covers the standard 6763 simplified Chinese characters.
+                for lead in range(0xA1, 0xF8):
+                    for trail in range(0xA1, 0xFF):
+                        try:
+                            wanted.update(map(ord, bytes((lead, trail)).decode("gb2312")))
+                        except UnicodeDecodeError:
+                            pass
+                # Preserve literal text in tracked game data, including Japanese names.
+                for name in subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode("utf-8").split("\\0"):
+                    path = ROOT / name
+                    if name.startswith("assets/") and path.suffix in {".json", ".txt"}:
                         wanted.update(map(ord, path.read_text(encoding="utf-8")))
                 wanted &= original
                 options = subset.Options()

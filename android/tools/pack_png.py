@@ -88,6 +88,12 @@ def fonts(root):
     for weight in ('regular','bold'):
         p=root/f'assets/fonts/rounded-{weight}.ttf'
         out=p.with_suffix('.woff2')
+        if not p.exists() and out.is_file():
+            with TTFont(out) as compact:
+                if compact.flavor != 'woff2' or not compact.getBestCmap():
+                    raise ValueError(out)
+                print(weight, len(compact.getBestCmap()), out.stat().st_size)
+            continue
         original=TTFont(p,recalcTimestamp=False)
         original.flavor='woff2'
         original.save(out)
