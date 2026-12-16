@@ -1,0 +1,52 @@
+name: Astral Asset Governance
+on:
+  push:
+    branches: [maintenance/asset-governance-v1-round5]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/asset_governance.py'
+      - 'tools/asset-governance-round5.json'
+      - 'tests/asset_governance_round5.py'
+      - 'assets/**'
+      - 'resource-updates/**'
+      - '.github/workflows/asset-governance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Test auditor
+        run: python3 tests/asset_governance_round5.py
+      - name: Generate actual PNG reference audit
+        run: python3 tools/asset_governance.py > asset-audit.json
+      - name: Validate baseline and protected resources
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          report = json.loads(Path("asset-audit.json").read_text())
+          cfg = json.loads(Path("tools/asset-governance-round5.json").read_text())
+          assert not report["automaticDeletion"]
+          assert not report["unreadableSources"], report["unreadableSources"]
+          assert all(r.get("baselineMatch") and not r["protected"] for r in report["candidates"]), "Candidate missing or changed: review required"
+          assert len(report["candidates"]) == len(cfg["candidates"])
+          for prefix in cfg["protectedPrefixes"]:
+              diff = subprocess.check_output(["git","diff","--name-only",cfg["baseline"],"HEAD","--",prefix], text=True)
+              assert not diff.strip(), diff
+          print("PNG files:", report["pngCount"], "bytes:", report["pngBytes"])
+          for row in report["candidates"]:
+              print(row["path"], "references:", len(row["possibleReferences"]), "aliases:", len(row["aliases"]))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: astral-asset-audit
+          path: asset-audit.json
+          if-no-files-found: warn
