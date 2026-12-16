@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.17.29"
+val astralVersion = "0.17.30"
 // Player-only candidate; no OTA approval is included.
-val astralBuildCode = 268
+val astralBuildCode = 269
 android {
     namespace = "com.aiyer.astralarchive"
     packaging.dex.useLegacyPackaging = true

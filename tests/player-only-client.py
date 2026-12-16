@@ -70,6 +70,23 @@ with sync_playwright() as pw:
     aal.get_by_role('button',name='关闭',exact=True).click()
     p.evaluate("fixtureMode='guest';dispatchEvent(new Event('astral-account-change'))")
     identity.get_by_text('Lv. —',exact=True).wait_for()
+    # The lobby can only show current-account official art, even after account changes.
+    portrait=p.locator('#portrait')
+    assert portrait.is_hidden() and portrait.get_attribute('src') is None
+    p.evaluate("fixtureMode='ready';fixtureOwned=true;dispatchEvent(new Event('astral-account-change'))")
+    p.get_by_role('button',name='切换角色',exact=True).click()
+    board=p.locator('dialog.asc-dialog')
+    card=board.locator('.asc-card[data-id="CHR-900001"]')
+    card.wait_for()
+    assert board.get_by_role('button',name='恢复默认看板').count()==0
+    assert card.get_attribute('aria-pressed')=='false'
+    card.click()
+    board.get_by_role('button',name='确定',exact=True).click()
+    portrait.wait_for()
+    assert portrait.get_attribute('src').startswith('data:image/')
+    p.evaluate("fixtureMode='guest';fixtureOwned=false;dispatchEvent(new Event('astral-account-change'))")
+    portrait.wait_for(state='hidden')
+    assert portrait.get_attribute('src') is None
     roles=p.locator('#nav button[data-section="角色"]')
     roles.click()
     catalog=p.frame_locator('#androidOfficialCatalog iframe')

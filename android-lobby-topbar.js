@@ -95,7 +95,8 @@ window.AstralAccountLevel=Object.freeze({
  refresh:syncAccountLevel,
  allows(section){
   const minimum={'讨伐':3,'招募':4,'背包':5,'契约物':12}[section];
-  if(!minimum||!window.AstralAccountUI?.state()?.account)return true;
+  const account=window.AstralAccountUI?.state()?.account;
+  if(!minimum||!account||account.internalTester===true)return true;
   if(progress?.level>=minimum)return true;
   window.AstralMessage.notice(progress?'权限等级达到 Lv. '+minimum+' 后开放。':'权限等级暂未同步，请稍后重试。',{title:section});
   if(!progress)void syncAccountLevel();

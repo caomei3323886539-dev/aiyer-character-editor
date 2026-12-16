@@ -11,9 +11,9 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
  let session=null,account=null,working=false,epoch=0,restoring=false,rememberedUser=null;
  const state=()=>({mode:account?'account':session?'provision':'guest',account:account?{...account}:null,busy:working});
  function clear(){session=null;account=null;rememberedUser=null;epoch++}
- const eligible=()=>account&&['player','tester'].includes(account.authority);
+ const eligible=()=>account&&(['player','tester'].includes(account.authority)||account.internalTester===true);
  async function forget(){rememberedUser=null;if(!vault)return true;try{await vault.clear();return true}catch{return false}}
- async function persist(uid){if(!vault||!session||!uid)return false;try{await vault.save({uid,refresh:session.refresh});return true}catch{return false}}
+ async function persist(uid){if(!vault||!session||!uid||assurance(uid)==='aal2')return false;try{await vault.save({uid,refresh:session.refresh});return true}catch{return false}}
  async function enrollRemember(){
   if(!rememberLogin||!vault||!eligible()){await forget();return false}
   // Rotate or replace any prior account atomically; if the write fails, remove the stale login.
@@ -54,8 +54,8 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   if(session.expires-now()<60000)await refresh();
   return request('/auth/v1/'+path,{method,data,access:session.access});
  }
- function assurance(){
-  try{const part=session?.access.split('.')[1];if(!part)return 'aal1';const b=part.replace(/-/g,'+').replace(/_/g,'/');const claims=JSON.parse(atob(b.padEnd(Math.ceil(b.length/4)*4,'=')));return claims.sub===account?.user_id&&claims.aal==='aal2'?'aal2':'aal1'}catch{return 'aal1'}
+ function assurance(uid=account?.user_id){
+  try{const part=session?.access.split('.')[1];if(!part)return 'aal1';const b=part.replace(/-/g,'+').replace(/_/g,'/');const claims=JSON.parse(atob(b.padEnd(Math.ceil(b.length/4)*4,'=')));return claims.sub===uid&&claims.aal==='aal2'?'aal2':'aal1'}catch{return 'aal1'}
  }
  async function mfaInfo(){
   const u=await mfaRequest('user');
@@ -75,7 +75,19 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   }
   return state()
  }
- async function loadAccount(){try{return verifyAccount(await protectedCall('/v1/account'))}catch(e){if(e.code==='ACCOUNT_NOT_PROVISIONED'){account=null;return state()}if(e.status===401||e.status===403){clear();await forget()}throw e}}
+ async function loadAccount(){
+  try{
+   verifyAccount(await protectedCall('/v1/account'));
+   try{
+    account.internalTester=(await request('/rest/v1/rpc/astral_internal_testing',
+     {method:'POST',data:{},access:session.access}))===true;
+   }catch(e){
+    if(restoring&&transient(e))throw e;
+    account.internalTester=false;
+   }
+   return state();
+  }catch(e){if(e.code==='ACCOUNT_NOT_PROVISIONED'){account=null;return state()}if(e.status===401||e.status===403){clear();await forget()}throw e}
+ }
  async function restoreAccount(){
   if(!vault||session)return {outcome:'empty'};
   let saved;try{saved=await vault.read()}catch{return {outcome:'unavailable'}}
@@ -84,6 +96,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   restoring=true;
   try{
    await refreshToken(saved.refresh);
+   if(assurance(saved.uid)==='aal2'){await forget();clear();return {outcome:'invalid'}}
    // Write rotated token before fetching the profile, so a transient profile outage can be retried.
    if(await persist(saved.uid))rememberedUser=saved.uid;
    await loadAccount();
@@ -172,6 +185,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
    const info=await mfaInfo();if(!info.factors.some(f=>f.id===factorId))fail('MFA_FACTOR_UNKNOWN');
    const ch=await mfaRequest('factors/'+factorId+'/challenge','POST',{});
    if(!UUID.test(ch?.id))fail('INVALID_RESPONSE');
+   if(rememberedUser&&!await forget())fail('MFA_DEVICE_SESSION_NOT_CLEARED');
    const out=await mfaRequest('factors/'+factorId+'/verify','POST',{challenge_id:ch.id,code});
    adopt(out);if(assurance()!=='aal2'){clear();fail('MFA_SESSION_INVALID')}
    await loadAccount();return mfaInfo();

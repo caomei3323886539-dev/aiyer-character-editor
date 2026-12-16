@@ -14,41 +14,42 @@ const $=id=>document.getElementById(id);for(const n of ['星辉大厅','角色',
  boardBusy=true;
  try{const result=await window.AstralPlayerRoster.load();
   if($('lobby').hidden||!window.AstralPlayerRoster.current(result))return;
-  boardRoster=result.roster;
+  setBoardRoster(result.roster);
   if(result.state!=='ready')window.AstralMessage?.notice(result.message,{title:'切换角色'});
-  else if(!selector.open({list:()=>boardRoster,current:()=>chosen,choose:chooseBoard,hidePortrait:()=>chooseBoard('!terrace'),restorePortrait:()=>{selector.clear();chooseBoard('')}}))
-   window.AstralMessage?.notice(result.message||'暂时无法打开角色选择。',{title:'切换角色'});
+  else if(!boardRoster.length)window.AstralMessage?.notice('持有已实装且有可用立绘的角色后，即可设置看板。',{title:'切换角色'});
+  else if(!selector.open({list:()=>boardRoster,current:()=>chosen,choose:chooseBoard,hidePortrait:()=>chooseBoard('!terrace')}))
+   window.AstralMessage?.notice('暂时无法打开角色选择。',{title:'切换角色'});
  }finally{boardBusy=false}
 }window.AstralLobbyBoard=Object.freeze({open:openBoardSelector});function closeSettings(){const d=$('dialog');if(!d.open)return false;d.close();if(window.AstralTransition&&!window.AstralTransition.isBusy())window.AstralTransition.run(null,()=>{}).catch(console.error);return true}
 $('close').onclick=closeSettings;$('dialog').addEventListener('cancel',e=>{e.preventDefault();closeSettings()});window.AstralSettingsReturn=Object.freeze({back:()=>window.AstralMailbox?.back()||window.AstralCharacterSelector?.back()||closeSettings()});
-const boardKey='astral_official_lobby_board_v1';let boardRoster=[],boardBusy=false;let chosen='';try{chosen=localStorage.getItem(boardKey)||''}catch{}function art(c){const cp=c?.companionProfile472||{};if(c?.characterType==='companion'&&cp.astralPortraitRemoved)return '';if(c?.characterType==='companion'&&(cp.portrait||cp.image||cp.avatar))return cp.portrait||cp.image||cp.avatar;return c?.astralPortraitRemoved?'':c?.portrait||''}function name(c){return c?.name||c?.companionProfile472?.name||'未命名角色'}function refreshBoard(){const list=boardRoster;window.AstralLobbyTopbar?.refresh();const selected=chosen?list.find(c=>String(c.id)===chosen):null;const img=$('portrait');const src=art(selected);const custom=typeof src==='string'&&/^(data:image\/(png|jpeg|webp|gif);|https?:\/\/)/i.test(src);
- if(!custom){if(chosen==='!terrace'){showTerrace();return}showSuntrackPortrait();return}
- $('lobby').classList.remove('suntrack-default');
- $('personName').textContent=name(selected);
- $('personStatus').textContent='官方看板角色';
- if(img.getAttribute('src')!==src)img.src=src;
- img.hidden=false
+const boardKey='astral_official_lobby_board_v1';
+let boardRoster=[],boardBusy=false,chosen='';
+try{chosen=localStorage.getItem(boardKey)||''}catch{}
+function setBoardRoster(roster){
+ boardRoster=roster.filter(c=>/^data:image\/(png|jpeg|webp|gif);/i.test(c.portrait));
+ refreshBoard();
 }
-function showSuntrackPortrait(){
- const img=$('portrait'),src='assets/lobby-suntrack/slaytia.png';
- $('lobby').classList.add('suntrack-default');
- $('personName').textContent='斯蕾缇娅';
- $('personStatus').textContent='默认看板角色';
- if(img.getAttribute('src')!==src)img.src=src;
+function refreshBoard(){
+ window.AstralLobbyTopbar?.refresh();
+ const selected=boardRoster.find(c=>c.id===chosen);
+ if(!selected){showTerrace();return}
+ const img=$('portrait');
+ $('personName').textContent=selected.name;
+ $('personStatus').textContent='官方看板角色';
+ if(img.getAttribute('src')!==selected.portrait)img.src=selected.portrait;
  img.hidden=false;
 }
 function showTerrace(){
- $('lobby').classList.remove('suntrack-default');
  const img=$('portrait');img.hidden=true;img.removeAttribute('src');
  $('personName').textContent='星环露台';
  $('personStatus').textContent='未选择看板角色';
 }
-function chooseBoard(id){chosen=id;try{localStorage.setItem(boardKey,id)}catch{}refreshBoard()}$('portrait').onerror=()=>{
+function chooseBoard(id){if(id!=='!terrace'&&!boardRoster.some(c=>c.id===id))throw Error('角色不可用于看板');chosen=id;try{localStorage.setItem(boardKey,id)}catch{}refreshBoard()}$('portrait').onerror=()=>{
  showTerrace();
  $('personStatus').textContent='立绘加载失败，请稍后重试'
 };async function syncBoard(){
  const result=await window.AstralPlayerRoster.load();
  if(!window.AstralPlayerRoster.current(result))return;
- boardRoster=result.roster;refreshBoard();
+ setBoardRoster(result.roster);
 }window.addEventListener('astral-account-change',()=>{boardRoster=[];window.AstralCharacterSelector?.back();refreshBoard();if(chosen&&chosen!=='!terrace')void syncBoard()});
 window.addEventListener('DOMContentLoaded',()=>{if(chosen&&chosen!=='!terrace')void syncBoard()},{once:true});window.addEventListener('focus',refreshBoard);$('back').addEventListener('click',refreshBoard);$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('personStatus').textContent='当前浏览器不支持全屏模式'}};window.addEventListener('pageshow',refreshBoard);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBoard()});function syncFull(){ $('full').hidden=!!document.fullscreenElement||matchMedia('(display-mode: fullscreen)').matches }syncFull();document.addEventListener('fullscreenchange',syncFull);matchMedia('(display-mode: fullscreen)').addEventListener('change',syncFull);document.addEventListener('click',function autoFull(e){if(e.target.closest('button,a,input,select,label,dialog,#portrait')||document.fullscreenElement||matchMedia('(display-mode: fullscreen)').matches)return;if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{});document.removeEventListener('click',autoFull)}},{passive:true});refreshBoard();</script><script src="android-portrait.js"></script><script src="android-hexa-art.js"></script><script src="android-hexa-motion.js"></script><script src="android-hexa-v6.js"></script><script src="android-loading.js"></script><script src="android-u-entrance.js"></script><script src="android-transition.js"></script><script src="android-character-selector.js"></script><script src="android-select.js"></script><script src="android-message.js"></script><script src="android-mailbox.js"></script><script src="astral-account-client.js"></script><script src="android-account-vault.js"></script><script src="android-account-qa.js"></script><script src="android-player-roster.js"></script><script src="astral-wallet-data.js"></script><script src="android-wallet.js"></script><script src="android-four-chrome.js"></script><script src="android-lobby-topbar.js"></script><script src="android-recruit-entry.js"></script><script src="android-official-catalog-entry.js"></script><script src="astral-character-protocol.js"></script><script src="astral-character-resources.js"></script><script src="android-world-store.js"></script><script src="android-world.js"></script><script src="magic-settlement-v340.js"></script><script src="astral-equipment-art.js"></script><script src="character-settlement.js"></script><script src="character-player.js"></script><script src="astral-materials.js"></script><script src="android-backpack.js"></script><script src="android-weapon-roster.js"></script><script src="android-contract-box.js"></script><link rel="stylesheet" href="android-portrait-battle.css"><link rel="stylesheet" href="android-hunt-stages.css"><link rel="stylesheet" href="android-hunt-intel.css"><link rel="stylesheet" href="android-hunt-team.css"><script src="combat-cycle-v5.js"></script><script src="combat-adapter-v52.js"></script><script src="astral-portrait-elements.js"></script><script src="astral-portrait-synergy.js"></script><script src="astral-official-catalog.js"></script><script src="astral-portrait-skills.js"></script><script src="astral-portrait-combat.js"></script><script src="astral-portrait-team.js"></script><script src="astral-portrait-vfx.js"></script><link rel="stylesheet" href="android-battle-cinematic.css"><script src="astral-battle-cinematic.js"></script><script src="android-portrait-battle.js"></script><link rel="stylesheet" href="android-hunt-sortie.css"><script src="android-hunt-loading.js"></script><script src="android-hunt-team.js"></script><script src="astral-hunt-progress.js"></script><script src="android-hunt-stages.js"></script><script src="astral-system-ui.js"></script><script src="android-workspace.js"></script><script src="android-terminal.js"></script><script src="android-u-idle.js"></script><script src="android-audio-mixer.js"></script><script src="android-touch.js"></script><script src="android-graphics.js"></script><script src="android-raster.js"></script><script src="android-luminous.js"></script><script src="android-title-music.js"></script><script src="android-title-menu.js"></script><script src="android-release-news.js"></script><link rel="stylesheet" href="android-entry.css"><script src="android-update.js"></script><script src="android-texture.js"></script><script src="android-lighting.js"></script><script src="android-lobby-cycle.js"></script><script src="android-launch.js"></script><script>(()=>{const portrait=document.getElementById('portrait'),quote=document.getElementById('lobbyQuote'),lobby=document.getElementById('lobby');let timer,fade;function hide(immediate=true){clearTimeout(timer);clearTimeout(fade);quote.classList.remove('visible');if(immediate)quote.hidden=true;else fade=setTimeout(()=>{quote.hidden=true},240)}function available(){return !lobby.hidden&&!portrait.hidden&&portrait.complete&&portrait.naturalWidth>0}portrait.addEventListener('click',()=>{if(!available())return;clearTimeout(timer);clearTimeout(fade);quote.hidden=false;requestAnimationFrame(()=>{if(available()&&!quote.hidden)quote.classList.add('visible')});timer=setTimeout(()=>hide(false),5000)});portrait.addEventListener('error',()=>hide());portrait.addEventListener('load',()=>hide());new MutationObserver(()=>hide()).observe(portrait,{attributes:true,attributeFilter:['src','hidden']});new MutationObserver(()=>hide()).observe(lobby,{attributes:true,attributeFilter:['hidden']});hide()})();</script><script src="android-build-version.js"></script><script src="android-settings.js"></script><script>document.querySelectorAll("[data-android-version]").forEach(e=>{const v=window.AstralBuildVersion;e.textContent=e.id==="launchVersion"?(v?(Number.isInteger(window.AstralBuildCode)?v+"."+window.AstralBuildCode:v):"WEB PREVIEW"):(v?"ANDROID V"+v:"ANDROID · WEB PREVIEW")});</script><script>document.getElementById("astralCheckUpdate").hidden=!window.AstralUpdater;</script><script src="android-lobby-orbit.js"></script></body></html>

@@ -44,7 +44,7 @@ function renderTitleLogin(){
       <label><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M6 10V7a6 6 0 1 1 12 0v3"/></svg>
         <input type="password" name="password" placeholder="请输入密码" aria-label="密码" required>
         <button type="button" aria-label="显示密码" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="4"/><path class="slash" d="M2 2L22 22"/></svg></button></label>
-      <div class="account-options"><label><input type="checkbox" name="remember">记住账号</label>
+      <div class="account-options"><label><input type="checkbox" name="remember">在此设备自动登录</label>
         <button type="button" data-mode="recover">忘记密码？</button></div>
       <output class="aa-status" role="status"></output>
       <button class="primary" type="submit"></button>
@@ -67,7 +67,7 @@ function renderTitleLogin(){
   find('[data-mode=login]').hidden = tab==='login';
   find('output').textContent = notice;
   remember.checked = true;
-  remember.setAttribute('aria-label','记住账号，普通玩家可在设备上自动登录');
+  remember.setAttribute('aria-label','在此设备自动登录');
   password.parentElement.hidden = password.disabled = recover;
   password.autocomplete = signup?'new-password':'current-password';
   if(signup)password.minLength=8;
@@ -106,6 +106,7 @@ function render(){
 
  if(s.mode==='account'){
   node('h2',body,s.account.nickname);
+  if(s.account.internalTester)node('p',body,'内部测试资格已启用');
   const uid=node('p',body,'UID '+s.account.uid,'aa-uid');
   uid.tabIndex=0;
   if(navigator.clipboard)button(body,'复制 UID',()=>run(async()=>{

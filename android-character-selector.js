@@ -51,7 +51,7 @@ function render(reset=false){if(!state||!dialog)return;const s=state;const old=d
 function open(api){
  if(!ready||dialog?.open)return false;
  bridge=api;const list=records(api.list());let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
- const current=String(api.current()||'');let ids=sanitize(saved.ids,list);if(current&&list.some(c=>c.id===current)&&!ids.includes(current))ids=[current];if(!ids.length){const def=list.find(c=>c.name.includes('斯蕾缇娅'));if(def)ids=[def.id]}
+ const current=String(api.current()||'');let ids=sanitize(saved.ids,list);if(current&&list.some(c=>c.id===current)&&!ids.includes(current))ids=[current];
  state={list,ids,random:!!saved.random,filters:{sort:'level',desc:true}};
  dialog=make('dialog',document.body,'asc-dialog');dialog.id='astralCharacterSelector';dialog.setAttribute('aria-label','切换角色');dialog.addEventListener('cancel',e=>{e.preventDefault();back()});
  const header=make('header',dialog,'asc-header');make('h2',header,'asc-title','切换角色');
@@ -100,7 +100,7 @@ function open(api){
  for(const [key,panel,control] of panels){panel.id='asc-panel-'+key;panel.hidden=true;control.setAttribute('aria-controls',panel.id);control.setAttribute('aria-expanded','false')}
  function togglePanel(name){for(const [key,panel,control] of panels){panel.hidden=key!==name||!panel.hidden;control.setAttribute('aria-expanded',String(!panel.hidden));if(key==='filter')syncFilterIcon(!panel.hidden)}options.hidden=panels.every(([,panel])=>panel.hidden);options.scrollTop=0;if(!searchWrap.hidden)search.focus()}
  options.hidden=true;
- make('div',dialog,'asc-grid');const foot=make('footer',dialog,'asc-footer');make('span',foot,'asc-status').setAttribute('role','status');if(typeof bridge.restorePortrait==='function')button(foot,'asc-cancel','恢复默认看板',()=>{bridge.restorePortrait();dismiss()});if(typeof bridge.hidePortrait==='function')button(foot,'asc-cancel','仅显示背景',()=>{bridge.hidePortrait();dismiss()});button(foot,'asc-cancel','取消',dismiss);button(foot,'asc-confirm','确定',()=>{const latest=records(bridge.list());const ids=sanitize(state.ids,latest);const id=pick(ids,state.random);if(!id){dialog.querySelector('.asc-status').textContent='所选角色已变更，请重新选择';return}try{bridge.choose(id);localStorage.setItem(KEY,JSON.stringify({ids,random:state.random}));dismiss()}catch{dialog.querySelector('.asc-status').textContent='保存失败，请重试'}});
+ make('div',dialog,'asc-grid');const foot=make('footer',dialog,'asc-footer');make('span',foot,'asc-status').setAttribute('role','status');if(typeof bridge.hidePortrait==='function')button(foot,'asc-cancel','仅显示背景',()=>{bridge.hidePortrait();dismiss()});button(foot,'asc-cancel','取消',dismiss);button(foot,'asc-confirm','确定',()=>{const latest=records(bridge.list());const ids=sanitize(state.ids,latest);const id=pick(ids,state.random);if(!id){dialog.querySelector('.asc-status').textContent='所选角色已变更，请重新选择';return}try{bridge.choose(id);localStorage.setItem(KEY,JSON.stringify({ids,random:state.random}));dismiss()}catch{dialog.querySelector('.asc-status').textContent='保存失败，请重试'}});
  dialog.showModal();render(true);return true
 }
 window.AstralCharacterSelector=Object.freeze({open,back,prepare,isReady:()=>ready,clear(){try{localStorage.removeItem(KEY)}catch{}}});
