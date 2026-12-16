@@ -14,112 +14,156 @@
     {
       "path": "assets/interaction/data-flow-v3/frame-01.png",
       "bytes": 131362,
-      "gitBlob": "e8ed1698fa5e7ec84f6d2d7c0bd80b5a004a4303"
+      "gitBlob": "e8ed1698fa5e7ec84f6d2d7c0bd80b5a004a4303",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v3/frame-02.png",
       "bytes": 132391,
-      "gitBlob": "76489abf92c2b5d0ff09c4817f2a92bf2b7f636e"
+      "gitBlob": "76489abf92c2b5d0ff09c4817f2a92bf2b7f636e",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v3/frame-03.png",
       "bytes": 123518,
-      "gitBlob": "d74790c34f47fd34be9bea4b3c4228e768ba1f8a"
+      "gitBlob": "d74790c34f47fd34be9bea4b3c4228e768ba1f8a",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v3/frame-04.png",
       "bytes": 120327,
-      "gitBlob": "201c0d305769db3c9ee4d00cc3057ea4bf21b446"
+      "gitBlob": "201c0d305769db3c9ee4d00cc3057ea4bf21b446",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v3/frame-05.png",
       "bytes": 101273,
-      "gitBlob": "fa3fa3e4092078578156e2721efdd1256f4b0655"
+      "gitBlob": "fa3fa3e4092078578156e2721efdd1256f4b0655",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v3/frame-06.png",
       "bytes": 63318,
-      "gitBlob": "7d1e1325267a6acd8e40586baa813707a39a1e8d"
+      "gitBlob": "7d1e1325267a6acd8e40586baa813707a39a1e8d",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v3/frame-07.png",
       "bytes": 52055,
-      "gitBlob": "a61160982ce7e54fa2e67e18252ba11d1e421f14"
+      "gitBlob": "a61160982ce7e54fa2e67e18252ba11d1e421f14",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v3/frame-08.png",
       "bytes": 32429,
-      "gitBlob": "e43b523b6f13598e92cf99300aedeb6d8e16c347"
+      "gitBlob": "e43b523b6f13598e92cf99300aedeb6d8e16c347",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v3/frame-09.png",
       "bytes": 11850,
-      "gitBlob": "1e62a6caa09b578e198e8ac2d848522834ee31d6"
+      "gitBlob": "1e62a6caa09b578e198e8ac2d848522834ee31d6",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v4/frame-01.png",
       "bytes": 602857,
-      "gitBlob": "42cdbeb2acff70108146212621fb2bde660e51a1"
+      "gitBlob": "42cdbeb2acff70108146212621fb2bde660e51a1",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v4/frame-02.png",
       "bytes": 545051,
-      "gitBlob": "6caf8a62d39af8a608a985e049e7b1046c6ebff1"
+      "gitBlob": "6caf8a62d39af8a608a985e049e7b1046c6ebff1",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v4/frame-03.png",
       "bytes": 516806,
-      "gitBlob": "1fc068be3b118c12eb79bc669bd0079b0b2ac94f"
+      "gitBlob": "1fc068be3b118c12eb79bc669bd0079b0b2ac94f",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v4/frame-04.png",
       "bytes": 500234,
-      "gitBlob": "2a153f45ae87d379045e91cdd9e006c1fbca5a9a"
+      "gitBlob": "2a153f45ae87d379045e91cdd9e006c1fbca5a9a",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v4/frame-05.png",
       "bytes": 468759,
-      "gitBlob": "bbcb726749531a9941528707fec3c6e01fbe899e"
+      "gitBlob": "bbcb726749531a9941528707fec3c6e01fbe899e",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v4/frame-06.png",
       "bytes": 445603,
-      "gitBlob": "6180891b43fa5fb6a4e02e79d0559a9fbd281453"
+      "gitBlob": "6180891b43fa5fb6a4e02e79d0559a9fbd281453",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v4/frame-07.png",
       "bytes": 399946,
-      "gitBlob": "27a7c02dceeceab5a4d01a9f037d2abe6262f8b5"
+      "gitBlob": "27a7c02dceeceab5a4d01a9f037d2abe6262f8b5",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v4/frame-08.png",
       "bytes": 264211,
-      "gitBlob": "ad42d28d49b52284601761606511b62686e22659"
+      "gitBlob": "ad42d28d49b52284601761606511b62686e22659",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v4/frame-09.png",
       "bytes": 190312,
-      "gitBlob": "534920cc54ac8b1b2b915e667f82a5286c210648"
+      "gitBlob": "534920cc54ac8b1b2b915e667f82a5286c210648",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v4/frame-10.png",
       "bytes": 153353,
-      "gitBlob": "6c25110c7a85f1408a9d7705f88a5e48dda4816a"
+      "gitBlob": "6c25110c7a85f1408a9d7705f88a5e48dda4816a",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v4/frame-11.png",
       "bytes": 82866,
-      "gitBlob": "9bbc520b40f374d3a82352fe78c1ca2f430ba853"
+      "gitBlob": "9bbc520b40f374d3a82352fe78c1ca2f430ba853",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/interaction/data-flow-v4/frame-12.png",
       "bytes": 50360,
-      "gitBlob": "f671e26977ba3b0dc948cb63dcc1a5f7e1e193c8"
+      "gitBlob": "f671e26977ba3b0dc948cb63dcc1a5f7e1e193c8",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/landscape/astral-nav-v021-redrawn.png",
       "bytes": 480235,
-      "gitBlob": "99f3c493c1dbaf1716a0a6edb09cbe15068cbabc"
+      "gitBlob": "99f3c493c1dbaf1716a0a6edb09cbe15068cbabc",
+      "retired": true,
+      "archiveCommit": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6"
     },
     {
       "path": "assets/landscape/file_000000001c6082118d4984880eaf2623.png",

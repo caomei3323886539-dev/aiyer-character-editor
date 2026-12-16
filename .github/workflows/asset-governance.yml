@@ -41,10 +41,14 @@ jobs:
               entry = entries[row["path"]]
               if entry.get("retired"):
                   assert row["status"] == "missing-review", row
-                  alias = Path(entry["retainedAlias"])
-                  assert alias.is_file(), alias
-                  data = alias.read_bytes()
-                  assert sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest() == entry["gitBlob"], alias
+                  if "retainedAlias" in entry:
+                      alias = Path(entry["retainedAlias"])
+                      assert alias.is_file(), alias
+                      data = alias.read_bytes()
+                  else:
+                      assert entry["archiveCommit"] == cfg["baseline"]
+                      data = subprocess.check_output(["git", "show", entry["archiveCommit"] + ":" + entry["path"]])
+                  assert sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest() == entry["gitBlob"], entry["path"]
               else:
                   assert row.get("baselineMatch") and not row["protected"], row
           assert len(report["candidates"]) == len(cfg["candidates"])
@@ -61,3 +65,24 @@ jobs:
           name: astral-asset-audit
           path: asset-audit.json
           if-no-files-found: warn
+  release-size:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and measure existing official APK
+        run: |
+          curl --fail --location --retry 3 --max-time 180 https://github.com/caomei3323886539-dev/aiyer-character-editor/releases/download/android-v0.17.22/AstralArchive.apk -o baseline.apk
+          test "$(stat -c%s baseline.apk)" = 70098039
+          python3 tools/apk_size_audit.py baseline.apk --baseline-bytes 70098039 > apk-baseline-audit.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open("apk-baseline-audit.json"))
+          for name, group in list(r["groups"].items())[:25]:
+              print(name, group["compressedBytes"], group["count"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-baseline-audit
+          path: apk-baseline-audit.json
+          if-no-files-found: error

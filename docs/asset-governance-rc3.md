@@ -1,0 +1,2 @@
+# RC3
+Retire 22 excluded legacy PNGs (5469116 bytes) on maintenance branch. Originals recoverable at baseline f0e4e51e878cb65c5bc5921fc2036f46675d26b6; launcher master retained. Static searches found exclusion rules and no current service worker paths. External and generated URLs still require Web regression before merge. Audit official v0.17.22 ZIP compressed sizes without publishing or changing signing. No new APK built in this step.
