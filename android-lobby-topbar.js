@@ -3,30 +3,83 @@ const base='assets/lobby-suntrack/',top=document.querySelector('#lobby .top'),se
 function el(tag,parent,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;parent.append(e);return e}
 function setArt(node,file){const image=new Image();image.alt='';image.className='four-icon';image.src=base+file+'.png';image.onload=()=>{for(const child of [...node.childNodes])if(child.nodeType===3)child.remove();node.prepend(image)}}
 top.classList.add('astral-topbar');top.replaceChildren();
-const identity=el('div',top,'at-identity');
-identity.setAttribute('role','group');
+const identity=el('button',top,'at-identity');
+identity.type='button';
+identity.setAttribute('aria-haspopup','dialog');
 const level=el('span',identity,'at-level');
 const nickname=el('span',identity,'at-name');
 const xp=el('span',identity,'at-xp');
 const bar=el('i',xp);
 const xpText=el('span',identity,'at-xp-text');
 xp.setAttribute('aria-hidden','true');
-const permission={player:1,tester:3,admin:4,owner:5};
+const dialog=el('dialog',document.body,'at-aal');
+const title=el('h2',dialog,'','权限等级');
+title.id='astralAccountLevelTitle';
+dialog.setAttribute('aria-labelledby',title.id);
+const close=el('button',dialog,'at-aal-close','关闭');
+close.type='button';
+close.onclick=()=>dialog.close();
+const summary=el('p',dialog);
+summary.setAttribute('role','status');
+el('h3',dialog,'','阶段奖励规划');
+const milestones=el('ol',dialog,'at-aal-milestones');
+let progress=null, rules=null, requestId=0, status='';
 function paintAccount(){
  const a=window.AstralAccountUI?.state()?.account;
- const rank=a?.level??permission[a?.authority]??'—';
- const current=a?.experience,limit=a?.next_level_experience;
- const known=Number.isSafeInteger(current)&&current>=0&&Number.isSafeInteger(limit)&&limit>0;
+ const rank=progress?.level??'—';
+ const max=progress?.level===42;
+ const current=progress?progress.xp-progress.levelStartXp:0;
+ const limit=progress&&!max?progress.nextLevelXp-progress.levelStartXp:0;
+ const percent=max?100:limit?current/limit*100:0;
  level.textContent='Lv. '+rank;
  nickname.textContent=a?.nickname||'访客';
- const progress=known?Math.min(100,current/limit*100):0;
- bar.style.setProperty('--progress',progress+'%');
- xpText.textContent=known?valueText(current)+' / '+valueText(limit):'— / —';
- xp.classList.toggle('at-xp-filled',progress>0);
- const description=known?'经验 '+current+' / '+limit:'经验未同步';
- identity.setAttribute('aria-label',(a?.nickname||'访客')+'，'+(a?.level?'等级':'权限等级')+rank+'，'+description);
+ bar.style.setProperty('--progress',percent+'%');
+ xpText.textContent=max?'已满级':limit?valueText(current)+' / '+valueText(limit):'— / —';
+ xp.classList.toggle('at-xp-filled',percent>0);
+ identity.setAttribute('aria-label',nickname.textContent+'，权限等级 '+rank+'，打开权限等级');
+ const stage=rules?.levels[rank-1]?.stage;
+ summary.textContent=progress?'Lv. '+rank+(stage?' · '+stage:'')+'　累计 '+valueText(progress.xp)+' EXP'+
+   (max?' · 已满级':' · 距升级 '+valueText(limit-current)+' EXP'):status;
 }
-window.addEventListener('astral-account-change',paintAccount);paintAccount();
+async function syncAccountLevel(){
+ const account=window.AstralAccountUI;
+ const id=account?.state()?.account?.user_id;
+ const stamp=++requestId;
+ progress=null;
+ status=id?'正在同步权限等级…':'登录后可查看账号权限等级。';
+ paintAccount();
+ if(!id)return;
+ try{
+  const result=await account.accountLevel();
+  if(stamp!==requestId||account.state()?.account?.user_id!==id)return;
+  progress=result;
+ }catch{
+  if(stamp!==requestId)return;
+  status='权限等级暂不可用，重新打开可重试。';
+ }
+ paintAccount();
+}
+identity.onclick=async()=>{
+ dialog.showModal();
+ void syncAccountLevel();
+ if(rules)return;
+ try{
+  const response=await fetch('assets/aal/progression-v1.json');
+  if(!response.ok)throw Error('AAL rules unavailable');
+  rules=await response.json();
+  const cards=rules.levels.filter(row=>row.milestone!=='—');
+  milestones.replaceChildren();
+
+  for(const row of cards){
+   const item=el('li',milestones);
+   el('strong',item,'','Lv. '+row.level);
+   el('span',item,'',row.milestone);
+  }
+  paintAccount();
+ }catch{el('li',milestones,'','阶段配置暂不可用。')}
+};
+window.addEventListener('astral-account-change',syncAccountLevel);
+void syncAccountLevel();
 
 function valueText(v){if(typeof v==='number'&&(!Number.isSafeInteger(v)||v<0))return '—';const s=String(v??'');if(!/^\d+$/.test(s))return '—';return s.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',')}
 function compactText(v){const s=v.replace(/,/g,'');if(!/^\d+$/.test(s)||s.length<5)return v;const group=Math.floor((s.length-1)/4);const suffix=['','万','亿','万亿','亿亿'][group];if(!suffix)return s[0]+'.'+s.slice(1,3)+'e'+(s.length-1);const cut=s.length-group*4;const frac=s.slice(cut,cut+2).replace(/0+$/,'');return s.slice(0,cut)+(frac?'.'+frac:'')+suffix}

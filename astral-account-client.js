@@ -192,6 +192,20 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
    });
   },
   collection:()=>exclusive(async()=>{if(!account)fail('ACCOUNT_NOT_PROVISIONED');try{const x=await protectedCall('/v1/collection');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}catch(e){if(e.status===401||e.status===403)clear();throw e}}),
+  accountLevel:()=>exclusive(async()=>{
+   if(!account||!session)fail('AUTH_REQUIRED');
+   const actor=account.user_id, before=epoch;
+   if(session.expires-now()<60000)await refresh();
+   if(before!==epoch||account?.user_id!==actor)fail('INVALID_SESSION');
+   const x=await request('/rest/v1/rpc/astral_account_level',{method:'POST',access:session.access,data:{}});
+   if(before!==epoch||account?.user_id!==actor||x?.schemaVersion!==1||x.user_id!==actor||
+      !Number.isSafeInteger(x.level)||x.level<1||x.level>42||
+      !Number.isSafeInteger(x.xp)||!Number.isSafeInteger(x.levelStartXp)||
+      x.levelStartXp<0||x.levelStartXp>x.xp||x.xp>112200||
+      (x.level===42?(x.nextLevelXp!==null||x.xp!==112200):
+       (!Number.isSafeInteger(x.nextLevelXp)||x.nextLevelXp<=x.xp||x.nextLevelXp>112200)))fail('INVALID_RESPONSE');
+   return x;
+  }),
   bond:(id,action='read',level=null)=>exclusive(async()=>{
    if(!account||!session)fail('AUTH_REQUIRED');
    if(!/^CHR-[0-9]{6}$/.test(id)||!['read','talk','claim'].includes(action))fail('INVALID_ACTION');

@@ -1,0 +1,493 @@
+{
+  "version": "1.0",
+  "levels": [
+    {
+      "level": 1,
+      "requiredExp": 0,
+      "totalExp": 0,
+      "stage": "初始权限",
+      "unlock": "星辉大厅、基础角色功能",
+      "starstone": 0,
+      "inmana": 0,
+      "milestone": "—"
+    },
+    {
+      "level": 2,
+      "requiredExp": 100,
+      "totalExp": 100,
+      "stage": "初始权限",
+      "unlock": "序章剧情",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 3,
+      "requiredExp": 150,
+      "totalExp": 250,
+      "stage": "初始权限",
+      "unlock": "正式战斗与编队",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 4,
+      "requiredExp": 200,
+      "totalExp": 450,
+      "stage": "初始权限",
+      "unlock": "角色招募",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 5,
+      "requiredExp": 250,
+      "totalExp": 700,
+      "stage": "初始权限",
+      "unlock": "角色养成、背包",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "基础角色养成材料宝匣"
+    },
+    {
+      "level": 6,
+      "requiredExp": 300,
+      "totalExp": 1000,
+      "stage": "初始权限",
+      "unlock": "角色羁绊",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 7,
+      "requiredExp": 350,
+      "totalExp": 1350,
+      "stage": "初始权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 8,
+      "requiredExp": 400,
+      "totalExp": 1750,
+      "stage": "初始权限",
+      "unlock": "武器养成",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 9,
+      "requiredExp": 450,
+      "totalExp": 2200,
+      "stage": "初始权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 10,
+      "requiredExp": 500,
+      "totalExp": 2700,
+      "stage": "初始权限",
+      "unlock": "日常委托、资源试炼",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "常驻招募凭证 ×5"
+    },
+    {
+      "level": 11,
+      "requiredExp": 600,
+      "totalExp": 3300,
+      "stage": "进阶权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 12,
+      "requiredExp": 700,
+      "totalExp": 4000,
+      "stage": "进阶权限",
+      "unlock": "契约物系统",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 13,
+      "requiredExp": 800,
+      "totalExp": 4800,
+      "stage": "进阶权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 14,
+      "requiredExp": 900,
+      "totalExp": 5700,
+      "stage": "进阶权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 15,
+      "requiredExp": 1000,
+      "totalExp": 6700,
+      "stage": "进阶权限",
+      "unlock": "魔装系统",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "武器养成材料宝匣"
+    },
+    {
+      "level": 16,
+      "requiredExp": 1100,
+      "totalExp": 7800,
+      "stage": "进阶权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 17,
+      "requiredExp": 1200,
+      "totalExp": 9000,
+      "stage": "进阶权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 18,
+      "requiredExp": 1300,
+      "totalExp": 10300,
+      "stage": "进阶权限",
+      "unlock": "精英讨伐",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 19,
+      "requiredExp": 1400,
+      "totalExp": 11700,
+      "stage": "进阶权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 20,
+      "requiredExp": 1500,
+      "totalExp": 13200,
+      "stage": "进阶权限",
+      "unlock": "资源副本扫荡",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "常驻招募凭证 ×5"
+    },
+    {
+      "level": 21,
+      "requiredExp": 1700,
+      "totalExp": 14900,
+      "stage": "高阶权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 22,
+      "requiredExp": 1900,
+      "totalExp": 16800,
+      "stage": "高阶权限",
+      "unlock": "地区探索进阶",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 23,
+      "requiredExp": 2100,
+      "totalExp": 18900,
+      "stage": "高阶权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 24,
+      "requiredExp": 2300,
+      "totalExp": 21200,
+      "stage": "高阶权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 25,
+      "requiredExp": 2500,
+      "totalExp": 23700,
+      "stage": "高阶权限",
+      "unlock": "高级资源试炼",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "通用五星武器自选宝匣 ×1"
+    },
+    {
+      "level": 26,
+      "requiredExp": 2700,
+      "totalExp": 26400,
+      "stage": "高阶权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 27,
+      "requiredExp": 2900,
+      "totalExp": 29300,
+      "stage": "高阶权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 28,
+      "requiredExp": 3100,
+      "totalExp": 32400,
+      "stage": "高阶权限",
+      "unlock": "高级装备试炼",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 29,
+      "requiredExp": 3300,
+      "totalExp": 35700,
+      "stage": "高阶权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 30,
+      "requiredExp": 3500,
+      "totalExp": 39200,
+      "stage": "高阶权限",
+      "unlock": "高危首领讨伐",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "常驻招募凭证 ×10"
+    },
+    {
+      "level": 31,
+      "requiredExp": 3800,
+      "totalExp": 43000,
+      "stage": "特级权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 32,
+      "requiredExp": 4200,
+      "totalExp": 47200,
+      "stage": "特级权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 33,
+      "requiredExp": 4600,
+      "totalExp": 51800,
+      "stage": "特级权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 34,
+      "requiredExp": 5000,
+      "totalExp": 56800,
+      "stage": "特级权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 35,
+      "requiredExp": 5400,
+      "totalExp": 62200,
+      "stage": "特级权限",
+      "unlock": "高难挑战",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "高级综合养成材料宝匣"
+    },
+    {
+      "level": 36,
+      "requiredExp": 5800,
+      "totalExp": 68000,
+      "stage": "特级权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 37,
+      "requiredExp": 6200,
+      "totalExp": 74200,
+      "stage": "特级权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 38,
+      "requiredExp": 6600,
+      "totalExp": 80800,
+      "stage": "特级权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 39,
+      "requiredExp": 7000,
+      "totalExp": 87800,
+      "stage": "特级权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 40,
+      "requiredExp": 7400,
+      "totalExp": 95200,
+      "stage": "特级权限",
+      "unlock": "最高难度常规副本",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "限定招募凭证 ×5"
+    },
+    {
+      "level": 41,
+      "requiredExp": 8000,
+      "totalExp": 103200,
+      "stage": "特级权限",
+      "unlock": "—",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "—"
+    },
+    {
+      "level": 42,
+      "requiredExp": 9000,
+      "totalExp": 112200,
+      "stage": "最高权限",
+      "unlock": "最高权限认证",
+      "starstone": 30,
+      "inmana": 5000,
+      "milestone": "限定招募凭证 ×10、最高权限纪念称号"
+    }
+  ],
+  "suggestedSources": [
+    {
+      "name": "主线剧情首通",
+      "exp": 150,
+      "unit": "EXP/节",
+      "limit": "每节一次"
+    },
+    {
+      "name": "主线战斗首通",
+      "exp": 200,
+      "unit": "EXP/关",
+      "limit": "每关一次"
+    },
+    {
+      "name": "精英关卡首通",
+      "exp": 300,
+      "unit": "EXP/关",
+      "limit": "每关一次"
+    },
+    {
+      "name": "首领讨伐首通",
+      "exp": 500,
+      "unit": "EXP/关",
+      "limit": "每关一次"
+    },
+    {
+      "name": "有效体力消耗",
+      "exp": 10,
+      "unit": "EXP/点",
+      "limit": "仅实际消耗"
+    },
+    {
+      "name": "单项日常委托",
+      "exp": 100,
+      "unit": "EXP/项",
+      "limit": "每日刷新"
+    },
+    {
+      "name": "每日委托全完成",
+      "exp": 300,
+      "unit": "EXP/日",
+      "limit": "每日一次"
+    },
+    {
+      "name": "单项每周委托",
+      "exp": 300,
+      "unit": "EXP/项",
+      "limit": "每周刷新"
+    },
+    {
+      "name": "每周委托全完成",
+      "exp": 800,
+      "unit": "EXP/周",
+      "limit": "每周一次"
+    },
+    {
+      "name": "地区探索阶段",
+      "exp": "200–500",
+      "unit": "EXP/节点",
+      "limit": "每个节点一次"
+    },
+    {
+      "name": "特殊活动",
+      "exp": "动态配置",
+      "unit": null,
+      "limit": "按活动规则"
+    }
+  ]
+}

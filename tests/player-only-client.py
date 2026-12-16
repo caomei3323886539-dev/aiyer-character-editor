@@ -34,6 +34,7 @@ def route(r):
           window.fixtureMode='guest';window.fixtureOwned=false;
           window.AstralAccountUI={...window.AstralAccountUI,
             state:()=>({mode:fixtureMode,account:fixtureMode==='guest'?null:{user_id:'fixture-user'}}),
+            accountLevel:async()=>({level:10,xp:2900,levelStartXp:2700,nextLevelXp:3300}),
             bond:async()=>({level:1,xp:0,hp:0,attack:0,talkedToday:false,claimed:[]}),
             readCatalogOwnership:async()=>fixtureMode==='guest'?{state:'guest'}:
               fixtureMode==='offline'?{state:'unavailable'}:{state:'ready',rows:fixtureOwned?[{character_id:'CHR-900001',level:3}]:[]}};
@@ -59,6 +60,16 @@ with sync_playwright() as pw:
     guest=p.get_by_role('button',name='游客进入',exact=True)
     if guest.count() and guest.first.is_visible():guest.first.click()
     p.locator('#launchTitle').wait_for(state='hidden')
+    p.evaluate("fixtureMode='ready';dispatchEvent(new Event('astral-account-change'))")
+    identity=p.locator('.at-identity')
+    identity.get_by_text('200 / 600',exact=True).wait_for()
+    identity.click()
+    aal=p.get_by_role('dialog',name='权限等级')
+    aal.get_by_text('累计 2,900 EXP',exact=False).wait_for()
+    aal.get_by_text('阶段奖励规划',exact=True).wait_for()
+    aal.get_by_role('button',name='关闭',exact=True).click()
+    p.evaluate("fixtureMode='guest';dispatchEvent(new Event('astral-account-change'))")
+    identity.get_by_text('Lv. —',exact=True).wait_for()
     roles=p.locator('#nav button[data-section="角色"]')
     roles.click()
     catalog=p.frame_locator('#androidOfficialCatalog iframe')

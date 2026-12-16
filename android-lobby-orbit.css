@@ -79,3 +79,50 @@
 }
 #lobby.four-lobby .four-restore{position:absolute;left:var(--four-safe-left);bottom:9px;z-index:11;font-size:22px}
 @media(max-width:560px){#lobby.four-lobby #nav button{font-size:clamp(9px,2.8dvh,20px)}}
+
+/* Account authority level */
+#lobby.four-lobby button.at-identity {
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.at-aal {
+  box-sizing: border-box;
+  width: min(480px, 92vw);
+  max-height: 84dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 22px;
+  border: 1px solid #91b9d5;
+  border-top: 4px solid #00b8de;
+  border-radius: 14px;
+  color: #163755;
+  background: linear-gradient(125deg, #fff, #eef8ff);
+  box-shadow: 0 12px 40px #07335555;
+}
+.at-aal::backdrop { background: #102d5066; }
+.at-aal h2 { margin: 0 70px 10px 0; font-size: 1.3rem; }
+.at-aal h3 { margin: 14px 0 6px; font-size: .95rem; }
+.at-aal-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  min-height: 44px;
+  padding: 4px 12px;
+  color: inherit;
+  background: #e8f6fd;
+  border: 1px solid #8eb5d2;
+  border-radius: 8px;
+}
+.at-aal-milestones { padding: 0; margin: 0; list-style: none; }
+.at-aal-milestones li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #d6e5ef;
+}
+.at-aal-milestones li strong { white-space: nowrap; }
+.at-aal-milestones li span { overflow-wrap: anywhere; }
