@@ -180,7 +180,8 @@ const SlaytiaR1=(()=>{
    const skillPane=e('section',null,sidebar),talentPane=e('section',null,sidebar),gearPane=e('section',null,sidebar);
    const player=!isolated&&win.AstralCharacterPlayer;
    const growthPane=player?e('section',null,sidebar):null;
-   const panes=[basic,skillPane,talentPane,gearPane];if(player)panes.splice(1,0,growthPane);
+   const bondPane=player?e('section',null,sidebar):null;
+   const panes=[basic,skillPane,talentPane,gearPane];if(bondPane)panes.push(bondPane);if(player)panes.splice(1,0,growthPane);
    panes.forEach((pane,i)=>{pane.className='detail-content';pane.id='catalog-pane-'+i;pane.tabIndex=0});
    const metricHeader=e('div',null,basic);metricHeader.className='catalog-metrics-head';
    e('h3','基础属性',metricHeader);
@@ -229,7 +230,7 @@ const SlaytiaR1=(()=>{
    }
    if(player){
     const model={...c,owned:owned.levels.has(c.id),level:owned.levels.get(c.id),skills:sl?SlaytiaR1.skills:c.skills,talents:sl?SlaytiaR1.talents:[]};
-    ['growth','skill','talent','gear'].forEach((page,n)=>{
+    ['growth','skill','talent','gear','bond'].forEach((page,n)=>{
      function draw(i){player.show(panes[n+1],model,page,i,draw)}
      draw(0)
     });
@@ -258,7 +259,7 @@ const SlaytiaR1=(()=>{
     const next=idx>=0?adjacent[idx+delta]:null;
     const nav=btn(delta<0?'‹':'›',()=>go(next,adjacent),visual,'catalog-arrow '+(delta<0?'prev':'next'));nav.setAttribute('aria-label',label);nav.disabled=!next;
    }
-   const buttons=[['详情','detail'],...(player?[[ '养成','rank']]:[]),['技能','skill'],['天赋','talent'],['魔装','gear']].map(([label,icon],i)=>{
+   const buttons=[['详情','detail'],...(player?[[ '养成','rank']]:[]),['技能','skill'],['天赋','talent'],['魔装','gear'],...(player?[['羁绊','talent']]:[])].map(([label,icon],i)=>{
     const b=btn(null,()=>tab(i),toolbar);b.setAttribute('aria-label',label);const img=e('img',null,b);img.src=iconPath+'icon-'+icon+'.png';img.alt='';e('span',label,b);return b
    });
    function tab(i){

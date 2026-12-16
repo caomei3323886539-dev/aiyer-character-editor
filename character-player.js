@@ -74,6 +74,74 @@ function show(box,c,page,i,select,saved){
  const root=el(box,'div',null,'cp'),row=(cls='')=>el(root,'div',null,'cp-row '+cls);
  const notice=el(root,'small',local?'':c.owned?'账号养成数据暂未同步，仅展示资料':'未持有或持有状态待同步，仅展示资料','cp-status');
  notice.setAttribute('role','status');
+ if(page==='bond'){
+  notice.textContent='';
+  const panel=el(root,'section',null,'cp-bond');
+  const hero=el(panel,'header',null,'cp-bond-hero');
+  el(hero,'small',c.name||'角色');
+  el(hero,'h2','角色羁绊');
+  const stats=el(panel,'div',null,'cp-bond-stats');
+  for(const label of ['羁绊等级','羁绊经验','今日战斗 EXP']){
+   const cell=el(stats,'div');
+   el(cell,'small',label);el(cell,'strong','—');
+  }
+  const actions=el(panel,'section',null,'cp-bond-actions');
+  el(actions,'h3','羁绊互动');
+  const account=window.AstralAccountUI;
+  const owner=account?.state()?.account?.user_id;
+  const ready=()=>Boolean(c.owned&&owner&&panel.isConnected&&account.state()?.account?.user_id===owner);
+  let pending=false, progress=null, config=null;
+  const talk=action(actions,'每日交流 +50 EXP',()=>change('talk'),true);
+  for(const label of ['赠送礼物','个人剧情'])action(actions,label,()=>{},true);
+  const rewards=el(panel,'section',null,'cp-bond-actions');
+  el(rewards,'h3','阶段奖励');
+  const status=el(rewards,'p','正在读取羁绊规则…');
+  bondConfig??=fetch('assets/bond/progression-v2.json').then(response=>{
+   if(!response.ok)throw Error('羁绊配置读取失败');
+   return response.json();
+  }).catch(error=>{bondConfig=null;throw error});
+  let list;
+  function render(){
+   const values=stats.querySelectorAll('strong');
+   if(progress){
+    values[0].textContent='Lv.'+progress.level;
+    const next=config.levels[progress.level];
+    values[1].textContent=next?progress.xp.toLocaleString()+' / '+next.totalExp.toLocaleString():'已达最高等级';
+    status.textContent='生命 +'+progress.hp+'　攻击 +'+progress.attack;
+   }
+   talk.disabled=!ready()||!progress||progress.talkedToday||progress.level===50||pending;
+   if(progress?.talkedToday)talk.textContent='今日已交流';
+   list.replaceChildren();
+   for(const level of config.levels.filter(item=>item.reward&&item.level>1)){
+    const reward=level.level===20&&c.id==='CHR-900001'?'空之镰 ×1':level.reward;
+    const entry=el(list,'div',null,level.level===20?'cp-bond-featured':'');
+    el(entry,'strong','Lv.'+level.level+'　'+reward);
+    el(entry,'small',level.totalExp.toLocaleString()+' EXP · 生命 +'+level.hp+' · 攻击 +'+level.attack);
+    if([15,25,50].includes(level.level)){
+     const claimed=progress?.claimed.includes(level.level);
+     action(entry,claimed?'已领取':'领取称号',()=>change('claim',level.level),pending||claimed||!(progress?.level>=level.level));
+    }
+   }
+  }
+  async function change(operation,level){
+   if(pending||!ready())return;
+   pending=true;render();
+   try{
+    const data=await account.bond(c.id,operation,level);
+    if(ready())progress=data;
+   }catch{if(ready())notice.textContent='羁绊服务暂不可用，请重新打开后重试。'}
+   finally{pending=false;if(ready())render();}
+  }
+  bondConfig.then(data=>{
+   if(!rewards.isConnected)return;
+   config=data;
+   status.textContent=c.owned?'账号进度待同步':'持有角色后可开启羁绊';
+   list=el(rewards,'div',null,'cp-bond-milestones');
+   render();
+   if(ready()&&account.bond)void change('read');
+  }).catch(()=>{status.textContent='羁绊配置读取失败，请重新打开。'});
+  return;
+ }
  function action(parent,label,fn,disabled=false,cls=''){
   const b=el(parent,'button',label,cls);b.type='button';b.disabled=disabled;
   b.onclick=()=>{try{fn()}catch(e){notice.textContent=e.name==='QuotaExceededError'?'存储空间不足，未保存':e.message}};

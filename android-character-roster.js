@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const ROOT='assets/character-roster-v1/', FAV='astral_character_roster_favorites_v1';
-const TABS=[['detail','详情'],['growth','养成'],['skill','技能'],['talent','天赋'],['gear','魔装']];
+const TABS=[['detail','详情'],['growth','养成'],['skill','技能'],['talent','天赋'],['gear','魔装'],['bond','羁绊']];
 const STATS=[['hp','生命'],['mp','魔力'],['attack','攻击'],['defense','防御'],['speed','速度']];
 const ADV=[['critRate','暴击率'],['critDamage','暴击伤害'],['energyEfficiency','魔力获取效率'],['healingBonus','治疗加成'],['elementDamage','元素伤害加成'],['elementResistance','元素抗性']];
 const SLOTS=[['attack','星锋魔装'],['defense','星御魔装'],['speed','星翼魔装']];

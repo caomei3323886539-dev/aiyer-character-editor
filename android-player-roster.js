@@ -34,6 +34,14 @@
    if(!current(stamp)||owned.state!=='ready')throw Error('collection');
    const released=catalog.readRows(rows).filter(c=>owned.levels.has(c.id));
    // Bound parallel art requests; one broken optional portrait never grants access.
+   const bonds=new Map();
+   if(window.AstralAccountUI.bond){
+    for(const c of released.filter(c=>catalog.validateSlaytiaRelease(c))){
+     if(!current(stamp))throw Error('account changed');
+     try{bonds.set(c.id,await window.AstralAccountUI.bond(c.id))}
+     catch(error){if(error.status!==404)throw error}
+    }
+   }
    const roster=[];
    for(let i=0;i<released.length;i+=4){
     if(!current(stamp))throw Error('account changed');
@@ -41,9 +49,10 @@
      const canBattle=catalog.validateSlaytiaRelease(c);
      const level=owned.levels.get(c.id);
      const [portrait,battlePortrait]=await Promise.all([officialArt(c,'portrait'),canBattle?officialArt(c,'battle-portrait'):null]);
+     const bond=bonds.get(c.id);
      const player=Object.freeze({id:c.id,revision:c.revision,name:c.name,element:c.element,
       level,race:c.race,role:c.role,rarity:c.rarity,portrait,battlePortrait:battlePortrait||portrait,
-      ...(canBattle?{combat:{level,baseAttributes:Object.fromEntries(Object.entries(catalog.slaytiaStats(level)).map(([k,total])=>[k,{total}]))}}:{})});
+      ...(canBattle?{combat:{level,baseAttributes:Object.fromEntries(Object.entries(catalog.slaytiaStats(level)).map(([k,total])=>[k,{total:total+(bond?.[k]??0)}]))}}:{})});
      if(canBattle)issued.add(player);
      return player;
     })));
