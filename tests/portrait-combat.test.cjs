@@ -66,3 +66,16 @@ test('Slaytia talents only activate from saved named unlocks',()=>{
  c.combat.talents[0].active=false;
  assert.equal(S.compile(c,{base:a}).skills[2].effects[1].percent,18);
 });
+
+test('legacy companion-profile Slaytia uses official skills, including spaced names and element suffix',()=>{
+ const c={id:'archive-local',characterType:'companion',companionProfile472:{
+  name:' 斯蕾缇娅 ',element:'空数元素',
+  skills:['空 ・ 置换','空 • 传送','空 · 魔枪','空 · 天击'].map(name=>({name}))
+ }};
+ const cfg=S.compileHunt(c,{base:{...a,mp:1026}},E.skills);
+ assert.deepEqual(cfg.skills.map(k=>k.name),['空之镰·裁断','空域魔枪','虚空置换','神羽天击']);
+ assert.deepEqual(cfg.skills.map(k=>k.cost),[0,154,51,513]);
+ assert.ok(cfg.skills.every(k=>!k.generic));
+ c.companionProfile472.name='其他角色';
+ assert.ok(S.compileHunt(c,{base:a},E.skills).skills.every(k=>k.generic));
+});
