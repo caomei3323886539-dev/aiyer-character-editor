@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "baseline": "f0e4e51e878cb65c5bc5921fc2036f46675d26b6",
+  "policy": "review-only",
+  "protectedPrefixes": [
+    "resource-updates/"
+  ],
+  "candidates": [
+    {
+      "path": "assets/icons/icon-1024-truecolor.png",
+      "bytes": 1624068,
+      "gitBlob": "0fb2c9f87bf9b2d68c30c3719804f3dd71d87b55"
+    },
+    {
+      "path": "assets/interaction/data-flow-v3/frame-01.png",
+      "bytes": 131362,
+      "gitBlob": "e8ed1698fa5e7ec84f6d2d7c0bd80b5a004a4303"
+    },
+    {
+      "path": "assets/interaction/data-flow-v3/frame-02.png",
+      "bytes": 132391,
+      "gitBlob": "76489abf92c2b5d0ff09c4817f2a92bf2b7f636e"
+    },
+    {
+      "path": "assets/interaction/data-flow-v3/frame-03.png",
+      "bytes": 123518,
+      "gitBlob": "d74790c34f47fd34be9bea4b3c4228e768ba1f8a"
+    },
+    {
+      "path": "assets/interaction/data-flow-v3/frame-04.png",
+      "bytes": 120327,
+      "gitBlob": "201c0d305769db3c9ee4d00cc3057ea4bf21b446"
+    },
+    {
+      "path": "assets/interaction/data-flow-v3/frame-05.png",
+      "bytes": 101273,
+      "gitBlob": "fa3fa3e4092078578156e2721efdd1256f4b0655"
+    },
+    {
+      "path": "assets/interaction/data-flow-v3/frame-06.png",
+      "bytes": 63318,
+      "gitBlob": "7d1e1325267a6acd8e40586baa813707a39a1e8d"
+    },
+    {
+      "path": "assets/interaction/data-flow-v3/frame-07.png",
+      "bytes": 52055,
+      "gitBlob": "a61160982ce7e54fa2e67e18252ba11d1e421f14"
+    },
+    {
+      "path": "assets/interaction/data-flow-v3/frame-08.png",
+      "bytes": 32429,
+      "gitBlob": "e43b523b6f13598e92cf99300aedeb6d8e16c347"
+    },
+    {
+      "path": "assets/interaction/data-flow-v3/frame-09.png",
+      "bytes": 11850,
+      "gitBlob": "1e62a6caa09b578e198e8ac2d848522834ee31d6"
+    },
+    {
+      "path": "assets/interaction/data-flow-v4/frame-01.png",
+      "bytes": 602857,
+      "gitBlob": "42cdbeb2acff70108146212621fb2bde660e51a1"
+    },
+    {
+      "path": "assets/interaction/data-flow-v4/frame-02.png",
+      "bytes": 545051,
+      "gitBlob": "6caf8a62d39af8a608a985e049e7b1046c6ebff1"
+    },
+    {
+      "path": "assets/interaction/data-flow-v4/frame-03.png",
+      "bytes": 516806,
+      "gitBlob": "1fc068be3b118c12eb79bc669bd0079b0b2ac94f"
+    },
+    {
+      "path": "assets/interaction/data-flow-v4/frame-04.png",
+      "bytes": 500234,
+      "gitBlob": "2a153f45ae87d379045e91cdd9e006c1fbca5a9a"
+    },
+    {
+      "path": "assets/interaction/data-flow-v4/frame-05.png",
+      "bytes": 468759,
+      "gitBlob": "bbcb726749531a9941528707fec3c6e01fbe899e"
+    },
+    {
+      "path": "assets/interaction/data-flow-v4/frame-06.png",
+      "bytes": 445603,
+      "gitBlob": "6180891b43fa5fb6a4e02e79d0559a9fbd281453"
+    },
+    {
+      "path": "assets/interaction/data-flow-v4/frame-07.png",
+      "bytes": 399946,
+      "gitBlob": "27a7c02dceeceab5a4d01a9f037d2abe6262f8b5"
+    },
+    {
+      "path": "assets/interaction/data-flow-v4/frame-08.png",
+      "bytes": 264211,
+      "gitBlob": "ad42d28d49b52284601761606511b62686e22659"
+    },
+    {
+      "path": "assets/interaction/data-flow-v4/frame-09.png",
+      "bytes": 190312,
+      "gitBlob": "534920cc54ac8b1b2b915e667f82a5286c210648"
+    },
+    {
+      "path": "assets/interaction/data-flow-v4/frame-10.png",
+      "bytes": 153353,
+      "gitBlob": "6c25110c7a85f1408a9d7705f88a5e48dda4816a"
+    },
+    {
+      "path": "assets/interaction/data-flow-v4/frame-11.png",
+      "bytes": 82866,
+      "gitBlob": "9bbc520b40f374d3a82352fe78c1ca2f430ba853"
+    },
+    {
+      "path": "assets/interaction/data-flow-v4/frame-12.png",
+      "bytes": 50360,
+      "gitBlob": "f671e26977ba3b0dc948cb63dcc1a5f7e1e193c8"
+    },
+    {
+      "path": "assets/landscape/astral-nav-v021-redrawn.png",
+      "bytes": 480235,
+      "gitBlob": "99f3c493c1dbaf1716a0a6edb09cbe15068cbabc"
+    },
+    {
+      "path": "assets/landscape/file_000000001c6082118d4984880eaf2623.png",
+      "bytes": 2404732,
+      "gitBlob": "bcad45e0791c981cf92052e4ca18b8b142736304"
+    },
+    {
+      "path": "assets/landscape/file_000000003cb88211944b175f91761241.png",
+      "bytes": 2626013,
+      "gitBlob": "6bbb040ef2441d68baa1995ff3e09beb58f1d260"
+    },
+    {
+      "path": "assets/landscape/file_000000003e108211be4037ee80911a48.png",
+      "bytes": 2424601,
+      "gitBlob": "806505c43001487aa2b4664af52a093e16222136"
+    },
+    {
+      "path": "assets/landscape/file_000000005fd08211bb6f5bb6cc67b9b1.png",
+      "bytes": 2897618,
+      "gitBlob": "d8177df7476a096f2a43398283187efc331af65a"
+    },
+    {
+      "path": "assets/landscape/file_00000000a2a482118e68bed6adc48ca8.png",
+      "bytes": 2488396,
+      "gitBlob": "ae4145a619638dc4b072ce6ccfc18ec3259fd854"
+    },
+    {
+      "path": "assets/landscape/file_00000000ca0882119dcee9d2cd1387e6.png",
+      "bytes": 2496764,
+      "gitBlob": "298012aca8191553cfc14310e8ef1ea27684e7f5"
+    },
+    {
+      "path": "assets/landscape/file_00000000cf6c820780363923389c7f99.png",
+      "bytes": 2480762,
+      "gitBlob": "ed38a67ace1e5adbf79deb0832d312a87ddf41e8"
+    },
+    {
+      "path": "assets/landscape/file_00000000e1dc81fabaf71bbdc49c0bbf.png",
+      "bytes": 2171025,
+      "gitBlob": "31eb9b86ce6deeacb5aa5eda5949d1a9b16cf46e"
+    }
+  ]
+}
