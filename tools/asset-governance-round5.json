@@ -124,42 +124,58 @@
     {
       "path": "assets/landscape/file_000000001c6082118d4984880eaf2623.png",
       "bytes": 2404732,
-      "gitBlob": "bcad45e0791c981cf92052e4ca18b8b142736304"
+      "gitBlob": "bcad45e0791c981cf92052e4ca18b8b142736304",
+      "retired": true,
+      "retainedAlias": "assets/landscape/title-troll.png"
     },
     {
       "path": "assets/landscape/file_000000003cb88211944b175f91761241.png",
       "bytes": 2626013,
-      "gitBlob": "6bbb040ef2441d68baa1995ff3e09beb58f1d260"
+      "gitBlob": "6bbb040ef2441d68baa1995ff3e09beb58f1d260",
+      "retired": true,
+      "retainedAlias": "assets/landscape/title-grut.png"
     },
     {
       "path": "assets/landscape/file_000000003e108211be4037ee80911a48.png",
       "bytes": 2424601,
-      "gitBlob": "806505c43001487aa2b4664af52a093e16222136"
+      "gitBlob": "806505c43001487aa2b4664af52a093e16222136",
+      "retired": true,
+      "retainedAlias": "assets/landscape/title-kroste.png"
     },
     {
       "path": "assets/landscape/file_000000005fd08211bb6f5bb6cc67b9b1.png",
       "bytes": 2897618,
-      "gitBlob": "d8177df7476a096f2a43398283187efc331af65a"
+      "gitBlob": "d8177df7476a096f2a43398283187efc331af65a",
+      "retired": true,
+      "retainedAlias": "assets/landscape/metatelon-lobby.png"
     },
     {
       "path": "assets/landscape/file_00000000a2a482118e68bed6adc48ca8.png",
       "bytes": 2488396,
-      "gitBlob": "ae4145a619638dc4b072ce6ccfc18ec3259fd854"
+      "gitBlob": "ae4145a619638dc4b072ce6ccfc18ec3259fd854",
+      "retired": true,
+      "retainedAlias": "assets/landscape/title-sadel.png"
     },
     {
       "path": "assets/landscape/file_00000000ca0882119dcee9d2cd1387e6.png",
       "bytes": 2496764,
-      "gitBlob": "298012aca8191553cfc14310e8ef1ea27684e7f5"
+      "gitBlob": "298012aca8191553cfc14310e8ef1ea27684e7f5",
+      "retired": true,
+      "retainedAlias": "assets/landscape/title-ithea.png"
     },
     {
       "path": "assets/landscape/file_00000000cf6c820780363923389c7f99.png",
       "bytes": 2480762,
-      "gitBlob": "ed38a67ace1e5adbf79deb0832d312a87ddf41e8"
+      "gitBlob": "ed38a67ace1e5adbf79deb0832d312a87ddf41e8",
+      "retired": true,
+      "retainedAlias": "assets/landscape/title-alankidum.png"
     },
     {
       "path": "assets/landscape/file_00000000e1dc81fabaf71bbdc49c0bbf.png",
       "bytes": 2171025,
-      "gitBlob": "31eb9b86ce6deeacb5aa5eda5949d1a9b16cf46e"
+      "gitBlob": "31eb9b86ce6deeacb5aa5eda5949d1a9b16cf46e",
+      "retired": true,
+      "retainedAlias": "assets/landscape/title-god-valley.png"
     }
   ]
 }

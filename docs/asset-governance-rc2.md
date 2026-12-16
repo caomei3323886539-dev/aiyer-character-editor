@@ -1,0 +1,3 @@
+# RC2 first retirement batch
+
+Removed 8 byte-identical source aliases (19989911 bytes) on the maintenance branch only. Each retainedAlias in the baseline manifest is verified by Git blob SHA. Exact-name code search found only Android build exclusions; current service worker contains none of these paths. External URLs and runtime-generated paths are not fully proven safe; Web regression is required before merge. Restore from baseline f0e4e51e878cb65c5bc5921fc2036f46675d26b6 if needed. Signed OTA directories unchanged. Other candidates and launcher master retained. Existing Android exclusions remain; no APK savings claimed.

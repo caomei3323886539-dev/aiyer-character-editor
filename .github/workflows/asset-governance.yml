@@ -35,14 +35,25 @@ jobs:
           cfg = json.loads(Path("tools/asset-governance-round5.json").read_text())
           assert not report["automaticDeletion"]
           assert not report["unreadableSources"], report["unreadableSources"]
-          assert all(r.get("baselineMatch") and not r["protected"] for r in report["candidates"]), "Candidate missing or changed: review required"
+          from hashlib import sha1
+          entries = {e["path"]: e for e in cfg["candidates"]}
+          for row in report["candidates"]:
+              entry = entries[row["path"]]
+              if entry.get("retired"):
+                  assert row["status"] == "missing-review", row
+                  alias = Path(entry["retainedAlias"])
+                  assert alias.is_file(), alias
+                  data = alias.read_bytes()
+                  assert sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest() == entry["gitBlob"], alias
+              else:
+                  assert row.get("baselineMatch") and not row["protected"], row
           assert len(report["candidates"]) == len(cfg["candidates"])
           for prefix in cfg["protectedPrefixes"]:
               diff = subprocess.check_output(["git","diff","--name-only",cfg["baseline"],"HEAD","--",prefix], text=True)
               assert not diff.strip(), diff
           print("PNG files:", report["pngCount"], "bytes:", report["pngBytes"])
           for row in report["candidates"]:
-              print(row["path"], "references:", len(row["possibleReferences"]), "aliases:", len(row["aliases"]))
+              print(row["path"], "references:", len(row.get("possibleReferences", [])), "aliases:", len(row.get("aliases", [])), row["status"])
           PY
       - uses: actions/upload-artifact@v4
         if: always()
