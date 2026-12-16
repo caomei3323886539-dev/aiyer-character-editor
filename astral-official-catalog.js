@@ -512,6 +512,14 @@ const SlaytiaR1=(()=>{
   void refresh();
   return {refresh,back,destroy:clear};
  }
- return Object.freeze({slaytiaSkills:Object.freeze(SlaytiaR1.skills.map(skill=>Object.freeze({...skill}))),readRows,filterRows,assetLocation,verifiedPortrait,ownership,mount});
+ function matchesSlaytiaArchive(c){
+  if(!c||c.characterType==='companion')return false;
+  if(c.id===SlaytiaR1.id)return true;
+  if(c.name!=='斯蕾缇娅'||c.element!=='空数')return false;
+  const key=name=>String(name??'').normalize('NFKC').replace(/[·・\s]/g,'');
+  return [['空置换','空传送','空魔枪','空天击'],SlaytiaR1.skills.map(k=>k.name)]
+   .some(names=>names.every((name,i)=>key(c.skills?.[i]?.name)===key(name)));
+ }
+ return Object.freeze({matchesSlaytiaArchive,slaytiaTalents:Object.freeze(SlaytiaR1.talents.map(t=>Object.freeze({...t}))),slaytiaSkills:Object.freeze(SlaytiaR1.skills.map(skill=>Object.freeze({...skill}))),readRows,filterRows,assetLocation,verifiedPortrait,ownership,mount});
 });
 

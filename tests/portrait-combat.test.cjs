@@ -55,3 +55,14 @@ test('published Slaytia skills replace the old four slots in hunt',()=>{
  assert.equal(cut.ally.buffs.length,0);
  assert.equal(E.step(start(),3).log.at(-1).damage,12252);
 });
+
+test('Slaytia talents only activate from saved named unlocks',()=>{
+ const c={id:'CHR-900001',combat:{talents:['星间回响','天羽谐律','空枢行迹','裂界神辉'].map(name=>({name,active:true}))}};
+ const cfg=S.compile(c,{base:a});
+ assert.equal(cfg.regen,10);
+ assert.equal(cfg.skills[1].cost,13);
+ assert.equal(cfg.skills[2].effects[1].percent,25);
+ assert.equal(cfg.skills[3].effects[0].percent,1225.2);
+ c.combat.talents[0].active=false;
+ assert.equal(S.compile(c,{base:a}).skills[2].effects[1].percent,18);
+});

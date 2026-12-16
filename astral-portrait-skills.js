@@ -28,19 +28,20 @@ function officialSlaytia(c,snapshot){
  const catalog=typeof module==='object'&&module.exports?require('./astral-official-catalog.js'):globalThis.AstralOfficialCatalog;
  const kit=catalog?.slaytiaSkills;
  const mp=number(snapshot?.base?.mp);
- if(!kit||mp===null||c?.characterType==='companion')return null;
- const legacy=['空置换','空传送','空魔枪','空天击'];
- const key=name=>plain(name).replace(/[·・\s]/g,'');
- const matches=names=>names.every((name,i)=>key(c?.skills?.[i]?.name)===key(name));
- if(c?.id!=='CHR-900001'&&!(c?.name==='斯蕾缇娅'&&c.element==='空数'&&(matches(legacy)||matches(kit.map(k=>k.name)))))return null;
+ if(!kit||mp===null||!catalog.matchesSlaytiaArchive(c))return null;
+ const talents=c.combat?.talents;
+ const unlocked=name=>Array.isArray(talents)&&talents.some(t=>t?.active===true&&t.name===name);
  const skills=kit.map((k,i)=>{
-  const effects=[{type:'damage',stat:'attack',percent:k.percent,element:'空数'}];
+  const effects=[{type:'damage',stat:'attack',percent:k.percent*(i===3&&unlocked('裂界神辉')?1.2:1),element:'空数'}];
   if(i===0)effects.push({type:'manaGain',value:Math.round(mp*.05),fixedRecovery:true});
-  if(i===2)effects.push({type:'buff',stat:'attack',percent:18,duration:1});
-  return {slot:slots[i],name:k.name,cost:Math.round(mp*k.costPct/100),cooldown:Math.max(0,k.cooldown-1),
+  if(i===2)effects.push({type:'buff',stat:'attack',percent:unlocked('星间回响')?25:18,duration:1});
+  return {slot:slots[i],name:k.name,cost:Math.round(mp*k.costPct*(i===1&&unlocked('空枢行迹')?0.85:1)/100),cooldown:Math.max(0,k.cooldown-1),
    hits:i===1?5:1,minAction:1,effects,enabled:true,issues:[],source:'斯蕾缇娅官方技能'};
  });
- return {skills,synergy:Y.compile(c,snapshot),regen:0,regenSource:'技能回魔',warnings:[]};
+ // The official four talents are applied above, once per effect.
+ const officialNames=new Set(catalog.slaytiaTalents.map(t=>t.name));
+ const combat={...c.combat,talents:Array.isArray(talents)?talents.map(t=>officialNames.has(t?.name)?{...t,active:false}:t):[]};
+ return {skills,synergy:Y.compile({...c,combat},snapshot),regen:unlocked('天羽谐律')?10:0,regenSource:'斯蕾缇娅天赋',warnings:[]};
 }
 function compile(c,snapshot){
  const official=officialSlaytia(c,snapshot);

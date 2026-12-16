@@ -5,7 +5,7 @@ from urllib.parse import urlparse,unquote
 from playwright.sync_api import sync_playwright
 key='aiyer_character_editor_v2'
 gear=dict(name='星锋',mainValue=108,crestAffixes300=[dict(key=k,value=2) for k in ('hp','defense','attack','speed')])
-hero=dict(id='x',name='旅者',level=12,rarity=5,growth=dict(stage=1,nextLevelXp=8000),
+hero=dict(id='x',name='旅者',level=12,rarity=5,growth=dict(stage=8),
           skills=[dict(name='普攻',level=9)],combat=dict(talents=[dict(name='回响',stones=4)]),
           equipment=dict(magicGear=dict(items=dict(attack=gear))),
           inventory={'最后的遗愿':4,'因玛那':9000,'旅者心魂石':6,'指定徽章':2,'中级魔导书':1})
@@ -36,7 +36,7 @@ with sync_playwright() as pw:
     mount()
     tab('养成')
     click('使用魔导书')
-    assert current()['level']==13
+    assert current()['level']==12 and current()['growth']['xp']==8000
     tab('技能')
     click('升级技能')
     assert current()['skills'][0]['level']==10 and current()['inventory']['因玛那']==0
@@ -59,4 +59,12 @@ with sync_playwright() as pw:
     assert current()['equipment']['magicGear']['items']['attack']['equipped']
     assert not errors,errors
     if os.getenv('SHOT'):p.screenshot(path=os.environ['SHOT'])
+    candidate=dict(hero,level=10,growth=dict(stage=0,xp=6270),inventory={'因玛那':8000,'新翠之愿':5})
+    p.evaluate('([k,v])=>localStorage.setItem(k,v)',[key,json.dumps(dict(list=[candidate]))])
+    mount()
+    tab('养成')
+    click('突破')
+    saved=current()
+    assert saved['growth']['stage']==1 and saved['level']==11 and saved['growth']['xp']==0
+    assert saved['inventory']=={'因玛那':0,'新翠之愿':0}
     browser.close()

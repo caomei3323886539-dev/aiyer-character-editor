@@ -4,6 +4,31 @@
 const slots=['attack','defense','speed'], names=['星锋魔装','星御魔装','星翼魔装'];
 const stats={attack:'攻击',speed:'速度',defense:'防御',hp:'生命',mp:'魔力',critRate:'暴击率',critDamage:'暴击伤害',energyEfficiency:'魔力获取效率',healingBonus:'治疗加成',elementDamage:'元素伤害',elementPen:'元素穿透',elementResistance:'元素抗性',neutralResistance:'无视抗性',skillLevel0:'普攻等级',skillLevel1:'主力等级',skillLevel2:'衍生等级',skillLevel3:'绝招等级'};
 const books=['中级魔导书','高级魔导书','特级魔导书'],xp=[8000,12000,25000];
+// Indexed by the destination level. Each value is the XP for that step.
+const levelXp=Object.freeze([
+  0,
+  0,1310,2180,3700,4000,4400,4800,5200,5500,5700,
+  6270,7440,8620,9790,10960,12140,13310,14480,15660,16830,
+  17000,17150,17300,17440,17590,17740,17890,18040,18190,18330,
+  18510,19970,21430,22890,24350,25820,27280,28740,30200,31660,
+  31980,32020,32070,32120,32170,32210,32260,32310,32360,32400,
+  32720,37000,40980,45110,49240,53360,57490,61620,65750,69880,
+  70580,72330,74090,75840,77600,79350,81110,82860,84620,86370,
+  87230,93850,100460,107080,113690,120310,126920,133540,140150,146770,
+  147280,147670,148060,148450,148840,149240,149630,150020,150400,150800
+]);
+function applyExperience(level,cap,total){
+ if(![level,cap,total].every(Number.isSafeInteger)||level<1||cap<level||cap>90||total<0)throw Error('经验数据异常');
+ while(level<cap&&total>=levelXp[level+1]){
+  total-=levelXp[++level];
+ }
+ return {level,xp:level===90?0:total};
+}
+const breakthroughCosts=[
+ [5,0,0,8000],[5,10,0,19800],[10,15,0,44000],[15,25,0,66500],
+ [20,40,0,146100],[30,55,20,291600],[0,75,30,560200],[0,95,50,1121300]
+];
+const breakthroughMaterials=['新翠之愿','湛蓝之愿','圣洁之愿','因玛那'];
 const key='aiyer_character_editor_v2';
 function inventory(p,name){
  const bag=p.backpack??p.inventory??p.resources??p.equipment?.inventory;
@@ -56,6 +81,8 @@ function show(box,c,page,i,select,saved){
  function save(fn){commit(c,fn);saved()}
  const image=(b,url)=>{const img=document.createElement('img');img.src=url;img.alt='';b.prepend(img);return img};
  const choice=row('cp-choice');
+ const stage=c.stage??Math.max(0,Math.min(8,Math.ceil(Number(c.level||1)/10)-1));
+ const skillCap=stage===8?10:stage+1;
  function pick(j,label,url){
   const b=action(choice,label,()=>select(j));b.setAttribute('aria-pressed',String(i===j));
   const img=image(b,url);
@@ -68,31 +95,55 @@ function show(box,c,page,i,select,saved){
  if(page==='growth'){
   let qty=1;
   books.forEach((v,j)=>pick(j,v+(local?' · '+stock(v):''),'assets/materials/icons/00'+(1+j)+'.png'));
-  el(row(),'b','Lv.'+(c.level??'—')+' / 90　突破 '+(c.stage??'—')+' / 8');
+  el(row(),'b','Lv.'+(c.level??'—')+' / 90　突破 '+stage+' / 8');
   const r=row(),amount=el(r,'b'),max=Math.min(999,stock(books[i]));
   const adjust=v=>{qty=Math.max(1,Math.min(max,v));amount.textContent=qty+' 本　经验 +'+(xp[i]*qty).toLocaleString()};
   action(r,'−',()=>adjust(qty-1));action(r,'＋',()=>adjust(qty+1));action(r,'最大',()=>adjust(max));adjust(1);
-  const g=p.growth||{},need=g.nextLevelXp,cap=Math.min(90,10*((c.stage??8)+1));
+  const g=p.growth||{},need=levelXp[Number(c.level)+1],cap=Math.min(90,10*(stage+1));
   const ready=local&&c.level>0&&c.level<cap&&Number.isSafeInteger(need)&&need>0&&max>0;
   const f=footer();el(f,'span',c.level>=cap?cap===90?'已满级':'需先突破':need?'经验 '+(g.xp||0)+' / '+need:'暂未配置升级经验');
   action(f,'使用魔导书',()=>save((src,profile)=>{
    const total=Number(g.xp||0)+qty*xp[i];
    if(!Number.isSafeInteger(total)||total<0)throw Error('经验数据异常');
    inventory(profile,books[i]).pay(qty);
-   profile.growth.xp=total%need;
-   const lv=Math.min(cap,c.level+Math.floor(total/need));
-   profile.level=profile.growth.level=lv;
-   if(src.combat)src.combat.level=lv;
+   const result=applyExperience(Number(c.level),cap,total);
+   profile.growth??={};
+   Object.assign(profile.growth,result);
+   profile.level=result.level;
+   if(src.combat)src.combat.level=result.level;
   }),!ready,'cp-main');
+  if(stage<8){
+   const costs=breakthroughCosts[stage].map((qty,j)=>[breakthroughMaterials[j],qty]).filter(([,qty])=>qty>0);
+   const next=footer();
+   el(next,'span','等阶 '+(stage+1)+'　等级上限 '+(cap+10)+'　技能上限 '+(stage===7?10:skillCap+1));
+   for(const [name,qty] of costs){
+    const label=el(next,'span',name+' × '+qty.toLocaleString());
+    const materialIndex=breakthroughMaterials.indexOf(name);
+    if(materialIndex<3){
+     const file=['verdant-wish','azure-wish','sacred-wish'][materialIndex];
+     const icon=image(label,'assets/materials/breakthrough/'+file+'.png');
+     icon.style.cssText='width:2em;height:2em;object-fit:contain;vertical-align:middle;margin-inline-end:.35em';
+     icon.onerror=()=>icon.remove();
+    }
+   }
+   action(next,'突破',()=>save((src,profile)=>{
+    for(const [name,qty] of costs)inventory(profile,name).pay(qty);
+    profile.growth??={};
+    const result=applyExperience(Number(c.level),cap+10,Number(profile.growth.xp||0));
+    Object.assign(profile.growth,result,{stage:stage+1});
+    profile.level=result.level;
+    if(src.combat)src.combat.level=result.level;
+   }),!local||c.level!==cap||costs.some(([name,qty])=>stock(name)<qty),'cp-main');
+  }
  }else if(page==='skill'){
   const skills=c.skills||[];
-  skills.forEach((s,j)=>pick(j,(s.slot||['普攻','主力','衍生','绝招'][j])+'\nLv.'+(local?s.level??1:'—')+'/10','assets/character-roster-v1/icon-skill.png'));
+  skills.forEach((s,j)=>pick(j,(s.slot||['普攻','主力','衍生','绝招'][j])+'\nLv.'+(local?s.level??1:'—')+'/'+(local?skillCap:10),'assets/character-roster-v1/icon-skill.png'));
   const s=skills[i];if(!s){el(root,'p','暂无技能资料');return}
   const lv=Number(s.level??1),mat=1+Math.floor(lv/3),gold=lv*1000;
   el(row(),'b',[s.name,s.percent&&s.percent+'%',s.costPct!=null?'耗魔 '+s.costPct+'%':s.cost,s.cooldown?'冷却 '+s.cooldown+' 回合':''].filter(Boolean).join('　'));
   el(root,'div',[s.description,s.effect].filter(Boolean).join('　')||'暂无效果说明');
   const f=footer();
-  if(lv>=10){el(f,'b','已达最高等级');return}
+  if(local&&lv>=skillCap){el(f,'b',lv>=10?'已达最高等级':'已达当前等阶技能上限');return}
   image(f,'assets/materials/icons/004.png');
   el(f,'span',local?'最后的遗愿 × '+mat+'　因玛那 × '+gold:'最后的遗愿 · 因玛那　消耗待同步');
   action(f,'升级技能',()=>save((src,profile)=>{
@@ -101,15 +152,23 @@ function show(box,c,page,i,select,saved){
   }),!local||!Number.isInteger(lv)||lv<1||stock('最后的遗愿')<mat||stock('因玛那')<gold,'cp-main');
  }else if(page==='talent'){
   const progress=t=>t.active?10:Math.min(10,Math.max(0,Number(t.stones??0)));
-  c.talents.forEach((t,j)=>pick(j,(t.name||'天赋 '+(j+1))+'\n'+(local?progress(t):'—')+'/10','assets/character-roster-v1/icon-talent.png'));
-  const t=c.talents[i];
+  const catalog=window.AstralOfficialCatalog;
+  const talents=local&&catalog?.matchesSlaytiaArchive(c.source)
+   ?catalog.slaytiaTalents.map(t=>({...t,...c.talents.find(v=>v.name===t.name)}))
+   :c.talents;
+  talents.forEach((t,j)=>pick(j,(t.name||'天赋 '+(j+1))+'\n'+(local?progress(t):'—')+'/10','assets/character-roster-v1/icon-talent.png'));
+  const t=talents[i];
   el(root,'div',[t?.effect,t?.bonus,c.trait?.body].filter(Boolean).join('　')||'暂无天赋资料');
   const left=t?10-progress(t):10,stone=c.name+'心魂石',f=footer();
   image(f,'assets/recruitment/startrack/heartstone.png');
   el(f,'span','每项需 10 心魂石'+(local?'　持有 '+stock(stone):''));
   action(f,!left?'已激活':local?'消耗 '+left+' 枚激活':'激活',()=>save(src=>{
    inventory(c.comp?src.companionProfile472:src,stone).pay(left);
-   Object.assign(src.combat.talents[i],{active:true,stones:10});
+   src.combat??={};
+   src.combat.talents??=[];
+   let entry=src.combat.talents.find(v=>v.name===t.name);
+   if(!entry){entry={name:t.name,effect:t.effect};src.combat.talents.push(entry)}
+   Object.assign(entry,{active:true,stones:10});
   }),!local||!t||!left||stock(stone)<left,'cp-main');
  }else{
   names.forEach((n,j)=>pick(j,n,'assets/astral-crystal/gear/'+slots[j]+'.png'));
