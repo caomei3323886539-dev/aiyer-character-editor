@@ -47,3 +47,8 @@ Run the full same-commit release matrix for the official character atlas layout,
 Validate the glass roster and character details together with the Android resource and OTA regression matrix.
 
 Check the updated sheet identity and favorite placement as part of the same release.
+
+
+## AAG V1.0 — Android 0.17.24 / 261 release candidate
+
+Device acceptance reported by owner. Candidate 42a67e0ca887bd2ea7a4b8448af949cb18b014a8 passed Android signing/build, resource governance, independent resource regression and resource publishing checks. Measured APK: 58,771,551 bytes. This documentation-only commit triggers the existing unified preflight and all nine required main-branch checks. No OTA approval or production release is included; publication must use the validated main build and the existing approved-ota gate.
