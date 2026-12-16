@@ -145,9 +145,14 @@ def trim(root):
     for name in ['landscape/metatelon-lobby','landscape/astral-title-logo','character/hunt/skybridge-cover','character/hunt/sortie-comic','character/background','terminal-v2/u-portrait']:
         old='assets/'+name+'.png'
         new='assets/'+name+'.webp'
-        if old not in source:
-            raise ValueError(old)
         p=root/old
+        if old not in source:
+            # Older builds shipped this editor-only backdrop. Dropping the view
+            # legitimately makes it unreferenced; the player package can retire it.
+            if name == 'character/background':
+                p.unlink(missing_ok=True)
+                continue
+            raise ValueError(old)
         dest=root/new
         im=Image.open(p)
         if im.info.get('icc_profile') or getattr(im,'is_animated',False):
