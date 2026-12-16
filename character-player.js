@@ -64,7 +64,7 @@ function commit(c,change){
  localStorage.setItem(key,JSON.stringify(doc));
 }
 const talentArt='assets/character-roster-v1/talent-star-crystal.png';
-let skillIcons;
+let skillIcons, bondConfig;
 function show(box,c,page,i,select,saved){
  const local=!!saved, p=c.profile||{},stock=n=>inventory(p,n).amount;
  const el=(parent,tag,label,cls='')=>{
