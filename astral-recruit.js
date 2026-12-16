@@ -96,7 +96,15 @@
         if(token!==request||!dialog.open)return;
         const pool=config.pools.find(p=>p.id===(({limitedTab:'limited-slaytia-s1',letterTab:'limited-felicia-s1',regularTab:'standard-s1'})[tab]));
         const roster=AstralRecruitmentRules.entries(config,pool);
-        copy.textContent='首期设计概率，卡池待发行与招募授权。单抽 120 星石，十连 1,200 星石，逐抽结算。';
+        const ticket=config.ticket_items?.[pool.ticket_item];
+        if(ticket?.icon){
+          const icon=document.createElement('img');
+          icon.className='recruit-ticket-icon';
+          icon.src=ticket.icon;
+          icon.alt='';
+          rows.append(icon);
+        }
+        copy.textContent=(ticket?'本池专用礼券：'+ticket.display_name+'。':'')+'首期设计概率，卡池待发行与招募授权。单抽 120 星石，十连 1,200 星石，逐抽结算。';
         const table=document.createElement('table');
         for(const values of [['角色','星级','普通概率'],...roster.map(role=>[role.display_name,role.rarity+'★',(role.weight/100).toFixed(4).replace(/0+$/,'').replace(/\.$/,'')+'%'])]){
           const row=table.insertRow();

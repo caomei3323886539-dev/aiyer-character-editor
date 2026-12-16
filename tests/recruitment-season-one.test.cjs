@@ -35,3 +35,11 @@ test('standard pity selects one of seven five-stars and ten pulls cost 1200',()=
  assert.equal(result.draws.filter(r=>r.pity).length,1);
  assert.equal(result.draws[2].rewards[0].quantity,2);
 });
+
+test('standard and limited pools declare distinct dedicated tickets',()=>{
+ assert.equal(standard.ticket_item,'magic_ticket');
+ assert.equal(slaytia.ticket_item,'astral_ticket');
+ assert.equal(felicia.ticket_item,'astral_ticket');
+ assert.equal(config.ticket_items[standard.ticket_item].display_name,'魔法礼券');
+ assert.equal(config.ticket_items[slaytia.ticket_item].display_name,'星界礼券');
+});

@@ -158,6 +158,7 @@
   "pools": [
     {
       "id": "limited-slaytia-s1",
+      "ticket_item": "astral_ticket",
       "name": "自天穹之上的神女之音",
       "enabled": false,
       "pity": {
@@ -216,6 +217,7 @@
     },
     {
       "id": "limited-felicia-s1",
+      "ticket_item": "astral_ticket",
       "name": "月下秘卷的灵魂回响",
       "enabled": false,
       "pity": {
@@ -274,6 +276,7 @@
     },
     {
       "id": "standard-s1",
+      "ticket_item": "magic_ticket",
       "name": "群星来信",
       "enabled": false,
       "pity": {
@@ -327,6 +330,10 @@
     "surplus": "retain",
     "ten_pull": "settle_sequentially_as_ten_single_draws",
     "additional_ten_pull_guarantee": false
+  },
+  "ticket_items": {
+    "magic_ticket": {"display_name": "魔法礼券", "icon": "assets/recruitment/tickets/magic-ticket.png"},
+    "astral_ticket": {"display_name": "星界礼券", "icon": "assets/recruitment/tickets/astral-ticket.png"}
   },
   "prices": {
     "1": 120,
