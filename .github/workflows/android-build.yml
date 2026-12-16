@@ -225,7 +225,7 @@ jobs:
               for f in ('android-contract-box.js','android-data-management.js','android-weapon-roster.js','android-character-roster.js','android-u-idle.js','android-update.js','assets/astral-race-talents.json'):
                   assert 'assets/'+f in z.namelist(),f
               for f in ('lobby', 'character', 'backpack', 'weapon', 'contract', 'recruit', 'terminal', 'switch', 'mail', 'settings', 'slaytia','four-view','four-full'):
-                  assert 'assets/assets/lobby-suntrack/'+f+'.png' not in z.namelist(), f
+                  assert 'assets/assets/lobby-suntrack/'+f+'.png' in z.namelist(), f
               for path in ('assets/lobby-suntrack/mail.png','assets/lobby-suntrack/settings.png','assets/lobby-suntrack/switch.png','android-lobby-topbar.js','android-lobby-orbit.css','android-lobby-orbit.js','android-recruit-entry.js','android-four-chrome.js','android-four-chrome.css','assets/suntrack-profile/home.png','assets/contract-confirmed/meeting.png','assets/contract-confirmed/paw.png',*(f'assets/terminal-atlas/{key}.png' for key in ('hunt','story','edit','world','data'))):
                   assert hashlib.sha256(z.read('assets/'+path)).hexdigest()==hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest(), path
               recruit_specs = {"assets/recruitment/felicia.webp":"841a1224cfb570987d54ef0d9ee2deffbba3d687b1a03689ed216203fcc5664f","assets/lobby-recruit-carousel/limited-felicia.png":"485d6c4ee708d19d1923d8e15a6b4855bfbda5873fa6201c051edbade744b9f5","assets/lobby-recruit-carousel/limited-slaytia.png":"0cc27675b1a57019dde2314867ccd872a2463eb3f797034b954c7b7186988585","assets/recruitment/regular-stars-showcase.webp":"18d6b46fc94e4f2ca19f07a4df072569752790707f57f6caa5b1d6abafce7ab8","assets/lobby-recruit-carousel/regular-stars.png":"43c6c905bb0769a6182403f8b0a8d6b95f1b3bf8963d23001c812941eb5e362d","assets/recruitment/slaytia.webp":"33863483a7e13a2f0ff776b8bb37172037cd26617f41a58f0ce3b573590dd223"}
@@ -279,7 +279,7 @@ jobs:
               for path in sun['retired']:
                   assert 'assets/'+path not in z.namelist(), path
               for f in ('promise','letter','flowers','standard'):
-                  assert 'assets/assets/recruitment/star-orbit/'+f+'.png' in z.namelist(), f
+                  assert 'assets/assets/recruitment/star-orbit/'+f+'.png' not in z.namelist(), f
               for f in ('recruitment/star-court.png','system-ui-v2/clearblue-recruit.png','system-ui-v2/star-court-approved.png'):
                   assert 'assets/assets/'+f not in z.namelist(), f
           PY
