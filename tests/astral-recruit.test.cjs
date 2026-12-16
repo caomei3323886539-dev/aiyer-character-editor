@@ -13,10 +13,10 @@ test('Android nav uses the confirmed lobby navigation keeps a single recruit ent
  assert.ok(html.includes("['星辉大厅','角色','背包','武器系统','契约物','招募']"));
  assert.match(html,/b.id='recruitOpen'.+window.AstralRecruit.open/);
  assert.match(src('android-recruit-entry.js'),/frame.src='astral-recruit.html'/);
- assert.match(src('android-lobby-orbit.css'),/grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
+ assert.match(src('android-lobby-orbit.css'),/grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
  assert.doesNotMatch(src('android-lobby-orbit.js'),/openWorkspace\('世界记录'\)/);
  assert.match(src('android-terminal.js'),/\['世界记录','world','世界记录'\]/);
- assert.match(src('android-lobby-orbit.js'),/openWorkspace\('角色编辑'\)/);
+ assert.match(src('android-workspace.js'),/openWorkspace\('角色编辑'\)/);
  assert.match(src('astral-recruit.js'),/tabs.find\(tab=>tab.id===location.hash.slice\(1\)\)/);
  assert.doesNotMatch(src('android-lobby-topbar.js'),/astralOpenRecruit|astral-recruit\.html/);
  assert.match(src('navigation800.js'),/role-recruit/);
@@ -40,7 +40,7 @@ test('Star Orbit uses three independent offline banner assets and distinct stati
  assert.equal(new Set(tabs.map(m=>m[1])).size,3);
  assert.equal(tabs.filter(m=>m[0].includes('aria-selected="true"')).length,1);
  const papers=[...page.matchAll(/class="paper" src="([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(papers,['assets/suntrack-systems/single.png','assets/suntrack-systems/stack.png']);
+ assert.deepEqual(papers,['assets/recruitment/startrack/envelope-single.png','assets/recruitment/startrack/envelope-double.png']);
  assert.notDeepEqual(fs.readFileSync(papers[0]),fs.readFileSync(papers[1]));
  assert.match(css,/prefers-reduced-motion/);
  for(const path of [...tabs.map(m=>m[1]),...papers,'assets/suntrack-systems/star.png']){
