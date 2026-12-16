@@ -87,7 +87,11 @@ function show(box,c,page,i,select,saved){
   }
   const actions=el(panel,'section',null,'cp-bond-actions');
   el(actions,'h3','羁绊互动');
-  const account=window.AstralAccountUI;
+  let account=window.AstralAccountUI;
+  try{
+   if(!account&&window.parent!==window&&window.parent.location.origin===location.origin&&window.parent.AstralCatalogHost)
+    account=window.parent.AstralAccountUI;
+  }catch{/* Standalone or cross-origin catalog. */}
   const owner=account?.state()?.account?.user_id;
   const ready=()=>Boolean(c.owned&&owner&&panel.isConnected&&account.state()?.account?.user_id===owner);
   let pending=false, progress=null, config=null;
