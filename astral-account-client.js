@@ -78,6 +78,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
  async function loadAccount(){
   try{
    verifyAccount(await protectedCall('/v1/account'));
+   if(account.authority!=='owner')return state();
    try{
     account.internalTester=(await request('/rest/v1/rpc/astral_internal_testing',
      {method:'POST',data:{},access:session.access}))===true;
