@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       upgrade_test:
-        description: Verify signed 242 to 243 upgrade on API 35
+        description: Verify signed 259 to 260 upgrade on API 35
         type: boolean
         default: false
   push:
@@ -63,19 +63,19 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 49229252905
-          name: AstralArchive-Android-v0.17.12-signed
+          run-id: 49703650834
+          name: AstralArchive-Android-v0.17.22-signed
           path: old
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 49234641492
-          name: AstralArchive-Android-v0.17.12-signed
+          run-id: 49705775553
+          name: AstralArchive-Android-v0.17.23-signed
           path: new
       - name: Verify exact APKs and enable KVM
         run: |
-          echo '779fa61935b0f707eed2b6fde4af76852ca6fd11397a39dec910a89687444a2f  old/app-release.apk' | sha256sum -c -
-          unzip -p new/app-release.apk assets/android-build-version.js | grep -F 'AstralBuildCode = 243;'
+          echo '5d98ece95b9c1a615ffd767b4b17104ea93fc0d9a9f73c43913f450630267988  old/app-release.apk' | sha256sum -c -
+          unzip -p new/app-release.apk assets/android-build-version.js | grep -F 'AstralBuildCode = 260;'
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -90,13 +90,13 @@ jobs:
             adb shell pm grant com.aiyer.astralarchive android.permission.POST_NOTIFICATIONS
             adb shell wm size 720x1280
             adb shell wm density 280
-            adb shell dumpsys package com.aiyer.astralarchive | grep 'versionCode=242 '
+            adb shell dumpsys package com.aiyer.astralarchive | grep 'versionCode=259 '
             adb shell am start -W -n com.aiyer.astralarchive/.MainActivity
             sleep 22
             adb shell pidof com.aiyer.astralarchive
             adb shell dumpsys package com.aiyer.astralarchive | grep firstInstallTime > before.txt
             adb install -r new/app-release.apk
-            adb shell dumpsys package com.aiyer.astralarchive | grep 'versionCode=243 '
+            adb shell dumpsys package com.aiyer.astralarchive | grep 'versionCode=260 '
             adb shell dumpsys package com.aiyer.astralarchive | grep firstInstallTime > after.txt
             diff before.txt after.txt
             adb shell am start -W -n com.aiyer.astralarchive/.MainActivity
@@ -105,5 +105,5 @@ jobs:
             adb exec-out screencap -p > upgraded.png
       - uses: actions/upload-artifact@v4
         with:
-          name: upgrade-242-243
+          name: upgrade-259-260
           path: upgraded.png
