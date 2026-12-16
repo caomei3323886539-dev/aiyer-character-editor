@@ -1,0 +1,336 @@
+{
+  "schema_version": 1,
+  "status": "awaiting_authorized_roster",
+  "recruitment_enabled": false,
+  "paid_currency_enabled": false,
+  "weight_total_bp": 10000,
+  "character_key_notice": "未命名席位待正式角色配置，卡池保持关闭。",
+  "first_period": {
+    "pool_ids": [
+      "limited-slaytia-s1",
+      "limited-felicia-s1",
+      "standard-s1"
+    ]
+  },
+  "roster": [
+    {
+      "key": "slaytia",
+      "display_name": "斯蕾缇娅",
+      "rarity": 5,
+      "element": "空数",
+      "role": "输出／换位",
+      "status_note": "正式角色；招募入池资格须单独验收",
+      "official_id": "CHR-900001"
+    },
+    {
+      "key": "std-elf",
+      "display_name": "银发精灵少女",
+      "rarity": 5,
+      "element": "草",
+      "role": "持续治疗／净化",
+      "status_note": "已有立绘，待核对正式名和发行状态",
+      "official_id": "CHR-900011",
+      "id_status": "reserved_pending_publication"
+    },
+    {
+      "key": "std-divine",
+      "display_name": "银发神族少女",
+      "rarity": 5,
+      "element": "光",
+      "role": "护盾／防护",
+      "status_note": "已有立绘，待核对正式名和发行状态",
+      "official_id": "CHR-900012",
+      "id_status": "reserved_pending_publication"
+    },
+    {
+      "key": "std-mage",
+      "display_name": "粉发魔导书少女",
+      "rarity": 4,
+      "element": "风",
+      "role": "群体输出",
+      "status_note": "已有立绘，待核对正式名和发行状态",
+      "official_id": "CHR-900013",
+      "id_status": "reserved_pending_publication"
+    },
+    {
+      "key": "std-beast",
+      "display_name": "兽族少女",
+      "rarity": 4,
+      "element": "雷",
+      "role": "单体输出",
+      "status_note": "已有立绘，待核对正式名和发行状态",
+      "official_id": "CHR-900014",
+      "id_status": "reserved_pending_publication"
+    },
+    {
+      "key": "std-guard",
+      "display_name": "萨德尔黑石守卫",
+      "rarity": 4,
+      "element": "地",
+      "role": "嘲讽／承伤",
+      "status_note": "新角色代号",
+      "official_id": "CHR-900015",
+      "id_status": "reserved_pending_publication"
+    },
+    {
+      "key": "std-curse",
+      "display_name": "阿兰基德姆咒印师",
+      "rarity": 4,
+      "element": "暗",
+      "role": "挂咒印／压制",
+      "status_note": "新角色代号",
+      "official_id": "CHR-900016",
+      "id_status": "reserved_pending_publication"
+    },
+    {
+      "key": "felicia",
+      "display_name": "菲莉娅",
+      "rarity": 5,
+      "official_id": null
+    },
+    {
+      "key": "std-5-slot-1",
+      "display_name": "待配置常驻5星席位 1",
+      "rarity": 5,
+      "official_id": null
+    },
+    {
+      "key": "std-5-slot-2",
+      "display_name": "待配置常驻5星席位 2",
+      "rarity": 5,
+      "official_id": null
+    },
+    {
+      "key": "std-5-slot-3",
+      "display_name": "待配置常驻5星席位 3",
+      "rarity": 5,
+      "official_id": null
+    },
+    {
+      "key": "std-5-slot-4",
+      "display_name": "待配置常驻5星席位 4",
+      "rarity": 5,
+      "official_id": null
+    },
+    {
+      "key": "std-5-slot-5",
+      "display_name": "待配置常驻5星席位 5",
+      "rarity": 5,
+      "official_id": null
+    },
+    {
+      "key": "std-4-slot-1",
+      "display_name": "待配置常驻4星席位 1",
+      "rarity": 4,
+      "official_id": null
+    },
+    {
+      "key": "std-4-slot-2",
+      "display_name": "待配置常驻4星席位 2",
+      "rarity": 4,
+      "official_id": null
+    },
+    {
+      "key": "std-4-slot-3",
+      "display_name": "待配置常驻4星席位 3",
+      "rarity": 4,
+      "official_id": null
+    },
+    {
+      "key": "std-4-slot-4",
+      "display_name": "待配置常驻4星席位 4",
+      "rarity": 4,
+      "official_id": null
+    },
+    {
+      "key": "std-4-slot-5",
+      "display_name": "待配置常驻4星席位 5",
+      "rarity": 4,
+      "official_id": null
+    },
+    {
+      "key": "std-4-slot-6",
+      "display_name": "待配置常驻4星席位 6",
+      "rarity": 4,
+      "official_id": null
+    }
+  ],
+  "pools": [
+    {
+      "id": "limited-slaytia-s1",
+      "name": "自天穹之上的神女之音",
+      "enabled": false,
+      "pity": {
+        "draw": 80,
+        "qualifying_character_key": "slaytia",
+        "reset_on": "featured_character_awarded_by_draw",
+        "carry_over": "same_official_character_rerun_only",
+        "soft_start": 61,
+        "increment_bp": 200
+      },
+      "milestone": {
+        "total_draws": 120,
+        "rewards_per_banner_run": 1,
+        "character_key": "slaytia",
+        "item": "character_specific_soul_stone",
+        "quantity": 10,
+        "auto_grant": true,
+        "carry_over": false,
+        "resets_pity": false
+      },
+      "groups": [
+        {
+          "weight_bp": 150,
+          "character_keys": [
+            "slaytia"
+          ]
+        },
+        {
+          "weight_bp": 150,
+          "character_keys": [
+            "std-elf",
+            "std-divine",
+            "std-5-slot-1",
+            "std-5-slot-2",
+            "std-5-slot-3",
+            "std-5-slot-4",
+            "std-5-slot-5"
+          ]
+        },
+        {
+          "weight_bp": 9700,
+          "character_keys": [
+            "std-mage",
+            "std-beast",
+            "std-guard",
+            "std-curse",
+            "std-4-slot-1",
+            "std-4-slot-2",
+            "std-4-slot-3",
+            "std-4-slot-4",
+            "std-4-slot-5",
+            "std-4-slot-6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "limited-felicia-s1",
+      "name": "月下秘卷的灵魂回响",
+      "enabled": false,
+      "pity": {
+        "draw": 80,
+        "qualifying_character_key": "felicia",
+        "reset_on": "featured_character_awarded_by_draw",
+        "carry_over": "same_official_character_rerun_only",
+        "soft_start": 61,
+        "increment_bp": 200
+      },
+      "milestone": {
+        "total_draws": 120,
+        "rewards_per_banner_run": 1,
+        "character_key": "felicia",
+        "item": "character_specific_soul_stone",
+        "quantity": 10,
+        "auto_grant": true,
+        "carry_over": false,
+        "resets_pity": false
+      },
+      "groups": [
+        {
+          "weight_bp": 150,
+          "character_keys": [
+            "felicia"
+          ]
+        },
+        {
+          "weight_bp": 150,
+          "character_keys": [
+            "std-elf",
+            "std-divine",
+            "std-5-slot-1",
+            "std-5-slot-2",
+            "std-5-slot-3",
+            "std-5-slot-4",
+            "std-5-slot-5"
+          ]
+        },
+        {
+          "weight_bp": 9700,
+          "character_keys": [
+            "std-mage",
+            "std-beast",
+            "std-guard",
+            "std-curse",
+            "std-4-slot-1",
+            "std-4-slot-2",
+            "std-4-slot-3",
+            "std-4-slot-4",
+            "std-4-slot-5",
+            "std-4-slot-6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "standard-s1",
+      "name": "群星来信",
+      "enabled": false,
+      "pity": {
+        "draw": 80,
+        "eligible_rarity": 5,
+        "selection": "equal_among_eligible_standard_five_stars",
+        "reset_on": "five_star_awarded_by_draw",
+        "carry_over": "same_permanent_pool"
+      },
+      "milestone": null,
+      "groups": [
+        {
+          "weight_bp": 300,
+          "character_keys": [
+            "std-elf",
+            "std-divine",
+            "std-5-slot-1",
+            "std-5-slot-2",
+            "std-5-slot-3",
+            "std-5-slot-4",
+            "std-5-slot-5"
+          ]
+        },
+        {
+          "weight_bp": 9700,
+          "character_keys": [
+            "std-mage",
+            "std-beast",
+            "std-guard",
+            "std-curse",
+            "std-4-slot-1",
+            "std-4-slot-2",
+            "std-4-slot-3",
+            "std-4-slot-4",
+            "std-4-slot-5",
+            "std-4-slot-6"
+          ]
+        }
+      ]
+    }
+  ],
+  "duplicate": {
+    "first_acquisition": "unlock_character",
+    "extra_copies": "convert_only_to_same_character_soul_stone",
+    "by_rarity": {
+      "5": 5,
+      "4": 2
+    },
+    "ownership_source": "server_account_ownership",
+    "cross_character_exchange_enabled": false,
+    "surplus": "retain",
+    "ten_pull": "settle_sequentially_as_ten_single_draws",
+    "additional_ten_pull_guarantee": false
+  },
+  "prices": {
+    "1": 120,
+    "10": 1200
+  },
+  "talent_cost": 5
+}

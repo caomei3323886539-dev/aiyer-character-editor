@@ -4,7 +4,14 @@
   const tabs = [...document.querySelectorAll('.recruit-tabs [role="tab"]')];
   const pane = $('poolPane'), art = pane.querySelector('.recruit-art');
   const dialog = $('recruitDetails');
-  let active = tabs[0], opener;
+  let active = tabs[0], opener, request = 0;
+  let design;
+  function loadDesign(){
+    return design??=fetch('assets/recruitment/season-one.json').then(r=>{
+      if(!r.ok)throw Error('无法读取卡池配置');
+      return r.json();
+    }).catch(error=>{design=null;throw error});
+  }
   const host = (() => {
     try {
       if (parent !== window && parent.location.origin === location.origin) return parent;
@@ -44,6 +51,7 @@
     $('stars').hidden = active.dataset.stars !== '5';
     const avatar = active.dataset.avatar;
     $('recruitProgress').hidden = !avatar;
+    $('recruitStatus').textContent = '招募尚未开放';
     if (avatar) {
       $('recruitAvatar').src = 'assets/recruitment/startrack/avatar-' + avatar + '.png';
     }
@@ -74,17 +82,36 @@
     return true;
   }
   document.querySelectorAll('.recruit-detail').forEach(button => {
-    button.onclick = () => {
+    button.onclick = async () => {
       opener = button;
-      const title = $('poolName').textContent;
-      $('recruitDetailsTitle').textContent = title + ' · ' + button.textContent;
-      $('recruitDetailsCopy').textContent = {
-        rates: active.dataset.avatar ?
-          '招募尚未开放，具体概率尚未公布。限定招募最多80抽保底获得当期角色，累计120抽赠该角色心魂石。' :
-          '常驻招募尚未开放，具体概率尚未公布。',
-        history:'该卡池尚未开放，暂不提供招募记录查询。'
-      }[button.dataset.info];
+      const tab = active.id, token=++request;
+      const copy=$('recruitDetailsCopy'), rows=$('recruitRates');
+      rows.replaceChildren();
+      $('recruitDetailsTitle').textContent = $('poolName').textContent + ' · ' + button.textContent;
+      copy.textContent = button.dataset.info==='history'?'该卡池尚未开放，暂无招募记录。':'正在读取首期方案…';
       dialog.showModal();
+      if(button.dataset.info==='history')return;
+      try{
+        const config=await loadDesign();
+        if(token!==request||!dialog.open)return;
+        const pool=config.pools.find(p=>p.id===(({limitedTab:'limited-slaytia-s1',letterTab:'limited-felicia-s1',regularTab:'standard-s1'})[tab]));
+        const roster=AstralRecruitmentRules.entries(config,pool);
+        copy.textContent='首期设计概率，卡池待发行与招募授权。单抽 120 星石，十连 1,200 星石，逐抽结算。';
+        const table=document.createElement('table');
+        for(const values of [['角色','星级','普通概率'],...roster.map(role=>[role.display_name,role.rarity+'★',(role.weight/100).toFixed(4).replace(/0+$/,'').replace(/\.$/,'')+'%'])]){
+          const row=table.insertRow();
+          for(const value of values)row.insertCell().textContent=value;
+        }
+        rows.append(table);
+        const detail=document.createElement('p');
+        detail.textContent=(pool.milestone?
+          '限定基础概率 1.50%，第 61 抽起每抽增加 2 个百分点，第 80 抽必出当期限定。仅抽到当期限定时清零，常驻五星不重置。累计 120 抽赠 10 枚当期角色专属心魂石。':
+          '连续 79 抽未出五星后，下一抽在常驻五星中等概率选取。常驻保底独立累计。')
+          +' 首次获得解锁角色，重复五星、四星分别赠 5、2 枚对应角色心魂石。';
+        rows.append(detail);
+      }catch{
+        if(token===request&&dialog.open)copy.textContent='卡池配置读取失败，请关闭后重试。';
+      }
     };
   });
   dialog.onclose = () => opener?.focus({preventScroll:true});

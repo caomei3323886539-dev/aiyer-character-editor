@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     click('升级技能')
     assert current()['skills'][0]['level']==10 and current()['inventory']['因玛那']==0
     tab('天赋')
-    click('消耗 6 枚激活')
+    click('消耗 1 枚激活')
     assert current()['combat']['talents'][0]['active']
     tab('魔装')
     click('锁定')
