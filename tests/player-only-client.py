@@ -136,7 +136,9 @@ with sync_playwright() as pw:
     t.get_by_role('button',name='主线',exact=True).click()
     story=t.locator('.u-story-screen')
     assert story.locator('.u-story-card').count()==4
+    story.locator('.u-story-card img').evaluate_all('(images)=>Promise.all(images.map(image=>image.decode()))')
     story.get_by_role('button',name='主线剧情',exact=False).click()
+    story.locator('.u-story-track img').first.evaluate('(image)=>image.decode()')
     story.get_by_role('button',name='下一大章').click()
     story.locator('.u-story-details h3').get_by_text('待开放').wait_for()
     story.get_by_role('button',name='上一大章').click()

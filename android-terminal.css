@@ -153,3 +153,8 @@ body.terminal-active #terminalOpen{visibility:hidden}
 .u-story-reader-body{overflow:auto;overscroll-behavior:contain;padding:clamp(10px,2vw,32px)}
 .u-story-reader-body p{line-height:1.6}
 .u-story-screen button:focus-visible,.u-story-track:focus-visible{outline:2px solid #007bb8;outline-offset:-2px}
+.u-story-screen[data-page="episodes"] .u-story-details{
+ align-self:stretch;display:flex;flex-direction:column;gap:clamp(5px,2dvh,22px)
+}
+.u-story-screen[data-page="episodes"] .u-story-details h3{margin-bottom:0}
+.u-story-screen[data-page="episodes"] .u-story-row{flex:1;margin-top:0}
