@@ -186,7 +186,11 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
    if(!account||!session)fail('ACCOUNT_NOT_PROVISIONED');const before=epoch,id=account.user_id;
    // Share the existing account operation lock (including refresh rotation).
    return exclusive(async()=>{
-    try{const x=await protectedCall('/v1/wallet');
+    try{
+     if(!session||before!==epoch||account?.user_id!==id)fail('INVALID_SESSION');
+     if(session.expires-now()<60000)await refresh();
+     if(!session||before!==epoch||account?.user_id!==id)fail('INVALID_SESSION');
+     const x=await request('/rest/v1/rpc/astral_wallet',{method:'POST',access:session.access,data:{}});
      if(before!==epoch||account?.user_id!==id)fail('INVALID_SESSION');return x;
     }catch(e){if(e.status===401||e.code==='ACCOUNT_INACTIVE')clear();throw e}
    });
