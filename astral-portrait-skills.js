@@ -24,7 +24,27 @@ function parse(s){
  if(!effects.length)issues.push('缺少可执行效果');
  return {effects,issues};
 }
+function officialSlaytia(c,snapshot){
+ const catalog=typeof module==='object'&&module.exports?require('./astral-official-catalog.js'):globalThis.AstralOfficialCatalog;
+ const kit=catalog?.slaytiaSkills;
+ const mp=number(snapshot?.base?.mp);
+ if(!kit||mp===null||c?.characterType==='companion')return null;
+ const legacy=['空置换','空传送','空魔枪','空天击'];
+ const key=name=>plain(name).replace(/[·・\s]/g,'');
+ const matches=names=>names.every((name,i)=>key(c?.skills?.[i]?.name)===key(name));
+ if(c?.id!=='CHR-900001'&&!(c?.name==='斯蕾缇娅'&&c.element==='空数'&&(matches(legacy)||matches(kit.map(k=>k.name)))))return null;
+ const skills=kit.map((k,i)=>{
+  const effects=[{type:'damage',stat:'attack',percent:k.percent,element:'空数'}];
+  if(i===0)effects.push({type:'manaGain',value:Math.round(mp*.05),fixedRecovery:true});
+  if(i===2)effects.push({type:'buff',stat:'attack',percent:18,duration:1});
+  return {slot:slots[i],name:k.name,cost:Math.round(mp*k.costPct/100),cooldown:Math.max(0,k.cooldown-1),
+   hits:i===1?5:1,minAction:1,effects,enabled:true,issues:[],source:'斯蕾缇娅官方技能'};
+ });
+ return {skills,synergy:Y.compile(c,snapshot),regen:0,regenSource:'技能回魔',warnings:[]};
+}
 function compile(c,snapshot){
+ const official=officialSlaytia(c,snapshot);
+ if(official)return official;
  const cap=number(snapshot?.base?.mp),cfg=c?.combat?.numericDesign?.cycleV54||{},comp=c?.characterType==='companion';
  const profile=comp?c.companionProfile472||{}:c||{},raw=Array.isArray(profile.skills)?profile.skills:[],configured=!comp&&cfg.enabled===true;
  const result=slots.map((slot,i)=>{

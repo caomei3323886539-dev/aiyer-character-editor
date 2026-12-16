@@ -33,7 +33,7 @@ test('all in-game return buttons use shared art without replacing their route ha
     'android-backpack.js':'abp-back astral-back-button',
     'android-hunt-loading.js':'ahl-back astral-back-button',
     'android-hunt-stages.js':"button(actions,'astral-back-button',null,()=>back()).setAttribute('aria-label','返回选关')",
-    'android-portrait-battle.js':"const resultLeave=btn('',resultBox,()=>leave());resultLeave.classList.add('astral-back-button')",
+    'android-portrait-battle.js':"const resultLeave=btn('返回编队',resultActions,()=>leave());",
     'android-four-chrome.js':"button(head,'返回',back,'four-back astral-back-button')",
     'android-terminal.js':"back.className='astral-back-button'",
     'android-title-menu.js':'atm-back astral-back-button',

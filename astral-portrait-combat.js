@@ -19,7 +19,16 @@ function step(s,i=0){if(s.result)return s;const side=actor(s),other=side==='ally
  const kind=isProfile?k.effects.find(e=>e.type==='damage')?.element||'':a.elemental?.defaultElement?'innate':'';
  const w=Y.weapon(a,b,i,kind,totals,support.some(e=>e.type==='heal'&&e.amount>0),paid,Math.max(0,k.cooldown-Math.floor(mods.cooldownReduction)));a.weaponState=w.state;
  a.mp=Math.max(0,a.mp-paid);a.hp=Math.max(0,a.hp-totals.hpCost);
- const elemental=X.settle(w.damage,effective(b,'defense'),a.elemental,b.elemental,kind,n.rng);n.rng=elemental.seed;const hit=elemental.hit,absorbed=Math.min(b.shield,hit),d=Math.min(b.hp,hit-absorbed);b.shield-=absorbed;b.hp=Math.max(0,b.hp-d);
+ const strikes=isProfile?k.hits||1:1;
+ let elemental=null,absorbed=0,d=0;
+ for(let strike=0;strike<strikes&&b.hp>0;strike++){
+  const impact=X.settle(w.damage/strikes,effective(b,'defense'),a.elemental,b.elemental,kind,n.rng);
+  n.rng=impact.seed;
+  elemental=elemental?{...elemental,hit:elemental.hit+impact.hit,critical:elemental.critical||impact.critical}:impact;
+  const blocked=Math.min(b.shield,impact.hit);
+  const dealt=Math.min(b.hp,impact.hit-blocked);
+  b.shield-=blocked;b.hp-=dealt;absorbed+=blocked;d+=dealt;
+ }
  a.cd=a.cd.map(v=>Math.max(0,v-1));if(i>=0)a.cd[i]=w.cd;a.cool=a.cd[1];if(!isProfile){if(i===1)a.chain=true;if(i===2)a.chain=false}
  a.buffs=a.buffs.map(x=>({...x,remaining:x.remaining-1})).filter(x=>x.remaining>0);
  const roster=[a,...(side==='ally'?(s.supportRoster||[]).filter(u=>u.id!==a.id&&u.hp>0).map(clone):[])],updates=[],events=[],buffs=[];
@@ -29,7 +38,7 @@ function step(s,i=0){if(s.result)return s;const side=actor(s),other=side==='ally
   const targets=e.target==='allAllies'?roster:e.target==='lowestAlly'?[roster.slice().sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp||(x.index??0)-(y.index??0))[0]]:[a];
   for(const u of targets){let amount=0;if(e.type==='heal'){amount=Math.min(u.maxHp-u.hp,Math.round(e.amount*healing*w.healMult));u.hp+=amount;heal+=amount}
    else if(e.type==='shield'){amount=Math.min(u.maxHp*10-u.shield,Math.round(e.amount));u.shield+=amount;shield+=amount}
-   else if(e.type==='manaGain'){amount=Math.min(u.maxMp-u.mp,e.amount*energy);u.mp+=amount;recovery+=amount}
+   else if(e.type==='manaGain'){amount=Math.min(u.maxMp-u.mp,e.amount*(e.fixedRecovery?1:energy));u.mp+=amount;recovery+=amount}
    else if(e.type==='buff'){u.buffs=u.buffs.filter(x=>x.stat!==e.stat);u.buffs.push({stat:e.stat,percent:e.percent,remaining:e.duration});amount=e.percent;buffs.push(e.stat)}
    if(amount>0)events.push({id:u.id,name:u.name||'自身',type:e.type,amount})
   }
@@ -37,7 +46,7 @@ function step(s,i=0){if(s.result)return s;const side=actor(s),other=side==='ally
  const regen=Math.min(a.maxMp-a.mp,((isProfile?s.regen:0)+mods.manaRegen+(i>=0?mods.onCastMana:0)+w.gain)*energy);a.mp+=regen;recovery+=regen;
  for(const u of roster)if(u!==a)updates.push(u);n.supportUpdates=updates;
  a.actions++;a.next+=1000/a.speed;n.turn++;
- n.log.push({side,skill:k.name,damage:d,absorbed,elemental:totals.damage>0?elemental:null,heal,shield,manaGain:recovery,hpCost:totals.hpCost,buffs,support:events,cost:paid,triggers:[...(i>=0?mods.names:[]),...w.triggers]});
+ n.log.push({side,skill:k.name,hits:strikes,damage:d,absorbed,elemental:totals.damage>0?elemental:null,heal,shield,manaGain:recovery,hpCost:totals.hpCost,buffs,support:events,cost:paid,triggers:[...(i>=0?mods.names:[]),...w.triggers]});
  if(!b.hp)n.result=side==='ally'?'win':'lose';else if(!a.hp)n.result=side==='ally'?'lose':'win';else if(n.turn>=200)n.result='draw';return n
 }
 function preview(s,count=8){if(!s||s.result)return [];const a=s.ally,b=s.enemy,intervalA=1000/a.speed,intervalB=1000/b.speed;let ta=a.next,tb=b.next;const result=[];for(let i=0;i<Math.max(0,Math.min(20,Math.floor(Number(count)||0)));i++){if(ta<=tb){result.push('ally');ta+=intervalA}else{result.push('enemy');tb+=intervalB}}return result}

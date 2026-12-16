@@ -88,3 +88,29 @@
  .apb-panel.apb-hunt .apb-actions .apb-skill-art{width:min(4.55vw,10dvh);height:min(4.55vw,10dvh)}
  .apb-hunt .apb-commands .apb-pass{font-size:1em;padding:.6em 1em;min-height:38px;background:white;box-shadow:0 2px 5px #133c7440;transform:skew(-10deg)}
 }
+
+/* Independent settlement dialog over the completed battlefield. */
+.apb-panel dialog.apb-hunt-result {
+ --result-accent:#00c8eb;
+ width:min(820px,92vw); max-width:none; max-height:94dvh;
+ padding:0; border:2px solid white; border-radius:clamp(10px,3dvh,18px);
+ box-shadow:0 20px 70px #06193495; background:#f8fcff; color:#17385e;
+}
+.apb-panel dialog.apb-hunt-result::backdrop {background:#112647a8;backdrop-filter:blur(2px)}
+.apb-panel dialog.apb-hunt-result[data-outcome=lose] {--result-accent:#ca718e}
+.apb-result-hero {
+ padding:3.5dvh 5vw;color:white;border-bottom:4px solid var(--result-accent);
+ background:linear-gradient(90deg,#103e68,#12466fa0 50%,transparent),url(assets/character/hunt/skybridge-cover.png) center 46%/cover;
+}
+[data-outcome=lose] .apb-result-hero {background-image:linear-gradient(90deg,#36324e,#62394cad 50%,transparent),url(assets/character/hunt/skybridge-cover.png)}
+.apb-hunt-result .apb-result-title {font-size:clamp(25px,7.8dvh,46px);font-style:italic;color:white;margin-bottom:1dvh}
+.apb-result-body {padding:3dvh 4vw}
+.apb-result-body .apb-result-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#eaf4ff;border-radius:9px}
+.apb-result-stats div {padding:1.6dvh 1.5vw}
+.apb-result-stats div+div {border-left:1px solid #cadff4}
+.apb-result-stats b {display:block;font:bold clamp(16px,4.4dvh,26px) Arial;margin-top:.6dvh}
+.apb-result-body .apb-result-note {margin:2dvh 0;padding:2dvh 1.5vw;background:white;border:1px solid #d9e9f8;border-left:5px solid var(--result-accent);border-radius:8px}
+.apb-result-body .apb-result-actions {display:flex;justify-content:flex-end;gap:1.5vw;margin:0}
+.apb-result-actions button {padding:1.15dvh 2vw;min-height:36px;color:#17385e;transform:skew(-10deg);background:#edf6ff;border:1px solid #c5dbef;border-radius:6px}
+.apb-hunt-result[data-outcome=win] .apb-result-actions button:last-child,
+.apb-hunt-result[data-outcome=lose] .apb-result-actions button:nth-child(2) {background:linear-gradient(115deg,#1be6ff,#12c9ef 76%,#64e9fa 76%);border-color:#82f4ff;box-shadow:0 3px #008ec6}

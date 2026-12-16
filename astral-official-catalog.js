@@ -512,6 +512,6 @@ const SlaytiaR1=(()=>{
   void refresh();
   return {refresh,back,destroy:clear};
  }
- return Object.freeze({readRows,filterRows,assetLocation,verifiedPortrait,ownership,mount});
+ return Object.freeze({slaytiaSkills:Object.freeze(SlaytiaR1.skills.map(skill=>Object.freeze({...skill}))),readRows,filterRows,assetLocation,verifiedPortrait,ownership,mount});
 });
 

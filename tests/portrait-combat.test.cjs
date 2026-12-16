@@ -19,7 +19,7 @@ test('confirmed V5 values, explicit no-effect fields and unconfirmed disabled',(
 test('companion uses isolated profile and does not mutate archive',()=>{const c={characterType:'companion',skills:[skill('造成999点伤害')],companionProfile472:{skills:[skill('造成123点伤害')]}};const before=JSON.stringify(c),cfg=S.compile(c,{base:a});assert.equal(cfg.skills[0].effects[0].value,123);assert.equal(JSON.stringify(c),before)});
 
 test('hunt-only commands for an entirely unparsed legacy profile preserve the archive and MP gates',()=>{
- const c={name:'斯蕾缇娅',element:'空数',skills:['空·置换','空·传送','空·魔枪','空·天击'].map(name=>({name}))};
+ const c={name:'旧档案角色',element:'空数',skills:['空·置换','空·传送','空·魔枪','空·天击'].map(name=>({name}))};
  const before=JSON.stringify(c);
  assert.ok(S.compile(c,{base:a}).skills.every(k=>!k.enabled));
  const cfg=S.compileHunt(c,{base:a},E.skills);
@@ -35,4 +35,23 @@ test('hunt-only commands for an entirely unparsed legacy profile preserve the ar
  const partial=S.compileHunt(c,{base:a},E.skills);
  assert.equal(partial.skills[0].enabled,true);
  assert.equal(partial.skills[1].enabled,false);
+});
+
+test('published Slaytia skills replace the old four slots in hunt',()=>{
+ const c={name:'斯蕾缇娅',element:'空数',skills:['空·置换','空·传送','空·魔枪','空·天击'].map(name=>({name}))};
+ const cfg=S.compileHunt(c,{base:a},E.skills);
+ assert.deepEqual(cfg.skills.map(k=>k.name),['空之镰·裁断','空域魔枪','虚空置换','神羽天击']);
+ assert.deepEqual(cfg.skills.map(k=>k.cost),[0,15,5,50]);
+ assert.deepEqual(cfg.skills.map(k=>k.cooldown),[0,2,1,7]);
+ const start=()=>E.create(a,{...b,hp:100000,defense:0},cfg);
+ const lance=E.step(start(),1);
+ assert.equal(lance.log.at(-1).hits,5);
+ assert.equal(lance.log.at(-1).damage,3900);
+ const shifted=allyTurn(E.step(start(),2));
+ assert.equal(shifted.ally.buffs[0].percent,18);
+ const cut=E.step(shifted,0);
+ assert.equal(cut.log.at(-1).damage,1416);
+ assert.equal(cut.log.at(-1).manaGain,5);
+ assert.equal(cut.ally.buffs.length,0);
+ assert.equal(E.step(start(),3).log.at(-1).damage,12252);
 });

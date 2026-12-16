@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     for name in ['combat-cycle-v5','combat-adapter-v52','astral-portrait-elements','astral-portrait-synergy','astral-portrait-skills','astral-portrait-combat','astral-portrait-team','astral-portrait-vfx','astral-battle-cinematic','astral-hunt-progress','android-portrait-battle']:
         page.add_script_tag(path=name+'.js')
     page.evaluate("""()=>{
-      const c={id:'legacy',name:'斯蕾缇娅',element:'空数',skills:['空·置换','空·传送','空·魔枪','空·天击'].map(name=>({name}))};
+      const c={id:'legacy',name:'旧档案角色',element:'空数',skills:['空·置换','空·传送','空·魔枪','空·天击'].map(name=>({name}))};
       const stage=AstralHuntProgress.find('01-01');
       window.aiyerSettlement350={snapshot:()=>({base:{hp:903,mp:1026,attack:900,defense:100,speed:220}})};
       window.enter=()=>AstralPortraitBattle.mount(document.querySelector('#workspace'),{
