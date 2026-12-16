@@ -87,3 +87,69 @@ body.terminal-active #terminalOpen{visibility:hidden}
  #terminal.terminal-v3 .u-card-grid button.u-rebound{animation:none!important}
  #terminal.terminal-v3 .u-card-grid button.u-pressed,#terminal.terminal-v3 .u-card-grid button:active{transform:none;filter:brightness(1.08)}
 }
+
+/* Story pages reuse the U terminal header and sit in its safe content area. */
+#terminal .u-story-screen{
+ position:absolute;z-index:3;
+ inset:calc(var(--four-head) + clamp(8px,2dvh,22px)) max(3vw,env(safe-area-inset-right)) max(3dvh,env(safe-area-inset-bottom)) max(3vw,env(safe-area-inset-left));
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.5fr);gap:clamp(8px,1.4vw,24px);
+ color:#102957;font-size:clamp(13px,1.45vw,24px);
+}
+#terminal :is(.u-story-screen,.u-menu,.u-portrait-viewport,.u-readiness)[hidden]{display:none}
+#terminal .u-story-screen[data-page="episodes"]{grid-template-columns:minmax(0,.53fr) minmax(0,1fr)}
+#terminal .u-story-screen:is([data-page="hub"],[data-page="reader"]){grid-template-columns:minmax(0,1fr)}
+.u-story-hub{
+ display:grid;min-height:0;gap:clamp(8px,1.15vw,20px);
+ grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:1.2fr 1fr;
+}
+.u-story-panel{
+ min-width:0;min-height:0;margin:0;border:3px solid white;
+ border-radius:clamp(9px,1.3vw,19px);background:#fff;box-shadow:0 5px 16px #31568633;
+ color:#102957;overflow:hidden;
+}
+.u-story-card,.u-story-cover{
+ padding:0;display:grid;grid-template-rows:minmax(0,1fr) auto;text-align:left;
+}
+.u-story-card{cursor:pointer;font:inherit}
+.u-story-card:first-child{grid-row:1 / 3}
+.u-story-card:last-child{grid-column:2 / 4;grid-template-columns:1.55fr 1fr;grid-template-rows:minmax(0,1fr)}
+.u-story-card img,.u-story-cover img,.u-story-reader img{width:100%;height:100%;min-height:0;object-fit:cover;display:block}
+.u-story-caption{
+ min-height:44px;position:relative;display:grid;align-content:center;padding:6px 28px 6px 24px;
+ color:#102957;font-weight:850;font-size:1.15em;line-height:1.15;
+}
+.u-story-caption::before,.u-story-details h3::before{
+ content:'';position:absolute;width:5px;height:.95em;left:11px;top:50%;background:#00c7e7;transform:translateY(-50%) skewX(-17deg)
+}
+.u-story-caption small{color:#557391;font-size:.72em;margin-top:3px}
+.u-story-caption .u-story-chevron{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+.u-story-chevron{font-size:1.3em;font-weight:900}
+.u-story-gallery{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;gap:8px}
+.u-story-track{
+ display:flex;gap:clamp(8px,1.1vw,20px);min-height:0;padding:4px;
+ overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none
+}
+.u-story-track .u-story-cover{flex:0 0 76%;scroll-snap-align:start}
+.u-story-track .is-current{outline:2px solid #0bcee8;outline-offset:-2px}
+.u-story-locked-cover img{opacity:.57}
+.u-story-controls{display:flex;align-items:center;justify-content:center;gap:12px;font-variant-numeric:tabular-nums}
+.u-story-controls button,.u-story-row{
+ min-height:44px;background:#ecf7ff;border:1px solid #b8d4ed;border-radius:9px;color:inherit;font:inherit;font-weight:700;
+}
+.u-story-controls button{min-width:44px}
+.u-story-details{align-self:start;max-height:100%;overflow:auto;overscroll-behavior:contain;padding:clamp(8px,1.35vw,24px)}
+.u-story-details h3,.u-story-reader h3{margin:0 0 10px;font-size:1.28em}
+.u-story-details h3{position:relative;padding:0 0 9px 24px;border-bottom:1px solid #c6dcef}
+.u-story-details h3::before{left:7px;top:.65em}
+.u-story-row{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+ text-align:left;padding:clamp(6px,1vw,15px);margin-top:8px;
+}
+.u-story-row:not(:disabled){border-color:#81dcee;background:#e2faff}
+.u-story-row:disabled,.u-story-controls button:disabled{opacity:.67;cursor:default}
+.u-story-row-status{margin-left:auto;font-size:.78em;text-align:right}
+.u-story-status{font-size:.85em}
+.u-story-reader{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.u-story-reader-body{overflow:auto;overscroll-behavior:contain;padding:clamp(10px,2vw,32px)}
+.u-story-reader-body p{line-height:1.6}
+.u-story-screen button:focus-visible,.u-story-track:focus-visible{outline:2px solid #007bb8;outline-offset:-2px}

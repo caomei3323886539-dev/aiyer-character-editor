@@ -31,10 +31,13 @@ def route(r):
     if name in removed or '..' in Path(name).parts or not file.is_file():return r.fulfill(status=404,body='')
     if name=='android-account-qa.js':
         return r.fulfill(content_type='text/javascript',body=file.read_text()+"""
-          window.fixtureMode='guest';window.fixtureOwned=false;
+          window.fixtureMode='guest';window.fixtureOwned=false;window.fixtureStoryStep=3;
           window.AstralAccountUI={...window.AstralAccountUI,
             state:()=>({mode:fixtureMode,account:fixtureMode==='guest'?null:{user_id:'fixture-user'}}),
-            accountLevel:async()=>({level:10,xp:2900,levelStartXp:2700,nextLevelXp:3300,storyStep:3,rewardClaims:[]}),
+            accountLevel:async(action,step)=>{
+              if(action==='story'&&step===fixtureStoryStep+1)fixtureStoryStep=step;
+              return {level:10,xp:2900,levelStartXp:2700,nextLevelXp:3300,storyStep:fixtureStoryStep,rewardClaims:[]};
+            },
             bond:async()=>({level:1,xp:0,hp:0,attack:0,talkedToday:false,claimed:[]}),
             readCatalogOwnership:async()=>fixtureMode==='guest'?{state:'guest'}:
               fixtureMode==='offline'?{state:'unavailable'}:{state:'ready',rows:fixtureOwned?[{character_id:'CHR-900001',level:3}]:[]}};
@@ -129,6 +132,26 @@ with sync_playwright() as pw:
           return [a,b,c].every(r=>r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight)
            && a.right<=b.left&&a.bottom<=c.top&&Math.abs(a.left-c.left)<1&&Math.abs(b.right-c.right)<1;
         }"""),(width,height)
+    p.evaluate("fixtureMode='ready';fixtureStoryStep=0;dispatchEvent(new Event('astral-account-change'))")
+    t.get_by_role('button',name='主线',exact=True).click()
+    story=t.locator('.u-story-screen')
+    assert story.locator('.u-story-card').count()==4
+    story.get_by_role('button',name='主线剧情',exact=False).click()
+    story.get_by_role('button',name='下一大章').click()
+    story.locator('.u-story-details h3').get_by_text('待开放').wait_for()
+    story.get_by_role('button',name='上一大章').click()
+    story.get_by_role('button',name='序章',exact=False).click()
+    locked=story.get_by_role('button',name='02 序章（2）',exact=False)
+    assert locked.is_disabled()
+    story.get_by_role('button',name='01 序章（1）',exact=False).click()
+    story.get_by_role('button',name='完成本节 · 150 EXP',exact=True).click()
+    story.get_by_text('进度 1 / 3').wait_for()
+    assert locked.is_enabled()
+    assert p.evaluate('fixtureStoryStep')==1
+    for target in ('volumes','hub',''):
+        t.get_by_role('button',name='返回',exact=True).click()
+        assert story.get_attribute('data-page')==target
+    p.evaluate("fixtureMode='guest';dispatchEvent(new Event('astral-account-change'))")
     t.get_by_role('button',name='世界记录',exact=True).click()
     p.locator('.aw-item-record').wait_for()
     assert '旧私人记录' not in p.locator('.aw-world').inner_text()

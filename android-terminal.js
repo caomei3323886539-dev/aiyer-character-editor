@@ -23,57 +23,178 @@ function bindCardFeedback(b){
  for(const ev of ['pointercancel','pointerleave','lostpointercapture','blur'])b.addEventListener(ev,()=>{b.classList.remove('u-pressed','u-rebound')});
  b.addEventListener('animationend',e=>{if(e.animationName==='uCardRebound')b.classList.remove('u-rebound')});
 }
-const prologue=document.createElement('dialog');
-prologue.className='at-aal';
-prologue.setAttribute('aria-labelledby','astralPrologueTitle');
-const storyTitle=document.createElement('h2');
-storyTitle.id='astralPrologueTitle';
-const storyBody=document.createElement('p');
-storyBody.setAttribute('role','status');
-const storyClose=document.createElement('button');
-storyClose.type='button';storyClose.className='at-aal-close';storyClose.textContent='关闭';
-storyClose.onclick=()=>prologue.close();
-const storyNext=document.createElement('button');
-storyNext.type='button';storyNext.className='at-aal-action';storyNext.textContent='完成本节 · 150 EXP';
-prologue.append(storyTitle,storyClose,storyBody,storyNext);
-document.body.append(prologue);
-const story=[
- ['抵达星辉大厅','星桥尽头，大厅的灯一盏盏亮起。U 在接待台唤醒了你的档案，登记完成后，你便可以开始阅读航行记录。'],
- ['星桥导航','U 展开星图，指出大厅与演练场之间的航路。先确认星桥的通行标记，再把导航数据写入你的个人档案。'],
- ['启航准备','星图校验完毕。U 将演练记录与招募指南同步到终端。完成启航准备后，你可以从大厅进入招募。']
+const storyScreen=document.createElement('section');
+storyScreen.className='u-story-screen';
+storyScreen.hidden=true;
+t.append(storyScreen);
+const storyArt='assets/story/';
+const hall=storyArt+'metatelon-hall.webp';
+const chapters=[
+ '星桥尽头，大厅的灯一盏盏亮起。U 在接待台唤醒了你的档案，登记完成后，你便可以开始阅读航行记录。',
+ 'U 展开星图，指出大厅与演练场之间的航路。先确认星桥的通行标记，再把导航数据写入你的个人档案。',
+ '星图校验完毕。U 将演练记录与招募指南同步到终端。完成启航准备后，你可以从大厅进入招募。'
 ];
-let storyOwner=null,storyStep=0,storyRevision=0;
-async function showStory(complete=false){
- const api=window.AstralAccountUI;
- const owner=api?.state()?.account?.user_id;
- if(complete&&owner!==storyOwner)return;
- const revision=++storyRevision;
- if(!prologue.open){storyTitle.textContent='序章 · 启航';prologue.showModal()}
- storyNext.hidden=true;
- storyBody.textContent=owner?'正在同步序章…':'登录后可完成序章并获得权限经验。';
- if(!owner)return;
- try{
-  const result=complete?await api.accountLevel('story',storyStep+1):await api.accountLevel();
-  if(revision!==storyRevision||api.state()?.account?.user_id!==owner||!prologue.open)return;
-  storyOwner=owner;storyStep=result.storyStep;
-  if(complete)void window.AstralAccountLevel?.refresh();
-  if(storyStep===story.length){
-   storyTitle.textContent='序章 · 已完成';
-   storyBody.textContent='三节启航记录已完成。可在大厅账号栏领取已解锁的升级货币。';
-   return;
-  }
-  const [label,body]=story[storyStep];
-  storyTitle.textContent='序章 '+(storyStep+1)+' / '+story.length+' · '+label;
-  storyBody.textContent=body;
-  storyNext.hidden=false;
- }catch{
-  if(revision!==storyRevision)return;
-  storyBody.textContent='序章同步失败，请关闭后重新打开。';
+const collections=[['主线剧情',base+'story.png'],['个人剧情',storyArt+'personal.webp'],['地区剧情',storyArt+'region.webp'],['阵营剧情',storyArt+'faction.webp']];
+const episodeTitle=i=>'序章（'+(i+1)+'）';
+let page='',volume=0,episode=0,storyStep=null,storyStatus='',storyBusy=false,storyRevision=0;
+let chromeTitle;
+function element(tag,parent,cls,text){
+ const el=document.createElement(tag);
+ if(cls)el.className=cls;
+ if(text!==undefined)el.textContent=text;
+ parent.append(el);
+ return el;
+}
+function storyButton(parent,label,action,cls){
+ const button=element('button',parent,cls,label);
+ button.type='button';
+ button.onclick=action;
+ return button;
+}
+function cover(parent,src,label,cls=''){
+ const card=element('article',parent,'u-story-panel u-story-cover '+cls);
+ card.append(image(src));
+ element('strong',card,'u-story-caption',label);
+ return card;
+}
+function row(parent,title,status,action,locked=false){
+ const button=storyButton(parent,'',action,'u-story-row');
+ button.disabled=locked;
+ element('strong',button,'',title);
+ if(status)element('span',button,'u-story-row-status',status);
+ if(!locked)element('span',button,'u-story-chevron','›').setAttribute('aria-hidden','true');
+ return button;
+}
+function setStory(next){
+ storyRevision++;
+ page=next;
+ storyBusy=false;
+ storyStatus='';
+ storyScreen.hidden=!next;
+ menu.hidden=portraitViewport.hidden=bubble.hidden=!!next;
+ if(chromeTitle)chromeTitle.textContent={hub:'剧情',volumes:'主线剧情',episodes:'序章',reader:episodeTitle(episode)}[next]||'U 终端';
+ renderStory();
+}
+function renderHub(){
+ const grid=element('div',storyScreen,'u-story-hub');
+ collections.forEach(([title,src],i)=>{
+  const card=storyButton(grid,'',()=>{
+   if(i===0){volume=0;setStory('volumes');return}
+   window.AstralMessage?.notice('暂无开放内容。',{title});
+  },'u-story-panel u-story-card');
+  card.append(image(src));
+  const caption=element('span',card,'u-story-caption',title);
+  if(i===0)element('small',caption,'','序章');
+  element('span',caption,'u-story-chevron','›').setAttribute('aria-hidden','true');
+ });
+}
+function renderVolumes(){
+ const gallery=element('section',storyScreen,'u-story-gallery');
+ const track=element('div',gallery,'u-story-track');
+ track.tabIndex=0;
+ track.setAttribute('aria-label','横向滑动选择大章');
+ const cards=[cover(track,hall,'序章'),cover(track,'assets/landscape/hall_bg_day.png','待开放','u-story-locked-cover')];
+ const controls=element('div',gallery,'u-story-controls');
+ const prev=storyButton(controls,'‹',()=>move(0));
+ prev.setAttribute('aria-label','上一大章');
+ const indicator=element('span',controls,'','');
+ indicator.setAttribute('aria-live','polite');
+ const next=storyButton(controls,'›',()=>move(1));
+ next.setAttribute('aria-label','下一大章');
+ const details=element('aside',storyScreen,'u-story-panel u-story-details');
+ function update(index){
+  volume=index;
+  cards.forEach((card,i)=>card.classList.toggle('is-current',i===index));
+  prev.disabled=index===0;
+  next.disabled=index===1;
+  indicator.textContent=(index+1)+' / '+cards.length;
+  details.replaceChildren();
+  element('h3',details,'',index===0?'序章':'待开放');
+  if(index===0)row(details,'序章','',()=>{setStory('episodes');void syncStory()});
+ }
+ function move(index){
+  const left=index===0?0:track.scrollWidth-track.clientWidth;
+  track.scrollTo({left,behavior:reducedMotion.matches?'instant':'smooth'});
+  update(index);
+ }
+ track.addEventListener('scroll',()=>{
+  const index=track.scrollLeft>(track.scrollWidth-track.clientWidth)/2?1:0;
+  if(volume!==index)update(index);
+ });
+ update(volume);
+ if(volume===1)track.scrollLeft=track.scrollWidth-track.clientWidth;
+}
+function renderEpisodes(){
+ const card=cover(storyScreen,hall,'序章');
+ element('small',card.querySelector('.u-story-caption'),'','进度 '+(storyStep??'—')+' / '+chapters.length);
+ const list=element('section',storyScreen,'u-story-panel u-story-details');
+ element('h3',list,'','小节列表');
+ for(const [i] of chapters.entries()){
+  const locked=i>(storyStep??0);
+  row(list,String(i+1).padStart(2,'0')+'　'+episodeTitle(i),
+   locked?'完成上一节后开放':i<storyStep?'已完成':'首通 +150 EXP',
+   ()=>{episode=i;setStory('reader');if(storyStep===null)void syncStory()},locked);
+ }
+ if(storyStep===null&&!storyStatus&&window.AstralAccountUI?.state()?.account)element('p',list,'u-story-status','正在同步进度…');
+ if(storyStatus){
+  element('p',list,'u-story-status',storyStatus).setAttribute('role','status');
+  storyButton(list,'重试',()=>void syncStory(),'at-aal-action');
  }
 }
-storyNext.onclick=()=>void showStory(true);
-prologue.addEventListener('close',()=>{storyRevision++;storyOwner=null});
-window.addEventListener('astral-account-change',()=>{if(prologue.open)prologue.close()});
+function renderReader(){
+ const article=element('article',storyScreen,'u-story-panel u-story-reader');
+ article.append(image(hall));
+ const content=element('div',article,'u-story-reader-body');
+ element('h3',content,'',episodeTitle(episode));
+ element('p',content,'',chapters[episode]);
+ if(storyStatus)element('p',content,'u-story-status',storyStatus).setAttribute('role','status');
+ if(storyStep===episode){
+  const complete=storyButton(content,storyBusy?'正在结算…':'完成本节 · 150 EXP',()=>void syncStory(true),'at-aal-action');
+  complete.disabled=storyBusy;
+ }else if(storyStep===null){
+  const connected=!!window.AstralAccountUI?.state()?.account;
+  storyButton(content,connected?'同步进度':'登录后完成',()=>connected?void syncStory():window.AstralAccountUI?.open(),'at-aal-action');
+ }
+}
+function renderStory(){
+ storyScreen.replaceChildren();
+ storyScreen.dataset.page=page;
+ if(page==='hub')renderHub();
+ if(page==='volumes')renderVolumes();
+ if(page==='episodes')renderEpisodes();
+ if(page==='reader')renderReader();
+}
+async function syncStory(complete=false){
+ const api=window.AstralAccountUI;
+ const owner=api?.state()?.account?.user_id;
+ if(!owner||storyBusy)return;
+ const revision=storyRevision, index=episode;
+ storyBusy=true;
+ storyStatus='';
+ if(complete)renderStory();
+ try{
+  const result=complete?await api.accountLevel('story',index+1):await api.accountLevel();
+  if(api.state()?.account?.user_id!==owner||revision!==storyRevision)return;
+  storyStep=result.storyStep;
+  if(complete){
+   setStory('episodes');
+   void window.AstralAccountLevel?.refresh();
+   return;
+  }
+ }catch{
+  if(revision===storyRevision)storyStatus='进度同步失败，请重试。';
+ }finally{
+  if(revision===storyRevision){storyBusy=false;renderStory()}
+ }
+}
+window.addEventListener('astral-account-change',()=>{
+ storyRevision++;
+ storyBusy=false;
+ storyStep=null;
+ storyStatus='';
+ if(page==='reader')setStory('episodes');
+ if(page==='episodes'){renderStory();void syncStory()}
+});
 const modules=[
  ['讨伐','hunt','讨伐'],['主线','story',null],
  ['世界记录','world','世界记录']
@@ -93,7 +214,7 @@ for(const [index,[title,art,section]] of modules.entries()){
  bindCardFeedback(b);
  b.onclick=()=>{if(busy||!active||window.AstralTransition?.isBusy())return;
   b.classList.remove('u-pressed');b.classList.add('u-rebound');
-  if(title==='主线'){void showStory();return}
+  if(title==='主线'){setStory('hub');return}
   if(reducedMotion.matches){enter(section);return}
   busy=true;
   setTimeout(()=>{busy=false;if(active&&!document.hidden)enter(section)},180);
@@ -101,20 +222,29 @@ for(const [index,[title,art,section]] of modules.entries()){
  cards.append(b);
 }
 function show(){for(const b of menu.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=true;t.hidden=false;document.body.classList.add('terminal-active')}
-function hide(){window.AstralSelect?.close();for(const b of menu.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=false;t.hidden=true;document.body.classList.remove('terminal-active')}
+function hide(){setStory('');window.AstralSelect?.close();for(const b of menu.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=false;t.hidden=true;document.body.classList.remove('terminal-active')}
 async function toggle(open){if(busy||window.AstralTransition?.isBusy()||open===active)return;busy=true;try{const change=open?show:hide;if(window.AstralTransition)await window.AstralTransition.run(open?'U终端':null,change);else change()}finally{busy=false}}
 const closeTerminal=()=>toggle(false);
+function backTerminal(){
+ if(window.AstralTransition?.isBusy())return true;
+ if(!active)return false;
+ if(page==='reader'){setStory('episodes');void syncStory()}
+ else if(page)setStory({episodes:'volumes',volumes:'hub',hub:''}[page]);
+ else void closeTerminal();
+ return true;
+}
 function mountChrome(){
  if(window.AstralFourChrome?.mount){
-  window.AstralFourChrome.mount(t,{title:'U 终端',back:closeTerminal,home:closeTerminal});
+  const head=window.AstralFourChrome.mount(t,{title:'U 终端',back:backTerminal,home:closeTerminal});
+  chromeTitle=head?.querySelector('.four-title');
   return;
  }
  const header=document.createElement('div');header.className='u-header-fallback';
- const back=document.createElement('button');back.id='terminalBack';back.type='button';back.className='astral-back-button';back.setAttribute('aria-label','返回');back.onclick=closeTerminal;
- const heading=document.createElement('strong');heading.textContent='U 终端';header.append(back,heading);t.append(header);
+ const back=document.createElement('button');back.id='terminalBack';back.type='button';back.className='astral-back-button';back.setAttribute('aria-label','返回');back.onclick=backTerminal;
+ const heading=document.createElement('strong');heading.textContent='U 终端';chromeTitle=heading;header.append(back,heading);t.append(header);
 }
 mountChrome();
 $('terminalOpen').onclick=()=>toggle(true);
-window.AstralTerminal={returnsToTerminal:()=>fromTerminal,clearReturn(){fromTerminal=false},beforeLobby(){if(fromTerminal){fromTerminal=false;show();return true}return false},beforeWorkspace(){if(active){fromTerminal=true;hide()}},back(){if(window.AstralTransition?.isBusy())return true;if(!active)return false;toggle(false);return true}};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!prologue.open&&window.AstralTerminal.back())e.preventDefault()});
+window.AstralTerminal={returnsToTerminal:()=>fromTerminal,clearReturn(){fromTerminal=false},beforeLobby(){if(fromTerminal){fromTerminal=false;show();return true}return false},beforeWorkspace(){if(active){fromTerminal=true;hide()}},back:backTerminal};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.AstralTerminal.back())e.preventDefault()});
 })();
