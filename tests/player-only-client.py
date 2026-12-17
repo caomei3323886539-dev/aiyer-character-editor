@@ -78,9 +78,13 @@ with sync_playwright() as pw:
           const boxes=buttons.map(button=>button.getBoundingClientRect());
           const limit=Math.max(30,Math.min(54,innerHeight*.085));
           const heights=buttons.map(button=>parseFloat(getComputedStyle(button,'::before').height));
+          const plateWidths=buttons.map(button=>parseFloat(getComputedStyle(button,'::before').width));
           return buttons.length===6&&boxes.every((box,i)=>box.width>=48&&box.height>=48&&
             box.left>=0&&box.right<=innerWidth&&(!i||boxes[i-1].right+3<=box.left)&&
-            Math.abs(heights[i]-limit)<.5);
+            Math.abs(heights[i]-limit)<.5&&
+            (i<3||Math.abs(plateWidths[i]-box.width)<.5)&&
+            (i<4||box.left-boxes[i-1].right+(box.width-plateWidths[i])/2+
+              (boxes[i-1].width-plateWidths[i-1])/2<=4.1));
         }"""),(width,height)
     p.set_viewport_size({'width':1280,'height':720})
     p.evaluate("fixtureMode='ready';dispatchEvent(new Event('astral-account-change'))")
