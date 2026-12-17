@@ -178,15 +178,23 @@ with sync_playwright() as pw:
        button.getBoundingClientRect().height>=48&&Math.abs(parseFloat(getComputedStyle(button,'::before').height)-limit)<.5);
     }""")
     cards=t.locator('.u-card-grid button')
-    assert cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label'))")==['讨伐','主线','世界记录','日常委托']
+    assert cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label'))")==['讨伐','主线','世界记录','日常委托','大陆悬赏']
     for width,height in [(640,360),(800,360),(915,422),(1280,720)]:
         p.set_viewport_size({'width':width,'height':height})
         assert cards.evaluate_all("""bs=>{
-          const [a,b,c,d]=bs.map(b=>b.getBoundingClientRect());
-          return [a,b,c,d].every(r=>r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight)
+          const [a,b,c,d,e]=bs.map(b=>b.getBoundingClientRect());
+          return [a,b,c,d,e].every(r=>r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight)
            && a.right<=b.left&&a.bottom<=c.top&&Math.abs(a.left-c.left)<1&&Math.abs(b.right-d.right)<1;
         }"""),(width,height)
     p.evaluate("fixtureMode='ready';fixtureStoryStep=0;dispatchEvent(new Event('astral-account-change'))")
+    t.get_by_role('button',name='大陆悬赏',exact=True).click()
+    bounty=t.locator('[data-page="bounty"]')
+    bounty.get_by_role('button',name='魔装试炼',exact=True).click()
+    bounty.get_by_role('button',name='魔装重铸',exact=True).click()
+    assert bounty.get_by_text('定向奖励 · 魔装重铸素材',exact=True).is_visible()
+    assert bounty.get_by_role('button',name='开始挑战',exact=True).is_disabled()
+    assert bounty.get_by_role('button',name='扫荡 · 首通后解锁',exact=True).is_disabled()
+    p.evaluate('AstralTerminal.back()')
     t.get_by_role('button',name='主线',exact=True).click()
     story=t.locator('.u-story-screen')
     assert story.locator('.u-story-card').count()==4
