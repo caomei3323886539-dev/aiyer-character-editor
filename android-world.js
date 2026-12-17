@@ -23,10 +23,10 @@ function mount(root){
  const records=()=>builtins;
  async function loadItems(){
   try{
-   const materials=await window.AstralMaterials.load();
+   const materials=await window.AstralMaterials.loadWorld();
    if(active!==ctx)return;
    builtins=materials.map(m=>({id:'material:'+m.id,category:'物品记录',number:m.id,title:m.name,
-    summary:m.effect,body:m.description,tags:m.quality+' '+m.source,updatedAt:0,material:m}));
+    summary:m.effect,body:m.description,tags:m.quality+' '+m.source+' '+(m.category||''),updatedAt:0,material:m}));
    renderFilters();renderList();
   }catch{
    if(active===ctx)button(tools,'图鉴加载失败，重试',e=>{e.currentTarget.remove();loadItems()});
