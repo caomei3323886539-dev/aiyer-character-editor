@@ -6,10 +6,11 @@
 #lobby.four-lobby .top.astral-topbar{
  position:absolute;z-index:9;top:max(1.8dvh,env(safe-area-inset-top));
  left:var(--four-safe-left);right:var(--four-safe-right);
- --astral-hud-face:clamp(30px,8.5dvh,54px);
+ --astral-hud-face:clamp(30px,7.4dvh,46px);
+ --lobby-resource-width:clamp(76px,11.5vw,154px);
  --action:var(--astral-hud-control);
- display:grid;grid-template-columns:minmax(0,1fr) repeat(3,min(15.2vw,36dvh,208px)) max-content;
- align-items:center;padding:0 1.65vw;gap:clamp(5px,.6vw,10px);color:#102957;pointer-events:none
+ display:grid;grid-template-columns:minmax(0,1fr) repeat(3,var(--lobby-resource-width)) max-content;
+ align-items:center;padding:0 .65vw;gap:clamp(5px,.5vw,8px);color:#102957;pointer-events:none
 }
 #lobby.four-lobby .top>*{pointer-events:auto}
 #lobby.four-lobby :is(.at-identity,#nav)::before{
@@ -18,7 +19,8 @@
  transform:skewX(-17deg);box-shadow:0 .25vw .72vw #16447955
 }
 #lobby.four-lobby .at-identity{
- position:relative;isolation:isolate;width:min(100%,clamp(180px,25vw,320px));height:var(--astral-hud-control);
+ position:relative;isolation:isolate;width:min(calc(100% - 1vw),clamp(180px,25vw,320px));
+ height:max(var(--astral-hud-hit),calc(var(--astral-hud-face) + 10px));margin-inline-start:1vw;
  box-sizing:border-box;justify-self:start;
  display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:55% 45%;
  align-items:center;column-gap:clamp(5px,.65vw,10px);padding:4px clamp(10px,1.1vw,16px);
@@ -36,10 +38,10 @@
 #lobby.four-lobby .top.astral-topbar .at-actions button::before{width:100%}
 #lobby.four-lobby .top.astral-topbar button:where(:not(.at-identity)){
  width:100%;height:var(--astral-hud-control)!important;min-width:0;gap:.38vw;padding:0;
- font:700 max(11px,1.67vw) Arial,sans-serif;color:inherit
+ font:700 clamp(11px,1.35vw,18px) Arial,sans-serif;color:inherit
 }
 #lobby.four-lobby .top.astral-topbar .at-identity::before{
- inset-block:calc((var(--astral-hud-control) - var(--astral-hud-face))/2)
+ inset-block:0
 }
 #lobby.four-lobby .at-value{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;font-size:var(--at-size,1em);font-variant-numeric:tabular-nums}
 #lobby.four-lobby .top .four-icon{flex:none;width:3.75vw;height:3.75vw}
