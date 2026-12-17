@@ -32,6 +32,8 @@
 .four-lobby .at-xp-text{white-space:nowrap;font:bold clamp(9px,.95vw,12px) Arial,sans-serif;font-variant-numeric:tabular-nums}
 #lobby.four-lobby .at-actions{display:flex;align-items:center;gap:clamp(3px,.2vw,4px)}
 #lobby.four-lobby .top.astral-topbar .at-actions button{flex:none;width:var(--action)!important}
+/* Fill the touch target horizontally so its side padding does not become a visible gap. */
+#lobby.four-lobby .top.astral-topbar .at-actions button::before{width:100%}
 #lobby.four-lobby .top.astral-topbar button:where(:not(.at-identity)){
  width:100%;height:var(--astral-hud-control)!important;min-width:0;gap:.38vw;padding:0;
  font:700 max(11px,1.67vw) Arial,sans-serif;color:inherit
