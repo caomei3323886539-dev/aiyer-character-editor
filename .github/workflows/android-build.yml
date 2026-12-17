@@ -18,6 +18,7 @@ on:
       - 'tests/audio-controls.py'
       - 'tests/player-only-client.py'
       - 'tests/currency-mail-ui.cjs'
+      - 'tests/dimensions-account-client.test.cjs'
       - 'backend/astral-online/currency-mail.sql'
       - 'backend/astral-online/character-dimensions.sql'
       - 'backend/astral-online/tests/character-dimensions.test.cjs'
@@ -73,6 +74,7 @@ jobs:
       - name: Verify account-owned character dimension transactions
         run: |
           npm install --prefix "$RUNNER_TEMP/dimensions-tests" --no-save @electric-sql/pglite@0.3.14
+          node --test tests/dimensions-account-client.test.cjs
           NODE_PATH="$RUNNER_TEMP/dimensions-tests/node_modules" node --test backend/astral-online/tests/character-dimensions.test.cjs
       - name: Verify approved world artwork source
         run: python3 android/tools/verify_world_art.py
