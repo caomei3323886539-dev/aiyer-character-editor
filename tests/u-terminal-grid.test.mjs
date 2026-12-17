@@ -23,19 +23,20 @@ function harness(){
  const utility=menu.children.find(x=>x.className==='u-utilities');
  return {terminal,launcher,grid,utility,window,dest,notices,chrome,story:terminal.children.find(x=>x.className==='u-story-screen')};
 }
-test('three player cards share chrome with a full-width codex',async()=>{
+test('four player cards share chrome in a two-column grid',async()=>{
  const h=harness();await h.launcher.onclick();
  assert.equal(h.terminal.hidden,false);
  const b=h.grid.children;
- assert.deepEqual(b.map(x=>x.attrs['aria-label']),['讨伐','主线','世界记录']);
+ assert.deepEqual(b.map(x=>x.attrs['aria-label']),['讨伐','主线','世界记录','日常委托']);
  assert.equal(h.utility,undefined);
- assert.deepEqual(b.map(x=>x.classList.contains('u-featured')),[true,true,false]);
+ assert.deepEqual(b.map(x=>x.classList.contains('u-featured')),[true,true,true,true]);
  assert.equal(h.chrome.length,1);assert.equal(h.chrome[0][1].title,'U 终端');
  assert.notEqual(h.chrome[0][1].back,h.chrome[0][1].home);
  for(let i=0;i<b.length;i++){
    const [art,label]=b[i].children[0].children;
    assert.equal(label.textContent,b[i].attrs['aria-label']);
    const p=bytes(art.src);
+   if(i===3){assert.equal(p.toString('ascii',8,12),'WEBP');continue}
    assert.equal(p.readUInt32BE(16),768);assert.equal(p.readUInt32BE(20),432);assert.equal(p[25],3);
  }
  assert.match(src('android-terminal.css'),/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
@@ -46,6 +47,8 @@ test('three player cards share chrome with a full-width codex',async()=>{
  assert.deepEqual(h.story.children[0].children.map(c=>c.children[1].textContent),['主线剧情','个人剧情','地区剧情','阵营剧情']);
  assert.equal(h.window.AstralTerminal.back(),true);
  assert.equal(h.story.hidden,true);
+ b[3].onclick();assert.equal(h.story.dataset.page,'commissions');
+ assert.equal(h.window.AstralTerminal.back(),true);
  h.window.AstralTerminal.beforeWorkspace();assert.equal(h.terminal.hidden,true);
  assert.equal(h.window.AstralTerminal.beforeLobby(),true);assert.equal(h.terminal.hidden,false);
  await h.chrome[0][1].home();assert.equal(h.terminal.hidden,true);

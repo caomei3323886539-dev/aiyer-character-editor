@@ -150,13 +150,13 @@ with sync_playwright() as pw:
     p.locator('#terminalOpen').click()
     t=p.locator('#terminal')
     cards=t.locator('.u-card-grid button')
-    assert cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label'))")==['讨伐','主线','世界记录']
+    assert cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label'))")==['讨伐','主线','世界记录','日常委托']
     for width,height in [(640,360),(800,360),(915,422),(1280,720)]:
         p.set_viewport_size({'width':width,'height':height})
         assert cards.evaluate_all("""bs=>{
-          const [a,b,c]=bs.map(b=>b.getBoundingClientRect());
-          return [a,b,c].every(r=>r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight)
-           && a.right<=b.left&&a.bottom<=c.top&&Math.abs(a.left-c.left)<1&&Math.abs(b.right-c.right)<1;
+          const [a,b,c,d]=bs.map(b=>b.getBoundingClientRect());
+          return [a,b,c,d].every(r=>r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight)
+           && a.right<=b.left&&a.bottom<=c.top&&Math.abs(a.left-c.left)<1&&Math.abs(b.right-d.right)<1;
         }"""),(width,height)
     p.evaluate("fixtureMode='ready';fixtureStoryStep=0;dispatchEvent(new Event('astral-account-change'))")
     t.get_by_role('button',name='主线',exact=True).click()

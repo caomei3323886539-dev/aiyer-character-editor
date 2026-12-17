@@ -28,6 +28,7 @@ function announce(){
   entry.dataset.signedIn=String(state.mode==='account');
   entry.setAttribute('aria-label',state.mode==='account'?'打开账号，当前已登录':'打开账号');
  }
+ if(state.account?.user_id)void api.commissions().then(()=>window.AstralAccountLevel?.refresh()).catch(()=>{});
  window.dispatchEvent(new CustomEvent('astral-account-change',{detail:state}));
 }
 function close(){if(!dialog||!dialog.open)return false;if(busy)return true;dialog.close();dialog.remove();dialog=null;notice='';titleEntry=false;return true}
@@ -216,5 +217,5 @@ async function materials(fn){
  const actor=api.state().account?.user_id;
  try{return await fn()}finally{if(actor&&actor!==api.state().account?.user_id)announce()}
 }
-window.AstralAccountUI=Object.freeze({stamina:api.stamina,staminaMail:api.staminaMail,accountLevel:api.accountLevel,bond:(...args)=>api.bond(...args),materialInventory:()=>materials(api.materialInventory),materialActions:()=>materials(api.materialActions),materialExecute:id=>materials(()=>api.materialExecute(id)),readWallet,open,titleReady,back:()=>close()||cancelPending(),state:api.state,readCatalogOwnership});
+window.AstralAccountUI=Object.freeze({stamina:api.stamina,staminaMail:api.staminaMail,commissions:api.commissions,accountLevel:api.accountLevel,bond:(...args)=>api.bond(...args),materialInventory:()=>materials(api.materialInventory),materialActions:()=>materials(api.materialActions),materialExecute:id=>materials(()=>api.materialExecute(id)),readWallet,open,titleReady,back:()=>close()||cancelPending(),state:api.state,readCatalogOwnership});
 })();

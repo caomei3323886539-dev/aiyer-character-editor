@@ -72,7 +72,7 @@ function setStory(next){
  storyStatus='';
  storyScreen.hidden=!next;
  menu.hidden=portraitViewport.hidden=bubble.hidden=!!next;
- if(chromeTitle)chromeTitle.textContent={hub:'剧情',volumes:'主线剧情',episodes:'序章',reader:episodeTitle(episode)}[next]||'U 终端';
+ if(chromeTitle)chromeTitle.textContent={hub:'剧情',commissions:'日常委托',volumes:'主线剧情',episodes:'序章',reader:episodeTitle(episode)}[next]||'U 终端';
  renderStory();
 }
 function renderHub(){
@@ -164,6 +164,7 @@ function renderStory(){
  if(page==='volumes')renderVolumes();
  if(page==='episodes')renderEpisodes();
  if(page==='reader')renderReader();
+ if(page==='commissions')renderCommissions();
 }
 async function syncStory(complete=false){
  const api=window.AstralAccountUI;
@@ -193,22 +194,78 @@ window.addEventListener('astral-account-change',()=>{
  storyRevision++;
  storyBusy=false;
  storyStep=null;
+ if(page==='commissions'){commission=null;void syncCommissions()}
  storyStatus='';
  if(page==='reader')setStory('episodes');
  if(page==='episodes'){renderStory();void syncStory()}
 });
+let commission=null;
+const dailyTasks=[
+ ['登录游戏',1],['领取午间或晚间免费活力补给',1],['结算 60 点活力',60],
+ ['完成一场正式战斗并获胜',1],['与已拥有的正式角色交流',1]
+];
+function renderCommissions(){
+ const panel=element('section',storyScreen,'u-story-panel u-commission');
+ const connected=window.AstralAccountUI?.state()?.account;
+ element('h3',panel,'','日常委托');
+ const status=element('p',panel,'u-commission-status',storyStatus||
+  (storyBusy?'正在同步…':!connected?'登录后查看委托。':commission&&!commission.unlocked?'权能等级 Lv.10 解锁。':commission?'每日北京时间 04:00 刷新 · '+commission.day:'同步委托进度'));
+ status.setAttribute('role','status');
+ if(!connected){storyButton(panel,'登录账号',()=>window.AstralAccountUI?.open(),'at-aal-action');return}
+ if(!commission||storyStatus){
+  storyButton(panel,'同步进度',()=>void syncCommissions(),'at-aal-action').disabled=storyBusy;
+  if(!commission)return;
+ }
+ if(!commission.unlocked)return;
+ const list=element('ul',panel,'u-commission-list');
+ dailyTasks.forEach(([title,goal],index)=>{
+  const item=element('li',list,'u-story-row');
+  element('strong',item,'',title);
+  element('span',item,'u-story-row-status',commission.progress[index]+' / '+goal+' · 100 权能 EXP');
+ });
+ const summary=element('div',panel,'u-commission-rewards');
+ element('strong',summary,'','活跃度 '+commission.activity+' / 100 · 全部完成额外 +300 权能 EXP');
+ const bar=element('progress',summary);
+ bar.max=100;bar.value=commission.activity;bar.setAttribute('aria-label','今日活跃度');
+ const stages=element('div',summary,'u-commission-stages');
+ [[20,10,5000],[40,10,10000],[60,20,15000],[80,20,20000],[100,40,30000]].forEach(([threshold,star,mana])=>{
+  const reward=element('div',stages,'');
+  element('strong',reward,'',threshold+' · '+(commission.claimed.includes(threshold)?'已领取':commission.activity>=threshold?'待领取':'未达成'));
+  element('small',reward,'',star+' 星石 · '+mana.toLocaleString('zh-CN')+' 因玛那'+(threshold===100?' · 初级活力补充剂 ×1':''));
+ });
+ storyButton(summary,'领取今日奖励',()=>void syncCommissions('claim'),'at-aal-action').disabled=
+  storyBusy||![20,40,60,80,100].some(n=>n<=commission.activity&&!commission.claimed.includes(n));
+ if(commission.pendingMail)element('p',summary,'','有 '+commission.pendingMail+' 档往期奖励待领取，请查看邮箱。');
+}
+async function syncCommissions(action='read'){
+ const api=window.AstralAccountUI,owner=api?.state()?.account?.user_id;
+ if(!owner||storyBusy)return;
+ const revision=storyRevision;
+ storyBusy=true;storyStatus='';renderStory();
+ try{
+  const result=await api.commissions(action);
+  if(revision!==storyRevision||api.state()?.account?.user_id!==owner)return;
+  commission=result;
+  void window.AstralAccountLevel?.refresh();
+  if(action==='claim'){void window.AstralWallet?.refresh();void window.AstralStamina?.refresh()}
+ }catch{
+  if(revision===storyRevision)storyStatus='日常委托同步失败，请重试。';
+ }finally{
+  if(revision===storyRevision){storyBusy=false;renderStory()}
+ }
+}
 const modules=[
  ['讨伐','hunt','讨伐'],['主线','story',null],
- ['世界记录','world','世界记录']
+ ['世界记录','world','世界记录'],['日常委托','commission',null]
 ];
-for(const [index,[title,art,section]] of modules.entries()){
+for(const [title,art,section] of modules){
  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',title);
- if(index<2)b.classList.add('u-featured');else b.style.gridColumn='1 / -1';
+ b.classList.add('u-featured');
  if(title==='讨伐')b.classList.add('u-primary');
  if(title==='主线')b.classList.add('u-story');
  const face=document.createElement('span');face.className='u-face';
  if(art){
-  const im=image(base+art+'.png');
+  const im=image(art==='commission'?'assets/commissions/card.webp':base+art+'.png');
   im.addEventListener('error',()=>im.remove(),{once:true});
   face.append(im);
  }
@@ -216,6 +273,7 @@ for(const [index,[title,art,section]] of modules.entries()){
  bindCardFeedback(b);
  b.onclick=()=>{if(busy||!active||window.AstralTransition?.isBusy())return;
   b.classList.remove('u-pressed');b.classList.add('u-rebound');
+  if(title==='日常委托'){commission=null;setStory('commissions');void syncCommissions();return}
   if(title==='主线'){setStory('hub');return}
   if(reducedMotion.matches){enter(section);return}
   busy=true;
@@ -231,7 +289,7 @@ function backTerminal(){
  if(window.AstralTransition?.isBusy())return true;
  if(!active)return false;
  if(page==='reader'){setStory('episodes');void syncStory()}
- else if(page)setStory({episodes:'volumes',volumes:'hub',hub:''}[page]);
+ else if(page)setStory({episodes:'volumes',volumes:'hub',hub:'',commissions:''}[page]);
  else void closeTerminal();
  return true;
 }

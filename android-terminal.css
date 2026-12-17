@@ -42,7 +42,7 @@ body.terminal-active #terminalOpen{visibility:hidden}
 }
 #terminal .u-card-grid{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- grid-template-rows:minmax(44px,1fr) minmax(44px,.64fr);gap:var(--u-gap)
+ grid-template-rows:minmax(44px,1fr) minmax(44px,1fr);gap:var(--u-gap)
 }
 
 
@@ -56,7 +56,7 @@ body.terminal-active #terminalOpen{visibility:hidden}
 #terminal .u-face{
  display:grid;width:100%;height:100%;grid-template-columns:55% 1fr;pointer-events:none
 }
-#terminal .u-featured .u-face{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) 8.6dvh}
+#terminal .u-featured .u-face{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) 7dvh}
 #terminal .u-face img{width:100%;height:100%;min-height:0;object-fit:cover;border-radius:.7vw}
 #terminal .u-primary img{object-position:22% center}
 
@@ -64,7 +64,6 @@ body.terminal-active #terminalOpen{visibility:hidden}
 #terminal .u-featured .u-label{font-size:1em;padding:0 1vw;gap:.6vw}
 #terminal .u-card-grid .u-label::before{content:'';width:.8vw;height:1.15em;transform:skewX(-17deg);background:#00d7ef}
 #terminal .u-card-grid .u-label::after{content:'›';margin-left:auto;font:bold 1.5em Arial}
-#terminal .u-card-grid .u-story .u-label::after{content:'筹备中';font:700 max(10px,1.5vw) system-ui;color:#436087}
 #terminal .u-primary .u-label{background:#00d7ef;border-radius:.45vw}
 
 
@@ -97,7 +96,7 @@ body.terminal-active #terminalOpen{visibility:hidden}
 }
 #terminal :is(.u-story-screen,.u-menu,.u-portrait-viewport,.u-readiness)[hidden]{display:none}
 #terminal .u-story-screen[data-page="episodes"]{grid-template-columns:minmax(0,.53fr) minmax(0,1fr)}
-#terminal .u-story-screen:is([data-page="hub"],[data-page="reader"]){grid-template-columns:minmax(0,1fr)}
+#terminal .u-story-screen:is([data-page="hub"],[data-page="reader"],[data-page="commissions"]){grid-template-columns:minmax(0,1fr)}
 .u-story-hub{
  display:grid;min-height:0;gap:clamp(8px,1.15vw,20px);
  grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:1.2fr 1fr;
@@ -158,3 +157,13 @@ body.terminal-active #terminalOpen{visibility:hidden}
 }
 .u-story-screen[data-page="episodes"] .u-story-details h3{margin-bottom:0}
 .u-story-screen[data-page="episodes"] .u-story-row{flex:1;margin-top:0}
+
+.u-commission{overflow:auto;overscroll-behavior:contain;padding:clamp(10px,1.8vw,24px);font-size:clamp(13px,1.25vw,20px)}
+.u-commission h3,.u-commission p{margin:0 0 .65em}
+.u-commission-list{list-style:none;padding:0;margin:0 0 .8em}
+.u-commission-list .u-story-row{box-sizing:border-box;min-height:44px;gap:.75em}
+.u-commission-rewards{display:grid;gap:.65em}
+.u-commission-rewards progress{width:100%;accent-color:#0089bc}
+.u-commission-rewards button{justify-self:start}
+.u-commission-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9em,100%),1fr));gap:.5em}
+.u-commission-stages>div{display:grid;gap:.25em;padding:.6em;background:#e9f6ff;border-radius:.5em}
