@@ -76,10 +76,14 @@ with sync_playwright() as pw:
         assert p.locator('#lobby .astral-topbar').evaluate("""top=>{
           const buttons=[...top.querySelectorAll('.astral-hud-currency,.at-actions button')];
           const boxes=buttons.map(button=>button.getBoundingClientRect());
-          const limit=Math.max(30,Math.min(54,innerHeight*.085));
+          const limit=Math.max(30,Math.min(46,innerHeight*.074));
           const heights=buttons.map(button=>parseFloat(getComputedStyle(button,'::before').height));
           const plateWidths=buttons.map(button=>parseFloat(getComputedStyle(button,'::before').width));
-          return buttons.length===6&&boxes.every((box,i)=>box.width>=48&&box.height>=48&&
+          const identity=top.querySelector('.at-identity').getBoundingClientRect();
+          const separation=boxes[0].left-identity.right;
+          return (innerWidth<600||separation>=innerWidth*.04)&&
+            (innerWidth<1200||separation>=innerWidth*.18)&&
+            buttons.length===6&&boxes.every((box,i)=>box.width>=48&&box.height>=48&&
             box.left>=0&&box.right<=innerWidth&&(!i||boxes[i-1].right+3<=box.left)&&
             Math.abs(heights[i]-limit)<.5&&
             (i<3||Math.abs(plateWidths[i]-box.width)<.5)&&
