@@ -56,7 +56,7 @@ jobs:
                   assert im.getchannel('A').getextrema() == (0,255)
                   assert all(im.getpixel(point)[3] == 0 for point in ((0,0),(1181,0),(0,501),(1181,501)))
           assert 'four-hunt' not in css+js
-          assert 'currency-plate.png' not in css and 'repeat(2,17vw) repeat(3,var(--action))' in css
+          assert 'currency-plate.png' not in css and 'repeat(3,minmax(0,16vw)) repeat(3,var(--action))' in css
           assert 'lobby.append(nav)' in js and '06-u-terminal.png' in js
           assert 'assets/lobby-startrack-nav/' in js and '00-nav-rail.png' not in css and '01-character' in js
           assert 'aria-current' in Path('android-workspace.js').read_text()
