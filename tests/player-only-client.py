@@ -71,14 +71,14 @@ with sync_playwright() as pw:
     guest=p.get_by_role('button',name='游客进入',exact=True)
     if guest.count() and guest.first.is_visible():guest.first.click()
     p.locator('#launchTitle').wait_for(state='hidden')
-    for width,height in [(640,360),(853,394),(915,422),(1280,592)]:
+    for width,height in [(480,360),(640,400),(640,360),(853,394),(915,422),(980,420),(1280,592)]:
         p.set_viewport_size({'width':width,'height':height})
         assert p.locator('#lobby .astral-topbar').evaluate("""top=>{
           const buttons=[...top.querySelectorAll('.astral-hud-currency,.at-actions button')];
           const boxes=buttons.map(button=>button.getBoundingClientRect());
           const limit=Math.max(30,Math.min(54,innerHeight*.085));
           const heights=buttons.map(button=>parseFloat(getComputedStyle(button,'::before').height));
-          return buttons.length===6&&boxes.every((box,i)=>box.width>=44&&box.height>=44&&
+          return buttons.length===6&&boxes.every((box,i)=>box.width>=48&&box.height>=48&&
             box.left>=0&&box.right<=innerWidth&&(!i||boxes[i-1].right+3<=box.left)&&
             Math.abs(heights[i]-limit)<.5);
         }"""),(width,height)
@@ -166,8 +166,8 @@ with sync_playwright() as pw:
       const back=bar.querySelector('.astral-back-button');
       const buttons=[...bar.querySelectorAll('.astral-hud-currency')];
       const limit=Math.max(28,Math.min(46,innerHeight*.072));
-      return buttons.length===3&&back.getBoundingClientRect().height>=44&&buttons.every(button=>
-       button.getBoundingClientRect().height>=44&&Math.abs(parseFloat(getComputedStyle(button,'::before').height)-limit)<.5);
+      return buttons.length===3&&back.getBoundingClientRect().height>=48&&buttons.every(button=>
+       button.getBoundingClientRect().height>=48&&Math.abs(parseFloat(getComputedStyle(button,'::before').height)-limit)<.5);
     }""")
     cards=t.locator('.u-card-grid button')
     assert cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label'))")==['讨伐','主线','世界记录','日常委托']

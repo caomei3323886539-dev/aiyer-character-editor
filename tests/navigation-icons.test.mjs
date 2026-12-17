@@ -130,7 +130,8 @@ test('lobby HUD swaps only the approved actions and keeps live wallet and accoun
  assert.match(text,/nickname\.textContent=a\?\.nickname/);
  assert.ok(text.includes("setProperty('--progress',percent+'%')"));
  assert.ok(text.includes('actions.prepend(switchBoard)'));
- assert.ok(css.includes('repeat(3,min(15.2vw,36dvh,208px)) repeat(3,var(--action))'));
+ assert.ok(css.includes('repeat(3,min(15.2vw,36dvh,208px)) max-content'));
+ assert.match(css, /\.at-actions\{display:flex;align-items:center;gap:clamp\(2px,\.2vw,4px\)\}/);
  assert.doesNotMatch(css,/system-top-rail\.png/);
  assert.match(text,/assets\/shared-ui\/hud-/);
  assert.doesNotMatch(css,/currency-plate|action-plate/);
