@@ -42,7 +42,7 @@ test('lobby launches without the previous rail, plates or baked-in identity',()=
 });
 test('redrawn account plate exposes live nickname, level and XP',()=>{
  const js=get('android-lobby-topbar.js').toString();
- const ctx=vm.createContext({window:{},claim:{},summary:{},level:{},nickname:{},xpText:{},bar:{style:{setProperty(k,v){this[k]=v}}},xp:{classList:{toggle(){}}},identity:{setAttribute(_key,value){this.label=value}}});
+ const ctx=vm.createContext({window:{},profileName:{},copy:{dataset:{}},uidText:{},profileRank:{},profileXP:{},claim:{},summary:{},level:{},nickname:{},xpText:{},bar:{style:{setProperty(k,v){this[k]=v}}},xp:{classList:{toggle(){}}},identity:{setAttribute(_key,value){this.label=value}}});
  vm.runInContext(js.slice(js.indexOf('function valueText'),js.indexOf('function compactText')),ctx);
  vm.runInContext(js.slice(js.indexOf('let progress='),js.indexOf('async function syncAccountLevel')),ctx);
  const paint=(account,progress=null)=>{
