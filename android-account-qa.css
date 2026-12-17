@@ -54,3 +54,17 @@
 @media(prefers-reduced-motion:reduce) {
   .aa-login-banner-visible {animation:none}
 }
+
+/* The public game UID follows the confirmed account across player screens. */
+#astralPlayerUid{
+ position:fixed;z-index:800;left:max(9px,calc(env(safe-area-inset-left,0px) + 6px));
+ bottom:max(6px,calc(env(safe-area-inset-bottom,0px) + 4px));pointer-events:none;
+ color:#fff;background:#142e54e8;border:1px solid #afcee999;border-radius:4px;padding:2px 6px;
+ font:600 clamp(10px,2.3dvh,13px)/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+ letter-spacing:.025em;white-space:nowrap;
+}
+body:has(> #launchTitle) #astralPlayerUid,#astralPlayerUid[hidden]{display:none!important}
+body:not(.terminal-active):not(:has(#androidOfficialCatalog[open],#work:not([hidden]))):has(#lobby.four-lobby:not([hidden]):not(.four-clean) #nav:not([hidden])) #astralPlayerUid{
+ left:max(2.75vw,calc(env(safe-area-inset-left,0px) + 6px));
+ bottom:calc(max(44px,5.95vw) + max(2.4dvh,env(safe-area-inset-bottom,0px)) + 4px);
+}

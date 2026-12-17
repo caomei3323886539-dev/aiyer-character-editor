@@ -34,12 +34,13 @@ test('account progression, read permission, policies, atomic costs, and retries'
   update astral_online.characters set status='published',current_revision=1,published_at=now()-interval '1 second';
   insert into astral_online.player_characters(user_id,character_id,acquired_via,level,breakthrough) values ('${owner}','${role}','gift',20,2);
   select astral_wallet_private.post_entry('${owner}','inmana',90,'fixture:wallet:1','award');
-  insert into astral_game_private.material_balance(user_id,material_id,amount) values ('${owner}','004',3),('${owner}','020',9);`);
+  insert into astral_game_private.material_balance(user_id,material_id,amount) values ('${owner}','004',3),('${owner}','020',31);`);
  await db.exec(sql('character-growth-v1.sql'));
  await db.exec(sql('character-dimensions.sql'));
  const as=async(role,uid)=>db.exec(`set role ${role};set request.jwt.claim.sub='${uid}'`);
+ let rpc='astral_character_dimensions';
  const call=async(action='read',n=null,slot=null,index=null,rev=null)=>(await db.query(
-  'select public.astral_character_dimensions($1,$2,$3::uuid,$4::smallint,$5::smallint,$6) as state',
+  `select public.${rpc}($1,$2,$3::uuid,$4::smallint,$5::smallint,$6) as state`,
   [role,action,n,slot,index,rev])).rows[0].state;
  await as('anon','');
  await a.rejects(call(),/permission denied/);
@@ -48,15 +49,26 @@ test('account progression, read permission, policies, atomic costs, and retries'
  await as('authenticated',owner);
  await a.rejects(db.query('select * from astral_dimensions_private.magic_gear'),/permission denied/);
  const base=await call();a.deepEqual(base.gear,{});a.deepEqual(base.skillPrices,[null,null,null,null]);
- a.deepEqual(base.growth.skills,[1,1,1,1]);a.equal(base.hourglasses,9);
+ a.deepEqual(base.growth.skills,[1,1,1,1]);a.equal(base.hourglasses,31);
  await a.rejects(call('construct',id(1),1,null,0),/DIM_RULE_NOT_OPEN/);
  await db.exec('reset role');
  await db.exec(`insert into astral_dimensions_private.skill_price values ('${role}',1,1,2,30),('${role}',1,2,2,30);
   insert into astral_dimensions_private.talent_price values ('${role}',1,10);
-  insert into astral_dimensions_private.heartstone_balance values ('${owner}','${role}',11);
-  insert into astral_dimensions_private.magic_price values (1,3,2);
-  insert into astral_dimensions_private.affix_rule values
-   (1,'attack','攻击','',12,14),(1,'hp','生命','',21,24),(1,'defense','防御','',3,5),(1,'speed','速度','',3,7);`);
+  insert into astral_dimensions_private.heartstone_balance values ('${owner}','${role}',11);`);
+ await db.exec(sql('magic-gear-launch.sql'));
+ const allRules=(await db.query('select slot,effect_key,element,maximum,unit from astral_dimensions_private.affix_rule')).rows;
+ const reference=require('../../../astral-equipment-generator.js').pool();
+ a.equal(allRules.length,159);
+ for(const slot of [1,2,3]){
+  const keys=allRules.filter(r=>r.slot===slot).map(r=>[r.effect_key,r.element,+r.maximum,r.unit]);
+  a.deepEqual(keys.sort(),reference.map(r=>[r.key,r.element,r.max,r.unit]).sort());
+ }
+ await as('authenticated',owner);
+ a.deepEqual((await call()).magicPrices,{});
+ await a.rejects(call('construct',id(1),1,null,0),/DIM_RULE_NOT_OPEN/);
+ rpc='astral_character_dimensions_v2';
+ await as('anon','');
+ await a.rejects(call(),/permission denied/);
  await as('authenticated',owner);
  const skill=await call('skill',id(2),1,null,0);a.equal(skill.revision,1);
  a.equal(skill.growth.skills[0],2);a.equal(skill.growth.materials['004'],1);a.equal(skill.growth.inmana,'60');
@@ -65,19 +77,30 @@ test('account progression, read permission, policies, atomic costs, and retries'
  a.equal((await call()).growth.inmana,'60');
  const talent=await call('talent',id(4),1,null,1);a.deepEqual(talent.growth.talents,[1]);a.equal(talent.heartstones,1);
  await a.rejects(call('talent',id(5),1,null,2),/DIM_ALREADY_ACTIVATED/);
- const gear=await call('construct',id(6),1,null,2);a.equal(gear.hourglasses,6);
+ const gear=await call('construct',id(6),1,null,2);a.equal(gear.hourglasses,21);
+ a.deepEqual(gear.magicPrices,{attack:{construct:10,reforge:10},defense:{construct:10,reforge:10},speed:{construct:10,reforge:10}});
+ a.deepEqual(await call('construct',id(6),1,null,2),gear);
+ for(const r of gear.gear.attack.affixes){
+  const conf=reference.find(x=>x.key===r.effectKey&&x.element===r.element);
+  a.ok(conf);
+  const max=conf.max*[.4,.55,.7,.85,1][r.quality];
+  a.equal(r.value,r.unit==='级'?1:r.unit==='%'?Math.round(max*10)/10:Math.round(max));
+ }
  a.equal(new Set(gear.gear.attack.affixes.map(a=>a.key)).size,3);
  await a.rejects(call('equip',id(7),1,null,2),/DIM_STALE/);
  const lock=await call('lock',id(7),1,0,3);a.deepEqual(lock.gear.attack.locks,[0]);
  await call('lock',id(8),1,1,4);
  await a.rejects(call('lock',id(9),1,2,5),/DIM_MAX_LOCKS/);
- const forged=await call('reforge',id(9),1,null,5);a.equal(forged.hourglasses,4);
+ const forged=await call('reforge',id(9),1,null,5);a.equal(forged.hourglasses,11);
  a.deepEqual(forged.gear.attack.affixes.slice(0,2),gear.gear.attack.affixes.slice(0,2));
  const equip=await call('equip',id(10),1,null,6);a.equal(equip.gear.attack.equipped,true);
  a.deepEqual((await call('reforge',id(9),1,null,5)).gear,equip.gear);
+ const second=await call('construct',id(11),2,null,7);a.equal(second.hourglasses,1);
+ await a.rejects(call('reforge',id(12),1,null,8),/AMI_INSUFFICIENT_MATERIALS/);
+ a.deepEqual(await call(),second);
  await a.rejects(call('lock',id(10),1,0,7),/DIM_REQUEST_CONFLICT/);
  await db.exec('reset role;');
  const ledger=(await db.query('select material_id,reason,count(*)::int as n from astral_game_private.material_ledger group by 1,2 order by 1')).rows;
- a.deepEqual(ledger,[{material_id:'004',reason:'SKILL_UPGRADE',n:1},{material_id:'020',reason:'MAGIC_GEAR_SPEND',n:2}]);
+ a.deepEqual(ledger,[{material_id:'004',reason:'SKILL_UPGRADE',n:1},{material_id:'020',reason:'MAGIC_GEAR_SPEND',n:3}]);
  await db.close();
 });

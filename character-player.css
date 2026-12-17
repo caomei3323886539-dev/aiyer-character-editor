@@ -92,3 +92,7 @@ body .cp.cp-official-dimension .cp-affixes button,.cp-official-dimension .cp-equ
  body.asu-catalog #catalog .cp-wide:has(.detail-tabs button:is(:nth-child(3),:nth-child(4),:nth-child(5))[aria-selected=true]) .detail-tabs{grid-area:2/2!important;min-height:48px}
  body.asu-catalog #catalog .cp-wide:has(.detail-tabs button:is(:nth-child(3),:nth-child(4),:nth-child(5))[aria-selected=true]) .detail-tabs button{min-height:44px}
 }
+.cp-affixes b[data-quality="1"]{color:#215984}
+.cp-affixes b[data-quality="2"]{color:#125f95}
+.cp-affixes b[data-quality="3"]{color:#63428e}
+.cp-affixes b[data-quality="4"]{color:#77447f;text-shadow:0 0 7px #efc8ff80}

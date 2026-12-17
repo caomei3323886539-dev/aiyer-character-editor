@@ -201,7 +201,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
    try{
     if(session.expires-now()<60000)await refresh();
     if(epoch!==generation||account?.user_id!==actor)fail('INVALID_SESSION');
-    const result=await request('/rest/v1/rpc/astral_character_dimensions',{method:'POST',access:session.access,
+    const result=await request('/rest/v1/rpc/astral_character_dimensions_v2',{method:'POST',access:session.access,
      data:{...payload,p_character:characterId,p_action:action}});
     if(epoch!==generation||account?.user_id!==actor)fail('INVALID_SESSION');
     validateGrowth(result?.growth,actor,characterId);
@@ -215,7 +215,9 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
      ||Object.entries(result.magicPrices).some(([k,v])=>!slot(k)||!obj(v)||!pos(v.construct)||!pos(v.reforge))
      ||Object.entries(result.gear).some(([k,v])=>!slot(k)||!obj(v)||typeof v.equipped!=='boolean'
        ||!Array.isArray(v.affixes)||v.affixes.length!==3||v.affixes.some(a=>!obj(a)||typeof a.key!=='string'
-        ||typeof a.label!=='string'||!a.label.length||a.label.length>64||!pos(a.value)||!['','%','级'].includes(a.unit))
+        ||typeof a.label!=='string'||!a.label.length||a.label.length>64||!Number.isFinite(a.value)||a.value<=0||a.value>100000000||!['','%','级'].includes(a.unit)
+         ||a.unit!=='%'&&!Number.isSafeInteger(a.value)||a.unit==='级'&&a.value!==1
+         ||a.quality!=null&&(!Number.isInteger(a.quality)||a.quality<0||a.quality>4))
        ||new Set(v.affixes.map(a=>a.key)).size!==3
        ||!Array.isArray(v.locks)||v.locks.length>2||new Set(v.locks).size!==v.locks.length
        ||v.locks.some(a=>!Number.isInteger(a)||a<0||a>2)))fail('INVALID_RESPONSE');
