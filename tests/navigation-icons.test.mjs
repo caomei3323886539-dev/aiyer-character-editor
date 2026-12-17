@@ -130,7 +130,7 @@ test('lobby HUD swaps only the approved actions and keeps live wallet and accoun
  assert.match(text,/nickname\.textContent=a\?\.nickname/);
  assert.ok(text.includes("setProperty('--progress',percent+'%')"));
  assert.ok(text.includes('actions.prepend(switchBoard)'));
- assert.ok(css.includes('repeat(2,17vw) repeat(3,var(--action))'));
+ assert.ok(css.includes('repeat(3,minmax(0,16vw)) repeat(3,var(--action))'));
  assert.ok(css.includes('grid-column:2/-1'));
  assert.doesNotMatch(css,/currency-plate|action-plate/);
  for(const key of ['currency','action'])assert.equal(existsSync(new URL('../assets/lobby-suntrack/'+key+'-plate.png',import.meta.url)),false);
