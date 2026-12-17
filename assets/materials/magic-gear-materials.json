@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "materials": [
+    {
+      "id": "reconfiguration-hourglass",
+      "name": "重构沙漏",
+      "rarity": 5,
+      "category": "魔装材料",
+      "uses": [
+        "魔装构筑",
+        "魔装重铸"
+      ],
+      "description": "用于魔装构筑与魔装重铸的通用材料。",
+      "image": "icons/magic-gear/重构沙漏.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1226912,
+      "sha256": "a496ece9ad25a0f825701a8aa37b0b1b5b6668906b8d927661ddd37f769f4a8f"
+    }
+  ]
+}
