@@ -166,6 +166,84 @@ function show(box,c,page,i,select,saved){
   return img;
  }
  const footer=()=>row('cp-footer');
+ // The active, owned character only reads and writes through the account authority.
+ if(!local&&['skill','talent','gear'].includes(page)){
+  root.classList.add('cp-official-dimension','cp-dimension-'+page);
+  const category={skill:'技能养成',talent:'专属天赋',gear:'魔装养成'}[page];
+  const section=el(root,'header',null,'cp-dimension-title');
+  el(section,'h3',category);
+  el(section,'span',!c.owned?'未持有 · 资料预览':c.growthRetry?'上次提交结果未确认':c.growthBusy?'正在同步':c.accountGrowth&&(page!=='gear'||c.dimensions)?'账号已同步':'待同步');
+  root.insertBefore(section,choice);
+  const g=c.accountGrowth,d=c.dimensions, f=()=>row('cp-footer cp-dimension-footer');
+  const controls=()=>f();
+  const number=(n)=>n==null?'—':Number(n).toLocaleString('zh-CN');
+  const locked=!d||!g||c.growthBusy||c.growthRetry;
+  const res=(parent,name,art,amount,cost)=>{
+   const cell=el(parent,'div',null,'cp-resource');image(cell,art);
+   el(cell,'span',name+(cost==null?'　'+number(amount):'　'+number(amount)+' / '+number(cost)));
+  };
+  const confirm=(label,run)=>{if(window.confirm(label))void run()};
+  if(page==='skill'){
+   const skills=c.skills||[];
+   skills.forEach((s,j)=>pick(j,(s.slot||['普攻','主力','衍生','绝招'][j])+'\n'+(g?'Lv.'+s.level:'Lv.—'),'assets/character-roster-v1/icon-skill.png'));
+   const s=skills[i];
+   if(s){
+    const price=d?.skillPrices?.[i]||null;
+    const card=el(root,'section',null,'cp-dimension-card');
+    el(card,'h4',s.name);
+    el(card,'p',[s.effect||s.description,s.costPct!=null?'耗魔 '+s.costPct+'%':s.cost,s.cooldown!=null?'冷却 '+s.cooldown+' 回合':''].filter(Boolean).join('　')||'暂无效果说明');
+    el(card,'strong',g?'当前 Lv.'+s.level+(price?'　→　Lv.'+(s.level+1):''):'技能等级待同步');
+    const foot=controls();
+    res(foot,'最后的遗愿','assets/materials/icons/004.png',g?g.materials['004']??0:null,price?.material);
+    res(foot,'因玛那','assets/shared-ui/inmana-counter.png',g?.inmana,price?.inmana);
+    action(foot,g&&s.level>=10?'已满级':g&&s.level>=skillCap?'达到当前上限':'升级技能',()=>confirm('确认升级「'+s.name+'」？',()=>c.syncGrowth('skill',{p_slot:i+1})),locked||!price||s.level>=skillCap||(g.materials['004']??0)<price.material||Number(g.inmana)<price.inmana,'cp-main');
+    if(c.owned&&g&&s.level<skillCap&&!price)el(card,'small','该等级的正式升级规则尚未开放。');
+   }else el(root,'p','暂无公开技能。');
+  }else if(page==='talent'){
+   const talents=c.talents||[];
+   talents.forEach((t,j)=>{
+    const img=pick(j,t.name+'\n'+(g?t.active?'已激活':'未激活':'状态待同步'),talentArt);
+    img.className='cp-talent-crystal';img.dataset.active=String(!!g&&t.active===true);
+   });
+   const t=talents[i];
+   if(t){
+    const count=g?talents.filter(t=>t.active).length:null,price=d?.talentPrices?.[i]||null;
+    const card=el(root,'section',null,'cp-dimension-card');
+    el(card,'h4',t.name);
+    el(card,'p',t.effect||t.bonus||'暂无天赋说明。');
+    el(card,'strong',count==null?'激活状态待同步':'专属天赋已激活 '+count+' / 4');
+    const foot=controls();
+    res(foot,c.name+'心魂石','assets/recruitment/startrack/heartstone.png',d?.heartstones,price);
+    action(foot,g&&t.active?'已激活':'激活天赋',()=>confirm('确认激活「'+t.name+'」？',()=>c.syncGrowth('talent',{p_slot:i+1})),locked||!price||t.active||d.heartstones<price,'cp-main');
+    if(c.owned&&g&&!t.active&&!price)el(card,'small','该天赋的正式激活规则尚未开放。');
+   }else el(root,'p','暂无公开天赋。');
+  }else{
+   slots.forEach((s,j)=>pick(j,names[j]+'\n'+(d?d.gear[s]?.equipped?'已装备':d.gear[s]?'已构筑':'空槽位':'状态待同步'),'assets/astral-crystal/gear/'+s+'.png'));
+   const item=d?.gear[slots[i]],price=d?.magicPrices?.[slots[i]], card=el(root,'section',null,'cp-dimension-card');
+   el(card,'h4',names[i]);
+   el(card,'p',!d?'账号魔装资料未同步。':item?item.equipped?'已装备':'已构筑 · 未装备':'当前槽位尚未构筑。');
+   if(item){
+    const grid=el(card,'div',null,'cp-row cp-grid cp-affixes');
+    for(const [j,a] of item.affixes.entries()){
+     const line=el(grid,'div'),held=item.locks.includes(j);
+     el(line,'b',a.label+' +'+a.value+(a.unit||''));
+     action(line,held?'解锁':'锁定',()=>void c.syncGrowth('lock',{p_slot:i+1,p_index:j}),locked||!held&&item.locks.length>=2);
+    }
+    const equip=el(card,'div',null,'cp-row cp-equip');
+    el(equip,'small','已锁定 '+item.locks.length+' / 2 · 重铸只刷新未锁定词条');
+    action(equip,item.equipped?'卸下魔装':'装备魔装',()=>void c.syncGrowth('equip',{p_slot:i+1,p_expected:d.revision}),locked);
+   }
+   const foot=controls(),cost=item?price?.reforge:price?.construct;
+   res(foot,'重构沙漏','assets/materials/icons/magic-gear/重构沙漏.png',d?.hourglasses,cost);
+   action(foot,item?'重铸魔装':'构筑魔装',()=>confirm(item?'确认重铸未锁定的词条？':'确认构筑'+names[i]+'？',()=>c.syncGrowth(item?'reforge':'construct',{p_slot:i+1})),locked||!cost||d.hourglasses<cost,'cp-main');
+   if(d&&!cost)el(card,'small',item?'正式重铸规则尚未开放。':'正式构筑规则尚未开放。');
+  }
+  if(c.owned&&c.syncGrowth){
+   const refresh=row('cp-dimension-sync');
+   action(refresh,c.growthRetry?'重试上次提交':'同步账号数据',()=>void c.syncGrowth(),c.growthBusy);
+  }
+  return;
+ }
  if(page==='growth'&&c.syncGrowth){
   const g=c.accountGrowth;
   if(!g){

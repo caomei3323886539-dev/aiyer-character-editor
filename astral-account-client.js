@@ -176,15 +176,51 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
     const result=await request('/rest/v1/rpc/astral_character_growth',{method:'POST',access:session.access,
      data:{...payload,p_character:characterId,p_action:action}});
     if(epoch!==generation||account?.user_id!==actor)fail('INVALID_SESSION');
-    if(result?.schemaVersion!==1||result.user_id!==actor||result.characterId!==characterId
-     ||!Number.isInteger(result.level)||result.level<1||result.level>90
-     ||!Number.isInteger(result.stage)||result.stage<0||result.stage>8
-     ||!Number.isSafeInteger(result.xp)||result.xp<0
-     ||typeof result.inmana!=='string'||!/^\d+$/.test(result.inmana)
-     ||!result.materials||Object.values(result.materials).some(n=>!Number.isSafeInteger(n)||n<0))
-      fail('INVALID_RESPONSE');
-    return result;
+    return validateGrowth(result,actor,characterId);
    }catch(e){if(e.status===401||e.status===403)clear();throw e}
+  });
+ }
+ function validateGrowth(result,actor,characterId){
+  const inRange=(n,from,to)=>Number.isSafeInteger(n)&&n>=from&&n<=to;
+  if(result?.schemaVersion!==1||result.user_id!==actor||result.characterId!==characterId
+   ||!inRange(result.level,1,90)||!inRange(result.stage,0,8)||result.level>10*(result.stage+1)
+   ||!inRange(result.xp,0,Number.MAX_SAFE_INTEGER)
+   ||typeof result.inmana!=='string'||!/^\d+$/.test(result.inmana)||!inRange(Number(result.inmana),0,Number.MAX_SAFE_INTEGER)
+   ||!result.materials||Array.isArray(result.materials)||typeof result.materials!=='object'
+   ||Object.values(result.materials).some(n=>!inRange(n,0,Number.MAX_SAFE_INTEGER))
+   ||!Array.isArray(result.skills)||result.skills.length!==4||result.skills.some(n=>!inRange(n,1,10))
+   ||!Array.isArray(result.talents)||result.talents.length>4||new Set(result.talents).size!==result.talents.length
+   ||result.talents.some(n=>!inRange(n,1,4)))fail('INVALID_RESPONSE');
+  return result;
+ }
+ async function characterDimensions(characterId,action='read',payload={}){
+  if(!account||!session)fail('AUTH_REQUIRED');
+  if(characterId!=='CHR-900001'||!['read','skill','talent','construct','reforge','lock','equip'].includes(action))fail('INVALID_ACTION');
+  const generation=epoch,actor=account.user_id;
+  return exclusive(async()=>{
+   try{
+    if(session.expires-now()<60000)await refresh();
+    if(epoch!==generation||account?.user_id!==actor)fail('INVALID_SESSION');
+    const result=await request('/rest/v1/rpc/astral_character_dimensions',{method:'POST',access:session.access,
+     data:{...payload,p_character:characterId,p_action:action}});
+    if(epoch!==generation||account?.user_id!==actor)fail('INVALID_SESSION');
+    validateGrowth(result?.growth,actor,characterId);
+    const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+    const pos=n=>Number.isSafeInteger(n)&&n>0, count=n=>Number.isSafeInteger(n)&&n>=0;
+    const list=(v,valid)=>Array.isArray(v)&&v.length===4&&v.every(x=>x===null||valid(x));
+    const slot=k=>['attack','defense','speed'].includes(k);
+    if(result?.schemaVersion!==1||!count(result.revision)||!count(result.hourglasses)||!count(result.heartstones)
+     ||!list(result.skillPrices,v=>obj(v)&&pos(v.inmana)&&pos(v.material))
+     ||!list(result.talentPrices,pos)||!obj(result.magicPrices)||!obj(result.gear)
+     ||Object.entries(result.magicPrices).some(([k,v])=>!slot(k)||!obj(v)||!pos(v.construct)||!pos(v.reforge))
+     ||Object.entries(result.gear).some(([k,v])=>!slot(k)||!obj(v)||typeof v.equipped!=='boolean'
+       ||!Array.isArray(v.affixes)||v.affixes.length!==3||v.affixes.some(a=>!obj(a)||typeof a.key!=='string'
+        ||typeof a.label!=='string'||!a.label.length||a.label.length>64||!pos(a.value)||!['','%','级'].includes(a.unit))
+       ||new Set(v.affixes.map(a=>a.key)).size!==3
+       ||!Array.isArray(v.locks)||v.locks.length>2||new Set(v.locks).size!==v.locks.length
+       ||v.locks.some(a=>!Number.isInteger(a)||a<0||a>2)))fail('INVALID_RESPONSE');
+    return result;
+   }catch(e){if(e.status===401)clear();throw e}
   });
  }
  async function exclusive(fn){if(working)fail('BUSY');working=true;try{return await fn()}finally{working=false}}
@@ -355,7 +391,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
       typeof result.talkedToday!=='boolean'||!Array.isArray(result.claimed)||result.claimed.some(n=>![15,25,50].includes(n)||n>result.level))fail('INVALID_RESPONSE');
    return result;
   }),
-  characterGrowth,
+  characterGrowth,characterDimensions,
   bounty:bountyRequest,
   materialInventory:()=>materialCall('inventory'),
   materialActions:()=>materialCall('actions'),

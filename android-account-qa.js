@@ -217,6 +217,6 @@ async function materials(fn){
  const actor=api.state().account?.user_id;
  try{return await fn()}finally{if(actor&&actor!==api.state().account?.user_id)announce()}
 }
-window.AstralAccountUI=Object.freeze({characterGrowth:(...args)=>materials(()=>api.characterGrowth(...args)),bounty:(...args)=>materials(()=>api.bounty(...args)),stamina:api.stamina,staminaMail:api.staminaMail,currencyMail:api.currencyMail,commissions:api.commissions,accountLevel:api.accountLevel,bond:(...args)=>api.bond(...args),materialInventory:()=>materials(api.materialInventory),materialActions:()=>materials(api.materialActions),materialExecute:id=>materials(()=>api.materialExecute(id)),readWallet,open,titleReady,back:()=>close()||cancelPending(),state:api.state,readCatalogOwnership});
+window.AstralAccountUI=Object.freeze({characterDimensions:(...args)=>materials(()=>api.characterDimensions(...args)),characterGrowth:(...args)=>materials(()=>api.characterGrowth(...args)),bounty:(...args)=>materials(()=>api.bounty(...args)),stamina:api.stamina,staminaMail:api.staminaMail,currencyMail:api.currencyMail,commissions:api.commissions,accountLevel:api.accountLevel,bond:(...args)=>api.bond(...args),materialInventory:()=>materials(api.materialInventory),materialActions:()=>materials(api.materialActions),materialExecute:id=>materials(()=>api.materialExecute(id)),readWallet,open,titleReady,back:()=>close()||cancelPending(),state:api.state,readCatalogOwnership});
 })();
 
