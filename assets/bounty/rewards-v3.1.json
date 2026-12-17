@@ -124,31 +124,43 @@
             [
               {
                 "name": "初级贝果",
-                "quantity": 6
+                "quantity": 6,
+                "materialId": "014",
+                "icon": "assets/materials/icons/contract/初级贝果.png"
               }
             ],
             [
               {
                 "name": "初级贝果",
-                "quantity": 4
+                "quantity": 4,
+                "materialId": "014",
+                "icon": "assets/materials/icons/contract/初级贝果.png"
               },
               {
                 "name": "中级贝果",
-                "quantity": 3
+                "quantity": 3,
+                "materialId": "015",
+                "icon": "assets/materials/icons/contract/中级贝果.png"
               }
             ],
             [
               {
                 "name": "初级贝果",
-                "quantity": 3
+                "quantity": 3,
+                "materialId": "014",
+                "icon": "assets/materials/icons/contract/初级贝果.png"
               },
               {
                 "name": "中级贝果",
-                "quantity": 4
+                "quantity": 4,
+                "materialId": "015",
+                "icon": "assets/materials/icons/contract/中级贝果.png"
               },
               {
                 "name": "高级贝果",
-                "quantity": 2
+                "quantity": 2,
+                "materialId": "016",
+                "icon": "assets/materials/icons/contract/高级贝果.png"
               }
             ]
           ]
@@ -165,36 +177,42 @@
               {
                 "name": "新翠之愿",
                 "quantity": 3,
-                "icon": "assets/materials/icons/ascension/新翠之愿.png"
+                "icon": "assets/materials/icons/ascension/新翠之愿.png",
+                "materialId": "017"
               }
             ],
             [
               {
                 "name": "新翠之愿",
                 "quantity": 2,
-                "icon": "assets/materials/icons/ascension/新翠之愿.png"
+                "icon": "assets/materials/icons/ascension/新翠之愿.png",
+                "materialId": "017"
               },
               {
                 "name": "湛蓝之愿",
                 "quantity": 2,
-                "icon": "assets/materials/icons/ascension/湛蓝之愿.png"
+                "icon": "assets/materials/icons/ascension/湛蓝之愿.png",
+                "materialId": "018"
               }
             ],
             [
               {
                 "name": "新翠之愿",
                 "quantity": 2,
-                "icon": "assets/materials/icons/ascension/新翠之愿.png"
+                "icon": "assets/materials/icons/ascension/新翠之愿.png",
+                "materialId": "017"
               },
               {
                 "name": "湛蓝之愿",
                 "quantity": 3,
-                "icon": "assets/materials/icons/ascension/湛蓝之愿.png"
+                "icon": "assets/materials/icons/ascension/湛蓝之愿.png",
+                "materialId": "018"
               },
               {
                 "name": "圣洁之愿",
                 "quantity": 1,
-                "icon": "assets/materials/icons/ascension/圣洁之愿.png"
+                "icon": "assets/materials/icons/ascension/圣洁之愿.png",
+                "materialId": "019"
               }
             ]
           ]
@@ -240,21 +258,24 @@
               {
                 "name": "重构沙漏",
                 "quantity": 4,
-                "icon": "assets/materials/icons/magic-gear/重构沙漏.png"
+                "icon": "assets/materials/icons/magic-gear/重构沙漏.png",
+                "materialId": "020"
               }
             ],
             [
               {
                 "name": "重构沙漏",
                 "quantity": 7,
-                "icon": "assets/materials/icons/magic-gear/重构沙漏.png"
+                "icon": "assets/materials/icons/magic-gear/重构沙漏.png",
+                "materialId": "020"
               }
             ],
             [
               {
                 "name": "重构沙漏",
                 "quantity": 10,
-                "icon": "assets/materials/icons/magic-gear/重构沙漏.png"
+                "icon": "assets/materials/icons/magic-gear/重构沙漏.png",
+                "materialId": "020"
               }
             ]
           ]
