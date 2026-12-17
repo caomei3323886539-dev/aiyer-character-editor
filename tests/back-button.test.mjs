@@ -82,7 +82,8 @@ test('currency plates fit inside the rail without shrinking touch targets, and r
  const css=source('android-four-chrome.css'), recruit=source('astral-recruit.html');
  assert.ok(css.includes("--aa-width:min(16vw,34dvh"));
  assert.match(css,/--astral-hud-left-inset:clamp\(9px,1\.25vw,16px\)/);
- assert.ok(css.includes("height:max(44px,6.8dvh)!important;min-height:44px!important"));
+ assert.ok(css.includes("height:var(--astral-hud-control)!important;min-height:var(--astral-hud-hit)!important"));
+ assert.match(css,/--astral-hud-face:clamp\(28px,7\.2dvh,46px\)/);
  assert.match(recruit,/id="recruitSettings"[^>]*><img src="assets\/shared-ui\/hud-settings\.png"/);
  assert.doesNotMatch(recruit,/assets\/lobby-topbar\/settings\.png/);
  assert.match(source('astral-recruit.js'),/host\.AstralRecruit\.close\(\)\) settings\.click\(\)/);

@@ -1,5 +1,5 @@
 /* Unified slanted white/ink buttons; unskewed live labels and full hit areas. */
-:root{--four-head:clamp(56px,9.4dvh,82px);--four-hit:44px;--four-ink:#283c69;--four-tile:linear-gradient(140deg,#fbfdff,#e7f0ff);--four-cyan:#04cde9}
+:root{--four-head:clamp(48px,9.4dvh,68px);--four-hit:44px;--four-ink:#283c69;--four-tile:linear-gradient(140deg,#fbfdff,#e7f0ff);--four-cyan:#04cde9}
 .four-screen{--four-content-top:calc(var(--four-head) + 1.6dvh)}
 .four-header{position:absolute;z-index:12;inset:0 0 auto;height:var(--four-head);display:flex;align-items:center;gap:clamp(3px,1vw,18px);padding:0 max(6px,1vw,env(safe-area-inset-right)) 0 max(6px,1vw,env(safe-area-inset-left));background:linear-gradient(90deg,#f6faffec,#e4efffae);box-shadow:inset 0 -1px #fff9;color:var(--four-ink);box-sizing:border-box}
 .four-header .four-title{position:relative;margin:0;color:var(--four-ink);white-space:nowrap;line-height:1.05;font-size:clamp(14px,4.2dvh,37px);font-style:italic;font-weight:850;padding:0 .2em .16em .38em;text-shadow:none}
@@ -17,11 +17,14 @@
 :root{
  --astral-hud-plate:linear-gradient(135deg,#00bad8 0 6px,transparent 6.5px) top left/17px 13px no-repeat,
                    linear-gradient(180deg,#fff,#f1f7ff);
+ --astral-hud-hit:44px;
+ --astral-hud-face:clamp(28px,7.2dvh,46px);
+ --astral-hud-control: max(var(--astral-hud-hit),var(--astral-hud-face));
  --astral-hud-edge:#b7d7ee;
  --astral-hud-shadow:0 2px 5px #24446f38
 }
 .astral-system-bar{
-  --astral-bar-height:clamp(54px,9.4dvh,82px);
+  --astral-bar-height:var(--four-head);
   --astral-hud-left-inset:clamp(9px,1.25vw,16px);
   position:relative;isolation:isolate;box-sizing:border-box;min-height:var(--astral-bar-height);
   min-width:0;align-items:center;gap:clamp(5px,1vw,16px);
@@ -43,11 +46,10 @@ button[data-wallet="starstone"]{--astral-resource-icon:url('assets/currency/star
 button.sta-hud{--astral-resource-icon:url('assets/stamina/astral-stamina.png')}
 :is(.astral-system-bar,.astral-topbar) button.astral-hud-currency{
   position:relative;display:flex;align-items:center;justify-content:center;
-  width:var(--aa-width);height:max(44px,6.8dvh)!important;min-height:44px!important;
+  width:var(--aa-width);height:var(--astral-hud-control)!important;min-height:var(--astral-hud-hit)!important;
   padding:0 clamp(5px,.85vw,14px) 0 clamp(24px,3.1vw,48px)!important;
   box-sizing:border-box;--aa-width:min(16vw,34dvh,calc((var(--astral-bar-height) - 10px)*4));
-  background:var(--astral-hud-plate)!important;border:1px solid var(--astral-hud-edge)!important;
-  box-shadow:var(--astral-hud-shadow)!important;border-radius:clamp(6px,.8vw,12px)!important;
+  background:none!important;border:0!important;box-shadow:none!important;
   color:#142a53;font:750 clamp(11px,1.42vw,20px)/1 Arial,sans-serif;text-shadow:none!important
 }
 :is(.astral-system-bar,.astral-topbar) button.astral-hud-currency::after{
@@ -69,7 +71,22 @@ button.astral-home-button{
   border:0!important;border-radius:8px!important;box-shadow:none!important;filter:none!important;
   cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent
 }
-button.astral-home-button::before,button.astral-home-button::after,:is(.astral-system-bar,.astral-topbar) .astral-hud-currency::before{content:none!important}
+button.astral-home-button::before,button.astral-home-button::after{content:none!important}
+.astral-system-bar :is(button.astral-back-button,button.astral-home-button){
+ height:var(--astral-hud-control)!important;
+ background-size:min(100%,calc(var(--astral-hud-face)*1.82)) auto!important;
+ width:max(56px,calc(var(--astral-hud-face)*1.82))!important
+}
+:is(.astral-system-bar,.astral-topbar) button.astral-hud-currency::before,
+:is(.astral-system-bar .astral-hud-settings,.astral-topbar .at-actions button)::before{
+  content:''!important;position:absolute;z-index:-1;top:50%;left:0;right:0;bottom:auto;
+  height:var(--astral-hud-face);box-sizing:border-box;transform:translateY(-50%);
+  pointer-events:none;border:1px solid var(--astral-hud-edge);border-radius:clamp(6px,.8vw,12px);
+  background:var(--astral-hud-plate);box-shadow:var(--astral-hud-shadow)
+}
+:is(.astral-system-bar .astral-hud-settings,.astral-topbar .at-actions button)::before{
+ left:50%;right:auto;width:var(--astral-hud-face);transform:translate(-50%,-50%)
+}
 button.astral-home-button:focus-visible{outline:2px solid #175dbe;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){button.astral-home-button:active{transform:scale(.975)}}
 .work > header.astral-system-bar{min-width:0;justify-content:initial}
@@ -78,11 +95,11 @@ button.astral-home-button:focus-visible{outline:2px solid #175dbe;outline-offset
 .work.aw-full > header.astral-system-bar .aw-title-copy{color:#193f6d;text-shadow:none}
 .work .acr-head.astral-system-bar{
   position:absolute;
-  display:grid;grid-template-columns:max(56px,calc(var(--astral-back-size) + 14px)) minmax(0,1fr) auto;
+  display:grid;grid-template-columns:max(56px,calc(var(--astral-hud-face)*1.82)) minmax(0,1fr) auto;
   height:var(--astral-bar-height);padding-block:0;
 }
-.acr-stage:has(.acr-head.astral-system-bar){--acr-head-height:clamp(54px,9.4dvh,82px)}
-.acr-profile:has(.acr-head.astral-system-bar){--acr-profile-bar:clamp(54px,9.4dvh,82px)}
+.acr-stage:has(.acr-head.astral-system-bar){--acr-head-height:var(--four-head)}
+.acr-profile:has(.acr-head.astral-system-bar){--acr-profile-bar:var(--four-head)}
 .awr-controls{display:flex;align-items:center;gap:clamp(4px,.9vw,12px);margin-top:3px;min-width:0}
 .awr-controls .asu-tabs{flex:1;min-width:0;overflow-x:auto;justify-content:flex-start}
 .awr-controls .ael-entry,.awr-controls .awr-toolbar{flex:none}
@@ -108,16 +125,15 @@ button.astral-home-button:focus-visible{outline:2px solid #175dbe;outline-offset
 
 #lobby.four-lobby .top.astral-topbar .at-actions button,
 .astral-system-bar #recruitSettings.astral-hud-settings{
-  padding:0!important;border:1px solid var(--astral-hud-edge)!important;
-  background:var(--astral-hud-plate)!important;border-radius:clamp(6px,.8vw,12px)!important;
-  box-shadow:var(--astral-hud-shadow)!important
+  position:relative;isolation:isolate;padding:0!important;border:0!important;
+  background:none!important;box-shadow:none!important
 }
 .astral-system-bar #recruitSettings.astral-hud-settings{
   flex:none;width:44px!important;height:44px!important
 }
 #lobby.four-lobby .top.astral-topbar .at-actions img,
 .astral-system-bar #recruitSettings.astral-hud-settings img{
-  width:70%!important;height:70%!important;object-fit:contain;filter:none
+  width:calc(var(--astral-hud-face)*.7)!important;height:calc(var(--astral-hud-face)*.7)!important;object-fit:contain;filter:none
 }
 .awr-stage .awr-head.astral-system-bar{min-height:var(--astral-bar-height)}
 .sta-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
