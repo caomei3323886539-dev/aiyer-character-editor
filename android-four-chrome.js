@@ -14,11 +14,11 @@ function wallet(parent,api=window.AstralWallet){
  const stop=api?.subscribe?.(balances=>{for(const [id,n] of buttons){const raw=balances?.[id];const v=typeof raw==='string'?raw:Number.isSafeInteger(raw)?String(raw):'';n.textContent=/^[0-9]+$/.test(v)?v.replace(/\B(?=(\d{3})+(?!\d))/g,','):'—';n.parentElement.setAttribute('aria-label',(id==='inmana'?'因玛那':'星石')+'：'+(n.textContent==='—'?'余额未同步':n.textContent));}});
  if(stop){const observer=new MutationObserver(()=>{if(!parent.isConnected){stop();observer.disconnect()}});observer.observe(document.body,{childList:true,subtree:true});}
 }
-function enhance(head,home,walletAPI=window.AstralWallet){
+function enhance(head,home,walletAPI=window.AstralWallet,mountStamina=window.AstralStamina?.mount){
  if(!head||head.querySelector(':scope > .astral-hud-actions'))return head;
  head.classList.add('astral-system-bar');
  const resources=node('div',head,'four-resources astral-hud-actions');
- window.AstralStamina?.mount(resources);
+ mountStamina?.(resources);
  wallet(resources,walletAPI);
  button(resources,'返回大厅',home,'four-home astral-home-button');
  return head;

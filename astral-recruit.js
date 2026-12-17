@@ -141,6 +141,14 @@
     };
   }
 
+  const stamina = host?.AstralStamina;
+  const releaseStamina=stamina?.mount?.(document.querySelector('.astral-hud-actions'),()=>{
+    if(host.AstralRecruit?.close())stamina.open();
+  });
+  if(releaseStamina){
+    const actions=document.querySelector('.astral-hud-actions');
+    actions.prepend(actions.querySelector('.sta-hud'));
+  }
   const wallet = host?.AstralWallet;
   const currencies = document.querySelectorAll('[data-wallet]');
   function paintWallet(balances) {
@@ -165,7 +173,7 @@
   let unsubscribe;
   if (wallet?.subscribe) unsubscribe = wallet.subscribe(paintWallet);
   else paintWallet({starstone:wallet?.readStarstone?.()});
-  function dispose() { unsubscribe?.(); unsubscribe = null; }
+  function dispose() { releaseStamina?.(); unsubscribe?.(); unsubscribe = null; }
   window.addEventListener('pagehide', dispose, {once:true});
   window.AstralRecruit = Object.freeze({back:closeInfo, dispose});
 })();

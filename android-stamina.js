@@ -1,6 +1,5 @@
 (()=> {
 'use strict';
-const iconPath='assets/stamina/astral-stamina.png';
 const supplementIcons=['basic','intermediate','advanced'];
 function supplementIcon(tier){
  const name=supplementIcons[tier-1];
@@ -30,17 +29,15 @@ function back(){
  dialog.close();
  return true;
 }
-function mount(parent){
+function mount(parent,activate=open){
  const el=node('button',parent,'','four-button astral-hud-currency sta-hud');
  el.type='button';
- const emblem=node('i',el,'','sta-hud-emblem');
- const img=node('img',emblem);
- img.src=iconPath;
- img.alt='';
  const label=node('span',el,'','four-value');
- controls.add({el,label});
- el.onclick=open;
+ const control={el,label};
+ controls.add(control);
+ el.onclick=activate;
  paint();
+ return ()=>controls.delete(control);
 }
 function paint(){
  for(const item of controls){
@@ -160,6 +157,6 @@ function accountChanged(){
 }
 window.addEventListener('focus',()=>void sync());
 window.addEventListener('astral-account-change',accountChanged);
-window.AstralStamina=Object.freeze({mount,back,refresh:()=>sync(),supplementIcon});
+window.AstralStamina=Object.freeze({mount,open,back,refresh:()=>sync(),supplementIcon});
 accountChanged();
 })();

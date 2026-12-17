@@ -13,19 +13,20 @@
 .four-header .four-button{height:var(--four-head)}
 .four-header .four-currency .four-value{display:block;max-width:18vw;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 
-/* Approved three-part rail. Stretch the blank middle, not the finished ends. */
+/* Shared white surfaces and cyan inlay for lobby and system controls. */
+:root{
+ --astral-hud-plate:linear-gradient(135deg,#00bad8 0 6px,transparent 6.5px) top left/17px 13px no-repeat,
+                   linear-gradient(180deg,#fff,#f1f7ff);
+ --astral-hud-edge:#b7d7ee;
+ --astral-hud-shadow:0 2px 5px #24446f38
+}
 .astral-system-bar{
   --astral-bar-height:clamp(54px,9.4dvh,82px);
   --astral-hud-left-inset:clamp(9px,1.25vw,16px);
   position:relative;isolation:isolate;box-sizing:border-box;min-height:var(--astral-bar-height);
   min-width:0;align-items:center;gap:clamp(5px,1vw,16px);
   padding-inline:max(var(--astral-hud-left-inset),env(safe-area-inset-left)) max(clamp(12px,1.6vw,24px),env(safe-area-inset-right))!important;
-  background:transparent!important;border:0!important;box-shadow:none!important;
-}
-.astral-system-bar::before{
-  content:'';position:absolute;z-index:-1;inset:0;pointer-events:none;
-  border:solid transparent;border-width:0 clamp(33px,6vw,76px);
-  border-image:url('assets/shared-ui/system-top-rail.png') 0 132 fill stretch;
+  background:#f8fcfff5!important;border:0!important;box-shadow:0 1px 0 var(--astral-hud-edge)!important;
 }
 .four-header.astral-system-bar{position:absolute}
 .astral-system-bar > :is(h1,h2,strong,.acr-ribbon,.adm-heading){
@@ -37,17 +38,29 @@
 .astral-system-bar :is(.astral-hud-actions,.resources.astral-hud-actions){
   margin-left:auto;display:flex;flex:0 0 auto;align-items:center;gap:clamp(3px,.7vw,12px);min-width:0
 }
-.astral-system-bar button.astral-hud-currency{
-  display:flex;align-items:center;justify-content:space-between;gap:clamp(2px,.55vw,9px);
-  width:var(--aa-width);height:max(44px,calc(var(--aa-width)*.2472))!important;min-height:44px!important;padding:0 calc(var(--aa-width)*.108) 0 calc(var(--aa-width)*.292)!important;
+button[data-wallet="inmana"]{--astral-resource-icon:url('assets/currency/inmana.png')}
+button[data-wallet="starstone"]{--astral-resource-icon:url('assets/currency/starstone.png')}
+button.sta-hud{--astral-resource-icon:url('assets/stamina/astral-stamina.png')}
+:is(.astral-system-bar,.astral-topbar) button.astral-hud-currency{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  width:var(--aa-width);height:max(44px,6.8dvh)!important;min-height:44px!important;
+  padding:0 clamp(5px,.85vw,14px) 0 clamp(24px,3.1vw,48px)!important;
   box-sizing:border-box;--aa-width:min(16vw,34dvh,calc((var(--astral-bar-height) - 10px)*4));
-  background:transparent var(--aa-counter) center/contain no-repeat!important;
-  border:0!important;box-shadow:none!important;border-radius:0!important;filter:none!important;
-  color:#214f83;font:700 calc(var(--aa-width)*.083)/1 Arial,sans-serif;text-shadow:none!important
+  background:var(--astral-hud-plate)!important;border:1px solid var(--astral-hud-edge)!important;
+  box-shadow:var(--astral-hud-shadow)!important;border-radius:clamp(6px,.8vw,12px)!important;
+  color:#142a53;font:750 clamp(11px,1.42vw,20px)/1 Arial,sans-serif;text-shadow:none!important
 }
-.astral-system-bar button.astral-hud-currency:disabled{opacity:1}
-.astral-system-bar button.astral-hud-currency :is(span,strong){min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
-.astral-system-bar button.astral-hud-currency img{width:clamp(16px,4.4dvh,27px);height:clamp(16px,4.4dvh,27px);flex:none;object-fit:contain;filter:none}
+:is(.astral-system-bar,.astral-topbar) button.astral-hud-currency::after{
+  content:'';position:absolute;inset-inline-start:clamp(3px,.48vw,8px);top:50%;transform:translateY(-50%);
+  width:clamp(18px,2.45vw,36px);aspect-ratio:1;background:var(--astral-resource-icon) center/contain no-repeat;
+  pointer-events:none
+}
+:is(.astral-system-bar,.astral-topbar) button.astral-hud-currency:disabled{opacity:1}
+:is(.astral-system-bar,.astral-topbar) button.astral-hud-currency :is(.four-value,.at-value,strong){
+ min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums;
+ letter-spacing:0;flex:1;text-align:center
+}
+.astral-system-bar button.astral-hud-currency :is(.four-value,strong){font:inherit!important}
 button.astral-home-button{
   display:inline-grid;place-items:center;flex:none;box-sizing:border-box;
   width:max(56px,calc(var(--astral-back-size) + 14px))!important;height:max(44px,var(--astral-back-size))!important;
@@ -56,7 +69,7 @@ button.astral-home-button{
   border:0!important;border-radius:8px!important;box-shadow:none!important;filter:none!important;
   cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent
 }
-button.astral-home-button::before,button.astral-home-button::after,.astral-system-bar .astral-hud-currency::before{content:none!important}
+button.astral-home-button::before,button.astral-home-button::after,:is(.astral-system-bar,.astral-topbar) .astral-hud-currency::before{content:none!important}
 button.astral-home-button:focus-visible{outline:2px solid #175dbe;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){button.astral-home-button:active{transform:scale(.975)}}
 .work > header.astral-system-bar{min-width:0;justify-content:initial}
@@ -68,7 +81,6 @@ button.astral-home-button:focus-visible{outline:2px solid #175dbe;outline-offset
   display:grid;grid-template-columns:max(56px,calc(var(--astral-back-size) + 14px)) minmax(0,1fr) auto;
   height:var(--astral-bar-height);padding-block:0;
 }
-.acr-head.astral-system-bar::before{background:none;transform:none;width:auto;height:auto;top:0}
 .acr-stage:has(.acr-head.astral-system-bar){--acr-head-height:clamp(54px,9.4dvh,82px)}
 .acr-profile:has(.acr-head.astral-system-bar){--acr-profile-bar:clamp(54px,9.4dvh,82px)}
 .awr-controls{display:flex;align-items:center;gap:clamp(4px,.9vw,12px);margin-top:3px;min-width:0}
@@ -94,34 +106,20 @@ button.astral-home-button:focus-visible{outline:2px solid #175dbe;outline-offset
 }
 .work.aw-full > header.astral-system-bar #heading .aw-title-cn{font-size:clamp(14px,4dvh,29px)}
 
-/* Reuse the lobby's approved settings art; keep its hit area separate. */
+#lobby.four-lobby .top.astral-topbar .at-actions button,
 .astral-system-bar #recruitSettings.astral-hud-settings{
-  flex:none;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
-  padding:0!important;border:0!important;box-shadow:none!important;filter:none!important;
-  background:transparent none!important
+  padding:0!important;border:1px solid var(--astral-hud-edge)!important;
+  background:var(--astral-hud-plate)!important;border-radius:clamp(6px,.8vw,12px)!important;
+  box-shadow:var(--astral-hud-shadow)!important
 }
+.astral-system-bar #recruitSettings.astral-hud-settings{
+  flex:none;width:44px!important;height:44px!important
+}
+#lobby.four-lobby .top.astral-topbar .at-actions img,
 .astral-system-bar #recruitSettings.astral-hud-settings img{
-  width:25px;height:25px;object-fit:contain;filter:none
+  width:70%!important;height:70%!important;object-fit:contain;filter:none
 }
-
-/* Counter art includes the calibrated icon. The live balance remains text. */
-button[data-wallet="inmana"]{--aa-counter:url('assets/shared-ui/inmana-counter.png')}
-button[data-wallet="starstone"]{--aa-counter:url('assets/shared-ui/starstone-counter.png')}
-.astral-system-bar button.astral-hud-currency :is(span,strong){
- font:inherit!important;letter-spacing:0;flex:1;text-align:center
-}
-.astral-system-bar #recruitSettings.astral-hud-settings img{width:100%!important;height:100%!important;object-fit:contain}
 .awr-stage .awr-head.astral-system-bar{min-height:var(--astral-bar-height)}
-
-/* The live stamina symbol sits inside the same framed counter as the currencies. */
-button.sta-hud{--aa-counter:url('assets/shared-ui/inmana-counter.png');position:relative}
-.sta-hud-emblem{
- position:absolute;left:17.55%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;
- width:14%;aspect-ratio:1;border-radius:50%;background:#edf6ff
-}
-.sta-hud-emblem img,.astral-system-bar button.sta-hud .sta-hud-emblem img{
- width:92%;height:92%;object-fit:contain
-}
 .sta-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .sta-error{color:#833f3e}
 

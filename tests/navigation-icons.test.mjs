@@ -92,7 +92,7 @@ test('confirmed lobby uses separate white buttons, no legacy composite wallet pl
  assert.match(css,/\.four-button::before\{[^}]*transform:skewX/);
  assert.match(css,/--four-hit:44px/);
  const lobby=get('android-lobby-topbar.js').toString();
- assert.match(lobby,/el\('button',top,'at-resource four-button'\)/);
+ assert.match(lobby,/el\('button',top,'at-resource four-button astral-hud-currency'\)/);
  assert.doesNotMatch(get('android-lobby-orbit.css').toString(),/lobby-suntrack\/(?:glass-plate|nav-rail|terminal-plate)/);
 });
 
@@ -131,7 +131,8 @@ test('lobby HUD swaps only the approved actions and keeps live wallet and accoun
  assert.ok(text.includes("setProperty('--progress',percent+'%')"));
  assert.ok(text.includes('actions.prepend(switchBoard)'));
  assert.ok(css.includes('repeat(3,minmax(0,16vw)) repeat(3,var(--action))'));
- assert.ok(css.includes('grid-column:2/-1'));
+ assert.doesNotMatch(css,/system-top-rail\.png/);
+ assert.match(text,/assets\/shared-ui\/hud-/);
  assert.doesNotMatch(css,/currency-plate|action-plate/);
  for(const key of ['currency','action'])assert.equal(existsSync(new URL('../assets/lobby-suntrack/'+key+'-plate.png',import.meta.url)),false);
 });
@@ -139,10 +140,10 @@ test('lobby HUD swaps only the approved actions and keeps live wallet and accoun
 test('lobby removes the top archive shortcut and uses matching dual wallet art',()=>{
  const js=get('android-lobby-orbit.js').toString(), css=get('android-lobby-orbit.css').toString();
  assert.doesNotMatch(js+css,/four-files|打开档案|syncCount/);
- assert.ok(css.includes('.at-resource::after'));
+ assert.match(get('android-four-chrome.css').toString(),/astral-hud-currency::after/);
  for(const id of ['inmana','starstone']){
-  const file='assets/shared-ui/'+id+'-counter.png', plate=get(file);
-  assert.deepEqual([plate.readUInt32BE(16),plate.readUInt32BE(20),plate[25]],[1254,310,6]);
+  const file='assets/currency/'+id+'.png', plate=get(file);
+  assert.deepEqual([plate.readUInt32BE(16),plate.readUInt32BE(20),plate[25]],[512,512,6]);
   assert.ok(get('service-worker.js').toString().includes('./'+file));
   assert.ok(get('android-four-chrome.css').toString().includes(file));
  }

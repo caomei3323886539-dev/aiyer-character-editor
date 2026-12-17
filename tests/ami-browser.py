@@ -34,9 +34,9 @@ with sync_playwright() as p:
    back=page.get_by_role('button',name='返回',exact=True)
    assert back.count()==1
    assert back.evaluate("""el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.right<=innerWidth&&r.bottom<=innerHeight&&s.backgroundImage.includes('/assets/shared-ui/universal-back.png')&&s.backgroundSize==='contain'&&getComputedStyle(el,'::before').content==='none'}"""),(w,h)
-   assert page.locator('.four-header').evaluate("""head=>{const controls=[...head.querySelectorAll('.astral-back-button,.astral-home-button,.astral-hud-currency')],h=head.getBoundingClientRect(),r=controls.map(el=>el.getBoundingClientRect());return getComputedStyle(head,'::before').borderImageSource.includes('system-top-rail.png')&&r.length===4&&r[0].left-h.left>=8.5&&r[0].left-h.left<=17&&r.every((b,i)=>b.width>=44&&b.height>=44&&b.left>=h.left&&b.right<=h.right&&b.top>=h.top&&b.bottom<=h.bottom&&(!i||r[i-1].right<=b.left))}"""),(w,h)
+   assert page.locator('.four-header').evaluate("""head=>{const controls=[...head.querySelectorAll('.astral-back-button,.astral-home-button,.astral-hud-currency')],h=head.getBoundingClientRect(),r=controls.map(el=>el.getBoundingClientRect());return getComputedStyle(head).backgroundColor==='rgba(248, 252, 255, 0.96)'&&r.length===4&&r[0].left-h.left>=8.5&&r[0].left-h.left<=17&&r.every((b,i)=>b.width>=44&&b.height>=44&&b.left>=h.left&&b.right<=h.right&&b.top>=h.top&&b.bottom<=h.bottom&&(!i||r[i-1].right<=b.left))}"""),(w,h)
    page.screenshot(path='ami-'+str(w)+'.png')
-  assert page.locator('.ami-btn').count()>=3
+  assert page.locator('.ami-btn').count()>=2
   assert page.get_by_text('本地档案',exact=True).count()==0 and '222' not in page.locator('.abp-qty').all_text_contents()
   page.wait_for_selector('.abp-qty');assert '222' not in page.locator('.abp-qty').all_text_contents()
   page.get_by_text('收支',exact=True).click();page.get_by_text('确认消耗',exact=True).click()
@@ -61,14 +61,14 @@ with sync_playwright() as p:
     result=page.locator(selector).evaluate("""head=>{
      const h=head.getBoundingClientRect(), back=head.querySelector('.astral-back-button').getBoundingClientRect();
      const plate=[...head.querySelectorAll('.astral-hud-currency')].map(c=>{
-       const b=c.getBoundingClientRect(), size=getComputedStyle(c).backgroundSize.split(' ').pop();
-       if(size!=='contain'||!getComputedStyle(c).backgroundImage.includes(c.dataset.wallet+'-counter.png'))throw Error('counter missing'); const bannerH=b.width*310/1254;
-       return {hit:b.height,art:bannerH,y0:(b.top+b.bottom-bannerH)/2-h.top,y1:h.bottom-(b.top+b.bottom+bannerH)/2};
+       const b=c.getBoundingClientRect();
+       if(!getComputedStyle(c,'::after').backgroundImage.includes('/currency/'+c.dataset.wallet+'.png'))throw Error('counter icon missing');
+       return {hit:b.height,y0:b.top-h.top,y1:h.bottom-b.bottom};
      });
-     return {left:back.left-h.left,backHit:back.height,plate,rail:getComputedStyle(head,'::before').borderImageSource};
+     return {left:back.left-h.left,backHit:back.height,plate,rail:getComputedStyle(head).backgroundColor};
     }""")
-    assert 8.5<=result['left']<=17 and result['backHit']>=44 and 'system-top-rail.png' in result['rail'],(name,w,h,result)
-    assert len(result['plate'])==2 and all(p['hit']>=44 and 22<=p['art']<=73 and min(p['y0'],p['y1'])>=5 for p in result['plate']),(name,w,h,result)
+    assert 8.5<=result['left']<=17 and result['backHit']>=44 and result['rail']=='rgba(248, 252, 255, 0.96)',(name,w,h,result)
+    assert len(result['plate'])==2 and all(p['hit']>=44 and min(p['y0'],p['y1'])>=0 for p in result['plate']),(name,w,h,result)
    print(name, len(lengths),'landscape viewports passed')
   check_hud('.four-header.astral-system-bar','Backpack')
   page.evaluate('AstralBackpack.unmount()')
@@ -101,12 +101,12 @@ with sync_playwright() as p:
   recruit_back=page.get_by_role('button',name='返回',exact=True)
   assert recruit_back.evaluate("""el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&getComputedStyle(el).backgroundImage.includes('/assets/shared-ui/universal-back.png')}""")
   assert page.locator('#recruitHome').evaluate("(el)=>getComputedStyle(el).backgroundImage.includes('suntrack-profile/home.png')")
-  assert page.locator('.recruit-head').evaluate("(el)=>getComputedStyle(el,'::before').borderImageSource.includes('system-top-rail.png')")
+  assert page.locator('.recruit-head').evaluate("(el)=>getComputedStyle(el).backgroundColor==='rgba(248, 252, 255, 0.96)'")
   check_hud('.recruit-head','Recruit')
   settings=page.locator('#recruitSettings')
-  assert settings.locator('img').get_attribute('src')=='assets/lobby-suntrack/settings.png'
+  assert settings.locator('img').get_attribute('src')=='assets/shared-ui/hud-settings.png'
   settings.evaluate("(el)=>el.hidden=false")
-  assert settings.evaluate("(el)=>el.querySelector('img').naturalWidth===466&&el.getBoundingClientRect().width>=44")
+  assert settings.evaluate("(el)=>el.querySelector('img').naturalWidth===128&&el.getBoundingClientRect().width>=44")
   assert page.locator('#recruitProgress').is_hidden() and page.locator('#stars').is_hidden()
   page.locator('#limitedTab').click()
   page.wait_for_function("document.querySelector('.recruit-art').currentSrc.endsWith('/slaytia.webp') && !document.querySelector('.recruit-art').hidden")

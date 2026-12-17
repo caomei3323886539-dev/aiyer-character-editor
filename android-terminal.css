@@ -27,7 +27,7 @@ body.terminal-active #terminalOpen{visibility:hidden}
 }
 #terminal .four-header.astral-system-bar{
  height:var(--four-head);min-height:44px;padding-top:env(safe-area-inset-top);
- background:white!important;box-shadow:0 3px 12px #21549122!important;
+
  padding-inline:max(var(--astral-hud-left-inset),env(safe-area-inset-left)) max(2.5vw,env(safe-area-inset-right))!important
 }
 #terminal .four-title{font:850 calc(var(--u-font)*1.24)/1.2 system-ui;padding:0}

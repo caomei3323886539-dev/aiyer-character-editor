@@ -261,7 +261,7 @@ jobs:
               # pack_png.py losslessly repacks plain toolbar PNGs. Compare decoded art.
               for old in ['lobby-suntrack/action-plate','lobby-suntrack/currency-plate','lobby-topbar/settings']:
                   assert 'assets/assets/'+old+'.png' not in z.namelist()
-              for key, size in [('shared-ui/inmana-counter',(1254,310)), ('shared-ui/starstone-counter',(1254,310)), ('shared-ui/universal-back',(752,336)), ('suntrack-profile/home',(752,336)), ('shared-ui/system-top-rail',(1504,126))]:
+              for key, size in [('shared-ui/inmana-counter',(1254,310)), ('shared-ui/starstone-counter',(1254,310)), ('shared-ui/universal-back',(800,440)), ('suntrack-profile/home',(800,440)), ('shared-ui/hud-switch',(128,128)), ('shared-ui/hud-mail',(128,128)), ('shared-ui/hud-settings',(128,128))]:
                   path=f'assets/{key}.png'
                   with Image.open(path) as source, Image.open(io.BytesIO(z.read('assets/'+path))) as packed:
                       assert source.size == packed.size == size, path

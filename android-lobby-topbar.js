@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const base='assets/lobby-suntrack/',top=document.querySelector('#lobby .top'),settings=document.getElementById('settings');if(!top||!settings)return;
+const base='assets/shared-ui/hud-',top=document.querySelector('#lobby .top'),settings=document.getElementById('settings');if(!top||!settings)return;
 function el(tag,parent,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;parent.append(e);return e}
 function setArt(node,file){const image=new Image();image.alt='';image.className='four-icon';image.src=base+file+'.png';image.onload=()=>{for(const child of [...node.childNodes])if(child.nodeType===3)child.remove();node.prepend(image)}}
 top.classList.add('astral-topbar');top.replaceChildren();
@@ -114,7 +114,7 @@ function paint(node,v){const exact=valueText(v);values.set(node,exact);node.titl
 let fitFrame=0;
 function fitAll(){for(const node of values.keys())fit(node)}
 function scheduleFit(){if(fitFrame)return;fitFrame=requestAnimationFrame(()=>{fitFrame=0;fitAll()})}
-function resource(label,icon){const panel=el('button',top,'at-resource four-button');panel.type='button';panel.setAttribute('aria-label',label);panel.dataset.wallet=icon;el('span',panel,'at-label',label);const value=el('span',panel,'at-value','—');panel.onclick=()=>window.AstralWallet?.open();return {panel,value}}
+function resource(label,icon){const panel=el('button',top,'at-resource four-button astral-hud-currency');panel.type='button';panel.setAttribute('aria-label',label);panel.dataset.wallet=icon;const value=el('span',panel,'at-value','—');panel.onclick=()=>window.AstralWallet?.open();return {panel,value}}
 window.AstralStamina?.mount(top);
 const inmana=resource('因玛那','inmana'),starstone=resource('星石','starstone');
 

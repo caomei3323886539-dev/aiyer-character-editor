@@ -10,7 +10,10 @@
  function parentWallet(){try{if(parentHost()&&window.parent.AstralWallet)return window.parent.AstralWallet}catch{}return null}
  const api=parentWallet();
  const hudWallet=api&&{subscribe:api.subscribe,open(){if(parentHost()?.close())api.open()}};
- window.AstralFourChrome?.enhance(backButton.parentElement,()=>{if(!parentHost()?.toLobby?.())location.replace(location.hostname==='appassets.androidplatform.net'?'android-landscape.html':'index.html')},hudWallet);
+ const stamina=parentHost()&&window.parent.AstralStamina;
+ let detachStamina;
+ const mountStamina=stamina&&(target=>{detachStamina=stamina.mount(target,()=>{if(parentHost()?.close())stamina.open()})});
+ window.AstralFourChrome?.enhance(backButton.parentElement,()=>{if(!parentHost()?.toLobby?.())location.replace(location.hostname==='appassets.androidplatform.net'?'android-landscape.html':'index.html')},hudWallet,mountStamina);
  window.AstralSystemUI.title(document.getElementById('catalog-title'),'character');
 
  const view=catalog.mount(document.getElementById('catalog'),{
@@ -40,6 +43,6 @@
   else location.replace(location.hostname==='appassets.androidplatform.net'?'android-landscape.html':'index.html');
  };
  window.AstralCatalogPage=Object.freeze({back:view.back});
- window.addEventListener('pagehide',event=>{if(!event.persisted)view.destroy()});
+ window.addEventListener('pagehide',event=>{if(!event.persisted){detachStamina?.();view.destroy()}});
 })();
 

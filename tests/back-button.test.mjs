@@ -5,10 +5,10 @@ const get=path=>readFileSync(new URL('../'+path,import.meta.url));
 const source=path=>get(path).toString();
 const skin='assets/shared-ui/universal-back.png';
 
-test('return controls share one lossless 512×224 RGBA asset and unscaled aspect ratio',()=>{
+test('return controls share one lossless 800×440 RGBA asset and unscaled aspect ratio',()=>{
   const css=source('android-back-button.css'),png=get(skin);
   assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);
-  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[25]],[752,336,6]);
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[25]],[800,440,6]);
   assert.match(css,/url\('assets\/shared-ui\/universal-back\.png'\) center\/contain/);
   assert.match(css,/min-width:44px!important;min-height:44px!important/);
   assert.match(css,/focus-visible/);
@@ -55,13 +55,14 @@ test('modal dismiss and previous-character buttons remain separate',()=>{
   assert.doesNotMatch(source('index.html'),/android-back-button/);
 });
 
-test('approved shared system rail keeps real controls and retires old home artwork',()=>{
+test('shared system bar uses the approved white style and keeps real controls',()=>{
   const css=source('android-four-chrome.css'), chrome=source('android-four-chrome.js');
-  for(const [path,w,h] of [['assets/suntrack-profile/home.png',752,336],['assets/shared-ui/system-top-rail.png',1504,126]]){
+  for(const [path,w,h] of [['assets/suntrack-profile/home.png',800,440],['assets/shared-ui/hud-settings.png',128,128]]){
     const png=get(path);assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[25]],[w,h,6]);
     assert.ok(source('service-worker.js').includes(path),path);
   }
-  assert.match(css,/border-image:url\('assets\/shared-ui\/system-top-rail\.png'\) 0 132 fill stretch/);
+  assert.doesNotMatch(css,/system-top-rail\.png/);
+  assert.match(css,/--astral-hud-plate:linear-gradient/);
   assert.match(css,/padding-inline:max\(var\(--astral-hud-left-inset\),env\(safe-area-inset-left\)\)/);
   assert.match(chrome,/wallet\(resources,walletAPI\)/);
   assert.match(chrome,/button\(resources,'返回大厅',home,'four-home astral-home-button'\)/);
@@ -81,8 +82,8 @@ test('currency plates fit inside the rail without shrinking touch targets, and r
  const css=source('android-four-chrome.css'), recruit=source('astral-recruit.html');
  assert.ok(css.includes("--aa-width:min(16vw,34dvh"));
  assert.match(css,/--astral-hud-left-inset:clamp\(9px,1\.25vw,16px\)/);
- assert.ok(css.includes("height:max(44px,calc(var(--aa-width)*.2472))!important;min-height:44px!important"));
- assert.match(recruit,/id="recruitSettings"[^>]*><img src="assets\/lobby-suntrack\/settings\.png"/);
+ assert.ok(css.includes("height:max(44px,6.8dvh)!important;min-height:44px!important"));
+ assert.match(recruit,/id="recruitSettings"[^>]*><img src="assets\/shared-ui\/hud-settings\.png"/);
  assert.doesNotMatch(recruit,/assets\/lobby-topbar\/settings\.png/);
  assert.match(source('astral-recruit.js'),/host\.AstralRecruit\.close\(\)\) settings\.click\(\)/);
  assert.doesNotMatch(source('android-character-roster.js'),/[, ]'back'\)/);
