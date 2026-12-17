@@ -11,7 +11,7 @@ on:
         type: string
         default: '正式版本更新'
   push:
-    branches: [feature/player-only-client, maintenance/asset-governance-v1-round5, integration/character-glass-248, main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
+    branches: [feature/currency-mail-286, feature/player-only-client, maintenance/asset-governance-v1-round5, integration/character-glass-248, main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
       - 'android/**'
@@ -348,3 +348,4 @@ jobs:
           if gh release view "android-v$VERSION" >/dev/null 2>&1; then echo "Release already exists; refusing to replace published assets"; exit 1; fi
           gh release create "android-v$VERSION" ota/AstralArchive.apk ota/update.json --target "$GITHUB_SHA" --title "Astral Archive Android v$VERSION" --notes "$NOTES" --draft
           gh release edit "android-v$VERSION" --draft=false --latest
+

@@ -273,6 +273,23 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
     return result;
    });
   },
+  currencyMail:async(ids=null)=>{
+   const validId=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+   if(ids!==null&&(!Array.isArray(ids)||ids.length<1||ids.length>100||!ids.every(validId)||new Set(ids.map(id=>id.toLowerCase())).size!==ids.length))fail('INVALID_INPUT');
+   const actor=account?.user_id,before=epoch;
+   if(!actor||!session)fail('AUTH_REQUIRED');
+   const requested=ids===null?null:[...ids];
+   return exclusive(async()=>{
+    if(!session||before!==epoch||account?.user_id!==actor)fail('INVALID_SESSION');
+    if(session.expires-now()<60000)await refresh();
+    if(!session||before!==epoch||account?.user_id!==actor)fail('INVALID_SESSION');
+    const out=await request('/rest/v1/rpc/astral_currency_mail',{method:'POST',access:session.access,data:{p_ids:requested}});
+    if(before!==epoch||account?.user_id!==actor||out?.schemaVersion!==1||out.user_id!==actor||!Array.isArray(out.messages)||out.messages.length>100||
+       !out.messages.every(m=>validId(m?.id)&&typeof m.subject==='string'&&m.subject.trim()&&m.subject.length<=100&&typeof m.body==='string'&&m.body.trim()&&m.body.length<=1000&&Number.isSafeInteger(m.amount)&&m.amount>0&&m.amount<=999999999999999&&typeof m.claimed==='boolean')||
+       new Set(out.messages.map(m=>m.id.toLowerCase())).size!==out.messages.length)fail('INVALID_RESPONSE');
+    return out.messages;
+   });
+  },
   staminaMail:async(claim=false)=>{
    const actor=account?.user_id,before=epoch;
    for(let retry=0;working&&retry<100&&before===epoch;retry++)await new Promise(resolve=>setTimeout(resolve,80));
@@ -348,3 +365,4 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
 }
 return Object.freeze({create,projectUrl:URL_BASE});
 });
+
