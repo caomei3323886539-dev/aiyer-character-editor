@@ -1,7 +1,7 @@
 /* Astral Account. Access credentials stay in memory; durable refresh uses an optional platform vault. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AstralAccountClient=api})(globalThis,function(){
 'use strict';
-const URL_BASE='https://pzpqkcaqqkkglvbatosc.supabase.co',PUBLIC_KEY='sb_publishable_XsYhfKarMl3cM2W6SvuMbw_WSDR8R98';
+const URL_BASE='https://ertlbibrsblzyhlijmir.supabase.co',PUBLIC_KEY='sb_publishable_yRwLFOZH4QKUsK1neGqesw_GPxjPYcL';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 class AccountError extends Error{constructor(code,status=0){super(code);this.code=code;this.status=status}}
 const fail=(code,status)=>{throw new AccountError(code,status)};

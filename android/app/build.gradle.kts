@@ -1,12 +1,12 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.17.50"
+val astralVersion = "0.17.51"
 // Player-only candidate; no OTA approval is included.
-val astralBuildCode = 289
+val astralBuildCode = 290
 android {
     namespace = "com.aiyer.astralarchive"
     packaging.dex.useLegacyPackaging = true
     compileSdk = 35
-    defaultConfig { applicationId = "com.aiyer.astralarchive"; minSdk = 29; targetSdk = 35; versionCode = astralBuildCode; versionName = astralVersion }
+    defaultConfig { applicationId = "com.aiyer.astralarchive.feliciastage"; minSdk = 29; targetSdk = 35; versionCode = astralBuildCode; versionName = astralVersion }
     defaultConfig { testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
     signingConfigs {
         create("stable") {

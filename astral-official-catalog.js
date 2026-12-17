@@ -41,6 +41,7 @@ const SlaytiaR1=(()=>{
   if(!artPath.test(path))throw Error('无效的官方资源位置');
   // APKs never need an update for a newly published asset. Web uses its own
   // release path (also allows the exact same code to run in isolated fixtures).
+  if(/^assets\/character\/official\/CHR-90000[12]\/r1\//.test(path))return path;
   return location?.hostname==='appassets.androidplatform.net'?new URL(path,artBase).href:path;
  }
  function filterRows(rows,{query='',element='',role=''}={}){

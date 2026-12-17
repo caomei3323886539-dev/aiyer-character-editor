@@ -15,8 +15,8 @@
   const asset=c.assets[kind];if(!asset)return '';
   const catalog=window.AstralOfficialCatalog;
   try{
-   if(location.hostname==='appassets.androidplatform.net'&&c.id==='CHR-900001'&&c.revision===1){
-    try{return await dataUrl(await catalog.verifiedPortrait(asset))}catch{}
+   if(location.hostname==='appassets.androidplatform.net'&&['CHR-900001','CHR-900002'].includes(c.id)&&c.revision===1){
+    return await dataUrl(await catalog.verifiedPortrait(asset));
    }
    return await dataUrl(await catalog.verifiedPortrait(asset,{fetcher:(path,init)=>fetch(catalog.assetLocation(path,location),init)}));
   }catch{return ''}
@@ -34,14 +34,6 @@
    if(!current(stamp)||owned.state!=='ready')throw Error('collection');
    const released=catalog.readRows(rows).filter(c=>owned.levels.has(c.id));
    // Bound parallel art requests; one broken optional portrait never grants access.
-   const bonds=new Map();
-   if(window.AstralAccountUI.bond){
-    for(const c of released.filter(c=>catalog.validateSlaytiaRelease(c))){
-     if(!current(stamp))throw Error('account changed');
-     try{bonds.set(c.id,await window.AstralAccountUI.bond(c.id))}
-     catch(error){if(error.status!==404)throw error}
-    }
-   }
    const candidate=released.find(c=>c.id==='CHR-900002'&&c.revision===1&&c.element==='暗'&&c.assets['battle-portrait']?.sha256==='6871203b44acd6bd06d599d1c2d19b87f8bb29e3a4ae807e021cc8de5fa93cfa');
    // Opt-in for server-verified released R1 only; no trial/local or generic skill fallback.
    const soulAccess=candidate&&await Promise.resolve().then(()=>window.AstralAccountUI.feliciaBattle('available')).catch(()=>null);
@@ -53,11 +45,10 @@
      const canBattle=catalog.validateSlaytiaRelease(c);
      const level=owned.levels.get(c.id);
      const [portrait,battlePortrait]=await Promise.all([officialArt(c,'portrait'),canBattle||soul?officialArt(c,'battle-portrait'):null]);
-     const bond=bonds.get(c.id);
      const player=Object.freeze({id:c.id,revision:c.revision,name:c.name,element:c.element,
       level,race:c.race,role:c.role,rarity:c.rarity,portrait,battlePortrait:battlePortrait||portrait,
       ...(soul&&battlePortrait?{mechanism:'soul-link-v1'}:{}),
-      ...(canBattle?{combat:{level,baseAttributes:Object.fromEntries(Object.entries(catalog.slaytiaStats(level)).map(([k,total])=>[k,{total:total+(bond?.[k]??0)}]))}}:{})});
+      ...(canBattle?{combat:{level,baseAttributes:Object.fromEntries(Object.entries(catalog.slaytiaStats(level)).map(([k,total])=>[k,{total}]))}}:{})});
      if(canBattle||player.mechanism)issued.add(player);
      return player;
     })));

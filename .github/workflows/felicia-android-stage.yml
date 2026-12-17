@@ -1,0 +1,45 @@
+name: Felicia isolated Android acceptance APK
+on:
+  push:
+    branches: [test/felicia-android-stage-290]
+permissions:
+  contents: read
+jobs:
+  isolated-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Verify isolated source assets and prepare Android dependencies
+        run: |
+          python3 -m pip install Pillow==11.3.0 fonttools==4.60.1 Brotli==1.1.0 imageio-ffmpeg==0.6.0
+          python3 android/tools/prepare_hexa_hd.py
+          python3 android/tools/prepare_rounded_fonts.py
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          node --test tests/hunt-stages.test.mjs tests/portrait-combat.test.cjs tests/bounty-replay.test.mjs
+      - name: Build staging APK with the Android debug certificate, never release keys
+        working-directory: android
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Assert staging identity, isolation and R1 PNG integrity
+        run: |
+          path=android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$path" | head -4
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$path" | grep "package: name='com.aiyer.astralarchive.feliciastage' versionCode='290'"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$path"
+          python3 android/tools/verify_felicia_stage.py "$path"
+          cp "$path" AstralArchive-Felicia-Stage-0.17.51-290.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AstralArchive-Felicia-Stage-0.17.51-290
+          path: AstralArchive-Felicia-Stage-0.17.51-290.apk
+          if-no-files-found: error
+          retention-days: 14
