@@ -33,7 +33,7 @@ def route(r):
         return r.fulfill(content_type='text/javascript',body=file.read_text()+"""
           window.fixtureMode='guest';window.fixtureOwned=false;window.fixtureStoryStep=3;window.fixtureSupplyClaimed=false;window.fixtureBountyEnabled=false;
           window.AstralAccountUI={...window.AstralAccountUI,
-            state:()=>({mode:fixtureMode,account:fixtureMode==='guest'?null:{user_id:'fixture-user'}}),
+            state:()=>({mode:fixtureMode==='ready'?'account':fixtureMode,account:fixtureMode==='guest'?null:{user_id:'fixture-user',uid:window.fixtureUid||10000001}}),
             stamina:async()=>({
               amount:240,reserve:0,held:0,nextPrice:30,nextAt:null,
               supplements:['初级','中级','高级'].map((name,i)=>({name:name+'活力补充剂',tier:i+1,restore:30*2**i,amount:1}))
@@ -77,8 +77,8 @@ def route(r):
               const gear=fixtureGearState();
               if(window.fixtureTalent)growth.talents=[1];
               return {growth,revision:window.fixtureDimensionRevision||0,gear,heartstones:window.fixtureTalent?2:12,
-                hourglasses:window.fixtureGear?6:9,skillPrices:[null,null,null,null],
-                talentPrices:[10,null,null,null],magicPrices:{attack:{construct:3,reforge:2}}};
+                hourglasses:window.fixtureGear?10:20,skillPrices:[null,null,null,null],
+                talentPrices:[10,null,null,null],magicPrices:{attack:{construct:10,reforge:10}}};
               function fixtureGearState(){return window.fixtureGear?{attack:{equipped:false,locks:[],affixes:[
                {key:'attack',label:'攻击',value:11,unit:''},{key:'hp',label:'生命',value:41,unit:''},
                {key:'critical',label:'暴击',value:4,unit:'%'}]}}:{}}
@@ -244,10 +244,15 @@ with sync_playwright() as pw:
             assert catalog.locator('.detail-tabs').evaluate(
               "x=>x.getBoundingClientRect().top>document.querySelector('.detail-panel').getBoundingClientRect().top")
     p.set_viewport_size(dict(width=1280,height=720))
-    p.on('dialog',lambda d:d.accept())
+    def accept_purchase(d):
+        assert '10 个重构沙漏' in d.message
+        d.accept()
+    p.on('dialog',accept_purchase)
     catalog.get_by_role('tabpanel').get_by_role('button',name='构筑魔装',exact=True).click()
     catalog.get_by_role('tabpanel').get_by_text('生命 +41',exact=True).wait_for()
     catalog.get_by_role('tab',name='天赋',exact=True).click()
+    p.remove_listener('dialog',accept_purchase)
+    p.on('dialog',lambda d:d.accept())
     catalog.get_by_role('tabpanel').get_by_role('button',name='激活天赋',exact=True).click()
     assert catalog.get_by_role('tabpanel').get_by_role('button',name='已激活',exact=True).is_disabled()
     assert catalog.get_by_role('tabpanel').locator('[data-active=true]').count()==1
@@ -263,6 +268,17 @@ with sync_playwright() as pw:
     p.evaluate("fixtureMode='ready';fixtureOwned=true;dispatchEvent(new Event('astral-account-change'))")
 
     p.evaluate('AstralCatalogHost.close()')
+    uid=p.locator('#astralPlayerUid')
+    assert uid.inner_text()=='UID: 10000001'
+    for width,height in [(640,360),(915,422),(1280,720)]:
+        p.set_viewport_size(dict(width=width,height=height))
+        assert uid.evaluate('e=>{const b=e.getBoundingClientRect(), n=document.querySelector("#nav").getBoundingClientRect();return b.left>=0&&b.left<innerWidth*.15&&b.bottom<n.top&&b.top>innerHeight*.7&&getComputedStyle(e).pointerEvents==="none"}')
+    p.evaluate("fixtureUid=10000002;dispatchEvent(new Event('astral-account-change'))")
+    assert uid.inner_text()=='UID: 10000002'
+    p.evaluate("fixtureMode='guest';dispatchEvent(new Event('astral-account-change'))")
+    assert uid.is_hidden() and not uid.text_content()
+    p.evaluate("fixtureMode='ready';dispatchEvent(new Event('astral-account-change'))")
+    assert uid.is_visible()
     p.locator('#terminalOpen').click()
     t=p.locator('#terminal')
     p.set_viewport_size({'width':853,'height':394})

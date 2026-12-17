@@ -226,7 +226,8 @@ function show(box,c,page,i,select,saved){
     const grid=el(card,'div',null,'cp-row cp-grid cp-affixes');
     for(const [j,a] of item.affixes.entries()){
      const line=el(grid,'div'),held=item.locks.includes(j);
-     el(line,'b',a.label+' +'+a.value+(a.unit||''));
+     const stat=el(line,'b',a.label+' +'+a.value+(a.unit||''));
+     if(Number.isInteger(a.quality))stat.dataset.quality=String(a.quality);
      action(line,held?'解锁':'锁定',()=>void c.syncGrowth('lock',{p_slot:i+1,p_index:j}),locked||!held&&item.locks.length>=2);
     }
     const equip=el(card,'div',null,'cp-row cp-equip');
@@ -235,7 +236,7 @@ function show(box,c,page,i,select,saved){
    }
    const foot=controls(),cost=item?price?.reforge:price?.construct;
    res(foot,'重构沙漏','assets/materials/icons/magic-gear/重构沙漏.png',d?.hourglasses,cost);
-   action(foot,item?'重铸魔装':'构筑魔装',()=>confirm(item?'确认重铸未锁定的词条？':'确认构筑'+names[i]+'？',()=>c.syncGrowth(item?'reforge':'construct',{p_slot:i+1})),locked||!cost||d.hourglasses<cost,'cp-main');
+   action(foot,item?'重铸魔装':'构筑魔装',()=>confirm('消耗 '+cost+' 个重构沙漏，'+(item?'重铸未锁定的词条？':'构筑'+names[i]+'？'),()=>c.syncGrowth(item?'reforge':'construct',{p_slot:i+1})),locked||!cost||d.hourglasses<cost,'cp-main');
    if(d&&!cost)el(card,'small',item?'正式重铸规则尚未开放。':'正式构筑规则尚未开放。');
   }
   if(c.owned&&c.syncGrowth){

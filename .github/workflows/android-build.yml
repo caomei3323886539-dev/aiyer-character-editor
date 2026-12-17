@@ -11,7 +11,7 @@ on:
         type: string
         default: '正式版本更新'
   push:
-    branches: [feature/character-dimensions-287, feature/currency-mail-286, feature/player-only-client, maintenance/asset-governance-v1-round5, integration/character-glass-248, main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
+    branches: [feature/magic-gear-uid-288, feature/character-dimensions-287, feature/currency-mail-286, feature/player-only-client, maintenance/asset-governance-v1-round5, integration/character-glass-248, main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
       - 'android/**'
@@ -21,6 +21,7 @@ on:
       - 'tests/dimensions-account-client.test.cjs'
       - 'backend/astral-online/currency-mail.sql'
       - 'backend/astral-online/character-dimensions.sql'
+      - 'backend/astral-online/magic-gear-launch.sql'
       - 'backend/astral-online/tests/character-dimensions.test.cjs'
       - '.github/workflows/android-build.yml'
       - '*.html'
