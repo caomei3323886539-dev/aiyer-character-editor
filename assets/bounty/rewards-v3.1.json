@@ -29,32 +29,44 @@
           "drops": [
             [
               {
-                "name": "初级魔导书",
-                "quantity": 6
+                "name": "中级魔导书",
+                "quantity": 6,
+                "materialId": "001",
+                "icon": "assets/materials/icons/001.png"
               }
             ],
             [
               {
-                "name": "初级魔导书",
-                "quantity": 4
-              },
-              {
                 "name": "中级魔导书",
-                "quantity": 3
-              }
-            ],
-            [
-              {
-                "name": "初级魔导书",
-                "quantity": 3
-              },
-              {
-                "name": "中级魔导书",
-                "quantity": 4
+                "quantity": 4,
+                "materialId": "001",
+                "icon": "assets/materials/icons/001.png"
               },
               {
                 "name": "高级魔导书",
-                "quantity": 2
+                "quantity": 3,
+                "materialId": "002",
+                "icon": "assets/materials/icons/002.png"
+              }
+            ],
+            [
+              {
+                "name": "中级魔导书",
+                "quantity": 3,
+                "materialId": "001",
+                "icon": "assets/materials/icons/001.png"
+              },
+              {
+                "name": "高级魔导书",
+                "quantity": 4,
+                "materialId": "002",
+                "icon": "assets/materials/icons/002.png"
+              },
+              {
+                "name": "特级魔导书",
+                "quantity": 2,
+                "materialId": "003",
+                "icon": "assets/materials/icons/003.png"
               }
             ]
           ]
@@ -64,32 +76,44 @@
           "drops": [
             [
               {
-                "name": "初级强化石",
-                "quantity": 6
+                "name": "中级强化石",
+                "quantity": 6,
+                "materialId": "006",
+                "icon": "assets/materials/icons/006.png"
               }
             ],
             [
               {
-                "name": "初级强化石",
-                "quantity": 4
-              },
-              {
                 "name": "中级强化石",
-                "quantity": 3
-              }
-            ],
-            [
-              {
-                "name": "初级强化石",
-                "quantity": 3
-              },
-              {
-                "name": "中级强化石",
-                "quantity": 4
+                "quantity": 4,
+                "materialId": "006",
+                "icon": "assets/materials/icons/006.png"
               },
               {
                 "name": "高级强化石",
-                "quantity": 2
+                "quantity": 3,
+                "materialId": "007",
+                "icon": "assets/materials/icons/007.png"
+              }
+            ],
+            [
+              {
+                "name": "中级强化石",
+                "quantity": 3,
+                "materialId": "006",
+                "icon": "assets/materials/icons/006.png"
+              },
+              {
+                "name": "高级强化石",
+                "quantity": 4,
+                "materialId": "007",
+                "icon": "assets/materials/icons/007.png"
+              },
+              {
+                "name": "特级强化石",
+                "quantity": 2,
+                "materialId": "008",
+                "icon": "assets/materials/icons/008.png"
               }
             ]
           ]
