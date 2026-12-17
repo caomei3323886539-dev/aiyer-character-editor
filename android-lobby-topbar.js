@@ -12,17 +12,104 @@ const xp=el('span',identity,'at-xp');
 const bar=el('i',xp);
 const xpText=el('span',identity,'at-xp-text');
 xp.setAttribute('aria-hidden','true');
-const dialog=el('dialog',document.body,'at-aal');
-const title=el('h2',dialog,'','权限等级');
+const dialog=el('dialog',document.body,'at-aal at-profile');
+const header=el('header',dialog,'at-profile-head');
+const back=el('button',header,'','←');back.type='button';back.setAttribute('aria-label','返回');
+back.onclick=()=>dialog.close();
+const title=el('h2',header,'','个人档案');
 title.id='astralAccountLevelTitle';
 dialog.setAttribute('aria-labelledby',title.id);
-const close=el('button',dialog,'at-aal-close','关闭');
-close.type='button';
+const close=el('button',header,'','⌂');close.type='button';close.setAttribute('aria-label','返回主页');
 close.onclick=()=>dialog.close();
-const summary=el('p',dialog);
+const art=el('img',dialog,'at-profile-art');art.alt='';
+const panels=el('div',dialog,'at-profile-panels');
+const info=el('section',panels,'at-profile-panel');
+el('h3',info,'','账号信息');
+const avatar=el('img',info,'at-profile-avatar');avatar.alt='';avatar.hidden=true;
+const profileName=el('strong',info,'at-profile-name');
+const uidRow=el('div',info,'at-profile-line');
+const uidText=el('span',uidRow,'');
+const copy=el('button',uidRow,'','复制');copy.type='button';
+const profileXP=el('progress',info,'at-profile-xp');profileXP.max=100;
+profileXP.setAttribute('aria-label','账号等级经验');
+const profileRank=el('p',info,'at-profile-rank');
+const profileStatus=el('p',info,'at-profile-status');profileStatus.setAttribute('role','status');
+copy.onclick=async()=>{
+ try{await navigator.clipboard.writeText(copy.dataset.uid);profileStatus.textContent='UID 已复制。'}
+ catch{profileStatus.textContent='无法复制，请长按选中 UID。'}
+};
+const signature=el('section',panels,'at-profile-panel');
+el('h3',signature,'','个人签名');
+const signatureInput=el('input',signature,'at-profile-signature');signatureInput.maxLength=60;
+signatureInput.setAttribute('aria-label','个人签名');signatureInput.placeholder='填写个人签名';
+const saveSignature=el('button',signature,'','保存');saveSignature.type='button';
+const showcase=el('section',panels,'at-profile-panel');
+el('h3',showcase,'','展示角色');
+const slots=el('div',showcase,'at-profile-slots');
+const rewards=el('details',panels,'at-profile-panel');
+el('summary',rewards,'','权限等级与阶段奖励');
+const summary=el('p',rewards,'');
 summary.setAttribute('role','status');
-el('h3',dialog,'','阶段奖励规划');
-const claim=el('button',dialog,'at-aal-action','领取累计升级货币');
+let roster=[],profileOwner=null;
+const account=()=>window.AstralAccountUI?.state()?.account;
+const profileKey=()=>profileOwner?'astral-profile-v1:'+profileOwner:null;
+function readProfile(){
+ try{return JSON.parse(localStorage.getItem(profileKey()))||{}}catch{return {}}
+}
+function saveProfile(data){
+ if(!profileKey()||account()?.user_id!==profileOwner)return;
+ try{localStorage.setItem(profileKey(),JSON.stringify(data));profileStatus.textContent='已保存到此设备。'}
+ catch{profileStatus.textContent='无法保存，请检查存储空间。'}
+}
+saveSignature.onclick=()=>saveProfile({...readProfile(),signature:signatureInput.value.trim()});
+function renderShowcase(){
+ slots.replaceChildren();
+ const saved=readProfile();
+ for(let index=0;index<3;index++){
+  const id=saved.slots?.[index], selected=roster.find(character=>character.id===id);
+  const card=el('label',slots,'at-profile-slot');
+  if(selected?.portrait){const img=el('img',card,'');img.src=selected.portrait;img.alt='';}
+  else el('span',card,'at-profile-plus','＋');
+  const select=el('select',card,'');select.disabled=!roster.length;
+  select.setAttribute('aria-label','展示角色 '+(index+1));
+  el('option',select,'','空位').value='';
+  for(const character of roster){
+   if(character.id===id||!saved.slots?.includes(character.id))
+    el('option',select,'',character.name).value=character.id;
+  }
+  select.value=selected?.id||'';
+  select.onchange=()=>{
+   const next=Array.from({length:3},(_,j)=>j===index?select.value:(saved.slots?.[j]||''));
+   saveProfile({...saved,slots:next});renderShowcase();
+  };
+ }
+}
+async function openProfile(){
+ profileOwner=account()?.user_id||null;
+ const owner=profileOwner;
+ roster=[];
+ signatureInput.value=readProfile().signature?.slice?.(0,60)||'';
+ signatureInput.disabled=saveSignature.disabled=!owner;
+ profileStatus.textContent=owner?'':'登录后可编辑个人档案。';
+ const portrait=document.getElementById('portrait');
+ const src=portrait&&!portrait.hidden?portrait.getAttribute('src'):null;
+ art.hidden=avatar.hidden=!src;
+ if(src){art.src=avatar.src=src;}else{art.removeAttribute('src');avatar.removeAttribute('src');}
+ const background=document.getElementById('bg')?.getAttribute('src');
+ dialog.style.backgroundImage=background?'url('+JSON.stringify(background)+')':'';
+ renderShowcase();
+ dialog.showModal();
+ try{
+  const result=await window.AstralPlayerRoster?.load();
+  if(dialog.open&&profileOwner===owner&&account()?.user_id===owner&&result?.state==='ready'){
+   roster=result.roster;renderShowcase();
+  }
+ }catch{}
+}
+window.addEventListener('astral-account-change',()=>{
+ if(dialog.open&&account()?.user_id!==profileOwner){dialog.close();profileOwner=null;roster=[]}
+});
+const claim=el('button',rewards,'at-aal-action','领取累计升级货币');
 claim.type='button';
 claim.hidden=true;
 claim.onclick=async()=>{
@@ -34,7 +121,7 @@ claim.onclick=async()=>{
  }catch{summary.textContent='领取失败，请重试。'}
  finally{claim.disabled=false}
 };
-const milestones=el('ol',dialog,'at-aal-milestones');
+const milestones=el('ol',rewards,'at-aal-milestones');
 let progress=null, rules=null, requestId=0, status='';
 function paintAccount(){
  const a=window.AstralAccountUI?.state()?.account;
@@ -48,7 +135,12 @@ function paintAccount(){
  bar.style.setProperty('--progress',percent+'%');
  xpText.textContent=max?'已满级':limit?valueText(current)+' / '+valueText(limit):'— / —';
  xp.classList.toggle('at-xp-filled',percent>0);
- identity.setAttribute('aria-label',nickname.textContent+'，权限等级 '+rank+'，打开权限等级');
+ identity.setAttribute('aria-label',nickname.textContent+'，权限等级 '+rank+'，打开个人档案');
+ profileName.textContent=nickname.textContent;
+ const uid=String(a?.uid??'');copy.dataset.uid=uid;copy.disabled=!uid;
+ uidText.textContent='UID '+(uid||'—');
+ profileRank.textContent='Lv. '+rank+'　EXP '+xpText.textContent;
+ profileXP.value=percent;
  claim.hidden=!progress||!Array.isArray(progress.rewardClaims)||progress.rewardClaims.length>=progress.level-1;
  const stage=rules?.levels[rank-1]?.stage;
  summary.textContent=progress?'Lv. '+rank+(stage?' · '+stage:'')+'　累计 '+valueText(progress.xp)+' EXP'+
@@ -73,7 +165,7 @@ async function syncAccountLevel(){
  paintAccount();
 }
 identity.onclick=async()=>{
- dialog.showModal();
+ void openProfile();
  void syncAccountLevel();
  if(rules)return;
  try{

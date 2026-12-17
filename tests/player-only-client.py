@@ -33,7 +33,7 @@ def route(r):
         return r.fulfill(content_type='text/javascript',body=file.read_text()+"""
           window.fixtureMode='guest';window.fixtureOwned=false;window.fixtureStoryStep=3;window.fixtureSupplyClaimed=false;window.fixtureBountyEnabled=false;
           window.AstralAccountUI={...window.AstralAccountUI,
-            state:()=>({mode:fixtureMode==='ready'?'account':fixtureMode,account:fixtureMode==='guest'?null:{user_id:'fixture-user',uid:window.fixtureUid||10000001}}),
+            state:()=>({mode:fixtureMode==='ready'?'account':fixtureMode,account:fixtureMode==='guest'?null:{user_id:'fixture-user',uid:window.fixtureUid||10000001,nickname:'测试档案'}}),
             stamina:async()=>({
               amount:240,reserve:0,held:0,nextPrice:30,nextAt:null,
               supplements:['初级','中级','高级'].map((name,i)=>({name:name+'活力补充剂',tier:i+1,restore:30*2**i,amount:1}))
@@ -142,10 +142,16 @@ with sync_playwright() as pw:
     identity=p.locator('.at-identity')
     identity.get_by_text('200 / 600',exact=True).wait_for()
     identity.click()
-    aal=p.get_by_role('dialog',name='权限等级')
+    aal=p.get_by_role('dialog',name='个人档案')
+    aal.get_by_text('UID 10000001',exact=True).wait_for()
+    aal.get_by_text('权限等级与阶段奖励',exact=True).click()
     aal.get_by_text('累计 2,900 EXP',exact=False).wait_for()
-    aal.get_by_text('阶段奖励规划',exact=True).wait_for()
-    aal.get_by_role('button',name='关闭',exact=True).click()
+    aal.get_by_role('textbox',name='个人签名').fill('星光')
+    aal.get_by_role('button',name='保存',exact=True).click()
+    aal.get_by_role('button',name='返回',exact=True).click()
+    identity.click()
+    assert aal.get_by_role('textbox',name='个人签名').input_value()=='星光'
+    aal.get_by_role('button',name='返回主页',exact=True).click()
     p.evaluate("fixtureMode='guest';dispatchEvent(new Event('astral-account-change'))")
     identity.get_by_text('Lv. —',exact=True).wait_for()
     p.evaluate("fixtureMode='ready';dispatchEvent(new Event('astral-account-change'))")
