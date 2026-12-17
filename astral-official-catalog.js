@@ -99,7 +99,7 @@ const SlaytiaR1=(()=>{
   }
   return {state:'ready',levels};
  }
- function mount(host,{load,loadArt=verifiedPortrait,loadOwned=async()=>({state:'guest'}),isolated=false,previewPortrait=null,subtitles={},topControls=null,onScreen=()=>{},growth=null,onGrowth=()=>{}}){
+ function mount(host,{load,loadArt=verifiedPortrait,loadOwned=async()=>({state:'guest'}),isolated=false,previewPortrait=null,subtitles={},topControls=null,onScreen=()=>{},growth=null,dimensions=null,actor=null,onGrowth=()=>{}}){
   const doc=host.ownerDocument,win=doc.defaultView;
   let epoch=0,list=[],openId=null,limit=12,owned=ownership(),observer=null,rememberId=null,closeListPopup=null;
   const urls=new Set();
@@ -239,6 +239,9 @@ const SlaytiaR1=(()=>{
     });
     if(sl&&model.owned&&growth){
      let pending=null,busy=false;
+     const owner=actor?.();
+     const current=()=>epoch===rev&&(!actor||!!owner&&actor()===owner);
+     function redraw(){for(const draw of drawPanes.slice(0,4))draw();}
      const update=state=>{
       if(epoch!==rev)return;
       model.accountGrowth=state;
@@ -251,26 +254,53 @@ const SlaytiaR1=(()=>{
       for(const [key,field] of Object.entries(statFields))field.textContent=String(stats[key]);
      };
      model.syncGrowth=async(action='read',payload={})=>{
-      if(busy||epoch!==rev)return;
-      if(action!=='read'&&!pending)pending={action,payload:{...payload,p_request:crypto.randomUUID(),
-       p_level:model.accountGrowth.level,p_stage:model.accountGrowth.stage}};
+      if(busy||!current())return;
+      if(action!=='read'&&!pending){
+       if(!model.accountGrowth)return;
+       const isDimension=!['train','ascend'].includes(action);
+       if(isDimension&&!model.dimensions)return;
+       pending={action,isDimension,payload:{...payload,p_request:crypto.randomUUID(),...(isDimension?
+        {p_expected:model.dimensions.revision}:{p_level:model.accountGrowth.level,p_stage:model.accountGrowth.stage})}};
+      }
       const request=pending||{action:'read',payload:{}};
-      busy=true;model.growthBusy=true;model.growthNotice='正在同步账号养成…';drawPanes[0]();
+      busy=true;model.growthBusy=true;model.growthNotice='正在同步账号养成…';redraw();
       try{
-       const result=await growth(c.id,request.action,request.payload);
-       if(epoch!==rev)return;
-       update(result);pending=null;
+       if(request.isDimension){
+        const state=await dimensions(c.id,request.action,request.payload);
+        if(!current())return;
+        model.dimensions=state;update(state.growth);pending=null;
+       }else{
+        const result=await growth(c.id,request.action,request.payload);
+        if(!current())return;
+        update(result);pending=null;
+        model.dimensions=null;
+        if(dimensions){
+         try{
+          const state=await dimensions(c.id);
+          if(!current())return;
+          model.dimensions=state;update(state.growth);
+         }catch{/* V1 data remains usable if the separate magic gear service is unavailable. */}
+        }
+       }
+       if(!current())return;
        model.growthNotice=request.action==='read'?'已同步账号养成':'养成已保存至账号';
        if(request.action!=='read')onGrowth();
       }catch(e){
        const errors={GROWTH_LEVEL_CAP:'已达当前等级上限。',GROWTH_ASCENSION_LOCKED:'达到等级上限后才能突破。',
         GROWTH_STALE:'角色进度已变化，请重新同步。',AMI_INSUFFICIENT_MATERIALS:'账号材料不足。',
-        WALLET_INSUFFICIENT_BALANCE:'因玛那不足。'};
-       if(errors[e.code])pending=null;
+        WALLET_INSUFFICIENT_BALANCE:'因玛那不足。',DIM_STALE:'账号养成已变化，请重新同步。',
+        DIM_RULE_NOT_OPEN:'对应的正式规则尚未开放。',DIM_INSUFFICIENT_STONES:'角色心魂石不足。',
+        DIM_SKILL_CAP:'已达当前技能等级上限。',DIM_ALREADY_ACTIVATED:'该天赋已激活，请重新同步。',
+        DIM_GEAR_EXISTS:'此槽位已构筑，请重新同步。',DIM_GEAR_MISSING:'请先构筑该槽位。',
+        DIM_MAX_LOCKS:'最多锁定两个词条。',DIM_INVALID:'该操作不可用，请重新同步。',
+        DIM_REQUEST_CONFLICT:'提交已失效，请重新同步。'};
+       if(Object.hasOwn(errors,e.code))pending=null;
+       if(!pending||request.isDimension)model.dimensions=null;
+       if(!pending||request.isDimension)model.accountGrowth=null;
        model.growthNotice=errors[e.code]||'暂时无法同步，请重试。';
       }finally{
        busy=false;model.growthBusy=false;model.growthRetry=!!pending;
-       if(epoch===rev){drawPanes[0]();drawPanes[1]();drawPanes[2]();}
+       if(current())redraw();
       }
      };
      void model.syncGrowth();

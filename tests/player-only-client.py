@@ -64,6 +64,25 @@ def route(r):
               return {level:window.fixtureTrained?4:3,stage:0,xp:window.fixtureTrained?4300:0,
                 skills:[1,1,1,1],talents:[],materials:{'001':window.fixtureTrained?1:2},inmana:'0'};
             },
+            characterDimensions:async(id,action='read',params={})=>{
+              if(fixtureMode==='offline'||!fixtureOwned||id!=='CHR-900001')throw Error('network/offline');
+              const revision=window.fixtureDimensionRevision||0;
+              const growth=await window.AstralAccountUI.characterGrowth(id,'read',{});
+              if(action!=='read'){
+                if(params.p_expected!==revision||!params.p_request)throw Error('bad dimension action');
+                window.fixtureDimensionRevision=revision+1;
+                if(action==='construct')window.fixtureGear=true;
+                if(action==='talent')window.fixtureTalent=true;
+              }
+              const gear=fixtureGearState();
+              if(window.fixtureTalent)growth.talents=[1];
+              return {growth,revision:window.fixtureDimensionRevision||0,gear,heartstones:window.fixtureTalent?2:12,
+                hourglasses:window.fixtureGear?6:9,skillPrices:[null,null,null,null],
+                talentPrices:[10,null,null,null],magicPrices:{attack:{construct:3,reforge:2}}};
+              function fixtureGearState(){return window.fixtureGear?{attack:{equipped:false,locks:[],affixes:[
+               {key:'attack',label:'攻击',value:11,unit:''},{key:'hp',label:'生命',value:41,unit:''},
+               {key:'critical',label:'暴击',value:4,unit:'%'}]}}:{}}
+            },
             bounty:async(action,args)=>{
               const receipt={state:'settled',rewards:{'001':6}};
               if(action==='read')return {enabled:fixtureBountyEnabled,clears:window.fixtureBountyWon?[{direction:'character_exp',tier:1}]:[]};
@@ -198,7 +217,7 @@ with sync_playwright() as pw:
     # The live official catalog remains read-only until its account state is available.
     catalog.locator('body').evaluate("""body=>{
       const node=body.appendChild(document.createElement('div'));
-      AstralCharacterPlayer.show(node,{talents:[{active:true},{active:false},{},{active:'true'}]},'talent',0,()=>{});
+      AstralCharacterPlayer.show(node,{accountGrowth:{},talents:[{active:true},{active:false},{},{active:'true'}]},'talent',0,()=>{});
       const isCyan=[...node.querySelectorAll('.cp-talent-crystal')].map(i=>getComputedStyle(i).filter==='none');
       node.remove(); if(String(isCyan)!=='true,false,false,false')throw Error('Wrong activation colors: '+isCyan);
     }""")
@@ -212,6 +231,37 @@ with sync_playwright() as pw:
     growth.get_by_text('养成已保存至账号',exact=True).wait_for()
     assert growth.get_by_role('button',name='中级魔导书 · 1',exact=True).is_visible()
     assert catalog.locator('.detail-owned').inner_text()=='Lv.4'
+    for width,height in [(1280,720),(915,422),(640,400)]:
+        p.set_viewport_size(dict(width=width,height=height))
+        for tab,title,count in [('技能','技能养成',4),('天赋','专属天赋',4),('魔装','魔装养成',3)]:
+            catalog.get_by_role('tab',name=tab,exact=True).click()
+            pane=catalog.get_by_role('tabpanel')
+            assert pane.get_by_role('heading',name=title,exact=True).is_visible()
+            assert pane.locator('.cp-choice button').count()==count
+            assert pane.locator('.cp-choice button').evaluate_all(
+              "xs=>xs.every(e=>e.getBoundingClientRect().height>=48&&e.scrollWidth<=e.clientWidth+1)")
+            assert pane.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+            assert catalog.locator('.detail-tabs').evaluate(
+              "x=>x.getBoundingClientRect().top>document.querySelector('.detail-panel').getBoundingClientRect().top")
+    p.set_viewport_size(dict(width=1280,height=720))
+    p.on('dialog',lambda d:d.accept())
+    catalog.get_by_role('tabpanel').get_by_role('button',name='构筑魔装',exact=True).click()
+    catalog.get_by_role('tabpanel').get_by_text('生命 +41',exact=True).wait_for()
+    catalog.get_by_role('tab',name='天赋',exact=True).click()
+    catalog.get_by_role('tabpanel').get_by_role('button',name='激活天赋',exact=True).click()
+    assert catalog.get_by_role('tabpanel').get_by_role('button',name='已激活',exact=True).is_disabled()
+    assert catalog.get_by_role('tabpanel').locator('[data-active=true]').count()==1
+    p.evaluate("fixtureMode='guest';fixtureOwned=false;dispatchEvent(new Event('astral-account-change'))")
+    assert p.locator('#androidOfficialCatalog').is_hidden()
+    roles.click()
+    catalog.get_by_role('button',name='查看详情',exact=True).click()
+    catalog.get_by_role('tab',name='魔装',exact=True).click()
+    pane=catalog.get_by_role('tabpanel')
+    pane.get_by_text('账号魔装资料未同步。',exact=True).wait_for()
+    assert pane.get_by_text('生命 +41',exact=True).count()==0
+    assert pane.get_by_role('button',name='构筑魔装',exact=True).is_disabled()
+    p.evaluate("fixtureMode='ready';fixtureOwned=true;dispatchEvent(new Event('astral-account-change'))")
+
     p.evaluate('AstralCatalogHost.close()')
     p.locator('#terminalOpen').click()
     t=p.locator('#terminal')
