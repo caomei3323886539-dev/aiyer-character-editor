@@ -190,8 +190,11 @@ with sync_playwright() as pw:
     t.get_by_role('button',name='大陆悬赏',exact=True).click()
     bounty=t.locator('[data-page="bounty"]')
     bounty.get_by_role('button',name='魔装试炼',exact=True).click()
-    bounty.get_by_role('button',name='魔装重铸',exact=True).click()
-    assert bounty.get_by_text('定向奖励 · 魔装重铸素材',exact=True).is_visible()
+    bounty.get_by_role('button',name='魔装通用',exact=True).click()
+    bounty.get_by_role('button',name='III · 高级',exact=True).click()
+    assert bounty.get_by_text('重构沙漏 ×10',exact=True).is_visible()
+    assert bounty.get_by_text('推荐 Lv.40（暂定） · 成功消耗体力 20',exact=True).is_visible()
+    assert bounty.get_by_role('button',name='魔装重铸',exact=True).count()==0
     assert bounty.get_by_role('button',name='开始挑战',exact=True).is_disabled()
     assert bounty.get_by_role('button',name='扫荡 · 首通后解锁',exact=True).is_disabled()
     p.evaluate('AstralTerminal.back()')

@@ -235,3 +235,7 @@ body.terminal-active #terminalOpen{visibility:hidden}
 @media(orientation:portrait){
  .u-bounty-layout{grid-template-columns:1fr;grid-template-rows:minmax(240px,auto) auto}
 }
+
+.u-bounty-drops{display:flex;flex-wrap:wrap;gap:5px;list-style:none;margin:0;padding:0}
+.u-bounty-drops li{display:flex;align-items:center;gap:4px;padding:.4em .55em;border-radius:8px;background:#eef5fc}
+.u-bounty-drops img{width:2em;height:2em;object-fit:contain}

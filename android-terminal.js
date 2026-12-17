@@ -38,7 +38,8 @@ const collections=[['主线剧情',base+'story.png'],['个人剧情',storyArt+'p
 const episodeTitle=i=>'序章（'+(i+1)+'）';
 let page='',volume=0,episode=0,storyStep=null,storyStatus='',storyBusy=false,storyRevision=0;
 let chromeTitle;
-let bountyTrial=0, bountyDirection=0;
+let bountyTrial=0, bountyDirection=0, bountyTier=0;
+let bountyConfig=null, bountyLoading=false, bountyLoadFailed=false;
 function element(tag,parent,cls,text){
  const el=document.createElement(tag);
  if(cls)el.className=cls;
@@ -287,11 +288,24 @@ async function syncCommissions(action='read'){
   if(revision===storyRevision){storyBusy=false;renderStory()}
  }
 }
-const bountyTrials=[
- {name:'基础试炼',directions:['角色培养','武器培养','契约物培养']},
- {name:'进阶试炼',directions:['角色进阶','武器进阶','契约物进阶']},
- {name:'魔装试炼',directions:['魔装构筑','魔装重铸']}
-];
+async function loadBounty(){
+ if(bountyConfig||bountyLoading)return;
+ bountyLoading=true;
+ bountyLoadFailed=false;
+ try{
+  const response=await fetch('assets/bounty/rewards-v3.1.json');
+  if(!response.ok)throw Error('Bounty configuration unavailable');
+  const config=await response.json();
+  if(config.version!=='3.1'||config.tiers.length!==3||
+    config.trials.map(trial=>trial.directions.length).join(',')!=='3,2,1')throw Error('Invalid bounty configuration');
+  bountyConfig=config;
+ }catch{
+  bountyLoadFailed=true;
+ }finally{
+  bountyLoading=false;
+  if(page==='bounty')renderStory();
+ }
+}
 function bountyOptions(parent,labels,selected,select){
  labels.forEach((label,index)=>{
   const button=storyButton(parent,label,()=>{select(index);renderStory()});
@@ -299,28 +313,41 @@ function bountyOptions(parent,labels,selected,select){
  });
 }
 function renderBounty(){
- const trial=bountyTrials[bountyTrial];
+ if(!bountyConfig){
+  element('p',storyScreen,'u-bounty-status',bountyLoadFailed?'悬赏奖励配置加载失败。':'正在加载悬赏奖励…');
+  if(bountyLoadFailed)storyButton(storyScreen,'重试',()=>{void loadBounty();renderStory()});
+  return;
+ }
+ const {trials,tiers}=bountyConfig;
+ const trial=trials[bountyTrial], direction=trial.directions[bountyDirection], tier=tiers[bountyTier];
  const tabs=element('div',storyScreen,'u-bounty-tabs');
- bountyOptions(tabs,bountyTrials.map(item=>item.name),bountyTrial,index=>{
+ bountyOptions(tabs,trials.map(item=>item.name),bountyTrial,index=>{
   bountyTrial=index;
   bountyDirection=0;
+  bountyTier=0;
  });
  const layout=element('div',storyScreen,'u-bounty-layout');
  const notice=element('section',layout,'u-story-panel u-bounty-notice');
  notice.append(image('assets/bounty/notice.webp'));
  const choices=element('div',notice,'u-bounty-directions');
- bountyOptions(choices,trial.directions,bountyDirection,index=>{bountyDirection=index});
+ bountyOptions(choices,trial.directions.map(item=>item.name),bountyDirection,index=>{
+  bountyDirection=index;
+  bountyTier=0;
+ });
  const detail=element('section',layout,'u-story-panel u-bounty-detail');
  const levels=element('div',detail,'u-bounty-levels');
- ['I · 初级','II · 中级','III · 高级'].forEach((level,index)=>{
-  const button=storyButton(levels,level,()=>{});
-  button.disabled=true;
-  if(index===0)button.setAttribute('aria-pressed','true');
-  else button.title=index===1?'初级通关后解锁':'中级通关后解锁';
- });
- element('p',detail,'u-bounty-info','推荐 Lv.5 · 体力 10（策划值）');
- element('p',detail,'u-bounty-info','定向奖励 · '+trial.directions[bountyDirection]+'素材');
- element('p',detail,'u-bounty-status','挑战结算尚未开放。');
+ bountyOptions(levels,tiers.map((item,index)=>['I','II','III'][index]+' · '+item.name),
+  bountyTier,index=>{bountyTier=index});
+ const levelLabel='推荐 Lv.'+tier.level+(tier.levelConfirmed?'':'（暂定）');
+ element('p',detail,'u-bounty-info',levelLabel+' · 成功消耗体力 '+tier.cost);
+ if(bountyTier)element('p',detail,'u-bounty-info',tiers[bountyTier-1].name+'首通后解锁挑战');
+ const drops=element('ul',detail,'u-bounty-drops');
+ for(const reward of direction.drops[bountyTier]){
+  const row=element('li',drops);
+  if(reward.icon)row.append(image(reward.icon));
+  element('span',row,'',reward.name+' ×'+reward.quantity);
+ }
+ element('p',detail,'u-bounty-status','当前可查看固定奖励。正式战斗结算尚未开放。');
  const actions=element('div',detail,'u-bounty-levels');
  storyButton(actions,'扫荡 · 首通后解锁',()=>{}).disabled=true;
  storyButton(actions,'开始挑战',()=>{}).disabled=true;
@@ -345,7 +372,7 @@ for(const [title,art,section] of modules){
  b.onclick=()=>{if(busy||!active||window.AstralTransition?.isBusy())return;
   b.classList.remove('u-pressed');b.classList.add('u-rebound');
   if(title==='日常委托'){commission=null;setStory('commissions');void syncCommissions();return}
-  if(title==='大陆悬赏'){bountyTrial=bountyDirection=0;setStory('bounty');return}
+  if(title==='大陆悬赏'){bountyTrial=bountyDirection=bountyTier=0;setStory('bounty');void loadBounty();return}
   if(title==='主线'){setStory('hub');return}
   if(reducedMotion.matches){enter(section);return}
   busy=true;
