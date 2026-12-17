@@ -53,3 +53,26 @@ node --test tests/hunt-stages.test.mjs tests/portrait-combat.test.cjs tests/boun
 
 With Playwright installed: `CHROME=/path/to/chrome python tests/felicia-landscape.py`.
 CI is isolated, does not sign a role, deploy the Edge, or publish an APK.
+
+## Verify exact R1 signing artifacts before deployment
+
+The current production publisher only accepts its growth engine and does not
+accept the soul extension package. Do not flatten R1 to fit it. The isolated
+issuer has a separate `astral-felicia-stage-issuance/1` envelope: approved
+package and all three PNGs, exact RC3 engine and source commit, staging project,
+key fingerprint and expiry. Use a dedicated staging authority key; the
+verification public key must come from trusted staging configuration, not the
+uploaded candidate. A verified staging envelope is not a production release.
+
+Run the offline signing rehearsal against the unzipped approved
+`Felicia-R1-Mechanism-RC3.zip`:
+
+```sh
+node ops/acd/felicia/check-stage-signature.mjs /path/to/extracted-candidate "$(git rev-parse HEAD)"
+```
+
+The test generates and discards a temporary key and rejects changes to the
+project, candidate, avatar and signature, as well as expiry. It does not create
+a real project, issue any database rows, upload art or register a player. A live
+staging deployment must import only the exact verified payload and verify the
+returned catalogue and checksum before allowing the device to see the role.
