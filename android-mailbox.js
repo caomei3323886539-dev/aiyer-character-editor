@@ -45,7 +45,7 @@ async function syncSupply(s,claim=false){
   if(state!==s||account()?.user_id!==owner)return;
   const mail={id:'account/'+owner+'/'+result.mailId,subject:'星界活力补给',sender:'舰载系统 U',kind:'补给邮件',
    paragraphs:['这批活力补充剂可在星界活力面板使用。每个账号可领取一次。'],
-   attachments:['初级','中级','高级'].map(tier=>({label:tier+'活力补充剂',amount:1,icon:'gift-icon'})),
+   attachments:['初级','中级','高级'].map((name,index)=>({label:name+'活力补充剂',amount:1,icon:'gift-icon',tier:index+1})),
    serverClaim:true,claimed:result.claimed};
   s.messages=[mail,...builtin];
   if(!s.selected)s.selected=mail.id;
@@ -82,7 +82,18 @@ function render(restoreRow=false){
  const body=el('div',ui.detail,'amb-letter');for(const p of m.paragraphs)el('p',body,'',p);
  if(m.attachments.length){
   el('h4',ui.detail,'amb-attachment-title','附件');const items=el('div',ui.detail,'amb-attachments');
-  for(const item of m.attachments){const card=el('div',items,'amb-attachment');const tile=el('span',card,'amb-item-icon');art(tile,'',item.icon);el('strong',card,'',item.label);el('span',card,'amb-amount','× '+item.amount.toLocaleString('zh-CN'))}
+  for(const item of m.attachments){
+   const card=el('div',items,'amb-attachment');
+   const tile=el('span',card,'amb-item-icon');
+   const path=m.serverClaim&&window.AstralStamina?.supplementIcon(item.tier);
+   const img=art(tile,'',item.icon);
+   if(path){
+    img.addEventListener('error',()=>{img.src=BASE+item.icon+'.png'},{once:true});
+    img.src=path;
+   }
+   el('strong',card,'',item.label);
+   el('span',card,'amb-amount','× '+item.amount.toLocaleString('zh-CN'));
+  }
  }
 }
 function open(source){

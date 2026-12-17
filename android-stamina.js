@@ -1,6 +1,11 @@
 (()=> {
 'use strict';
 const iconPath='assets/stamina/astral-stamina.png';
+const supplementIcons=['basic','intermediate','advanced'];
+function supplementIcon(tier){
+ const name=supplementIcons[tier-1];
+ return name?'assets/stamina/supplements/'+name+'.png':null;
+}
 const controls=new Set();
 let owner=null,data=null,receivedAt=0,dialog,body,busy=false,generation=0,timer,retry=null,error='';
 const api=()=>window.AstralAccountUI;
@@ -70,8 +75,14 @@ function render(){
  button(actions,'提取储备'+(quantity?' +'+quantity:''),()=>void sync('withdraw',quantity),busy||!quantity);
  const supplements=node('div',body,'','sta-actions');
  for(const item of data.supplements){
-  button(supplements,item.name+' ×'+item.amount+' · +'+item.restore,
+  const use=button(supplements,item.name+' ×'+item.amount+' · +'+item.restore,
    ()=>void sync('supplement',item.tier),busy||!item.amount||data.amount+item.restore>999);
+  const img=document.createElement('img');
+  img.className='sta-supplement-icon';
+  img.alt='';
+  img.addEventListener('error',()=>img.remove(),{once:true});
+  img.src=supplementIcon(item.tier);
+  use.prepend(img);
  }
  const buyLabel=data.nextPrice===null?'今日购买次数已用完':'购买 +120 · '+data.nextPrice+' 星石';
  const buy=button(actions,buyLabel,()=>void sync('purchase',data.nextPrice),busy||data.nextPrice===null||data.amount+120>999);
@@ -148,6 +159,6 @@ function accountChanged(){
 }
 window.addEventListener('focus',()=>void sync());
 window.addEventListener('astral-account-change',accountChanged);
-window.AstralStamina=Object.freeze({mount,back,refresh:()=>sync()});
+window.AstralStamina=Object.freeze({mount,back,refresh:()=>sync(),supplementIcon});
 accountChanged();
 })();

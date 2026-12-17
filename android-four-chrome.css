@@ -122,3 +122,7 @@ button[data-wallet="starstone"]{--aa-counter:url('assets/shared-ui/starstone-cou
 .sta-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .sta-error{color:#833f3e}
 #lobby.four-lobby .top.astral-topbar .sta-hud{gap:3px;font-size:clamp(10px,1.05vw,16px)}
+
+.sta-supplement-icon{
+ width:32px;height:32px;object-fit:contain;vertical-align:middle;margin-inline-end:5px;
+}

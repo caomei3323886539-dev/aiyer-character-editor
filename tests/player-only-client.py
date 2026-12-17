@@ -34,6 +34,10 @@ def route(r):
           window.fixtureMode='guest';window.fixtureOwned=false;window.fixtureStoryStep=3;window.fixtureSupplyClaimed=false;
           window.AstralAccountUI={...window.AstralAccountUI,
             state:()=>({mode:fixtureMode,account:fixtureMode==='guest'?null:{user_id:'fixture-user'}}),
+            stamina:async()=>({
+              amount:240,reserve:0,held:0,nextPrice:30,nextAt:null,
+              supplements:['初级','中级','高级'].map((name,i)=>({name:name+'活力补充剂',tier:i+1,restore:30*2**i,amount:1}))
+            }),
             staminaMail:async(claim=false)=>{
               if(claim)window.fixtureSupplyClaimed=true;
               return {mailId:'stamina-supply-v1',claimed:fixtureSupplyClaimed};
@@ -82,10 +86,18 @@ with sync_playwright() as pw:
     mail=p.get_by_role('dialog',name='邮箱',exact=True)
     mail.get_by_role('button',name='星界活力补给',exact=False).click()
     mail.get_by_text('初级活力补充剂',exact=True).wait_for()
+    expected=['basic.png','intermediate.png','advanced.png']
+    icons="(images)=>Promise.all(images.map(async img=>{await img.decode();return img.src.split('/').pop()}))"
+    assert mail.locator('.amb-attachment img').evaluate_all(icons)==expected
     mail.get_by_role('button',name='领取附件',exact=True).click()
     mail.get_by_text('附件已领取',exact=True).wait_for()
     assert mail.get_by_role('button',name='领取附件',exact=True).is_disabled()
     mail.get_by_role('button',name='关闭邮箱',exact=True).click()
+    p.locator('#lobby .sta-hud').click()
+    stamina=p.get_by_role('dialog',name='星界活力')
+    stamina.locator('.sta-supplement-icon').first.wait_for()
+    assert stamina.locator('.sta-supplement-icon').evaluate_all(icons)==expected
+    stamina.get_by_role('button',name='关闭',exact=True).click()
     p.evaluate("fixtureMode='guest';dispatchEvent(new Event('astral-account-change'))")
     # The lobby can only show current-account official art, even after account changes.
     portrait=p.locator('#portrait')
