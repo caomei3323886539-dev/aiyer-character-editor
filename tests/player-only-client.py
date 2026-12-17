@@ -47,6 +47,15 @@ def route(r):
               return {level:10,xp:2900,levelStartXp:2700,nextLevelXp:3300,storyStep:fixtureStoryStep,rewardClaims:[]};
             },
             bond:async()=>({level:1,xp:0,hp:0,attack:0,talkedToday:false,claimed:[]}),
+            characterGrowth:async(id,action,params)=>{
+              if(!fixtureOwned||id!=='CHR-900001')throw Error('not owned');
+              if(action==='train'){
+                if(params.p_material!=='001'||params.p_quantity!==1||params.p_level!==3)throw Error('bad train');
+                window.fixtureTrained=true;
+              }
+              return {level:window.fixtureTrained?4:3,stage:0,xp:window.fixtureTrained?4300:0,
+                skills:[1,1,1,1],talents:[],materials:{'001':window.fixtureTrained?1:2},inmana:'0'};
+            },
             bounty:async(action,args)=>{
               const receipt={state:'settled',rewards:{'001':6}};
               if(action==='read')return {enabled:fixtureBountyEnabled,clears:window.fixtureBountyWon?[{direction:'character_exp',tier:1}]:[]};
@@ -177,6 +186,16 @@ with sync_playwright() as pw:
       const isCyan=[...node.querySelectorAll('.cp-talent-crystal')].map(i=>getComputedStyle(i).filter==='none');
       node.remove(); if(String(isCyan)!=='true,false,false,false')throw Error('Wrong activation colors: '+isCyan);
     }""")
+    p.evaluate('AstralCatalogHost.close()')
+    p.evaluate("fixtureMode='ready';fixtureOwned=true;dispatchEvent(new Event('astral-account-change'))")
+    roles.click()
+    catalog.get_by_role('button',name='查看详情',exact=True).click()
+    catalog.get_by_role('tab',name='养成',exact=True).click()
+    growth=catalog.get_by_role('tabpanel')
+    growth.get_by_role('button',name='使用魔导书',exact=True).click()
+    growth.get_by_text('养成已保存至账号',exact=True).wait_for()
+    assert growth.get_by_role('button',name='中级魔导书 · 1',exact=True).is_visible()
+    assert catalog.locator('.detail-owned').inner_text()=='Lv.4'
     p.evaluate('AstralCatalogHost.close()')
     p.locator('#terminalOpen').click()
     t=p.locator('#terminal')

@@ -1,4 +1,4 @@
-// Only local archives can be changed here. Catalog rows are public projections.
+// Local archives and authenticated account growth use separate persistence paths.
 (() => {
 'use strict';
 const slots=['attack','defense','speed'], names=['星锋魔装','星御魔装','星翼魔装'];
@@ -72,7 +72,7 @@ function show(box,c,page,i,select,saved){
  };
  box.replaceChildren();
  const root=el(box,'div',null,'cp'),row=(cls='')=>el(root,'div',null,'cp-row '+cls);
- const notice=el(root,'small',local?'':c.owned?'账号养成数据暂未同步，仅展示资料':'未持有或持有状态待同步，仅展示资料','cp-status');
+ const notice=el(root,'small',c.syncGrowth?(c.growthNotice||'') : local?'':c.owned?'账号养成数据暂未同步，仅展示资料':'未持有或持有状态待同步，仅展示资料','cp-status');
  notice.setAttribute('role','status');
  if(page==='bond'){
   notice.textContent='';
@@ -166,6 +166,47 @@ function show(box,c,page,i,select,saved){
   return img;
  }
  const footer=()=>row('cp-footer');
+ if(page==='growth'&&c.syncGrowth){
+  const g=c.accountGrowth;
+  if(!g){
+   action(footer(),'同步账号养成',()=>void c.syncGrowth(),c.growthBusy);
+   return;
+  }
+  const materialIds=['001','002','003'], material=materialIds[i]||materialIds[0];
+  const available=Math.min(999,g.materials[material]||0);
+  let quantity=available?1:0;
+  const cap=10*(g.stage+1), locked=c.growthBusy||c.growthRetry;
+  books.forEach((name,j)=>pick(j,name+' · '+(g.materials[materialIds[j]]||0),'assets/materials/icons/'+materialIds[j]+'.png'));
+  el(row(),'b','Lv.'+g.level+' / '+cap+'　突破 '+g.stage+' / 8');
+  const bar=row(), amount=el(bar,'b');
+  const adjust=delta=>{
+   quantity=available?Math.min(available,Math.max(1,quantity+delta)):0;
+   amount.textContent=quantity+' 本　经验 +'+(xp[i]*quantity).toLocaleString();
+  };
+  action(bar,'−',()=>adjust(-1),locked||!available);
+  action(bar,'＋',()=>adjust(1),locked||!available);
+  action(bar,'最大',()=>adjust(available),locked||!available);
+  adjust(0);
+  const f=footer();
+  el(f,'span',g.level===90?'已满级':g.level===cap?'需先突破':'经验 '+g.xp+' / '+levelXp[g.level+1]);
+  action(f,'使用魔导书',()=>void c.syncGrowth('train',{p_material:material,p_quantity:quantity}),
+   locked||!available||g.level>=cap,'cp-main');
+  if(g.stage<8){
+   const costs=breakthroughCosts[g.stage], ids=['017','018','019'];
+   const next=footer();
+   el(next,'span','突破后等级上限 '+(cap+10));
+   let canPay=Number(g.inmana)>=costs[3];
+   for(let j=0;j<3;j++)if(costs[j]){
+    const held=g.materials[ids[j]]||0;
+    el(next,'span',breakthroughMaterials[j]+' '+held+' / '+costs[j]);
+    canPay&&=held>=costs[j];
+   }
+   el(next,'span','因玛那 '+g.inmana+' / '+costs[3]);
+   action(next,'突破',()=>void c.syncGrowth('ascend'),locked||g.level!==cap||!canPay,'cp-main');
+  }
+  action(footer(),c.growthRetry?'重试上次同步':'同步账号养成',()=>void c.syncGrowth(),c.growthBusy);
+  return;
+ }
  if(page==='growth'){
   let qty=1;
   books.forEach((v,j)=>pick(j,v+(local?' · '+stock(v):''),'assets/materials/icons/00'+(1+j)+'.png'));
@@ -211,7 +252,7 @@ function show(box,c,page,i,select,saved){
   }
  }else if(page==='skill'){
   const skills=c.skills||[];
-  skills.forEach((s,j)=>pick(j,(s.slot||['普攻','主力','衍生','绝招'][j])+'\nLv.'+(local?s.level??1:'—')+'/'+(local?skillCap:10),'assets/character-roster-v1/icon-skill.png'));
+  skills.forEach((s,j)=>pick(j,(s.slot||['普攻','主力','衍生','绝招'][j])+'\nLv.'+((local||c.accountGrowth)?s.level??1:'—')+'/'+((local||c.accountGrowth)?skillCap:10),'assets/character-roster-v1/icon-skill.png'));
   const s=skills[i];if(!s){el(root,'p','暂无技能资料');return}
   const lv=Number(s.level??1),mat=1+Math.floor(lv/3),gold=lv*1000;
   el(row(),'b',[s.name,s.percent&&s.percent+'%',s.costPct!=null?'耗魔 '+s.costPct+'%':s.cost,s.cooldown?'冷却 '+s.cooldown+' 回合':''].filter(Boolean).join('　'));
@@ -219,7 +260,7 @@ function show(box,c,page,i,select,saved){
   const f=footer();
   if(local&&lv>=skillCap){el(f,'b',lv>=10?'已达最高等级':'已达当前等阶技能上限');return}
   image(f,'assets/materials/icons/004.png');
-  el(f,'span',local?'最后的遗愿 × '+mat+'　因玛那 × '+gold:'最后的遗愿 · 因玛那　消耗待同步');
+  el(f,'span',local?'最后的遗愿 × '+mat+'　因玛那 × '+gold:c.accountGrowth?'账号技能等级已同步，正式升级尚未开放。':'最后的遗愿 · 因玛那　消耗待同步');
   action(f,'升级技能',()=>save((src,profile)=>{
    inventory(profile,'最后的遗愿').pay(mat);inventory(profile,'因玛那').pay(gold);
    profile.skills[i].level=lv+1;
@@ -231,7 +272,7 @@ function show(box,c,page,i,select,saved){
    ?catalog.slaytiaTalents.map(t=>({...t,...c.talents.find(v=>v.name===t.name)}))
    :c.talents;
   talents.forEach((t,j)=>{
-   const img=pick(j,(t.name||'天赋 '+(j+1))+'\n'+(local?progress(t):'—')+'/5',talentArt);
+   const img=pick(j,(t.name||'天赋 '+(j+1))+'\n'+((local||c.accountGrowth)?progress(t):'—')+'/5',talentArt);
    img.className='cp-talent-crystal';
    img.dataset.active=String(t.active===true);
   });

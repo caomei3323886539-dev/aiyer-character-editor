@@ -20,6 +20,11 @@
   topControls:document.getElementById('catalog-top-controls'),
   load:()=>client.worldCatalog(),
   loadOwned:()=>parentHost()?.readOwnership()??{state:'guest'},
+  growth:(...args)=>{
+   if(!parentHost()||!window.parent.AstralAccountUI?.characterGrowth)throw Error('GROWTH_UNAVAILABLE');
+   return window.parent.AstralAccountUI.characterGrowth(...args);
+  },
+  onGrowth:()=>void api?.refresh(),
   loadArt:async asset=>{
    const android=location.hostname==='appassets.androidplatform.net';
    const pinned=/^assets\/character\/official\/CHR-900001\/r1\/(avatar|portrait)\.png$/.test(asset?.path);
