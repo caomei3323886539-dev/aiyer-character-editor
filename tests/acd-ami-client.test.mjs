@@ -26,17 +26,27 @@ test('AMI sends no user, prices or inventory mutations',async()=>{
  const requests=[];
  const api=await setup((url,data)=>{
   requests.push(data);
+  if(url.endsWith('/astral_bounty_inventory'))return Response.json({},{status:404});
   return Response.json({schemaVersion:1,user_id,materials,enabled:false,actions:[receipt],history:[],receipt});
  });
  assert.deepEqual(await api.materialInventory(),materials);
  assert.deepEqual((await api.materialActions()).actions,[]);
  await assert.rejects(api.materialExecute('not-an-id'));
  assert.deepEqual(await api.materialExecute(id),receipt);
- assert.deepEqual(requests,[{},{},{p_action:id}]);
+ assert.deepEqual(requests,[{},{},{},{p_action:id}]);
+});
+test('extended backpack reads the seven registered bounty materials',async()=>{
+ const expanded=Array.from({length:20},(_,i)=>({id:String(i+1).padStart(3,'0'),amount:i}));
+ const api=await setup((url,data)=>{
+  assert.match(url,/\/astral_bounty_inventory$/);
+  assert.deepEqual(data,{});
+  return Response.json({schemaVersion:2,user_id,materials:expanded});
+ });
+ assert.deepEqual(await api.materialInventory(),expanded);
 });
 test('reject invalid response, wrong account and revoked session',async()=>{
  for(const bad of [{user_id:id},{materials:materials.slice(1)},{materials:materials.map(m=>({...m,amount:-1}))}]){
-  const api=await setup(()=>Response.json({schemaVersion:1,user_id,materials,...bad}));
+  const api=await setup(url=>url.endsWith('/astral_bounty_inventory')?Response.json({},{status:404}):Response.json({schemaVersion:1,user_id,materials,...bad}));
   await assert.rejects(api.materialInventory(),/INVALID_RESPONSE/);
  }
  const api=await setup(()=>Response.json({},{status:403}));
