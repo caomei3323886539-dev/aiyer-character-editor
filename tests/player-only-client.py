@@ -222,6 +222,20 @@ with sync_playwright() as pw:
     t.get_by_role('button',name='世界记录',exact=True).click()
     p.locator('.aw-item-record').wait_for()
     assert '旧私人记录' not in p.locator('.aw-world').inner_text()
+    p.get_by_role('button',name='物品记录，20 条记录').click()
+    assert p.locator('.aw-list button').count()==20
+    search=p.get_by_role('searchbox',name='搜索记录')
+    for number,name,stars in [('014','初级贝果',2),('015','中级贝果',3),('016','高级贝果',5),
+                              ('017','新翠之愿',2),('018','湛蓝之愿',3),('019','圣洁之愿',5),('020','重构沙漏',5)]:
+        search.fill(number)
+        entry=p.locator('.aw-list button')
+        assert entry.count()==1 and name in entry.inner_text()
+        entry.click()
+        assert p.locator('.aw-item-record h2').inner_text()==name
+        assert p.locator('.aw-quality img').count()==stars
+        p.locator('.aw-item-hero > img').evaluate('image=>image.decode()')
+    assert '魔装构筑' in p.locator('.aw-item-record').inner_text()
+    assert '魔装重铸' in p.locator('.aw-item-record').inner_text()
     p.evaluate('returnLobby()')
     t.wait_for()
     t.get_by_role('button',name='讨伐',exact=True).click()

@@ -15,6 +15,30 @@ function validate(doc){
  return Object.freeze(rows);
 }
 async function load(fetcher=globalThis.fetch){const response=await fetcher('assets/materials/materials.json',{cache:'no-store'});if(!response.ok)throw Error('AMI resource unavailable');return validate(await response.json())}
+// World Records also includes designs that are not yet enabled in account inventory.
+function validateWorld(base,docs){
+ const ids=new Set(base.map(m=>m.id)), names=new Set(base.map(m=>m.name));
+ const extra=docs.flatMap(doc=>{
+  if(doc?.schema!==1||!Array.isArray(doc.materials))throw Error('World material manifest');
+  return doc.materials.map(m=>{
+   if(!m||typeof m.id!=='string'||!/^\d{3}$/.test(m.id)||m.id==='000'||ids.has(m.id)||names.has(m.name)||
+     !['绿','蓝','金'].includes(m.color)||!Number.isInteger(m.rarity)||m.rarity<1||m.rarity>6||
+     typeof m.image!=='string'||!/^icons\/(?:contract|ascension|magic-gear)\/[\p{L}\p{N}-]+\.png$/u.test(m.image)||
+     ['name','source','effect','description','category'].some(k=>typeof m[k]!=='string'||!m[k].trim()))throw Error('World material '+m?.id);
+   ids.add(m.id); names.add(m.name);
+   return Object.freeze({...m,quality:m.color+'✦'.repeat(m.rarity),icon:'assets/materials/'+m.image});
+  });
+ });
+ return Object.freeze([...base,...extra]);
+}
+async function loadWorld(fetcher=globalThis.fetch){
+ const [base,...docs]=await Promise.all([load(fetcher),...['world-items.json','magic-gear-materials.json'].map(async file=>{
+  const response=await fetcher('assets/materials/'+file,{cache:'no-store'});
+  if(!response.ok)throw Error('World material resource unavailable');
+  return response.json();
+ })]);
+ return validateWorld(base,docs);
+}
 function catalogItems(rows){return rows.map(m=>({name:m.name,category:'材料',tab:'材料',qty:'',source:m.source,note:m.effect+'\n\n'+m.description+'\n\n获取途径：'+m.source,image:m.icon,quality:m.quality,materialId:m.id,kind:m.kind,catalogOnly:true}))}
-return Object.freeze({validate,load,catalogItems});
+return Object.freeze({validate,load,validateWorld,loadWorld,catalogItems});
 });

@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "materials": [
+    {
+      "id": "014",
+      "key": "contract-bagel-1",
+      "name": "初级贝果",
+      "color": "绿",
+      "rarity": 2,
+      "category": "契约物培养",
+      "source": "大陆悬赏 · 基础试炼 · 契约物培养（规划）",
+      "effect": "提供契约物等级经验，用于契约物培养。",
+      "description": "初级契约物培养素材。外形如贝壳，是艾耶尔大陆的植物果实。",
+      "image": "icons/contract/初级贝果.png"
+    },
+    {
+      "id": "015",
+      "key": "contract-bagel-2",
+      "name": "中级贝果",
+      "color": "蓝",
+      "rarity": 3,
+      "category": "契约物培养",
+      "source": "大陆悬赏 · 基础试炼 · 契约物培养（规划）",
+      "effect": "提供契约物等级经验，用于契约物培养。",
+      "description": "中级契约物培养素材。外形如贝壳，是艾耶尔大陆的植物果实。",
+      "image": "icons/contract/中级贝果.png"
+    },
+    {
+      "id": "016",
+      "key": "contract-bagel-3",
+      "name": "高级贝果",
+      "color": "金",
+      "rarity": 5,
+      "category": "契约物培养",
+      "source": "大陆悬赏 · 基础试炼 · 契约物培养（规划）",
+      "effect": "提供契约物等级经验，用于契约物培养。",
+      "description": "高级契约物培养素材。外形如贝壳，是艾耶尔大陆的植物果实。",
+      "image": "icons/contract/高级贝果.png"
+    },
+    {
+      "id": "017",
+      "key": "verdant-wish",
+      "name": "新翠之愿",
+      "color": "绿",
+      "rarity": 2,
+      "category": "角色进阶",
+      "source": "大陆悬赏 · 进阶试炼 · 角色进阶（规划）",
+      "effect": "用于冒险者角色进阶的初级材料。",
+      "description": "新翠色的星晶，记录于角色进阶素材分类。",
+      "image": "icons/ascension/新翠之愿.png"
+    },
+    {
+      "id": "018",
+      "key": "azure-wish",
+      "name": "湛蓝之愿",
+      "color": "蓝",
+      "rarity": 3,
+      "category": "角色进阶",
+      "source": "大陆悬赏 · 进阶试炼 · 角色进阶（规划）",
+      "effect": "用于冒险者角色进阶的中级材料。",
+      "description": "湛蓝色的星晶，记录于角色进阶素材分类。",
+      "image": "icons/ascension/湛蓝之愿.png"
+    },
+    {
+      "id": "019",
+      "key": "sacred-wish",
+      "name": "圣洁之愿",
+      "color": "金",
+      "rarity": 5,
+      "category": "角色进阶",
+      "source": "大陆悬赏 · 进阶试炼 · 角色进阶（规划）",
+      "effect": "用于冒险者角色进阶的高级材料。",
+      "description": "圣洁色的星晶，记录于角色进阶素材分类。",
+      "image": "icons/ascension/圣洁之愿.png"
+    }
+  ]
+}
