@@ -42,6 +42,14 @@ def route(r):
               if(claim)window.fixtureSupplyClaimed=true;
               return {mailId:'stamina-supply-v1',claimed:fixtureSupplyClaimed};
             },
+            currencyMail:async(ids=null)=>{
+              const id='730ce20c-7184-433d-9032-1f0451606edb';
+              if(ids){
+                if(ids.length!==1||ids[0]!==id)throw Error('bad currency attachment claim');
+                window.fixtureCurrencyMailClaims=(window.fixtureCurrencyMailClaims||0)+1;
+              }
+              return [{id,subject:'测试因玛那补给',body:'领取后入账。',amount:1250,claimed:!!window.fixtureCurrencyMailClaims}];
+            },
             accountLevel:async(action,step)=>{
               if(action==='story'&&step===fixtureStoryStep+1)fixtureStoryStep=step;
               return {level:10,xp:2900,levelStartXp:2700,nextLevelXp:3300,storyStep:fixtureStoryStep,rewardClaims:[]};
@@ -132,6 +140,14 @@ with sync_playwright() as pw:
     mail.get_by_role('button',name='领取附件',exact=True).click()
     mail.get_by_text('附件已领取',exact=True).wait_for()
     assert mail.get_by_role('button',name='领取附件',exact=True).is_disabled()
+    mail.get_by_role('button',name='测试因玛那补给',exact=False).click()
+    mail.get_by_text('因玛那',exact=True).wait_for()
+    mail.get_by_text('× 1,250',exact=True).wait_for()
+    assert p.evaluate('!window.fixtureCurrencyMailClaims')
+    mail.get_by_role('button',name='领取附件',exact=True).click()
+    mail.get_by_text('附件已领取',exact=True).wait_for()
+    assert mail.get_by_role('button',name='领取附件',exact=True).is_disabled()
+    assert p.evaluate('window.fixtureCurrencyMailClaims===1')
     mail.get_by_role('button',name='关闭邮箱',exact=True).click()
     p.locator('#lobby .sta-hud').click()
     stamina=p.get_by_role('dialog',name='星界活力')
