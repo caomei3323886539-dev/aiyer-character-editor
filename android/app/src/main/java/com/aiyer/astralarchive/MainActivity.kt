@@ -8,14 +8,11 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.View
-import android.widget.FrameLayout
 import android.widget.TextView
 import android.util.Log
 import android.webkit.*
 import android.content.Intent
 import android.net.Uri
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
 
@@ -281,30 +278,6 @@ class MainActivity : Activity() {
         metricsThread.quitSafely()
         super.onDestroy()
     }
-    private fun installSafeViewport() {
-        val viewport = FrameLayout(this).apply {
-            setBackgroundColor(android.graphics.Color.rgb(19, 45, 79))
-            addView(web, FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
-            ))
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(viewport) { view, insets ->
-            val types = WindowInsetsCompat.Type.systemBars() or
-                WindowInsetsCompat.Type.displayCutout() or
-                WindowInsetsCompat.Type.mandatorySystemGestures() or
-                WindowInsetsCompat.Type.ime()
-            val safe = insets.getInsets(types)
-            if (view.paddingLeft != safe.left || view.paddingTop != safe.top ||
-                view.paddingRight != safe.right || view.paddingBottom != safe.bottom) {
-                view.setPadding(safe.left, safe.top, safe.right, safe.bottom)
-            }
-            // The WebView and its frames already occupy the safe viewport.
-            WindowInsetsCompat.CONSUMED
-        }
-        setContentView(viewport)
-        viewport.post { ViewCompat.requestApplyInsets(viewport) }
-    }
-
     private fun immersive() {
         try {
         if (Build.VERSION.SDK_INT >= 30) {
@@ -333,7 +306,7 @@ class MainActivity : Activity() {
         web = WebView(this)
         accountSessionVault = AccountSessionVault(applicationContext, host)
         accountSessionVault.install(web)
-        installSafeViewport()
+        setContentView(web)
         web.addJavascriptInterface(DisplayBridge(), "AstralDisplay")
         web.addJavascriptInterface(DeviceBridge(), "AstralDevice")
         web.addJavascriptInterface(UpdateBridge(), "AstralUpdater")
