@@ -24,6 +24,11 @@ create table astral_adc_private.claims (
   primary key(user_id,game_day,threshold)
 );
 
+alter table astral_adc_private.events enable row level security;
+alter table astral_adc_private.stages enable row level security;
+alter table astral_adc_private.claims enable row level security;
+revoke all on all tables in schema astral_adc_private from public,anon,authenticated,service_role;
+
 create function astral_adc_private.day_at(p_time timestamptz)
 returns date language sql stable set search_path='' as $$
   select ((p_time at time zone astral_sta_private.time_zone())-interval '4 hours')::date

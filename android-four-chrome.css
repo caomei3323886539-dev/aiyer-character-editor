@@ -113,15 +113,18 @@ button[data-wallet="starstone"]{--aa-counter:url('assets/shared-ui/starstone-cou
 .astral-system-bar #recruitSettings.astral-hud-settings img{width:100%!important;height:100%!important;object-fit:contain}
 .awr-stage .awr-head.astral-system-bar{min-height:var(--astral-bar-height)}
 
-.sta-hud{
- display:flex;align-items:center;justify-content:center;gap:3px;min-height:44px;
- min-width:76px;padding:0 5px;white-space:nowrap;font-variant-numeric:tabular-nums;
- color:#104b5a;font-size:clamp(10px,1.05vw,16px);
+/* The live stamina symbol sits inside the same framed counter as the currencies. */
+button.sta-hud{--aa-counter:url('assets/shared-ui/inmana-counter.png');position:relative}
+.sta-hud-emblem{
+ position:absolute;left:17.55%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;
+ width:14%;aspect-ratio:1;border-radius:50%;background:#edf6ff
 }
-.sta-hud img{width:clamp(20px,2.7vw,38px);height:clamp(20px,2.7vw,38px);object-fit:contain}
+.sta-hud-emblem img,.astral-system-bar button.sta-hud .sta-hud-emblem img{
+ width:92%;height:92%;object-fit:contain
+}
 .sta-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .sta-error{color:#833f3e}
-#lobby.four-lobby .top.astral-topbar .sta-hud{gap:3px;font-size:clamp(10px,1.05vw,16px)}
+
 
 .sta-supplement-icon{
  width:32px;height:32px;object-fit:contain;vertical-align:middle;margin-inline-end:5px;

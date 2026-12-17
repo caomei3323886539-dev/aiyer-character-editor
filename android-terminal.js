@@ -200,42 +200,73 @@ window.addEventListener('astral-account-change',()=>{
  if(page==='episodes'){renderStory();void syncStory()}
 });
 let commission=null;
+const commissionArt='assets/commissions/card.webp';
 const dailyTasks=[
- ['登录游戏',1],['领取午间或晚间免费活力补给',1],['结算 60 点活力',60],
- ['完成一场正式战斗并获胜',1],['与已拥有的正式角色交流',1]
+ ['登录游戏',1,'assets/terminal-atlas/story.png'],
+ ['领取免费活力补给',1,'assets/stamina/supplements/basic.png'],
+ ['结算 60 点活力',60,'assets/stamina/astral-stamina.png'],
+ ['正式战斗获胜',1,'assets/terminal-atlas/hunt.png'],
+ ['角色交流',1,'assets/mailbox-v1/mail-unread.png']
 ];
+const dailyStages=[[20,10,5000],[40,10,10000],[60,20,15000],[80,20,20000],[100,40,30000]];
+function commissionReward(parent,icon,title,amount){
+ const reward=element('span',parent,'u-commission-reward');
+ reward.append(image(icon));
+ element('span',reward,'','×'+amount.toLocaleString('zh-CN'));
+ reward.setAttribute('aria-label',title+' '+amount);
+ reward.title=title;
+}
 function renderCommissions(){
- const panel=element('section',storyScreen,'u-story-panel u-commission');
+ const layout=element('div',storyScreen,'u-commission');
+ const panel=element('section',layout,'u-story-panel u-commission-panel');
  const connected=window.AstralAccountUI?.state()?.account;
- element('h3',panel,'','日常委托');
- const status=element('p',panel,'u-commission-status',storyStatus||
-  (storyBusy?'正在同步…':!connected?'登录后查看委托。':commission&&!commission.unlocked?'权能等级 Lv.10 解锁。':commission?'每日北京时间 04:00 刷新 · '+commission.day:'同步委托进度'));
- status.setAttribute('role','status');
- if(!connected){storyButton(panel,'登录账号',()=>window.AstralAccountUI?.open(),'at-aal-action');return}
- if(!commission||storyStatus){
-  storyButton(panel,'同步进度',()=>void syncCommissions(),'at-aal-action').disabled=storyBusy;
-  if(!commission)return;
+ const header=element('header',panel,'u-commission-header');
+ header.append(image(commissionArt));
+ const heading=element('div',header);
+ element('h3',heading,'','今日委托');
+ element('p',heading,'','北京时间 04:00 刷新');
+ if(storyStatus||storyBusy||!connected||!commission?.unlocked){
+  const status=element('p',panel,'u-commission-status',storyStatus||
+   (storyBusy?'正在同步…':!connected?'登录后查看委托。':commission?'权能等级 Lv.10 解锁。':'同步委托进度'));
+  status.setAttribute('role','status');
  }
- if(!commission.unlocked)return;
+ if(!connected){storyButton(panel,'登录账号',()=>window.AstralAccountUI?.open(),'at-aal-action');return}
+ if(storyStatus||!commission){
+  storyButton(panel,'同步进度',()=>void syncCommissions(),'at-aal-action').disabled=storyBusy;
+ }
+ if(!commission?.unlocked)return;
  const list=element('ul',panel,'u-commission-list');
- dailyTasks.forEach(([title,goal],index)=>{
-  const item=element('li',list,'u-story-row');
+ dailyTasks.forEach(([title,goal,icon],index)=>{
+  const item=element('li',list,'u-commission-row');
+  item.append(image(icon));
   element('strong',item,'',title);
-  element('span',item,'u-story-row-status',commission.progress[index]+' / '+goal+' · 100 权能 EXP');
+  const done=commission.progress[index]>=goal;
+  element('span',item,done?'u-commission-done':'',done?'✓ 已完成':commission.progress[index]+' / '+goal);
  });
- const summary=element('div',panel,'u-commission-rewards');
- element('strong',summary,'','活跃度 '+commission.activity+' / 100 · 全部完成额外 +300 权能 EXP');
- const bar=element('progress',summary);
+ element('p',panel,'u-commission-exp','每项 +100 权能 EXP，全部完成额外 +300。');
+ const summary=element('section',layout,'u-story-panel u-commission-panel');
+ const progressHead=element('header',summary,'u-commission-header');
+ element('h3',progressHead,'','今日活跃度');
+ element('strong',progressHead,'u-commission-score',commission.activity+' / 100');
+ const track=element('div',summary,'u-commission-track');
+ const bar=element('progress',track);
  bar.max=100;bar.value=commission.activity;bar.setAttribute('aria-label','今日活跃度');
- const stages=element('div',summary,'u-commission-stages');
- [[20,10,5000],[40,10,10000],[60,20,15000],[80,20,20000],[100,40,30000]].forEach(([threshold,star,mana])=>{
-  const reward=element('div',stages,'');
-  element('strong',reward,'',threshold+' · '+(commission.claimed.includes(threshold)?'已领取':commission.activity>=threshold?'待领取':'未达成'));
-  element('small',reward,'',star+' 星石 · '+mana.toLocaleString('zh-CN')+' 因玛那'+(threshold===100?' · 初级活力补充剂 ×1':''));
+ const milestones=element('div',track,'u-commission-milestones');
+ const stages=element('ul',summary,'u-commission-list u-commission-stages');
+ dailyStages.forEach(([threshold,star,mana])=>{
+  const claimed=commission.claimed.includes(threshold),ready=commission.activity>=threshold;
+  element('span',milestones,ready?'is-reached':'',threshold);
+  const row=element('li',stages,'u-commission-stage');
+  element('strong',row,'',threshold);
+  const rewards=element('div',row,'u-commission-items');
+  commissionReward(rewards,'assets/currency/starstone.png','星石',star);
+  commissionReward(rewards,'assets/currency/inmana.png','因玛那',mana);
+  if(threshold===100)commissionReward(rewards,'assets/stamina/supplements/basic.png','初级活力补充剂',1);
+  element('span',row,claimed?'u-commission-done':ready?'u-commission-ready':'',claimed?'已领取':ready?'可领取':'未达成');
  });
- storyButton(summary,'领取今日奖励',()=>void syncCommissions('claim'),'at-aal-action').disabled=
-  storyBusy||![20,40,60,80,100].some(n=>n<=commission.activity&&!commission.claimed.includes(n));
  if(commission.pendingMail)element('p',summary,'','有 '+commission.pendingMail+' 档往期奖励待领取，请查看邮箱。');
+ storyButton(summary,'一键领取',()=>void syncCommissions('claim'),'u-commission-claim').disabled=
+  storyBusy||!dailyStages.some(([n])=>n<=commission.activity&&!commission.claimed.includes(n));
 }
 async function syncCommissions(action='read'){
  const api=window.AstralAccountUI,owner=api?.state()?.account?.user_id;
@@ -265,7 +296,7 @@ for(const [title,art,section] of modules){
  if(title==='主线')b.classList.add('u-story');
  const face=document.createElement('span');face.className='u-face';
  if(art){
-  const im=image(art==='commission'?'assets/commissions/card.webp':base+art+'.png');
+  const im=image(art==='commission'?commissionArt:base+art+'.png');
   im.addEventListener('error',()=>im.remove(),{once:true});
   face.append(im);
  }

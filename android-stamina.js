@@ -31,12 +31,13 @@ function back(){
  return true;
 }
 function mount(parent){
- const el=node('button',parent,'','four-button sta-hud');
+ const el=node('button',parent,'','four-button astral-hud-currency sta-hud');
  el.type='button';
- const img=node('img',el);
+ const emblem=node('i',el,'','sta-hud-emblem');
+ const img=node('img',emblem);
  img.src=iconPath;
  img.alt='';
- const label=node('span',el);
+ const label=node('span',el,'','four-value');
  controls.add({el,label});
  el.onclick=open;
  paint();
