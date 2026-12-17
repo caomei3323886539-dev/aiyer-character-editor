@@ -30,7 +30,7 @@
 .four-lobby .at-xp::before{content:'EXP'}
 .four-lobby .at-xp i{display:block;flex:1;height:max(4px,.6vw);transform:skewX(-17deg);border-radius:2px;background:linear-gradient(90deg,#1689ef,#00dce9) left/var(--progress,0%) 100% no-repeat #d9e7f5}
 .four-lobby .at-xp-text{white-space:nowrap;font:bold clamp(9px,.95vw,12px) Arial,sans-serif;font-variant-numeric:tabular-nums}
-#lobby.four-lobby .at-actions{display:flex;align-items:center;gap:clamp(2px,.2vw,4px)}
+#lobby.four-lobby .at-actions{display:flex;align-items:center;gap:clamp(3px,.2vw,4px)}
 #lobby.four-lobby .top.astral-topbar .at-actions button{flex:none;width:var(--action)!important}
 #lobby.four-lobby .top.astral-topbar button:where(:not(.at-identity)){
  width:100%;height:var(--astral-hud-control)!important;min-width:0;gap:.38vw;padding:0;
