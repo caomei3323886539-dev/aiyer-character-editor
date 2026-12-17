@@ -1,0 +1,151 @@
+[
+  {
+    "schema": "soul-link-v1",
+    "passive": {
+      "schema": "soul-link-v1",
+      "mark": {
+        "name": "灵魂印记",
+        "durationTurns": 3,
+        "refresh": true,
+        "maxStacks": 3,
+        "damageBonusPctPerStack": 4,
+        "sourceOnly": true,
+        "resonanceAt": 3
+      },
+      "resonance": "灵魂共振",
+      "links": {
+        "rangeM": 50,
+        "breakOnDeath": true,
+        "transferCanRetrigger": false,
+        "sharedStatusCanRetrigger": false
+      },
+      "talentUnlock": "心魂石",
+      "initialUnlocked": [],
+      "skillLevels": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "equipmentIncluded": false
+    },
+    "skills": [
+      {
+        "slot": "普通攻击",
+        "percent": 108,
+        "costPct": 0,
+        "cooldown": 0,
+        "mode": "damage",
+        "gain": 6,
+        "buff": 0,
+        "rules": {
+          "target": "enemy",
+          "hits": 3,
+          "hitPct": 36,
+          "resonanceBeforeAttackBonusPct": 40,
+          "markAfterAttack": 1,
+          "restoreMaxMpPct": 6
+        }
+      },
+      {
+        "slot": "主力技能",
+        "percent": 286,
+        "costPct": 5,
+        "cooldown": 3,
+        "mode": "damage",
+        "gain": 0,
+        "buff": 0,
+        "rules": {
+          "target": "enemy",
+          "requireMarks": 1,
+          "durationTurns": 2,
+          "transferPctByStack": [
+            0,
+            30,
+            40,
+            50
+          ],
+          "capPct": 50,
+          "phase": "afterMitigation",
+          "recursive": false
+        }
+      },
+      {
+        "slot": "衍生技能",
+        "percent": 0,
+        "costPct": 10,
+        "cooldown": 3,
+        "mode": "soulShare",
+        "gain": 0,
+        "buff": 0,
+        "rules": {
+          "target": "otherLivingAlly",
+          "durationTurns": 2,
+          "equalize": "sumCurrentHp/sumMaxHp",
+          "conserveTotalHp": true,
+          "positiveCopyPct": 50,
+          "negativeSplitPct": 50,
+          "healingReceivedPct": 15,
+          "recursive": false,
+          "exclude": [
+            "stun",
+            "freeze",
+            "death",
+            "revive",
+            "invincible",
+            "special"
+          ]
+        }
+      },
+      {
+        "slot": "绝招",
+        "percent": 864,
+        "costPct": 100,
+        "cooldown": 0,
+        "mode": "damage",
+        "gain": 0,
+        "buff": 0,
+        "rules": {
+          "target": "allEnemies",
+          "includeIntangible": true,
+          "visual": "灵魂雷电",
+          "element": "暗",
+          "diameterM": 50,
+          "usesPerBattle": 1,
+          "minMpPct": 80,
+          "costBasis": "allCurrentMp",
+          "scale": "currentMpBeforeCast/maxMp",
+          "perMarkPct": 48,
+          "consumeMarksAfterHit": true,
+          "breakAllLinks": true,
+          "skipTurns": 1,
+          "recoverMaxMpPct": 20
+        }
+      }
+    ],
+    "talents": [
+      {
+        "basicHitPct": 42,
+        "marksPerBasic": 2,
+        "damageBonusPctPerStack": 6
+      },
+      {
+        "onTransferShieldMaxMpPct": 25,
+        "shieldTurns": 2,
+        "transferTurns": 3,
+        "onLinkedEnemyDeathRestorePct": 10
+      },
+      {
+        "positiveCopyPct": 70,
+        "damageReductionPct": 12,
+        "onEndHealMaxHpPct": 10
+      },
+      {
+        "ultimatePct": 960,
+        "perMarkPct": 60,
+        "resonanceCritPoints": 15,
+        "recoverMaxMpPct": 35
+      }
+    ]
+  }
+]

@@ -83,7 +83,7 @@ def preflight(source, candidate_zip, engine_zip):
                 "Bundled server runtime differs from review source")
     return {"character": ID, "revision": 1, "candidateDigest": sha(raw), "engineDigest": expected,
             "matchedEngineFiles": ENGINE_PATHS, "art": art, "readyForSigning": False,
-            "remaining": ["player-client-battle-integration", "trusted-production-snapshot-and-replay",
+            "remaining": ["isolated-remote-device-acceptance", "trusted-production-rollout",
                           "owner-signed-issuance", "real-device-acceptance"]}
 
 if __name__ == "__main__":

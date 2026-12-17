@@ -5,7 +5,7 @@ const URL_BASE='https://pzpqkcaqqkkglvbatosc.supabase.co',PUBLIC_KEY='sb_publish
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 class AccountError extends Error{constructor(code,status=0){super(code);this.code=code;this.status=status}}
 const fail=(code,status)=>{throw new AccountError(code,status)};
-const known=new Set(['AUTH_REQUIRED','INVALID_SESSION','VERIFIED_ACCOUNT_REQUIRED','ACCOUNT_NOT_PROVISIONED','ACCOUNT_INACTIVE','INVALID_NICKNAME','RATE_LIMITED','UPSTREAM_UNAVAILABLE','ORIGIN_DENIED','BOUNTY_ROSTER_REQUIRED','BOUNTY_DISABLED','BOUNTY_SWEEP_LOCKED','BOUNTY_TIER_LOCKED','BOUNTY_REQUEST_CONFLICT','STA_INSUFFICIENT','GROWTH_LEVEL_CAP','GROWTH_ASCENSION_LOCKED','GROWTH_STALE','AMI_INSUFFICIENT_MATERIALS','WALLET_INSUFFICIENT_BALANCE','DIM_STALE','DIM_RULE_NOT_OPEN','DIM_INSUFFICIENT_STONES','DIM_SKILL_CAP','DIM_ALREADY_ACTIVATED','DIM_GEAR_EXISTS','DIM_GEAR_MISSING','DIM_MAX_LOCKS','DIM_INVALID','DIM_REQUEST_CONFLICT']);
+const known=new Set(['FELICIA_NOT_OPEN','FELICIA_INVALID','FELICIA_MATCH_CHANGED','AUTH_REQUIRED','INVALID_SESSION','VERIFIED_ACCOUNT_REQUIRED','ACCOUNT_NOT_PROVISIONED','ACCOUNT_INACTIVE','INVALID_NICKNAME','RATE_LIMITED','UPSTREAM_UNAVAILABLE','ORIGIN_DENIED','BOUNTY_ROSTER_REQUIRED','BOUNTY_DISABLED','BOUNTY_SWEEP_LOCKED','BOUNTY_TIER_LOCKED','BOUNTY_REQUEST_CONFLICT','STA_INSUFFICIENT','GROWTH_LEVEL_CAP','GROWTH_ASCENSION_LOCKED','GROWTH_STALE','AMI_INSUFFICIENT_MATERIALS','WALLET_INSUFFICIENT_BALANCE','DIM_STALE','DIM_RULE_NOT_OPEN','DIM_INSUFFICIENT_STONES','DIM_SKILL_CAP','DIM_ALREADY_ACTIVATED','DIM_GEAR_EXISTS','DIM_GEAR_MISSING','DIM_MAX_LOCKS','DIM_INVALID','DIM_REQUEST_CONFLICT']);
 function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.crypto,vault=null}={}){
  let rememberLogin=true;
  let session=null,account=null,working=false,epoch=0,restoring=false,rememberedUser=null;
@@ -146,6 +146,20 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
     if(typeof x.enabled!=='boolean'||![x.actions,x.history].every(a=>Array.isArray(a)&&a.length<=100&&a.every(row)))fail('INVALID_RESPONSE');
     return {enabled:x.enabled,actions:x.enabled?x.actions:[],history:x.history};
    }catch(e){if(e.status===401||e.status===403)clear();throw e}
+  });
+ }
+ async function feliciaBattle(action,payload={}){
+  if(!account||!session)fail('AUTH_REQUIRED');
+  if(!['available','start','finish'].includes(action))fail('INVALID_ACTION');
+  const stamp=epoch, actor=account.user_id;
+  const same=()=>session&&stamp===epoch&&account?.user_id===actor;
+  return exclusive(async()=>{
+   if(!same())fail('INVALID_SESSION');
+   if(session.expires-now()<60000)await refresh();
+   if(!same())fail('INVALID_SESSION');
+   const data=await request('/functions/v1/astral-felicia',{method:'POST',data:{...payload,action},access:session.access});
+   if(!same())fail('INVALID_SESSION');
+   return data;
   });
  }
  async function bountyRequest(action='read',payload={}){
@@ -394,7 +408,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
    return result;
   }),
   characterGrowth,characterDimensions,
-  bounty:bountyRequest,
+  bounty:bountyRequest,feliciaBattle,
   materialInventory:()=>materialCall('inventory'),
   materialActions:()=>materialCall('actions'),
   materialExecute:id=>materialCall('execute',id),
