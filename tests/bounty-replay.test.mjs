@@ -17,3 +17,15 @@ test('reject invalid actions or commands after victory', () => {
   assert.throws(() => replayBounty(snapshot, [{ slot: 0, target: 'enemy9' }]), /INVALID_TARGET/);
   assert.throws(() => replayBounty(snapshot, [{ slot: 0 }, { slot: 0 }]), /COMMAND_AFTER_END/);
 });
+
+test('bounty tiers reuse the exact enemy stats from each corresponding hunt', async () => {
+  const { bountyEncounter } = await import('../backend/astral-online/bounty-encounters.mjs');
+  const { default: hunt } = await import('../astral-hunt-progress.js');
+  for (const [index, stage] of hunt.STAGES.entries()) {
+    const encounter = bountyEncounter(index + 1);
+    assert.deepEqual(encounter.map(enemy => enemy.base), stage.enemies.map(enemy => enemy.base));
+    assert.deepEqual(encounter.map(enemy => enemy.name), stage.enemies.map(enemy => enemy.name));
+    assert.ok(encounter.every(enemy => enemy.enemyAI === !stage.training));
+  }
+  assert.throws(() => bountyEncounter(4), /INVALID_TIER/);
+});
