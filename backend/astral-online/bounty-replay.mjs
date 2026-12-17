@@ -2,7 +2,7 @@ import battle from '../../astral-portrait-team.js';
 
 // The caller must load this snapshot from server-owned battle state.
 // Only commands come from the player: no stats, seed or claimed outcome.
-export function replayBounty(snapshot, commands) {
+export function replayBountyState(snapshot, commands) {
   if (!Number.isInteger(snapshot.seed) || snapshot.seed < 1 || snapshot.seed > 0xffffffff) {
     throw new Error('BOUNTY_INVALID_SEED');
   }
@@ -27,5 +27,10 @@ export function replayBounty(snapshot, commands) {
     state = battle.step(state, command.slot);
     advanceEnemies();
   }
+  return state;
+}
+
+export function replayBounty(snapshot, commands) {
+  const state = replayBountyState(snapshot, commands);
   return { result: state.result, turns: state.turn };
 }

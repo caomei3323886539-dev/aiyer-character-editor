@@ -40,6 +40,8 @@ let page='',volume=0,episode=0,storyStep=null,storyStatus='',storyBusy=false,sto
 let chromeTitle;
 let bountyTrial=0, bountyDirection=0, bountyTier=0;
 let bountyConfig=null, bountyLoading=false, bountyLoadFailed=false;
+let bountyAccess=null, bountyBattle=null, bountyPending=null, bountyNotice='', bountyBusy=false, bountyTarget='';
+const bountyKeys=[['character_exp','weapon_exp','contract_exp'],['character_ascension','weapon_ascension'],['magic_gear']];
 function element(tag,parent,cls,text){
  const el=document.createElement(tag);
  if(cls)el.className=cls;
@@ -198,6 +200,9 @@ window.addEventListener('astral-account-change',()=>{
  storyBusy=false;
  storyStep=null;
  if(page==='commissions'){commission=null;void syncCommissions()}
+ bountyAccess=bountyBattle=bountyPending=null;
+ bountyNotice='';
+ if(page==='bounty')void bountyCall('read');
  storyStatus='';
  if(page==='reader')setStory('episodes');
  if(page==='episodes'){renderStory();void syncStory()}
@@ -312,12 +317,82 @@ function bountyOptions(parent,labels,selected,select){
   button.setAttribute('aria-pressed',String(index===selected));
  });
 }
+async function bountyCall(action,payload={}){
+ const api=window.AstralAccountUI;
+ const actor=api?.state()?.account?.user_id;
+ if(!actor||!api.bounty||bountyBusy)return;
+ bountyBusy=true;
+ bountyNotice='';
+ if(page==='bounty')renderStory();
+ try{
+  const result=await api.bounty(action,payload);
+  if(api.state()?.account?.user_id!==actor)return;
+  if(action==='read')bountyAccess=result;
+  else{
+   bountyPending=null;
+   const receipt=action==='sweep'?result:result.receipt;
+   if(action!=='sweep'){
+    bountyBattle=result;
+    if(!result.enemies.some(unit=>unit.id===bountyTarget&&unit.hp>0))
+     bountyTarget=result.enemies.find(unit=>unit.hp>0)?.id||'';
+   }
+   if(receipt){
+    const labels=new Map(bountyConfig.trials.flatMap(trial=>trial.directions.flatMap(d=>
+     d.drops.flat().map(item=>[item.materialId,item.name]))));
+    const loot=Object.entries(receipt.rewards||{}).map(([id,amount])=>(labels.get(id)||id)+' ×'+amount);
+    bountyNotice=receipt.state==='settled'?'已入库：'+loot.join('、'):'挑战未获胜，未扣体力。';
+    void window.AstralStamina?.refresh();
+    try{bountyAccess=await api.bounty('read')}catch{}
+   }
+  }
+ }catch(e){
+  const reasons={STA_INSUFFICIENT:'体力不足。',BOUNTY_ROSTER_REQUIRED:'需要持有可正式出战的斯蕾缇娅。',
+   BOUNTY_DISABLED:'大陆悬赏尚未开放。',BOUNTY_SWEEP_LOCKED:'本难度首通后解锁扫荡。',
+   BOUNTY_TIER_LOCKED:'先通关上一难度。',BOUNTY_REQUEST_CONFLICT:'操作已变化，请同步战斗。'};
+  bountyNotice=reasons[e.code]||'请求未确认，请重试。';
+  if(reasons[e.code])bountyPending=null;
+ }finally{
+  bountyBusy=false;
+  if(page==='bounty')renderStory();
+ }
+}
+function sendBounty(action,payload){
+ bountyPending={action,payload};
+ void bountyCall(action,payload);
+}
+function renderBountyBattle(){
+ const battle=bountyBattle,wrap=element('section',storyScreen,'u-story-panel u-bounty-detail');
+ element('h3',wrap,'','大陆悬赏 · 第 '+battle.turns+' 行动');
+ element('p',wrap,'u-bounty-info',battle.allies.map(unit=>unit.name+'　HP '+unit.hp+'/'+unit.maxHp+'　MP '+unit.mp+'/'+unit.maxMp).join('　'));
+ const enemies=element('div',wrap,'u-bounty-levels');
+ for(const unit of battle.enemies){
+  const button=storyButton(enemies,unit.name+'　HP '+unit.hp+'/'+unit.maxHp,()=>{bountyTarget=unit.id;renderStory()});
+  button.disabled=bountyBusy||!unit.hp||!!battle.receipt;
+  button.setAttribute('aria-pressed',String(unit.id===bountyTarget));
+ }
+ const commands=element('div',wrap,'u-bounty-levels u-bounty-commands');
+ for(const skill of battle.skills){
+  const button=storyButton(commands,skill.name,()=>sendBounty('turn',{
+   requestId:battle.requestId,index:battle.index,slot:skill.slot,target:bountyTarget
+  }));
+  button.disabled=bountyBusy||!!bountyPending||!!skill.reason;
+  button.title=skill.reason;
+ }
+ element('p',wrap,'u-bounty-status',bountyBusy?'正在结算…':bountyNotice||'选择敌人和技能。');
+ if(bountyPending)storyButton(wrap,'重试上次指令',()=>void bountyCall(bountyPending.action,bountyPending.payload)).disabled=bountyBusy;
+ if(!battle.receipt)storyButton(wrap,'同步战斗',()=>{
+  bountyPending=null;
+  void bountyCall('resume',{requestId:battle.requestId});
+ }).disabled=bountyBusy;
+ if(battle.receipt)storyButton(wrap,'返回悬赏',()=>{bountyBattle=null;renderStory()});
+}
 function renderBounty(){
  if(!bountyConfig){
   element('p',storyScreen,'u-bounty-status',bountyLoadFailed?'悬赏奖励配置加载失败。':'正在加载悬赏奖励…');
   if(bountyLoadFailed)storyButton(storyScreen,'重试',()=>{void loadBounty();renderStory()});
   return;
  }
+ if(bountyBattle){renderBountyBattle();return}
  const {trials,tiers}=bountyConfig;
  const trial=trials[bountyTrial], direction=trial.directions[bountyDirection], tier=tiers[bountyTier];
  const tabs=element('div',storyScreen,'u-bounty-tabs');
@@ -347,10 +422,21 @@ function renderBounty(){
   if(reward.icon)row.append(image(reward.icon));
   element('span',row,'',reward.name+' ×'+reward.quantity);
  }
- element('p',detail,'u-bounty-status','当前可查看固定奖励。正式战斗结算尚未开放。');
+ const directionKey=bountyKeys[bountyTrial][bountyDirection], tierNumber=bountyTier+1;
+ const cleared=level=>bountyAccess?.clears?.some(row=>row.direction===directionKey&&row.tier===level);
+ const unlocked=bountyAccess?.enabled&&(tierNumber===1||cleared(tierNumber-1));
+ element('p',detail,'u-bounty-status',bountyBusy?'正在同步…':bountyNotice||
+  (bountyAccess?.enabled?'胜利后扣除体力，奖励自动入库。':'登录并同步后查看挑战状态。'));
  const actions=element('div',detail,'u-bounty-levels');
- storyButton(actions,'扫荡 · 首通后解锁',()=>{}).disabled=true;
- storyButton(actions,'开始挑战',()=>{}).disabled=true;
+ storyButton(actions,cleared(tierNumber)?'扫荡':'扫荡 · 首通后解锁',()=>sendBounty('sweep',{
+  p_request:crypto.randomUUID(),p_direction:directionKey,p_tier:tierNumber
+ })).disabled=!unlocked||!cleared(tierNumber)||bountyBusy||!!bountyPending;
+ storyButton(actions,'开始挑战',()=>sendBounty('start',{
+  requestId:crypto.randomUUID(),direction:directionKey,tier:tierNumber
+ })).disabled=!unlocked||bountyBusy||!!bountyPending;
+ if(bountyPending)storyButton(detail,'重试上次请求',()=>void bountyCall(bountyPending.action,bountyPending.payload)).disabled=bountyBusy;
+ else if(!bountyAccess?.enabled)storyButton(detail,'同步悬赏状态',()=>void bountyCall('read')).disabled=bountyBusy;
+
 }
 const modules=[
  ['讨伐','hunt','讨伐'],['主线','story',null],
@@ -372,7 +458,7 @@ for(const [title,art,section] of modules){
  b.onclick=()=>{if(busy||!active||window.AstralTransition?.isBusy())return;
   b.classList.remove('u-pressed');b.classList.add('u-rebound');
   if(title==='日常委托'){commission=null;setStory('commissions');void syncCommissions();return}
-  if(title==='大陆悬赏'){bountyTrial=bountyDirection=bountyTier=0;setStory('bounty');void loadBounty();return}
+  if(title==='大陆悬赏'){bountyTrial=bountyDirection=bountyTier=0;setStory('bounty');void loadBounty();void bountyCall('read');return}
   if(title==='主线'){setStory('hub');return}
   if(reducedMotion.matches){enter(section);return}
   busy=true;

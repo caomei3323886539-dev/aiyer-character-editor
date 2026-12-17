@@ -5,7 +5,7 @@ const URL_BASE='https://pzpqkcaqqkkglvbatosc.supabase.co',PUBLIC_KEY='sb_publish
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 class AccountError extends Error{constructor(code,status=0){super(code);this.code=code;this.status=status}}
 const fail=(code,status)=>{throw new AccountError(code,status)};
-const known=new Set(['AUTH_REQUIRED','INVALID_SESSION','VERIFIED_ACCOUNT_REQUIRED','ACCOUNT_NOT_PROVISIONED','ACCOUNT_INACTIVE','INVALID_NICKNAME','RATE_LIMITED','UPSTREAM_UNAVAILABLE','ORIGIN_DENIED']);
+const known=new Set(['AUTH_REQUIRED','INVALID_SESSION','VERIFIED_ACCOUNT_REQUIRED','ACCOUNT_NOT_PROVISIONED','ACCOUNT_INACTIVE','INVALID_NICKNAME','RATE_LIMITED','UPSTREAM_UNAVAILABLE','ORIGIN_DENIED','BOUNTY_ROSTER_REQUIRED','BOUNTY_DISABLED','BOUNTY_SWEEP_LOCKED','BOUNTY_TIER_LOCKED','BOUNTY_REQUEST_CONFLICT','STA_INSUFFICIENT']);
 function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.crypto,vault=null}={}){
  let rememberLogin=true;
  let session=null,account=null,working=false,epoch=0,restoring=false,rememberedUser=null;
@@ -145,6 +145,23 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
     }
     if(typeof x.enabled!=='boolean'||![x.actions,x.history].every(a=>Array.isArray(a)&&a.length<=100&&a.every(row)))fail('INVALID_RESPONSE');
     return {enabled:x.enabled,actions:x.enabled?x.actions:[],history:x.history};
+   }catch(e){if(e.status===401||e.status===403)clear();throw e}
+  });
+ }
+ async function bountyRequest(action='read',payload={}){
+  if(!account||!session)fail('AUTH_REQUIRED');
+  const generation=epoch, actor=account.user_id;
+  return exclusive(async()=>{
+   try{
+    if(session.expires-now()<60000)await refresh();
+    if(epoch!==generation||account?.user_id!==actor)fail('INVALID_SESSION');
+    const direct=action==='read'||action==='sweep';
+    const path=direct?'/rest/v1/rpc/astral_bounty':'/functions/v1/astral-bounty';
+    const data=direct?{p_action:action,...payload}:{action,...payload};
+    const result=await request(path,{method:'POST',access:session.access,data});
+    if(epoch!==generation||account?.user_id!==actor)fail('INVALID_SESSION');
+    if(!result||typeof result!=='object')fail('INVALID_RESPONSE');
+    return result;
    }catch(e){if(e.status===401||e.status===403)clear();throw e}
   });
  }
@@ -299,6 +316,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
       typeof result.talkedToday!=='boolean'||!Array.isArray(result.claimed)||result.claimed.some(n=>![15,25,50].includes(n)||n>result.level))fail('INVALID_RESPONSE');
    return result;
   }),
+  bounty:bountyRequest,
   materialInventory:()=>materialCall('inventory'),
   materialActions:()=>materialCall('actions'),
   materialExecute:id=>materialCall('execute',id),

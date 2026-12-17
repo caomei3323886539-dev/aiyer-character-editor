@@ -31,7 +31,7 @@ def route(r):
     if name in removed or '..' in Path(name).parts or not file.is_file():return r.fulfill(status=404,body='')
     if name=='android-account-qa.js':
         return r.fulfill(content_type='text/javascript',body=file.read_text()+"""
-          window.fixtureMode='guest';window.fixtureOwned=false;window.fixtureStoryStep=3;window.fixtureSupplyClaimed=false;
+          window.fixtureMode='guest';window.fixtureOwned=false;window.fixtureStoryStep=3;window.fixtureSupplyClaimed=false;window.fixtureBountyEnabled=false;
           window.AstralAccountUI={...window.AstralAccountUI,
             state:()=>({mode:fixtureMode,account:fixtureMode==='guest'?null:{user_id:'fixture-user'}}),
             stamina:async()=>({
@@ -47,6 +47,17 @@ def route(r):
               return {level:10,xp:2900,levelStartXp:2700,nextLevelXp:3300,storyStep:fixtureStoryStep,rewardClaims:[]};
             },
             bond:async()=>({level:1,xp:0,hp:0,attack:0,talkedToday:false,claimed:[]}),
+            bounty:async(action,args)=>{
+              const receipt={state:'settled',rewards:{'001':6}};
+              if(action==='read')return {enabled:fixtureBountyEnabled,clears:window.fixtureBountyWon?[{direction:'character_exp',tier:1}]:[]};
+              if(action==='sweep')return receipt;
+              const done=action==='turn';
+              if(done)window.fixtureBountyWon=true;
+              return {requestId:args.requestId,index:done?1:0,turns:done?1:0,receipt:done?receipt:null,
+                allies:[{id:'ally0',name:'斯蕾缇娅',hp:900,maxHp:900,mp:800,maxMp:800}],
+                enemies:[{id:'enemy0',name:'训练魔物',hp:done?0:7000,maxHp:7000}],
+                skills:done?[]:[{name:'神羽天击',slot:3,reason:''}]};
+            },
             readCatalogOwnership:async()=>fixtureMode==='guest'?{state:'guest'}:
               fixtureMode==='offline'?{state:'unavailable'}:{state:'ready',rows:fixtureOwned?[{character_id:'CHR-900001',level:3}]:[]}};
         """)
@@ -197,6 +208,15 @@ with sync_playwright() as pw:
     assert bounty.get_by_role('button',name='魔装重铸',exact=True).count()==0
     assert bounty.get_by_role('button',name='开始挑战',exact=True).is_disabled()
     assert bounty.get_by_role('button',name='扫荡 · 首通后解锁',exact=True).is_disabled()
+    p.evaluate('window.fixtureBountyEnabled=true')
+    bounty.get_by_role('button',name='同步悬赏状态').click()
+    bounty.get_by_role('button',name='基础试炼',exact=True).click()
+    bounty.get_by_role('button',name='开始挑战',exact=True).click()
+    bounty.get_by_role('button',name='神羽天击',exact=True).click()
+    bounty.get_by_text('已入库：中级魔导书 ×6',exact=True).wait_for()
+    bounty.get_by_role('button',name='返回悬赏',exact=True).click()
+    bounty.get_by_role('button',name='扫荡',exact=True).click()
+    bounty.get_by_text('已入库：中级魔导书 ×6',exact=True).wait_for()
     p.evaluate('AstralTerminal.back()')
     t.get_by_role('button',name='主线',exact=True).click()
     story=t.locator('.u-story-screen')

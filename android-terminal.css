@@ -239,3 +239,5 @@ body.terminal-active #terminalOpen{visibility:hidden}
 .u-bounty-drops{display:flex;flex-wrap:wrap;gap:5px;list-style:none;margin:0;padding:0}
 .u-bounty-drops li{display:flex;align-items:center;gap:4px;padding:.4em .55em;border-radius:8px;background:#eef5fc}
 .u-bounty-drops img{width:2em;height:2em;object-fit:contain}
+.u-bounty-commands{flex-wrap:wrap}
+.u-bounty-commands button{min-width:120px}
