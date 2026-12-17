@@ -66,5 +66,10 @@
 body:has(> #launchTitle) #astralPlayerUid,#astralPlayerUid[hidden]{display:none!important}
 body:not(.terminal-active):not(:has(#androidOfficialCatalog[open],#work:not([hidden]))):has(#lobby.four-lobby:not([hidden]):not(.four-clean) #nav:not([hidden])) #astralPlayerUid{
  left:max(2.75vw,calc(env(safe-area-inset-left,0px) + 6px));
- bottom:calc(max(44px,5.95vw) + max(2.4dvh,env(safe-area-inset-bottom,0px)) + 4px);
+ bottom:calc(max(var(--aaui-hit,48px),5.95vw) + max(2.4dvh,env(safe-area-inset-bottom,0px)) + 6px);
+}
+@media(max-width:355px){
+ body:not(.terminal-active):not(:has(#androidOfficialCatalog[open],#work:not([hidden]))):has(#lobby.four-lobby:not([hidden]):not(.four-clean) #nav:not([hidden])) #astralPlayerUid{
+  bottom:calc(var(--aaui-hit,48px)*2 + max(2.4dvh,env(safe-area-inset-bottom,0px)) + 6px);
+ }
 }
