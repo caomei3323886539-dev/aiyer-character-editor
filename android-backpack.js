@@ -226,7 +226,7 @@
     document.addEventListener('visibilitychange',visibility);
     const timer=setInterval(()=>{if(!document.hidden)sync()},45000);
     cleanup=()=>{disposed=true;invalidate();clearInterval(timer);for(const [event,fn] of listeners)window.removeEventListener(event,fn);document.removeEventListener('visibilitychange',visibility)};
-    window.AstralMaterials.load().then(rows=>{
+    window.AstralMaterials.loadWorld().catch(()=>window.AstralMaterials.load()).then(rows=>{
       if(disposed)return;loading=false;catalog=rows;display();sync()
     }).catch(()=>{if(disposed)return;loading=false;failed=true;status.textContent='图鉴读取失败';render(true)});
     render(true);

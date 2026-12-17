@@ -123,13 +123,22 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
    try{
     if(session.expires-now()<60000)await refresh();
     if(!current())fail('INVALID_SESSION');
-    const x=await request('/rest/v1/rpc/astral_material_'+route,{method:'POST',data:route==='execute'?{p_action:id}:{},access:session.access});
-    if(!current()||x?.user_id!==actor||x.schemaVersion!==1)fail('INVALID_RESPONSE');
+    const options={method:'POST',data:route==='execute'?{p_action:id}:{},access:session.access};
+    let x, expectedVersion=1;
     if(route==='inventory'){
-     if(!Array.isArray(x.materials)||x.materials.length!==13||x.materials.some((m,i)=>m?.id!==String(i+1).padStart(3,'0')||!Number.isSafeInteger(m.amount)||m.amount<0))fail('INVALID_RESPONSE');
+     try{
+      x=await request('/rest/v1/rpc/astral_bounty_inventory',options);
+      expectedVersion=2;
+     }catch(e){if(e.status!==404)throw e}
+    }
+    if(expectedVersion===1)x=await request('/rest/v1/rpc/astral_material_'+route,options);
+    if(!current()||x?.user_id!==actor||x.schemaVersion!==expectedVersion)fail('INVALID_RESPONSE');
+    if(route==='inventory'){
+     const size=expectedVersion===2?20:13;
+     if(!Array.isArray(x.materials)||x.materials.length!==size||x.materials.some((m,i)=>m?.id!==String(i+1).padStart(3,'0')||!Number.isSafeInteger(m.amount)||m.amount<0))fail('INVALID_RESPONSE');
      return x.materials.map(({id,amount})=>({id,amount}));
     }
-    const row=r=>r&&UUID.test(r.id)&&typeof r.kind==='string'&&typeof r.label==='string'&&r.label.length<=160&&r.changes&&typeof r.changes==='object'&&!Array.isArray(r.changes)&&Object.keys(r.changes).length>0&&Object.entries(r.changes).every(([k,v])=>/^(00[1-9]|01[0-3])$/.test(k)&&Number.isSafeInteger(v)&&v!==0);
+    const row=r=>r&&UUID.test(r.id)&&typeof r.kind==='string'&&typeof r.label==='string'&&r.label.length<=160&&r.changes&&typeof r.changes==='object'&&!Array.isArray(r.changes)&&Object.keys(r.changes).length>0&&Object.entries(r.changes).every(([k,v])=>/^(00[1-9]|01[0-9]|020)$/.test(k)&&Number.isSafeInteger(v)&&v!==0);
     if(route==='execute'){
      if(!row(x.receipt)||x.receipt.id!==id)fail('INVALID_RESPONSE');
      return x.receipt;
