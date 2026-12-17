@@ -211,6 +211,41 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
    });
   },
   collection:()=>exclusive(async()=>{if(!account)fail('ACCOUNT_NOT_PROVISIONED');try{const x=await protectedCall('/v1/collection');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}catch(e){if(e.status===401||e.status===403)clear();throw e}}),
+  staminaMail:async(claim=false)=>{
+   const actor=account?.user_id,before=epoch;
+   for(let retry=0;working&&retry<100&&before===epoch;retry++)await new Promise(resolve=>setTimeout(resolve,80));
+   return exclusive(async()=>{
+    if(!actor||!session||before!==epoch||account?.user_id!==actor)fail('INVALID_SESSION');
+    if(session.expires-now()<60000)await refresh();
+    if(before!==epoch||account?.user_id!==actor)fail('INVALID_SESSION');
+    const result=await request('/rest/v1/rpc/astral_stamina_mail',{method:'POST',access:session.access,data:{p_claim:claim}});
+    if(before!==epoch||account?.user_id!==actor||result?.schemaVersion!==1||result.user_id!==actor||
+       result.mailId!=='stamina-supply-v1'||typeof result.claimed!=='boolean')fail('INVALID_RESPONSE');
+    return result;
+   });
+  },
+  stamina:async(action='read',requestId=null,quantity=null)=>{
+   const actor=account?.user_id,before=epoch;
+   for(let retry=0;working&&retry<100&&before===epoch;retry++)await new Promise(resolve=>setTimeout(resolve,80));
+   return exclusive(async()=>{
+    if(!actor||!session||before!==epoch||account?.user_id!==actor)fail('INVALID_SESSION');
+    if(session.expires-now()<60000)await refresh();
+    if(before!==epoch||account?.user_id!==actor)fail('INVALID_SESSION');
+    const x=await request('/rest/v1/rpc/astral_stamina',{method:'POST',access:session.access,
+     data:{p_action:action,p_request:requestId,p_quantity:quantity}});
+    const bounded=(value,max)=>Number.isInteger(value)&&value>=0&&value<=max;
+    if(before!==epoch||account?.user_id!==actor||x?.schemaVersion!==1||x.user_id!==actor||
+       typeof x.serverAt!=='string'||!Number.isFinite(Date.parse(x.serverAt))||x.timeZone!=='Asia/Shanghai'||!bounded(x.pendingLevelRefills,41)||
+       !Array.isArray(x.supplements)||x.supplements.length!==3||
+       x.supplements.some((row,i)=>row?.tier!==i+1||row.restore!==[30,60,120][i]||
+        typeof row.name!=='string'||!bounded(row.amount,2147483647))||x.naturalCap!==240||x.storageCap!==999||x.reserveCap!==720||!bounded(x.amount,999)||
+       !bounded(x.reserve,720)||!bounded(x.held,x.amount)||!bounded(x.purchases,6)||
+       x.nextPrice!==([30,30,60,60,100,100][x.purchases]??null)||
+       typeof x.noonAvailable!=='boolean'||typeof x.eveningAvailable!=='boolean'||
+       (x.nextAt!==null&&(typeof x.nextAt!=='string'||!Number.isFinite(Date.parse(x.nextAt)))))fail('INVALID_RESPONSE');
+    return x;
+   });
+  },
   accountLevel:(action='read',step=null)=>exclusive(async()=>{
    if(!account||!session)fail('AUTH_REQUIRED');
    const actor=account.user_id, before=epoch;

@@ -7,7 +7,7 @@
  position:absolute;z-index:9;top:max(1.8dvh,env(safe-area-inset-top));
  left:var(--four-safe-left);right:var(--four-safe-right);
  --action:max(44px,4.1vw);--hud-glyph:min(4vw,8dvh);
- display:grid;grid-template-columns:minmax(0,1fr) repeat(2,17vw) repeat(3,var(--action));
+ display:grid;grid-template-columns:minmax(0,1fr) max(78px,9vw) repeat(2,17vw) repeat(3,var(--action));
  align-items:start;padding:0 1.65vw;gap:0;color:#102957;pointer-events:none
 }
 #lobby.four-lobby .top>*{pointer-events:auto}

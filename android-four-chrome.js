@@ -18,6 +18,7 @@ function enhance(head,home,walletAPI=window.AstralWallet){
  if(!head||head.querySelector(':scope > .astral-hud-actions'))return head;
  head.classList.add('astral-system-bar');
  const resources=node('div',head,'four-resources astral-hud-actions');
+ window.AstralStamina?.mount(resources);
  wallet(resources,walletAPI);
  button(resources,'返回大厅',home,'four-home astral-home-button');
  return head;

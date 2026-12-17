@@ -31,9 +31,13 @@ def route(r):
     if name in removed or '..' in Path(name).parts or not file.is_file():return r.fulfill(status=404,body='')
     if name=='android-account-qa.js':
         return r.fulfill(content_type='text/javascript',body=file.read_text()+"""
-          window.fixtureMode='guest';window.fixtureOwned=false;window.fixtureStoryStep=3;
+          window.fixtureMode='guest';window.fixtureOwned=false;window.fixtureStoryStep=3;window.fixtureSupplyClaimed=false;
           window.AstralAccountUI={...window.AstralAccountUI,
             state:()=>({mode:fixtureMode,account:fixtureMode==='guest'?null:{user_id:'fixture-user'}}),
+            staminaMail:async(claim=false)=>{
+              if(claim)window.fixtureSupplyClaimed=true;
+              return {mailId:'stamina-supply-v1',claimed:fixtureSupplyClaimed};
+            },
             accountLevel:async(action,step)=>{
               if(action==='story'&&step===fixtureStoryStep+1)fixtureStoryStep=step;
               return {level:10,xp:2900,levelStartXp:2700,nextLevelXp:3300,storyStep:fixtureStoryStep,rewardClaims:[]};
@@ -73,6 +77,16 @@ with sync_playwright() as pw:
     aal.get_by_role('button',name='关闭',exact=True).click()
     p.evaluate("fixtureMode='guest';dispatchEvent(new Event('astral-account-change'))")
     identity.get_by_text('Lv. —',exact=True).wait_for()
+    p.evaluate("fixtureMode='ready';dispatchEvent(new Event('astral-account-change'))")
+    p.get_by_role('button',name='邮箱',exact=False).first.click()
+    mail=p.get_by_role('dialog',name='邮箱',exact=True)
+    mail.get_by_role('button',name='星界活力补给',exact=False).click()
+    mail.get_by_text('初级活力补充剂',exact=True).wait_for()
+    mail.get_by_role('button',name='领取附件',exact=True).click()
+    mail.get_by_text('附件已领取',exact=True).wait_for()
+    assert mail.get_by_role('button',name='领取附件',exact=True).is_disabled()
+    mail.get_by_role('button',name='关闭邮箱',exact=True).click()
+    p.evaluate("fixtureMode='guest';dispatchEvent(new Event('astral-account-change'))")
     # The lobby can only show current-account official art, even after account changes.
     portrait=p.locator('#portrait')
     assert portrait.is_hidden() and portrait.get_attribute('src') is None

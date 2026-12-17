@@ -1,4 +1,4 @@
-/* Local mailbox presentation. No account, inventory, or reward writes. */
+/* Local notices and server-authorized stamina mail. */
 (function(){
 'use strict';
 const BASE='assets/mailbox-v1/',KEY='astral_mailbox_read_v1';
@@ -35,6 +35,24 @@ function el(tag,parent,cls,text){const node=document.createElement(tag);if(cls)n
 function art(parent,cls,file){const i=el('img',parent,cls);i.src=BASE+file+'.png';i.alt='';i.draggable=false;return i}
 function button(parent,cls,text,fn){const b=el('button',parent,cls,text);b.type='button';if(fn)b.addEventListener('click',fn);return b}
 function dismiss(){if(!dialog?.open)return false;dialog.close();dialog.remove();dialog=null;state=null;ui=null;previousFocus?.focus();previousFocus=null;return true}
+const account=()=>window.AstralAccountUI?.state()?.account;
+async function syncSupply(s,claim=false){
+ const owner=account()?.user_id;
+ if(!owner||!window.AstralAccountUI?.staminaMail||s.pending)return;
+ s.pending=true;s.error='';render();
+ try{
+  const result=await window.AstralAccountUI.staminaMail(claim);
+  if(state!==s||account()?.user_id!==owner)return;
+  const mail={id:'account/'+owner+'/'+result.mailId,subject:'星界活力补给',sender:'舰载系统 U',kind:'补给邮件',
+   paragraphs:['这批活力补充剂可在星界活力面板使用。每个账号可领取一次。'],
+   attachments:['初级','中级','高级'].map(tier=>({label:tier+'活力补充剂',amount:1,icon:'gift-icon'})),
+   serverClaim:true,claimed:result.claimed};
+  s.messages=[mail,...builtin];
+  if(!s.selected)s.selected=mail.id;
+  if(claim)void window.AstralStamina?.refresh();
+ }catch{if(state===s)s.error='补给邮件暂时无法同步，请重试。'}
+ finally{if(state===s){s.pending=false;render()}}
+}
 function render(restoreRow=false){
  if(!state)return;
  const s=state,m=s.messages.find(x=>x.id===s.selected),count=unread(s.messages,read);
@@ -54,7 +72,10 @@ function render(restoreRow=false){
  ui.rows.scrollTop=oldScroll;
  if(restoreRow&&!visible.some(x=>x.id===s.selected))ui.detail.focus({preventScroll:true});
  ui.detail.replaceChildren();ui.detail.scrollTop=0;
- ui.hint.textContent=m?.attachments.length?'领取服务尚未接入':'暂无可领取附件';
+ ui.hint.textContent=s.error||(s.pending?'正在同步…':m?.serverClaim?(m.claimed?'附件已领取':'附件待领取'):'暂无可领取附件');
+ ui.claim.disabled=s.pending||!m?.serverClaim||m.claimed;
+ ui.claimAll.disabled=s.pending||!s.messages.some(mail=>mail.serverClaim&&!mail.claimed);
+ if(s.error)button(ui.detail,'amb-secondary','重试同步',()=>void syncSupply(s));
  if(!m){const empty=el('div',ui.detail,'amb-detail-empty');art(empty,'','mail-orbit');el('span',empty,'','选择一封邮件查看正文');return}
  const heading=el('div',ui.detail,'amb-detail-heading');el('h3',heading,'',m.subject);el('span',heading,'amb-kind',m.kind);
  const meta=el('div',ui.detail,'amb-detail-meta');el('span',meta,'amb-sender-icon',m.sender.endsWith(' U')?'U':'✉');el('span',meta,'',m.sender);if(m.date)el('time',meta,'',m.date);
@@ -67,7 +88,7 @@ function render(restoreRow=false){
 function open(source){
  if(dialog?.open)return true;
  previousFocus=document.activeElement;
- state={messages:source===undefined?builtin:normalize(source),mode:'all',selected:null};ui={};
+ state={messages:source===undefined?builtin:normalize(source),mode:'all',selected:null,pending:false,error:''};ui={};
  dialog=el('dialog',document.body,'amb-dialog');dialog.id='astralMailbox';dialog.setAttribute('aria-labelledby','ambTitle');dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
  const h=el('header',dialog,'amb-header');const badge=el('span',h,'amb-title-icon');art(badge,'','mail-unread');const l=el('div',h,'amb-title');const title=el('h2',l,'','邮箱');title.id='ambTitle';el('small',l,'','美塔忒隆通信终端');art(h,'amb-orbit','mail-orbit');
  const close=button(h,'amb-close',undefined,dismiss);close.autofocus=true;close.setAttribute('aria-label','关闭邮箱');art(close,'','close-icon');
@@ -75,8 +96,9 @@ function open(source){
  function setMode(mode){if(state.mode!==mode){state.mode=mode;state.selected=null;ui.rows.scrollTop=0;render()}}
  ui.all=button(tabs,'amb-tab','全部邮件',()=>setMode('all'));ui.unread=button(tabs,'amb-tab',undefined,()=>setMode('unread'));el('span',ui.unread,'','未读');ui.count=el('span',ui.unread,'amb-count');ui.total=el('span',tabs,'amb-total');
  ui.rows=el('div',inbox,'amb-rows');const reading=el('section',panes,'amb-reading');reading.setAttribute('aria-label','邮件正文');ui.detail=el('div',reading,'amb-detail');ui.detail.tabIndex=-1;
- const foot=el('footer',reading,'amb-footer');ui.hint=el('span',foot,'amb-hint');const all=button(foot,'amb-secondary','全部领取');all.disabled=true;all.setAttribute('aria-describedby','ambClaimStatus');const claim=button(foot,'amb-primary');claim.disabled=true;claim.setAttribute('aria-describedby','ambClaimStatus');art(claim,'','gift-icon');el('span',claim,'','领取附件');ui.hint.id='ambClaimStatus';
- dialog.showModal();if(state.messages.length){state.selected=state.messages[0].id;mark(state.selected)}render();return true
+ const foot=el('footer',reading,'amb-footer');ui.hint=el('span',foot,'amb-hint');const all=ui.claimAll=button(foot,'amb-secondary','全部领取',()=>void syncSupply(state,true));all.disabled=true;all.setAttribute('aria-describedby','ambClaimStatus');const claim=ui.claim=button(foot,'amb-primary',undefined,()=>void syncSupply(state,true));claim.disabled=true;claim.setAttribute('aria-describedby','ambClaimStatus');art(claim,'','gift-icon');el('span',claim,'','领取附件');ui.hint.id='ambClaimStatus';
+ dialog.showModal();if(state.messages.length){state.selected=state.messages[0].id;mark(state.selected)}render();if(source===undefined)void syncSupply(state);return true
 }
+window.addEventListener('astral-account-change',dismiss);
 window.AstralMailbox=Object.freeze({open,back:dismiss,unreadCount:()=>unread(builtin,read)});
 })();

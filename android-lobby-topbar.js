@@ -115,6 +115,7 @@ let fitFrame=0;
 function fitAll(){for(const node of values.keys())fit(node)}
 function scheduleFit(){if(fitFrame)return;fitFrame=requestAnimationFrame(()=>{fitFrame=0;fitAll()})}
 function resource(label,icon){const panel=el('button',top,'at-resource four-button');panel.type='button';panel.setAttribute('aria-label',label);panel.dataset.wallet=icon;el('span',panel,'at-label',label);const value=el('span',panel,'at-value','—');panel.onclick=()=>window.AstralWallet?.open();return {panel,value}}
+window.AstralStamina?.mount(top);
 const inmana=resource('因玛那','inmana'),starstone=resource('星石','starstone');
 
 function refresh(){paintAccount();scheduleFit()}

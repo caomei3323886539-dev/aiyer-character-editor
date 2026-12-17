@@ -149,6 +149,7 @@ function renderReader(){
  element('p',content,'',chapters[episode]);
  if(storyStatus)element('p',content,'u-story-status',storyStatus).setAttribute('role','status');
  if(storyStep===episode){
+  element('p',content,'u-story-status','首通奖励包含初级活力补充剂 ×1。');
   const complete=storyButton(content,storyBusy?'正在结算…':'完成本节 · 150 EXP',()=>void syncStory(true),'at-aal-action');
   complete.disabled=storyBusy;
  }else if(storyStep===null){
@@ -179,6 +180,7 @@ async function syncStory(complete=false){
   if(complete){
    setStory('episodes');
    void window.AstralAccountLevel?.refresh();
+   void window.AstralStamina?.refresh();
    return;
   }
  }catch{
