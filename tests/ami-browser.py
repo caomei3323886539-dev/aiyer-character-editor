@@ -33,7 +33,7 @@ with sync_playwright() as p:
    assert page.evaluate("""()=>[...document.querySelectorAll('.ami-btn,.ami-status')].every(el=>{let r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.top>=0})"""),(w,h,folder)
    back=page.get_by_role('button',name='返回',exact=True)
    assert back.count()==1
-   assert back.evaluate("""el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.right<=innerWidth&&r.bottom<=innerHeight&&s.backgroundImage.includes('/assets/shared-ui/universal-back.png')&&s.backgroundSize==='contain'&&getComputedStyle(el,'::before').content==='none'}"""),(w,h)
+   assert back.evaluate("""el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.right<=innerWidth&&r.bottom<=innerHeight&&s.backgroundImage.includes('/assets/shared-ui/universal-back.png')&&s.backgroundSize.endsWith(' auto')&&getComputedStyle(el,'::before').content==='none'}"""),(w,h)
    assert page.locator('.four-header').evaluate("""head=>{const controls=[...head.querySelectorAll('.astral-back-button,.astral-home-button,.astral-hud-currency')],h=head.getBoundingClientRect(),r=controls.map(el=>el.getBoundingClientRect());return getComputedStyle(head).backgroundColor==='rgba(248, 252, 255, 0.96)'&&r.length===4&&r[0].left-h.left>=8.5&&r[0].left-h.left<=17&&r.every((b,i)=>b.width>=44&&b.height>=44&&b.left>=h.left&&b.right<=h.right&&b.top>=h.top&&b.bottom<=h.bottom&&(!i||r[i-1].right<=b.left))}"""),(w,h)
    page.screenshot(path='ami-'+str(w)+'.png')
   assert page.locator('.ami-btn').count()>=2
@@ -63,12 +63,12 @@ with sync_playwright() as p:
      const plate=[...head.querySelectorAll('.astral-hud-currency')].map(c=>{
        const b=c.getBoundingClientRect();
        if(!getComputedStyle(c,'::after').backgroundImage.includes('/currency/'+c.dataset.wallet+'.png'))throw Error('counter icon missing');
-       return {hit:b.height,y0:b.top-h.top,y1:h.bottom-b.bottom};
+       return {hit:b.height,face:parseFloat(getComputedStyle(c,'::before').height),y0:b.top-h.top,y1:h.bottom-b.bottom};
      });
      return {left:back.left-h.left,backHit:back.height,plate,rail:getComputedStyle(head).backgroundColor};
     }""")
     assert 8.5<=result['left']<=17 and result['backHit']>=44 and result['rail']=='rgba(248, 252, 255, 0.96)',(name,w,h,result)
-    assert len(result['plate'])==2 and all(p['hit']>=44 and min(p['y0'],p['y1'])>=0 for p in result['plate']),(name,w,h,result)
+    assert len(result['plate'])==2 and all(p['hit']>=44 and abs(p['face']-max(28,min(46,h*.072)))<.5 and min(p['y0'],p['y1'])>=0 for p in result['plate']),(name,w,h,result)
    print(name, len(lengths),'landscape viewports passed')
   check_hud('.four-header.astral-system-bar','Backpack')
   page.evaluate('AstralBackpack.unmount()')
