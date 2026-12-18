@@ -28,8 +28,8 @@ function announce(){
   entry.dataset.signedIn=String(state.mode==='account');
   entry.setAttribute('aria-label',state.mode==='account'?'打开账号，当前已登录':'打开账号');
  }
- if(state.account?.user_id)void api.commissions().then(()=>window.AstralAccountLevel?.refresh()).catch(()=>{});
  window.dispatchEvent(new CustomEvent('astral-account-change',{detail:state}));
+ if(state.account?.user_id)void api.commissions().then(()=>window.AstralAccountLevel?.refresh()).catch(()=>{});
 }
 function close(){if(!dialog||!dialog.open)return false;if(busy)return true;dialog.close();dialog.remove();dialog=null;notice='';titleEntry=false;return true}
 function input(parent,label,type,autocomplete){const l=node('label',parent,label,'aa-label');const x=node('input',l);x.type=type;x.autocomplete=autocomplete;x.required=true;x.maxLength=type==='email'?254:128;return x}
@@ -229,6 +229,6 @@ async function materials(fn){
  const actor=api.state().account?.user_id;
  try{return await fn()}finally{if(actor&&actor!==api.state().account?.user_id)announce()}
 }
-window.AstralAccountUI=Object.freeze({characterDimensions:(...args)=>materials(()=>api.characterDimensions(...args)),characterGrowth:(...args)=>materials(()=>api.characterGrowth(...args)),bounty:(...args)=>materials(()=>api.bounty(...args)),stamina:api.stamina,staminaMail:api.staminaMail,currencyMail:api.currencyMail,commissions:api.commissions,accountLevel:api.accountLevel,bond:(...args)=>api.bond(...args),materialInventory:()=>materials(api.materialInventory),materialActions:()=>materials(api.materialActions),materialExecute:id=>materials(()=>api.materialExecute(id)),readWallet,open,titleReady,back:()=>close()||cancelPending(),state:api.state,readCatalogOwnership});
+window.AstralAccountUI=Object.freeze({characterDimensions:(...args)=>materials(()=>api.characterDimensions(...args)),characterGrowth:(...args)=>materials(()=>api.characterGrowth(...args)),bounty:(...args)=>materials(()=>api.bounty(...args)),stamina:(...args)=>materials(()=>api.stamina(...args)),staminaMail:api.staminaMail,currencyMail:api.currencyMail,commissions:(...args)=>materials(()=>api.commissions(...args)),accountLevel:(...args)=>materials(()=>api.accountLevel(...args)),bond:(...args)=>api.bond(...args),materialInventory:()=>materials(api.materialInventory),materialActions:()=>materials(api.materialActions),materialExecute:id=>materials(()=>api.materialExecute(id)),readWallet,open,titleReady,back:()=>close()||cancelPending(),state:api.state,readCatalogOwnership});
 })();
 

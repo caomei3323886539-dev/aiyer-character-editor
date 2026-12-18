@@ -94,8 +94,9 @@ function show(box,c,page,i,select,saved){
   }catch{/* Standalone or cross-origin catalog. */}
   const owner=account?.state()?.account?.user_id;
   const ready=()=>Boolean(c.owned&&owner&&panel.isConnected&&account.state()?.account?.user_id===owner);
-  let pending=false, progress=null, config=null;
+  let pending=false, progress=null, config=null, serviceMessage='';
   const talk=action(actions,'每日交流 +50 EXP',()=>change('talk'),true);
+  const retryBond=action(actions,'重新同步羁绊',()=>change('read'),true);retryBond.hidden=true;
   for(const label of ['赠送礼物','个人剧情'])action(actions,label,()=>{},true);
   const rewards=el(panel,'section',null,'cp-bond-actions');
   el(rewards,'h3','阶段奖励');
@@ -114,7 +115,11 @@ function show(box,c,page,i,select,saved){
     status.textContent='生命 +'+progress.hp+'　攻击 +'+progress.attack;
    }
    talk.disabled=!ready()||!progress||progress.talkedToday||progress.level===50||pending;
-   if(progress?.talkedToday)talk.textContent='今日已交流';
+   talk.textContent=progress?.talkedToday?'今日已交流':'每日交流 +50 EXP';
+   retryBond.hidden=!ready()||(!serviceMessage&&!!progress);
+   retryBond.disabled=pending;
+   if(pending&&!progress)status.textContent='正在同步羁绊…';
+   else if(serviceMessage)status.textContent=serviceMessage;
    list.replaceChildren();
    for(const level of config.levels.filter(item=>item.reward&&item.level>1)){
     const reward=level.level===20&&c.id==='CHR-900001'?'空之镰 ×1':level.reward;
@@ -132,8 +137,10 @@ function show(box,c,page,i,select,saved){
    pending=true;render();
    try{
     const data=await account.bond(c.id,operation,level);
-    if(ready())progress=data;
-   }catch{if(ready())notice.textContent='羁绊服务暂不可用，请重新打开后重试。'}
+    if(ready()){progress=data;serviceMessage=''}
+   }catch(error){if(ready())serviceMessage=error?.code==='BOND_NOT_OWNED'?'当前账号未持有该角色。':
+     error?.code==='BOND_REWARD_UNAVAILABLE'?'尚未达到奖励等级，请同步后重试。':
+     '羁绊暂未同步，请重新同步。'}
    finally{pending=false;if(ready())render();}
   }
   bondConfig.then(data=>{

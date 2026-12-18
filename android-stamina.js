@@ -146,17 +146,20 @@ function open(){
  },1000);
 }
 function accountChanged(){
- owner=user();
+ const id=user();
+ if(id===owner)return;
+ owner=id;
  generation++;
  data=null;
  retry=null;
  busy=false;
  error='';
  render();
- setTimeout(()=>void sync(),0);
+ if(owner)void sync();
 }
-window.addEventListener('focus',()=>void sync());
+function warm(){if(!data||error||Date.now()-receivedAt>=10000)void sync()}
+window.addEventListener('focus',warm);
 window.addEventListener('astral-account-change',accountChanged);
-window.AstralStamina=Object.freeze({mount,open,back,refresh:()=>sync(),supplementIcon});
+window.AstralStamina=Object.freeze({mount,open,back,refresh:()=>sync(),warm,supplementIcon});
 accountChanged();
 })();
