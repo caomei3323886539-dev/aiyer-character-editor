@@ -4,7 +4,6 @@ import {readFile,stat} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {prepareOfficialBinding,verifyOfficialBinding,pinnedResourceKey,canonicalBytes} from './official-resource-authority.mjs';
-import {validatePackage} from './publisher.mjs';
 const fail=m=>{throw Error('Release workbench: '+m)};
 const hash=x=>createHash('sha256').update(x).digest('hex');
 export async function draftApproval(input,{actor,ciRunId,expiresAt,reason,expectedAuthorityFingerprint}){
@@ -12,7 +11,7 @@ export async function draftApproval(input,{actor,ciRunId,expiresAt,reason,expect
  if(typeof actor!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(actor)||!Number.isSafeInteger(ciRunId)||ciRunId<1||typeof expiresAt!=='string'||!Number.isFinite(expiry)||expiry<=now||expiry>now+86400000||typeof reason!=='string'||reason.trim().length<1||reason.trim().length>500||!/^[a-f0-9]{64}$/.test(expectedAuthorityFingerprint))fail('approval metadata');
  const verified=await verifyOfficialBinding(input),e=verified.envelope;
  if(e.authorityKeyFingerprint!==expectedAuthorityFingerprint)fail('authority fingerprint mismatch');
- const payload=validatePackage(JSON.parse(input.packageBytes.toString('utf8')));
+ const payload=verified.payload;
  if(hash(canonicalBytes(payload))!==e.payloadSha256)fail('payload mismatch');
  return {status:'approval_draft_only',productionMutation:false,ciVerified:false,operatorVerified:false,reason:reason.trim(),
   preview:{characterId:e.characterId,revision:e.revision,displayName:payload.display_name,element:payload.element,role:payload.role,assets:payload.asset_manifest.length,engine:payload.battle_config.engine,resourceVersion:e.resource.resourceVersion},

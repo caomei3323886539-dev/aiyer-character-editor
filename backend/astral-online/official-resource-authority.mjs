@@ -3,6 +3,7 @@ import {createHash,createPublicKey,verify,constants} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {verifyAssets} from './publisher.mjs';
 import {GROWTH_ENGINE} from './growth-profile.mjs';
+import {sealedFelicia} from './felicia-formal/candidate.mjs';
 const POLICY='astral-official-release-v1',sha=/^[a-f0-9]{64}$/,commit=/^[a-f0-9]{40}$/;
 const fail=p=>{throw Error('Official resource authority: '+p)};
 const hash=x=>createHash('sha256').update(x).digest('hex');
@@ -45,6 +46,32 @@ function resourceBinding(bytes,sig,k,ctx,pkg){
  for(const a of pkg.assets){const e=index.get(a.path);if(!e||e.sha256!==a.sha256||e.size!==a.bytes)fail('asset not bound to signed resources '+a.kind)}
  return {clientVersionCode:m.clientVersionCode,resourceVersion:m.resourceVersion,manifestSha256:hash(bytes),signatureSha256:hash(sig),keyFingerprint:fingerprint(k)};
 }
+// This pins the *whole* approved R1 package after canonical normalization.
+const FELICIA_R1='a6c848cf034b7abd1ca25447c67cd9318e22e75287ae4e490d4db73951d5af1d';
+const FELICIA_POLICY='astral-official-release-felicia-r1-public-v1';
+export async function feliciaReleasePackage(dir){
+ const {payload:p}=await sealedFelicia(dir);
+ const bytes=canonicalBytes({schemaVersion:p.schema_version,characterId:p.character_id,revision:p.revision,
+  displayName:p.display_name,element:p.element,role:p.role,profile:p.profile,battleConfig:p.battle_config,assets:p.asset_manifest});
+ if(hash(bytes)!==FELICIA_R1)fail('unexpected Felicia release package');
+ return bytes;
+}
+async function verifyFeliciaReleaseAssets(pkg,repoRoot){
+ const {realpath,stat}=await import('node:fs/promises');
+ const {resolve,sep}=await import('node:path');
+ const {checkPng}=await import('./png-profile.mjs');
+ const root=await realpath(repoRoot);
+ for(const a of pkg.assets){
+  const file=await realpath(resolve(root,a.path));
+  if(!file.startsWith(root+sep))fail('Felicia asset outside repository');
+  const st=await stat(file);if(!st.isFile()||st.size!==a.bytes)fail('Felicia asset size '+a.kind);
+  const b=await readFile(file);if(hash(b)!==a.sha256)fail('Felicia asset digest '+a.kind);
+  checkPng(b,a.kind);
+ }
+ return {character_id:pkg.characterId,revision:pkg.revision,schema_version:pkg.schemaVersion,
+  display_name:pkg.displayName,element:pkg.element,role:pkg.role,profile:pkg.profile,
+  battle_config:pkg.battleConfig,asset_manifest:pkg.assets};
+}
 // All context/key arguments are supplied by trusted deployment configuration, NOT request JSON.
 // Build a signing candidate only after exact package, PNG and APB validation.
 export async function prepareOfficialBinding({packageBytes,resourceManifestBytes,resourceSignature,repoRoot,context,resourcePublicKey,authorityPublicKey}){
@@ -52,11 +79,13 @@ export async function prepareOfficialBinding({packageBytes,resourceManifestBytes
  if(fingerprint(rk)===fingerprint(ak))fail('separate authority and resource trust keys required');
  raw(packageBytes,4_000_000,'package size');const pkg=json(packageBytes,'package JSON');
  if(!canonicalBytes(pkg).equals(packageBytes))fail('package must use canonical JSON bytes');
- if(pkg.characterId!==context.characterId||pkg.revision!==context.expectedRevision+1||pkg.battleConfig?.engine!==GROWTH_ENGINE)fail('character revision/engine mismatch');
- const payload=await verifyAssets(pkg,repoRoot);
+ const isFelicia=pkg.battleConfig?.engine==='APB-extension/1';
+ if(pkg.characterId!==context.characterId||pkg.revision!==context.expectedRevision+1||
+   (isFelicia?hash(packageBytes)!==FELICIA_R1:pkg.battleConfig?.engine!==GROWTH_ENGINE))fail('character revision/engine mismatch');
+ const payload=isFelicia?await verifyFeliciaReleaseAssets(pkg,repoRoot):await verifyAssets(pkg,repoRoot);
  const resource=resourceBinding(resourceManifestBytes,resourceSignature,rk,context,pkg);
- const envelope={policy:POLICY,characterId:pkg.characterId,revision:pkg.revision,expectedRevision:context.expectedRevision,sourceCommit:context.sourceCommit,approvalId:context.approvalId,packageSha256:hash(packageBytes),payloadSha256:hash(canonicalBytes(payload)),authorityKeyFingerprint:fingerprint(ak),resource};
- return {envelope,signingBytes:canonicalBytes(envelope)};
+ const envelope={policy:isFelicia?FELICIA_POLICY:POLICY,characterId:pkg.characterId,revision:pkg.revision,expectedRevision:context.expectedRevision,sourceCommit:context.sourceCommit,approvalId:context.approvalId,packageSha256:hash(packageBytes),payloadSha256:hash(canonicalBytes(payload)),authorityKeyFingerprint:fingerprint(ak),resource};
+ return {envelope,payload,signingBytes:canonicalBytes(envelope)};
 }
 // No private key is accepted; sign offline. Recompute binding and verify before returning payload.
 export async function verifyOfficialBinding(input){
@@ -64,5 +93,5 @@ export async function verifyOfficialBinding(input){
  const k=key(input.authorityPublicKey);signature(envelopeBytes,authoritySignature,k,'official authority');
  const prepared=await prepareOfficialBinding(input);
  if(!prepared.signingBytes.equals(envelopeBytes))fail('signed binding mismatch');
- return {status:'verified_offline',envelope:prepared.envelope,envelopeSha256:hash(envelopeBytes),packageSha256:prepared.envelope.packageSha256};
+ return {status:'verified_offline',envelope:prepared.envelope,envelopeSha256:hash(envelopeBytes),packageSha256:prepared.envelope.packageSha256,payload:prepared.payload};
 }

@@ -34,6 +34,20 @@ const SlaytiaR1=(()=>{
  return {id,initial,step,stats,skills,talents,matches,start,cast}
 })()
 
+function feliciaR1(r,assets){
+ const b=r.battle_config,g=b?.progression,keys=['hp','mp','attack','defense','speed'];
+ const start=[612,864,648,24,118],step=[62,15,27,3,2];
+ if(r.character_id!=='CHR-900002'||r.revision!==1||r.display_name!=='菲莉娅'||r.element!=='暗'||r.role!=='辅助'||r.profile?.race!=='天翼族'||
+ b?.engine!=='APB-extension/1'||b.candidateSha256!=='6fa086aec2556c9bd5ed15394bc10e7a72f4586fba2d83f811da54d281aed775'||
+ b.engineSha256!=='024678bf0a54f5dcf4b9e630276e34a62fab6c249c504f82a5bc17c77b898b09'||assets.avatar?.sha256!=='a264af852a5507a1570db3abf1fb809768a4457fc0e47a92c9ab55a2b5d62455'||
+ g?.levelCap!==90||g?.breakthroughEvery!==10||!keys.every((k,i)=>g.base?.[k]===start[i]&&g.increments?.[k]===step[i])||
+ ![b.skills,b.talentDisplay].every(rows=>Array.isArray(rows)&&rows.length===4&&rows.every(x=>text(x?.name,100)&&text(x?.effect,1000))))return null;
+ return {stats(level){
+  if(!Number.isInteger(level)||level<1||level>90)throw RangeError('等级必须在 1 到 90 之间');
+  return Object.fromEntries(keys.map((k,i)=>[k,start[i]+(level-1)*step[i]]));
+ },skills:b.skills.map((s,i)=>({name:text(s.name,100),effect:text(s.effect,1000),slot:slots[i]})),
+ talents:b.talentDisplay.map(t=>({name:text(t.name,100),effect:text(t.effect,1000)}))};
+}
  const slots=['普攻','主力','衍生','绝招'];
  const artBase='https://caomei3323886539-dev.github.io/aiyer-character-editor/';
  const artPath=/^assets\/character\/official\/CHR-[0-9]{6}\/r[1-9][0-9]*\/(?:avatar|portrait|battle-portrait)\.png$/;
@@ -62,9 +76,9 @@ const SlaytiaR1=(()=>{
     if(!a||!['portrait','battle-portrait','avatar'].includes(a.kind)||a.path!==prefix+a.kind+'.png'||!/^[a-f0-9]{64}$/.test(a.sha256)||!Number.isSafeInteger(a.bytes)||a.bytes<57||a.bytes>20*1024*1024||assets[a.kind])throw Error('目录美术清单无效');
     assets[a.kind]={path:a.path,sha256:a.sha256,bytes:a.bytes};
    }
-   const raw=r.battle_config?.skills;
+   const raw=r.battle_config?.skills,felicia=feliciaR1(r,assets);
    const skills=Array.isArray(raw)&&raw.length===4?raw.map((s,i)=>({slot:slots[i],name:text(s?.name,100)})).filter(s=>s.name):[];
-   return {id:r.character_id,name:text(r.display_name,100),revision:r.revision,element:r.element,role:r.role,race:text(r.profile?.race,60),description:text(r.profile?.description,4000),region:text(r.profile?.region,60),rarity:Number.isInteger(r.profile?.rarity)&&r.profile.rarity>=1&&r.profile.rarity<=5?r.profile.rarity:(r.character_id===SlaytiaR1.id&&r.revision===1?5:null),skills,assets};
+   return {id:r.character_id,name:text(r.display_name,100),revision:r.revision,element:r.element,role:r.role,race:text(r.profile?.race,60),description:text(r.profile?.description,4000),region:text(r.profile?.region,60),rarity:Number.isInteger(r.profile?.rarity)&&r.profile.rarity>=1&&r.profile.rarity<=5?r.profile.rarity:(r.character_id===SlaytiaR1.id&&r.revision===1?5:null),skills:felicia?.skills??skills,assets,felicia};
   });
  }
  async function verifiedPortrait(asset,{fetcher=globalThis.fetch,cryptoApi=globalThis.crypto}={}){
@@ -187,14 +201,14 @@ const SlaytiaR1=(()=>{
    e('h3','基础属性',metricHeader);
    const metricLevel=owned.levels.has(c.id)?e('strong','Lv.'+owned.levels.get(c.id),metricHeader):null;
 
-   const sl=SlaytiaR1.matches(c),lv=owned.levels.get(c.id)||1;
-   const base=sl?SlaytiaR1.stats(lv):null;
+   const sl=SlaytiaR1.matches(c),lv=owned.levels.get(c.id)||1,progress=sl?SlaytiaR1:c.felicia;
+   const base=progress?.stats(lv)??null;
    const metrics=e('div',null,basic);metrics.className='catalog-metrics';
    const statFields={};
    for(const [n,art] of [['生命','hp'],['魔力','mp'],['攻击','attack'],['防御','defense'],['速度','speed']]){
     const v=e('div',null,metrics),i=e('img',null,v);i.src='assets/character-roster-v1/icon-'+art+'.png';i.alt='';e('small',({hp:'生命值',mp:'魔力值',attack:'攻击力',defense:'防御力'})[art]||n,v);statFields[art]=e('strong',base?String(base[art]):'—',v);
    }
-   const metricNote=e('p',sl?'Lv.'+lv+' · 裸装基础值　暴击率 25%　暴击伤害 180%　魔力获取效率 120%　治疗加成 0%　元素伤害与抗性 15%':'该角色暂未公开战斗数值。',basic);metricNote.className='catalog-stat-note';metricNote.hidden=true;metricNote.setAttribute('role','status');
+   const metricNote=e('p',sl?'Lv.'+lv+' · 裸装基础值　暴击率 25%　暴击伤害 180%　魔力获取效率 120%　治疗加成 0%　元素伤害与抗性 15%':progress?'Lv.'+lv+' · 裸装基础值':'该角色暂未公开战斗数值。',basic);metricNote.className='catalog-stat-note';metricNote.hidden=true;metricNote.setAttribute('role','status');
    const metricBtn=btn('进阶属性',ev=>{metricNote.hidden=!metricNote.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!metricNote.hidden))},metrics,'catalog-metrics-detail');
    metricBtn.setAttribute('aria-expanded','false');
    const detailText=e('p',c.description||'暂无公开角色介绍。',metricNote);detailText.className='glass-story'
@@ -212,10 +226,11 @@ const SlaytiaR1=(()=>{
      if(sl){const k=SlaytiaR1.skills.find(k=>k.name===s.name);tile.title=k.effect;
        tile.style.height='auto';tile.style.minHeight='6em';const info=e('small',k.percent+'% · 耗魔 '+k.costPct+'% · 冷却 '+k.cooldown+' 回合　'+k.effect,tile);
        info.style.cssText='grid-column:1/-1;white-space:normal;line-height:1.45;font-size:clamp(11px,1.45vw,18px)';}
+     else if(s.effect)e('small',s.effect,tile);
      const jump=btn(null,()=>{tab(1);buttons[1].focus()},overview,'catalog-skill-jump');jump.setAttribute('aria-label','查看技能：'+s.name);jump.append(glyph.cloneNode(true));
     }
    }else e('p','暂无公开技能。',skillPane);
-   e('h3','天赋',talentPane);if(sl){for(const t of SlaytiaR1.talents){e('strong',t.name,talentPane);e('p',t.effect,talentPane)}}else e('p','暂无公开天赋资料。',talentPane);
+   e('h3','天赋',talentPane);if(progress){for(const t of progress.talents){e('strong',t.name,talentPane);e('p',t.effect,talentPane)}}else e('p','暂无公开天赋资料。',talentPane);
    e('h3','魔装',gearPane);e('p','暂无公开魔装资料。',gearPane);
    }
    e('h3','角色档案',bio);e('p',c.description||'暂无公开角色介绍。',bio).className='detail-bio';
@@ -230,14 +245,14 @@ const SlaytiaR1=(()=>{
     btn('获取途径',ev=>{source.hidden=!source.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!source.hidden))},foot,'asu-action').setAttribute('aria-expanded','false');
    }
    if(player){
-    const model={...c,owned:owned.levels.has(c.id),level:owned.levels.get(c.id),skills:sl?SlaytiaR1.skills:c.skills,talents:sl?SlaytiaR1.talents:[]};
+    const model={...c,owned:owned.levels.has(c.id),level:owned.levels.get(c.id),skills:progress?.skills??c.skills,talents:progress?.talents??[]};
     const drawPanes=[];
     ['growth','skill','talent','gear','bond'].forEach((page,n)=>{
      let selected=0;
      function draw(i=selected){selected=i;player.show(panes[n+1],model,page,i,draw)}
      drawPanes.push(draw);draw();
     });
-    if(sl&&model.owned&&growth){
+    if(progress&&model.owned&&growth){
      let pending=null,busy=false;
      const owner=actor?.();
      const current=()=>epoch===rev&&(!actor||!!owner&&actor()===owner);
@@ -246,11 +261,11 @@ const SlaytiaR1=(()=>{
       if(epoch!==rev)return;
       model.accountGrowth=state;
       model.level=state.level;model.stage=state.stage;
-      model.skills=SlaytiaR1.skills.map((skill,i)=>({...skill,level:state.skills?.[i]??1}));
-      model.talents=SlaytiaR1.talents.map((talent,i)=>({...talent,active:state.talents?.includes(i+1)}));
+      model.skills=progress.skills.map((skill,i)=>({...skill,level:state.skills?.[i]??1}));
+      model.talents=progress.talents.map((talent,i)=>({...talent,active:state.talents?.includes(i+1)}));
       owned.levels.set(c.id,state.level);
       for(const field of [levelLabel,metricLevel])if(field)field.textContent='Lv.'+state.level;
-      const stats=SlaytiaR1.stats(state.level);
+      const stats=progress.stats(state.level);
       for(const [key,field] of Object.entries(statFields))field.textContent=String(stats[key]);
      };
      model.syncGrowth=async(action='read',payload={})=>{
@@ -306,8 +321,8 @@ const SlaytiaR1=(()=>{
      void model.syncGrowth();
     }
     if(model.owned)btn('角色养成',()=>tab(1),foot,'glass-grow');
-    if(sl&&model.owned){
-     const next=SlaytiaR1.stats(Math.min(90,lv+1));
+    if(progress&&model.owned){
+     const next=progress.stats(Math.min(90,lv+1));
      const line=e('small',lv===90?'已满级':'下一级　生命 '+next.hp+'　攻击 '+next.attack+'　防御 '+next.defense,growthPane);
      line.className='cp-next';
     }
@@ -315,8 +330,8 @@ const SlaytiaR1=(()=>{
     const growth=e('section',null,sidebar);sidebar.insertBefore(growth,foot);growth.hidden=true;growth.className='glass-growth'
     e('h3','角色养成',growth)
     e('p','角色等级　Lv.'+lv+' / 90',growth)
-    if(sl){
-     const values=SlaytiaR1.stats(Math.min(90,lv+1))
+    if(progress){
+     const values=progress.stats(Math.min(90,lv+1))
      for(const [k,l] of [['hp','生命值'],['mp','魔力值'],['attack','攻击力'],['defense','防御力'],['speed','速度']])
       e('div',l+'　'+base[k]+(lv<90?'　→　'+values[k]:''),growth)
      e('small',lv<90?'下一等级裸装属性预览':'已达最高等级',growth)
