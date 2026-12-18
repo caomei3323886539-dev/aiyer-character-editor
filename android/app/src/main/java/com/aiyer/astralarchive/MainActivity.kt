@@ -309,7 +309,7 @@ class MainActivity : Activity() {
         setContentView(web)
         web.addJavascriptInterface(DisplayBridge(), "AstralDisplay")
         web.addJavascriptInterface(DeviceBridge(), "AstralDevice")
-        web.addJavascriptInterface(UpdateBridge(), "AstralUpdater")
+        // No production updater bridge in the co-installable acceptance app.
         metricsThread.start()
         window.addOnFrameMetricsAvailableListener(metricsListener, android.os.Handler(metricsThread.looper))
         web.post { applyRefresh() }
@@ -370,7 +370,7 @@ class MainActivity : Activity() {
         }
     }
     override fun onPause() { appForeground=false; if (::web.isInitialized) { web.evaluateJavascript("window.AstralUpdateUI?.appForeground(false); window.AstralTitleMusic?.pause()", null); web.onPause() }; super.onPause() }
-    override fun onResume() { super.onResume(); appForeground=true; UpdateBadge.opened(this); updater.resume(); if (::web.isInitialized) { web.onResume(); web.post { immersive(); applyRefresh(); web.evaluateJavascript("window.AstralUpdateUI?.appForeground(true); if(!window.nightDialog)window.AstralTitleMusic?.resume()", null) } } }
+    override fun onResume() { super.onResume(); appForeground=true; /* Acceptance build cannot invoke the production updater. */ if (::web.isInitialized) { web.onResume(); web.post { immersive(); applyRefresh(); web.evaluateJavascript("window.AstralUpdateUI?.appForeground(true); if(!window.nightDialog)window.AstralTitleMusic?.resume()", null) } } }
     override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); if (hasFocus && ::web.isInitialized) web.post { immersive() } }
     override fun onSaveInstanceState(outState: Bundle) { if (::web.isInitialized) web.saveState(outState); super.onSaveInstanceState(outState) }
     @Deprecated("Legacy file chooser callback")

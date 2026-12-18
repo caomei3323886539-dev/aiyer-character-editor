@@ -1,0 +1,57 @@
+name: Slaytia isolated Android 295 acceptance APK
+on:
+  push:
+    branches: [test/slaytia-r2-android-295]
+permissions:
+  contents: read
+jobs:
+  stage-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Test isolation and prepare Android assets
+        run: |
+          node --test tests/slaytia-r2.test.mjs ops/acd/slaytia/qa/edge.test.mjs
+          python3 -m pip install Pillow==11.3.0 fonttools==4.60.1 Brotli==1.1.0 imageio-ffmpeg==0.6.0
+          python3 android/tools/prepare_hexa_hd.py
+          python3 android/tools/prepare_rounded_fonts.py
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build co-installable APK using debug signing only
+        working-directory: android
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Verify APK identity and the isolated game entry
+        run: |
+          file=android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$file" | grep "package: name='com.aiyer.astralarchive.slaytiaqa.r295' versionCode='295'"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$file"
+          python3 - "$file" <<'PY'
+          from zipfile import ZipFile
+          import sys
+          with ZipFile(sys.argv[1]) as f:
+              client=f.read('assets/astral-account-client.js')
+              start=f.read('assets/android-landscape.html')
+              term=f.read('assets/android-terminal.js')
+              assert b'https://ertlbibrsblzyhlijmir.supabase.co' in client and b'pzpqkcaqqkkglvbatosc' not in client
+              assert b'astral-slaytia-r2-accept' in client
+              assert b'Content-Security-Policy' in start and b'ertlbibrsblzyhlijmir.supabase.co' in start
+              assert b'<script src="android-update.js">' not in start
+              assert '斯蕾缇娅 R2 验收服'.encode() in start
+              assert '服务器已记录验收通过'.encode() in term
+          PY
+          cp "$file" AstralArchive-Slaytia-R2-Stage-295.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AstralArchive-Slaytia-R2-Stage-295
+          path: AstralArchive-Slaytia-R2-Stage-295.apk
+          if-no-files-found: error
+          retention-days: 14

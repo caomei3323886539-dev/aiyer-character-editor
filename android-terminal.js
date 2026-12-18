@@ -327,7 +327,11 @@ async function bountyCall(action,payload={}){
  try{
   const result=await api.bounty(action,payload);
   if(api.state()?.account?.user_id!==actor)return;
-  if(action==='read')bountyAccess=result;
+  if(action==='read'){
+   bountyAccess=result;
+   bountyBattle=result.battle||null;
+   bountyTarget=bountyBattle?.enemies[0]?.id||'';
+  }
   else{
    bountyPending=null;
    const receipt=action==='sweep'?result:result.receipt;
@@ -336,17 +340,10 @@ async function bountyCall(action,payload={}){
     if(!result.enemies.some(unit=>unit.id===bountyTarget&&unit.hp>0))
      bountyTarget=result.enemies.find(unit=>unit.hp>0)?.id||'';
    }
-   if(receipt){
-    const labels=new Map(bountyConfig.trials.flatMap(trial=>trial.directions.flatMap(d=>
-     d.drops.flat().map(item=>[item.materialId,item.name]))));
-    const loot=Object.entries(receipt.rewards||{}).map(([id,amount])=>(labels.get(id)||id)+' ×'+amount);
-    bountyNotice=receipt.state==='settled'?'已入库：'+loot.join('、'):'挑战未获胜，未扣体力。';
-    void window.AstralStamina?.refresh();
-    try{bountyAccess=await api.bounty('read')}catch{}
-   }
+   if(receipt)bountyNotice=result.accepted?'服务器已记录验收通过 · 未扣体力、未发奖励。':'验收记录未通过，未改正式数据。';
   }
  }catch(e){
-  const reasons={STA_INSUFFICIENT:'体力不足。',BOUNTY_ROSTER_REQUIRED:'需要持有可正式出战的斯蕾缇娅。',
+  const reasons={QA_OUTAGE:'验收服务暂不可用，请重试。',STA_INSUFFICIENT:'体力不足。',BOUNTY_ROSTER_REQUIRED:'请使用已持有斯蕾缇娅的验收服账号。',
    BOUNTY_DISABLED:'大陆悬赏尚未开放。',BOUNTY_SWEEP_LOCKED:'本难度首通后解锁扫荡。',
    BOUNTY_TIER_LOCKED:'先通关上一难度。',BOUNTY_REQUEST_CONFLICT:'操作已变化，请同步战斗。'};
   bountyNotice=reasons[e.code]||'请求未确认，请重试。';
@@ -362,7 +359,7 @@ function sendBounty(action,payload){
 }
 function renderBountyBattle(){
  const battle=bountyBattle,wrap=element('section',storyScreen,'u-story-panel u-bounty-detail');
- element('h3',wrap,'','大陆悬赏 · 第 '+battle.turns+' 行动');
+ element('h3',wrap,'','斯蕾缇娅 R2 · 第 '+battle.index+'/6 步');
  element('p',wrap,'u-bounty-info',battle.allies.map(unit=>unit.name+'　HP '+unit.hp+'/'+unit.maxHp+'　MP '+unit.mp+'/'+unit.maxMp+(unit.resonance?'　空域共鸣':'' )).join('　'));
  const enemies=element('div',wrap,'u-bounty-levels');
  for(const unit of battle.enemies){
@@ -378,66 +375,27 @@ function renderBountyBattle(){
   button.disabled=bountyBusy||!!bountyPending||!!skill.reason;
   button.title=skill.reason;
  }
- element('p',wrap,'u-bounty-status',bountyBusy?'正在结算…':bountyNotice||'选择敌人和技能。');
+ element('p',wrap,'u-bounty-status',bountyBusy?'正在结算…':bountyNotice||(battle.receipt?(battle.accepted?'服务器已记录验收通过':'验收未通过'):
+  battle.index===5&&!battle.resumed?'请先断线重连或关闭应用重开，然后按「同步战斗」验证 5 层裂痕和共鸣。':
+  '顺序：魔枪 → 裁断 → 裁断 → 魔枪 → 置换 → 同步战斗 → 天击。'));
  if(bountyPending)storyButton(wrap,'重试上次指令',()=>void bountyCall(bountyPending.action,bountyPending.payload)).disabled=bountyBusy;
  if(!battle.receipt)storyButton(wrap,'同步战斗',()=>{
   bountyPending=null;
   void bountyCall('resume',{requestId:battle.requestId});
  }).disabled=bountyBusy;
- if(battle.receipt)storyButton(wrap,'返回悬赏',()=>{bountyBattle=null;renderStory()});
+ if(battle.receipt)storyButton(wrap,'重新验收',()=>sendBounty('start',{requestId:crypto.randomUUID()}));
 }
 function renderBounty(){
- if(!bountyConfig){
-  element('p',storyScreen,'u-bounty-status',bountyLoadFailed?'悬赏奖励配置加载失败。':'正在加载悬赏奖励…');
-  if(bountyLoadFailed)storyButton(storyScreen,'重试',()=>{void loadBounty();renderStory()});
-  return;
- }
  if(bountyBattle){renderBountyBattle();return}
- const {trials,tiers}=bountyConfig;
- const trial=trials[bountyTrial], direction=trial.directions[bountyDirection], tier=tiers[bountyTier];
- const tabs=element('div',storyScreen,'u-bounty-tabs');
- bountyOptions(tabs,trials.map(item=>item.name),bountyTrial,index=>{
-  bountyTrial=index;
-  bountyDirection=0;
-  bountyTier=0;
- });
- const layout=element('div',storyScreen,'u-bounty-layout');
- const notice=element('section',layout,'u-story-panel u-bounty-notice');
- notice.append(image('assets/bounty/notice.webp'));
- const choices=element('div',notice,'u-bounty-directions');
- bountyOptions(choices,trial.directions.map(item=>item.name),bountyDirection,index=>{
-  bountyDirection=index;
-  bountyTier=0;
- });
- const detail=element('section',layout,'u-story-panel u-bounty-detail');
- const levels=element('div',detail,'u-bounty-levels');
- bountyOptions(levels,tiers.map((item,index)=>['I','II','III'][index]+' · '+item.name),
-  bountyTier,index=>{bountyTier=index});
- const levelLabel='推荐 Lv.'+tier.level+(tier.levelConfirmed?'':'（暂定）');
- element('p',detail,'u-bounty-info',levelLabel+' · 成功消耗体力 '+tier.cost);
- if(bountyTier)element('p',detail,'u-bounty-info',tiers[bountyTier-1].name+'首通后解锁挑战');
- const drops=element('ul',detail,'u-bounty-drops');
- for(const reward of direction.drops[bountyTier]){
-  const row=element('li',drops);
-  if(reward.icon)row.append(image(reward.icon));
-  element('span',row,'',reward.name+' ×'+reward.quantity);
- }
- const directionKey=bountyKeys[bountyTrial][bountyDirection], tierNumber=bountyTier+1;
- const cleared=level=>bountyAccess?.clears?.some(row=>row.direction===directionKey&&row.tier===level);
- const unlocked=bountyAccess?.enabled&&(tierNumber===1||cleared(tierNumber-1));
- element('p',detail,'u-bounty-status',bountyBusy?'正在同步…':bountyNotice||
-  (bountyAccess?.enabled?'胜利后扣除体力，奖励自动入库。':'登录并同步后查看挑战状态。'));
- const actions=element('div',detail,'u-bounty-levels');
- storyButton(actions,cleared(tierNumber)?'扫荡':'扫荡 · 首通后解锁',()=>sendBounty('sweep',{
-  p_request:crypto.randomUUID(),p_direction:directionKey,p_tier:tierNumber
- })).disabled=!unlocked||!cleared(tierNumber)||bountyBusy||!!bountyPending;
- storyButton(actions,'开始挑战',()=>sendBounty('start',{
-  requestId:crypto.randomUUID(),direction:directionKey,tier:tierNumber
- })).disabled=!unlocked||bountyBusy||!!bountyPending;
- if(bountyPending)storyButton(detail,'重试上次请求',()=>void bountyCall(bountyPending.action,bountyPending.payload)).disabled=bountyBusy;
- else if(!bountyAccess?.enabled)storyButton(detail,'同步悬赏状态',()=>void bountyCall('read')).disabled=bountyBusy;
-
+ const box=element('section',storyScreen,'u-story-panel u-bounty-detail');
+ element('h3',box,'','斯蕾缇娅 R2 联网验收');
+ element('p',box,'u-bounty-info','仅验收服账号与测试假人。不会消耗体力、发放奖励或修改正式服。');
+ element('p',box,'u-bounty-status',bountyBusy?'正在同步…':bountyNotice||'登录原验收服账号后开始。');
+ storyButton(box,'同步验收账号',()=>void bountyCall('read')).disabled=bountyBusy;
+ storyButton(box,'开始验收',()=>sendBounty('start',{requestId:crypto.randomUUID()})).disabled=!bountyAccess?.enabled||bountyBusy;
+ if(bountyPending)storyButton(box,'重试上次请求',()=>void bountyCall(bountyPending.action,bountyPending.payload)).disabled=bountyBusy;
 }
+
 const modules=[
  ['讨伐','hunt','讨伐'],['主线','story',null],
  ['世界记录','world','世界记录'],['日常委托','commission',null],['大陆悬赏','bounty',null]

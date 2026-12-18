@@ -6,7 +6,7 @@ android {
     namespace = "com.aiyer.astralarchive"
     packaging.dex.useLegacyPackaging = true
     compileSdk = 35
-    defaultConfig { applicationId = "com.aiyer.astralarchive"; minSdk = 29; targetSdk = 35; versionCode = astralBuildCode; versionName = astralVersion }
+    defaultConfig { applicationId = "com.aiyer.astralarchive.slaytiaqa.r295"; minSdk = 29; targetSdk = 35; versionCode = astralBuildCode; versionName = astralVersion }
     defaultConfig { testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
     signingConfigs {
         create("stable") {
