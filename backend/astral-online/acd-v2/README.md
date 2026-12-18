@@ -15,3 +15,21 @@ Verified baseline: `integration/acd-v2` at `83b804fd36499f6eb17de717d215dac01d0e
 - Add an isolated transactional registry reservation/activation and approval receipt path on top of the trusted publisher. Cover concurrent batches, exact retries, aborts, and rollback without rewriting player ownership/progress.
 - Add the compatibility client/server path for generic standard combat, growth and equipment/roster projections. Existing published clients and bounty code hard-code particular roles; **one compatibility client rollout is needed before routine compatible data-only releases can avoid new APKs**. Felicia remains on her sealed soul-mechanism path until replay and settlement parity are proven.
 - Hook packaging, existing trust keys, GitHub preflight, and the separate Owner Studio together. Keep credentials/Owner confirmation server-side; do not copy production secrets into tests. Verify against a free isolated environment, then request production permission and real-device acceptance separately.
+
+## Database draft ID reservation (isolated acceptance only)
+
+`registry-reservations.sql` adds a private side registry. The trusted database
+operator supplies the planner's `key`, `characterId`, and `expectedRevision`
+projection and a stable request UUID. Repeating the same request returns the
+original reservation; reusing that UUID for other content fails. Constraints
+and a transaction serialize competing V2 reservations. IDs stay bound to
+their key even if a later release is abandoned. A failed batch saves nothing.
+
+This is not a production migration or approval endpoint. Existing role IDs and
+revisions are checked against the canonical catalog; no catalog row, ownership,
+battle data, or pool is changed. Unbound historical IDs must come from the
+trusted reviewed legacy map, not player input. The V1 issuer is unchanged, so
+V2 reservations must be allocated in a dedicated operator-configured range.
+Activation must recheck V1/catalog collisions, revisions, signed package bytes,
+Owner approval and pool bindings before publishing. An acknowledged replay
+does not attest that catalog or approval state is still current.

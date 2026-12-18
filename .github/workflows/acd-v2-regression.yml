@@ -24,3 +24,36 @@ jobs:
           node-version: '22'
       - run: node --test backend/astral-online/acd-v2/*.test.mjs
       - run: node --check backend/astral-online/acd-v2/verified-batch.mjs
+  registry-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture
+          POSTGRES_DB: acceptance
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGDATABASE: acceptance
+      PGPASSWORD: fixture
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run registry and unchanged V1 authorization tests in isolated PostgreSQL
+        run: |
+          set -euo pipefail
+          d=backend/astral-online
+          psql -X -v ON_ERROR_STOP=1 \
+            -f "$d/tests/auth-fixture.sql" -f "$d/schema.sql" -f "$d/publisher.sql" \
+            -f "$d/trusted-publisher.sql" -f "$d/production-authorization.sql" \
+            -f "$d/tests/production-authorization.test.sql" \
+            -f "$d/acd-v2/registry-reservations.sql" -f "$d/acd-v2/registry-reservations.test.sql"
+          bash "$d/acd-v2/registry-concurrency.test.sh"
