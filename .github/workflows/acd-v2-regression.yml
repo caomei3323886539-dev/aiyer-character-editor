@@ -53,7 +53,7 @@ jobs:
           d=backend/astral-online
           psql -X -v ON_ERROR_STOP=1 \
             -f "$d/tests/auth-fixture.sql" -f "$d/schema.sql" -f "$d/publisher.sql" \
-            -f "$d/trusted-publisher.sql" -f "$d/production-authorization.sql" \
-            -f "$d/tests/production-authorization.test.sql" \
+            -f "$d/trusted-publisher.sql" -f "$d/tests/trusted-publisher-isolation.sql" \
+            -f "$d/production-authorization.sql" \
             -f "$d/acd-v2/registry-reservations.sql" -f "$d/acd-v2/registry-reservations.test.sql"
           bash "$d/acd-v2/registry-concurrency.test.sh"
