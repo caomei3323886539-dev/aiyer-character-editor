@@ -81,44 +81,87 @@
     dialog.close();
     return true;
   }
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+  }
+
+  function renderRates(config, pool, container) {
+    const { entries, featured, summary } = AstralRecruitmentRules.disclosure(config, pool);
+    const base = document.createElement('section');
+    base.append(element('h3', '基础概率'));
+    const rates = document.createElement('dl');
+    for (const group of summary) {
+      const label = element('dt', group.label);
+      if (group.featured) label.append(element('small', '当期限定五星'));
+      rates.append(label, element('dd', (group.weight / 100).toFixed(2) + '%'));
+    }
+    base.append(rates);
+
+    const { pity } = pool;
+    const rules = document.createElement('section');
+    rules.append(element('h3', featured ? '限定保底' : '常驻保底'));
+    const lines = [];
+    if (featured && pity.soft_start) {
+      lines.push(`第 ${pity.soft_start} 抽起，${featured.display_name}的招募概率每抽提高 ${pity.increment_bp / 100} 个百分点`);
+    }
+    const target = featured?.display_name ?? '常驻五星';
+    lines.push(`连续 ${pity.draw - 1} 抽未获得${target}时，第 ${pity.draw} 抽必得${target}`);
+    if (featured) {
+      lines.push(`抽到${target}后保底计数重置，抽到常驻五星时继续累计`);
+    } else {
+      lines.push('保底时，符合资格的常驻五星角色等概率获得', '抽到任意常驻五星后，保底计数重置');
+    }
+    const list = document.createElement('ul');
+    for (const line of lines) list.append(element('li', line));
+    rules.append(list);
+
+    const details = document.createElement('details');
+    details.append(element('summary', '角色明细与招募说明'));
+    const ticket = config.ticket_items?.[pool.ticket_item];
+    const costs = `单抽 ${config.prices[1]} 星石，十连 ${config.prices[10].toLocaleString('zh-CN')} 星石，逐抽结算。`;
+    details.append(element('p', (ticket ? `本池专用礼券：${ticket.display_name}。　` : '') + costs));
+    const table = document.createElement('table');
+    const header = table.createTHead().insertRow();
+    for (const label of ['角色', '星级', '基础概率']) header.append(element('th', label));
+    const body = table.createTBody();
+    for (const role of entries) {
+      const row = body.insertRow();
+      row.append(element('td', role.display_name), element('td', role.rarity + '★'),
+        element('td', (role.weight / 100).toFixed(4).replace(/\.?0+$/, '') + '%'));
+    }
+    details.append(table);
+    const milestone = pool.milestone;
+    const duplicates = config.duplicate.by_rarity;
+    const gift = milestone ? `累计 ${milestone.total_draws} 抽赠 ${milestone.quantity} 枚当期角色专属心魂石。　` : '';
+    details.append(element('p', gift + `首次获得解锁角色，重复五星、四星分别赠 ${duplicates[5]}、${duplicates[4]} 枚对应角色心魂石。`));
+    container.replaceChildren(base, rules, details);
+  }
+
   document.querySelectorAll('.recruit-detail').forEach(button => {
     button.onclick = async () => {
       opener = button;
-      const tab = active.id, token=++request;
-      const copy=$('recruitDetailsCopy'), rows=$('recruitRates');
+      const tab = active, token = ++request;
+      const copy = $('recruitDetailsCopy'), rows = $('recruitRates');
+      const history = button.dataset.info === 'history';
       rows.replaceChildren();
-      $('recruitDetailsTitle').textContent = $('poolName').textContent + ' · ' + button.textContent;
-      copy.textContent = button.dataset.info==='history'?'该卡池尚未开放，暂无招募记录。':'正在读取首期方案…';
+      $('recruitDetailsTitle').textContent = history ? '招募记录' : '招募概率';
+      $('recruitDialogPool').textContent = $('poolName').textContent;
+      $('recruitDialogKind').textContent = tab.dataset.kind;
+      copy.textContent = history ? '该卡池尚未开放，暂无招募记录。' : '正在读取卡池配置…';
+      dialog.querySelector('.recruit-dialog-content').scrollTop = 0;
       dialog.showModal();
-      if(button.dataset.info==='history')return;
-      try{
-        const config=await loadDesign();
-        if(token!==request||!dialog.open)return;
-        const pool=config.pools.find(p=>p.id===(({limitedTab:'limited-slaytia-s1',letterTab:'limited-felicia-s1',regularTab:'standard-s1'})[tab]));
-        const roster=AstralRecruitmentRules.entries(config,pool);
-        const ticket=config.ticket_items?.[pool.ticket_item];
-        if(ticket?.icon){
-          const icon=document.createElement('img');
-          icon.className='recruit-ticket-icon';
-          icon.src=ticket.icon;
-          icon.alt='';
-          rows.append(icon);
-        }
-        copy.textContent=(ticket?'本池专用礼券：'+ticket.display_name+'。':'')+'首期设计概率，卡池待发行与招募授权。单抽 120 星石，十连 1,200 星石，逐抽结算。';
-        const table=document.createElement('table');
-        for(const values of [['角色','星级','普通概率'],...roster.map(role=>[role.display_name,role.rarity+'★',(role.weight/100).toFixed(4).replace(/0+$/,'').replace(/\.$/,'')+'%'])]){
-          const row=table.insertRow();
-          for(const value of values)row.insertCell().textContent=value;
-        }
-        rows.append(table);
-        const detail=document.createElement('p');
-        detail.textContent=(pool.milestone?
-          '限定基础概率 1.50%，第 61 抽起每抽增加 2 个百分点，第 80 抽必出当期限定。仅抽到当期限定时清零，常驻五星不重置。累计 120 抽赠 10 枚当期角色专属心魂石。':
-          '连续 79 抽未出五星后，下一抽在常驻五星中等概率选取。常驻保底独立累计。')
-          +' 首次获得解锁角色，重复五星、四星分别赠 5、2 枚对应角色心魂石。';
-        rows.append(detail);
-      }catch{
-        if(token===request&&dialog.open)copy.textContent='卡池配置读取失败，请关闭后重试。';
+      if (history) return;
+      try {
+        const config = await loadDesign();
+        if (token !== request || !dialog.open) return;
+        const pool = config.pools.find(pool => pool.id === tab.dataset.pool);
+        if (!pool) throw Error('未找到卡池配置');
+        renderRates(config, pool, rows);
+        copy.textContent = config.recruitment_enabled && pool.enabled ? '' : '方案公示 · 卡池尚未开放';
+      } catch {
+        if (token === request && dialog.open) copy.textContent = '卡池配置读取失败，请关闭后重试。';
       }
     };
   });

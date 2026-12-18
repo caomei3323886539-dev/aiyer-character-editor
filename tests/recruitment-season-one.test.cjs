@@ -43,3 +43,18 @@ test('standard and limited pools declare distinct dedicated tickets',()=>{
  assert.equal(config.ticket_items[standard.ticket_item].display_name,'魔法礼券');
  assert.equal(config.ticket_items[slaytia.ticket_item].display_name,'星界礼券');
 });
+
+test('probability disclosure aggregates rarity groups and supports a newly configured limited pool',()=>{
+ const cfg=JSON.parse(require('node:fs').readFileSync('assets/recruitment/season-one.json','utf8'));
+ const rules=require('../astral-recruitment-rules.js');
+ for(const [pool, featured] of cfg.pools.map((pool,i)=>[pool,['斯蕾缇娅','菲莉娅',undefined][i]])){
+  const result=rules.disclosure(cfg,pool);
+  assert.equal(result.featured?.display_name,featured);
+  assert.deepEqual(result.summary.map(group=>Math.round(group.weight)), featured?[150,150,9700]:[300,9700]);
+ }
+ const future={...cfg.pools[0],id:'future-limited',pity:{...cfg.pools[0].pity,qualifying_character_key:'future'},
+  groups:[{weight_bp:225,character_keys:['future']},cfg.pools[0].groups[1],{...cfg.pools[0].groups[2],weight_bp:9625}]};
+ const result=rules.disclosure({...cfg,roster:[...cfg.roster,{key:'future',display_name:'新角色',rarity:5}]},future);
+ assert.equal(result.featured.display_name,'新角色');
+ assert.deepEqual(result.summary.map(group=>Math.round(group.weight)),[225,150,9625]);
+});

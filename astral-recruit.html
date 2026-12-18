@@ -25,13 +25,13 @@
   </header>
   <aside class="directory" aria-label="招募目录">
     <div class="recruit-tabs" role="tablist" aria-label="卡池" aria-orientation="vertical">
-      <button id="limitedTab" data-art="assets/recruitment/slaytia.webp" role="tab" aria-selected="true" aria-controls="poolPane" data-hero="斯蕾缇娅" data-kind="限定招募" data-stars="5" data-avatar="slaytia">
+      <button id="limitedTab" data-pool="limited-slaytia-s1" data-art="assets/recruitment/slaytia.webp" role="tab" aria-selected="true" aria-controls="poolPane" data-hero="斯蕾缇娅" data-kind="限定招募" data-stars="5" data-avatar="slaytia">
         <img src="assets/lobby-recruit-carousel/limited-slaytia.png" alt="" fetchpriority="high"><span>自天穹之上的神女之音</span>
       </button>
-      <button id="letterTab" data-art="assets/recruitment/felicia.webp" role="tab" aria-selected="false" aria-controls="poolPane" tabindex="-1" data-hero="菲莉娅" data-kind="限定招募" data-stars="5" data-avatar="felicia">
+      <button id="letterTab" data-pool="limited-felicia-s1" data-art="assets/recruitment/felicia.webp" role="tab" aria-selected="false" aria-controls="poolPane" tabindex="-1" data-hero="菲莉娅" data-kind="限定招募" data-stars="5" data-avatar="felicia">
         <img src="assets/lobby-recruit-carousel/limited-felicia.png" alt=""><span>月下秘卷的灵魂回响</span>
       </button>
-      <button id="regularTab" data-art="assets/recruitment/regular-stars-showcase.webp" role="tab" aria-selected="false" aria-controls="poolPane" tabindex="-1" data-hero="常驻招募" data-kind="常驻卡池">
+      <button id="regularTab" data-art="assets/recruitment/regular-stars-showcase.webp" data-pool="standard-s1" role="tab" aria-selected="false" aria-controls="poolPane" tabindex="-1" data-hero="常驻招募" data-kind="常驻卡池">
         <img src="assets/lobby-recruit-carousel/regular-stars.png" alt=""><span>群星来信</span>
       </button>
     </div>
@@ -86,10 +86,16 @@
 </main>
 <dialog id="recruitDetails" aria-labelledby="recruitDetailsTitle" aria-describedby="recruitDetailsCopy">
   <form method="dialog">
-    <h2 id="recruitDetailsTitle">招募详情</h2>
-    <p id="recruitDetailsCopy"></p>
-    <div id="recruitRates"></div>
-    <button type="submit" autofocus>关闭</button>
+    <header class="recruit-dialog-head">
+      <h2 id="recruitDetailsTitle">招募详情</h2>
+      <button type="submit" class="recruit-dialog-dismiss" aria-label="关闭">×</button>
+    </header>
+    <div class="recruit-dialog-content">
+      <div class="recruit-dialog-pool"><strong id="recruitDialogPool"></strong><span id="recruitDialogKind"></span></div>
+      <p id="recruitDetailsCopy" role="status"></p>
+      <div id="recruitRates"></div>
+    </div>
+    <footer class="recruit-dialog-footer"><button type="submit" autofocus>关闭</button></footer>
   </form>
 </dialog>
 </body>
