@@ -96,3 +96,5 @@ body .cp.cp-official-dimension .cp-affixes button,.cp-official-dimension .cp-equ
 .cp-affixes b[data-quality="2"]{color:#125f95}
 .cp-affixes b[data-quality="3"]{color:#63428e}
 .cp-affixes b[data-quality="4"]{color:#77447f;text-shadow:0 0 7px #efc8ff80}
+
+body .cp.cp-dimension-skill .cp-slaytia-r2-description{font-size:clamp(12px,1.43vw,19px);line-height:1.45;white-space:normal}

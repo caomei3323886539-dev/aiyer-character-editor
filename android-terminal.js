@@ -363,10 +363,10 @@ function sendBounty(action,payload){
 function renderBountyBattle(){
  const battle=bountyBattle,wrap=element('section',storyScreen,'u-story-panel u-bounty-detail');
  element('h3',wrap,'','大陆悬赏 · 第 '+battle.turns+' 行动');
- element('p',wrap,'u-bounty-info',battle.allies.map(unit=>unit.name+'　HP '+unit.hp+'/'+unit.maxHp+'　MP '+unit.mp+'/'+unit.maxMp).join('　'));
+ element('p',wrap,'u-bounty-info',battle.allies.map(unit=>unit.name+'　HP '+unit.hp+'/'+unit.maxHp+'　MP '+unit.mp+'/'+unit.maxMp+(unit.resonance?'　空域共鸣':'' )).join('　'));
  const enemies=element('div',wrap,'u-bounty-levels');
  for(const unit of battle.enemies){
-  const button=storyButton(enemies,unit.name+'　HP '+unit.hp+'/'+unit.maxHp,()=>{bountyTarget=unit.id;renderStory()});
+  const button=storyButton(enemies,unit.name+'　HP '+unit.hp+'/'+unit.maxHp+(unit.rifts?.length?'　'+unit.rifts.map(m=>'空域裂痕 '+m.stacks+'/5 · '+m.remaining+' 回合').join('　'):''),()=>{bountyTarget=unit.id;renderStory()});
   button.disabled=bountyBusy||!unit.hp||!!battle.receipt;
   button.setAttribute('aria-pressed',String(unit.id===bountyTarget));
  }

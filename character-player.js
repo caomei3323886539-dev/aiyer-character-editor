@@ -191,7 +191,8 @@ function show(box,c,page,i,select,saved){
     const price=d?.skillPrices?.[i]||null;
     const card=el(root,'section',null,'cp-dimension-card');
     el(card,'h4',s.name);
-    el(card,'p',[s.effect||s.description,s.costPct!=null?'耗魔 '+s.costPct+'%':s.cost,s.cooldown!=null?'冷却 '+s.cooldown+' 回合':''].filter(Boolean).join('　')||'暂无效果说明');
+    const description=el(card,'p',[s.effect||s.description,s.costPct!=null?'耗魔 '+s.costPct+'%':s.cost,s.cooldown!=null?'冷却 '+s.cooldown+' 回合':''].filter(Boolean).join('　')||'暂无效果说明');
+    if(c.id==='CHR-900001'&&c.revision===2)description.classList.add('cp-slaytia-r2-description');
     el(card,'strong',g?'当前 Lv.'+s.level+(price?'　→　Lv.'+(s.level+1):''):'技能等级待同步');
     const foot=controls();
     res(foot,'最后的遗愿','assets/materials/icons/004.png',g?g.materials['004']??0:null,price?.material);

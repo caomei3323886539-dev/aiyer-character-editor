@@ -107,18 +107,6 @@
       "official_id": null
     },
     {
-      "key": "std-5-slot-4",
-      "display_name": "待配置常驻5星席位 4",
-      "rarity": 5,
-      "official_id": null
-    },
-    {
-      "key": "std-5-slot-5",
-      "display_name": "待配置常驻5星席位 5",
-      "rarity": 5,
-      "official_id": null
-    },
-    {
       "key": "std-4-slot-1",
       "display_name": "待配置常驻4星席位 1",
       "rarity": 4,
@@ -133,24 +121,6 @@
     {
       "key": "std-4-slot-3",
       "display_name": "待配置常驻4星席位 3",
-      "rarity": 4,
-      "official_id": null
-    },
-    {
-      "key": "std-4-slot-4",
-      "display_name": "待配置常驻4星席位 4",
-      "rarity": 4,
-      "official_id": null
-    },
-    {
-      "key": "std-4-slot-5",
-      "display_name": "待配置常驻4星席位 5",
-      "rarity": 4,
-      "official_id": null
-    },
-    {
-      "key": "std-4-slot-6",
-      "display_name": "待配置常驻4星席位 6",
       "rarity": 4,
       "official_id": null
     }
@@ -193,9 +163,7 @@
             "std-divine",
             "std-5-slot-1",
             "std-5-slot-2",
-            "std-5-slot-3",
-            "std-5-slot-4",
-            "std-5-slot-5"
+            "std-5-slot-3"
           ]
         },
         {
@@ -207,10 +175,7 @@
             "std-curse",
             "std-4-slot-1",
             "std-4-slot-2",
-            "std-4-slot-3",
-            "std-4-slot-4",
-            "std-4-slot-5",
-            "std-4-slot-6"
+            "std-4-slot-3"
           ]
         }
       ]
@@ -252,9 +217,7 @@
             "std-divine",
             "std-5-slot-1",
             "std-5-slot-2",
-            "std-5-slot-3",
-            "std-5-slot-4",
-            "std-5-slot-5"
+            "std-5-slot-3"
           ]
         },
         {
@@ -266,10 +229,7 @@
             "std-curse",
             "std-4-slot-1",
             "std-4-slot-2",
-            "std-4-slot-3",
-            "std-4-slot-4",
-            "std-4-slot-5",
-            "std-4-slot-6"
+            "std-4-slot-3"
           ]
         }
       ]
@@ -295,9 +255,7 @@
             "std-divine",
             "std-5-slot-1",
             "std-5-slot-2",
-            "std-5-slot-3",
-            "std-5-slot-4",
-            "std-5-slot-5"
+            "std-5-slot-3"
           ]
         },
         {
@@ -309,10 +267,7 @@
             "std-curse",
             "std-4-slot-1",
             "std-4-slot-2",
-            "std-4-slot-3",
-            "std-4-slot-4",
-            "std-4-slot-5",
-            "std-4-slot-6"
+            "std-4-slot-3"
           ]
         }
       ]
