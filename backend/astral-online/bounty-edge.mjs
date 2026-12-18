@@ -10,7 +10,7 @@ const directions = new Set(['character_exp','weapon_exp','contract_exp','charact
 const androidOrigin = 'https://appassets.androidplatform.net';
 const error = code => Object.assign(new Error(code), { code });
 
-function ownedTeam(rows, collection) {
+async function ownedTeam(rows, collection, loadGrowth) {
   const ownership = catalog.ownership({state:'ready',rows:collection});
   if (ownership.state !== 'ready') throw error('BOUNTY_ROSTER_UNAVAILABLE');
   const row = catalog.readRows(rows).find(character =>
@@ -21,8 +21,14 @@ function ownedTeam(rows, collection) {
   const character = { id: row.id, revision: row.revision, name: row.name, element: row.element,
     level, race: row.race, role: row.role,
     combat: { level, baseAttributes: Object.fromEntries(Object.entries(base).map(([key,total])=>[key,{total}])) } };
-  const snapshot = { base, advanced: {} };
-  return [{ name: character.name, base, config: skills.compile(character,snapshot),
+  if(row.revision===2){
+    const growth=await loadGrowth(row.id);
+    if(growth?.characterId!==row.id||!Array.isArray(growth.talents))throw error('BOUNTY_ROSTER_UNAVAILABLE');
+    character.slaytiaRules='slaytia-r2/1';
+    character.combat.talents=catalog.slaytiaTalents.map((t,i)=>({...t,active:growth.talents.includes(i+1)}));
+  }
+  const snapshot = { base, advanced: row.revision===2?{energyEfficiency:120}:{} };
+  return [{ name: character.name, characterId:row.id, revision:row.revision, base, config: skills.compile(character,snapshot),
     elemental: elements.archive(character,snapshot) }];
 }
 
@@ -32,7 +38,10 @@ function replay(record, commands = record.commands) {
 
 function present(requestId, record) {
   const state = replay(record);
-  const units = list => list.map(({ id,name,hp,maxHp,mp,maxMp })=>({ id,name,hp,maxHp,mp,maxMp }));
+  const units = list => list.map(({ id,name,hp,maxHp,mp,maxMp,slaytiaRifts,slaytiaResonance })=>({
+    id,name,hp,maxHp,mp,maxMp,...(slaytiaRifts?{rifts:Object.values(slaytiaRifts).filter(m=>m.stacks>0)}:{}),
+    ...(slaytiaResonance?{resonance:slaytiaResonance}:{})
+  }));
   const finished = record.receipt || state.result;
   return { requestId, index:record.commands.length, turns:state.turn, result:state.result,
     receipt:record.receipt, allies:units(state.allies), enemies:units(state.enemies),
@@ -87,7 +96,7 @@ export function createBountyHandler({ url, anonKey, serviceKey, fetcher=fetch, r
           get('/functions/v1/astral-account/v1/world-catalog'),
           rpc('astral_collection',{})
         ]);
-        const allies=ownedTeam(world.characters,collection);
+        const allies=await ownedTeam(world.characters,collection,id=>rpc('astral_character_growth',{p_character:id}));
         await rpc('astral_bounty',{p_action:'challenge',p_request:input.requestId,p_direction:input.direction,p_tier:input.tier});
         const seed=random.getRandomValues(new Uint32Array(1))[0]||1;
         record=await state('init',{p_snapshot:{allies,seed}});

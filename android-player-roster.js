@@ -50,9 +50,12 @@
      const level=owned.levels.get(c.id);
      const [portrait,battlePortrait]=await Promise.all([officialArt(c,'portrait'),canBattle?officialArt(c,'battle-portrait'):null]);
      const bond=bonds.get(c.id);
+     const growth=canBattle&&c.revision===2?await window.AstralAccountUI.characterGrowth(c.id):null;
+     if(canBattle&&c.revision===2&&(growth?.characterId!==c.id||!Array.isArray(growth.talents)))throw Error('R2 growth unavailable');
+     const active=new Set(growth?.talents||[]);
      const player=Object.freeze({id:c.id,revision:c.revision,name:c.name,element:c.element,
       level,race:c.race,role:c.role,rarity:c.rarity,portrait,battlePortrait:battlePortrait||portrait,
-      ...(canBattle?{combat:{level,baseAttributes:Object.fromEntries(Object.entries(catalog.slaytiaStats(level)).map(([k,total])=>[k,{total:total+(bond?.[k]??0)}]))}}:{})});
+      ...(canBattle?{...(c.revision===2?{slaytiaRules:'slaytia-r2/1'}:{}),combat:{level,...(growth?{talents:catalog.slaytiaTalents.map((t,i)=>({...t,active:active.has(i+1)}))}:{}),baseAttributes:Object.fromEntries(Object.entries(catalog.slaytiaStats(level)).map(([k,total])=>[k,{total:total+(bond?.[k]??0)}]))}}:{})});
      if(canBattle)issued.add(player);
      return player;
     })));

@@ -16,7 +16,7 @@ const SlaytiaR1=(()=>{
  ['神羽天击',1021,50,8,'消耗最大魔力的一半']
  ].map(([name,percent,costPct,cooldown,effect],i)=>({name,percent,costPct,cooldown,effect,slot:['普攻','主力','衍生','绝招'][i]}))
  const talents=[['星间回响','置换后的攻击加成由 18% 提高至 25%'],['天羽谐律','每次行动结束恢复 10 点基础魔力，受获取效率影响'],['空枢行迹','魔枪的魔力消耗降低 15%'],['裂界神辉','神羽天击伤害额外提高 20%']].map(([name,effect])=>({name,effect}))
- function matches(c){return c?.id===id&&c.revision===1&&c.name==='斯蕾缇娅'&&c.element==='空数'&&c.race==='天翼族'&&c.role==='输出'&&['913421b7f6854193502189125a90e5625e82dec369e764dc8a94806e9379111a','a6e8400eafa9c01a56d5c7c0b53935d83dad99dbe89f81fd3463952caa0f7864'].includes(c.assets?.portrait?.sha256)&&skills.every((s,i)=>c.skills?.[i]?.name===s.name)}
+ function matches(c,revision=1){return c?.id===id&&c.revision===revision&&c.name==='斯蕾缇娅'&&c.element==='空数'&&c.race==='天翼族'&&c.role==='输出'&&['913421b7f6854193502189125a90e5625e82dec369e764dc8a94806e9379111a','a6e8400eafa9c01a56d5c7c0b53935d83dad99dbe89f81fd3463952caa0f7864'].includes(c.assets?.portrait?.sha256)&&skills.every((s,i)=>c.skills?.[i]?.name===s.name)}
  function start(level,unlocked=[]){
  if(!Array.isArray(unlocked)||unlocked.some(n=>!Number.isInteger(n)||n<1||n>4))throw RangeError('天赋槽无效')
  const base=stats(level);return {level,mp:base.mp,turn:1,ready:[1,1,1,1],unlocked:[...new Set(unlocked)],bonus:0}}
@@ -63,6 +63,19 @@ function feliciaR1(r,assets){
    (!q||[c.name,c.id,c.race,c.element].some(v=>v.normalize('NFKC').toLowerCase().includes(q))));
  }
  const elements=new Set(['火','水','风','雷','冰','草','地','光','暗','空数']);
+ const SlaytiaR2=Object.freeze({...SlaytiaR1,skills:Object.freeze([
+  [120,'对指定敌方单体造成 120% 空数伤害，命中后施加 1 层空域裂痕并恢复最大魔力的 5%。出手前已有 5 层时追加 30% 空数伤害。'],
+  [375,'指定敌方单体，五段各 75% 空数伤害，结算后施加 2 层裂痕。出手前至少 3 层时追加一段 75%。'],
+  [180,'对指定敌方单体造成 180% 空数伤害，施加 1 层空域裂痕；获得空域共鸣：下次攻击力 +18%、空数伤害加成 +10 个百分点。再次置换先消耗旧共鸣，再获得新共鸣。'],
+  [1021,'对指定敌方单体造成 1021% 空数伤害。引爆并清除裂痕，每层追加 40% 空数伤害；引爆 5 层再追加 100%。满层倍率 1321%。']
+ ].map(([percent,effect],i)=>Object.freeze({...SlaytiaR1.skills[i],percent,effect:effect+' 裂痕最多 5 层，持续目标 3 次行动；每层仅使斯蕾缇娅对该目标的空数伤害提高 3%，再次施加刷新。'})))});
+ const slaytiaR2Art=Object.freeze({
+  avatar:'dff27df8c37627140e515d6b077cf8bb92db356db8dd27e0903121e4672106c5',
+  'battle-portrait':'6494912e66fd4f0d659a62d96420f87d4c28344ea3eb82957775cf17b757623f',
+  portrait:'a6e8400eafa9c01a56d5c7c0b53935d83dad99dbe89f81fd3463952caa0f7864'
+ });
+ function slaytiaRelease(c){return SlaytiaR1.matches(c,1)?SlaytiaR1:
+  SlaytiaR1.matches(c,2)&&Object.entries(slaytiaR2Art).every(([kind,hash])=>c.assets?.[kind]?.sha256===hash)?SlaytiaR2:null}
  const roles=new Set(['输出','坦克','辅助','治疗','召唤']);
  const text=(s,n)=>typeof s==='string'?s.trim().slice(0,n):'';
  function readRows(input){
@@ -78,7 +91,7 @@ function feliciaR1(r,assets){
    }
    const raw=r.battle_config?.skills,felicia=feliciaR1(r,assets);
    const skills=Array.isArray(raw)&&raw.length===4?raw.map((s,i)=>({slot:slots[i],name:text(s?.name,100)})).filter(s=>s.name):[];
-   return {id:r.character_id,name:text(r.display_name,100),revision:r.revision,element:r.element,role:r.role,race:text(r.profile?.race,60),description:text(r.profile?.description,4000),region:text(r.profile?.region,60),rarity:Number.isInteger(r.profile?.rarity)&&r.profile.rarity>=1&&r.profile.rarity<=5?r.profile.rarity:(r.character_id===SlaytiaR1.id&&r.revision===1?5:null),skills:felicia?.skills??skills,assets,felicia};
+   return {id:r.character_id,name:text(r.display_name,100),revision:r.revision,element:r.element,role:r.role,race:text(r.profile?.race,60),description:text(r.profile?.description,4000),region:text(r.profile?.region,60),rarity:Number.isInteger(r.profile?.rarity)&&r.profile.rarity>=1&&r.profile.rarity<=5?r.profile.rarity:(r.character_id===SlaytiaR1.id&&(r.revision===1||slaytiaRelease({id:r.character_id,revision:r.revision,name:r.display_name,element:r.element,role:r.role,race:r.profile?.race,skills,assets}))?5:null),skills:felicia?.skills??skills,assets,felicia};
   });
  }
  async function verifiedPortrait(asset,{fetcher=globalThis.fetch,cryptoApi=globalThis.crypto}={}){
@@ -201,7 +214,7 @@ function feliciaR1(r,assets){
    e('h3','基础属性',metricHeader);
    const metricLevel=owned.levels.has(c.id)?e('strong','Lv.'+owned.levels.get(c.id),metricHeader):null;
 
-   const sl=SlaytiaR1.matches(c),lv=owned.levels.get(c.id)||1,progress=sl?SlaytiaR1:c.felicia;
+   const sl=slaytiaRelease(c),lv=owned.levels.get(c.id)||1,progress=sl||c.felicia;
    const base=progress?.stats(lv)??null;
    const metrics=e('div',null,basic);metrics.className='catalog-metrics';
    const statFields={};
@@ -223,7 +236,7 @@ function feliciaR1(r,assets){
      const tile=e('div',null,skills),glyph=e('div',null,tile);glyph.className='catalog-skill-emblem';
      const i=e('img',null,glyph);i.src=iconPath+({普攻:'icon-attack.png',主力:'icon-skill.png',衍生:'icon-talent.png',绝招:'icon-star.png'}[s.slot]||'icon-skill.png');i.alt='';
      e('small',s.slot,tile);e('strong',s.name,tile);
-     if(sl){const k=SlaytiaR1.skills.find(k=>k.name===s.name);tile.title=k.effect;
+     if(sl){const k=sl.skills.find(k=>k.name===s.name);tile.title=k.effect;
        tile.style.height='auto';tile.style.minHeight='6em';const info=e('small',k.percent+'% · 耗魔 '+k.costPct+'% · 冷却 '+k.cooldown+' 回合　'+k.effect,tile);
        info.style.cssText='grid-column:1/-1;white-space:normal;line-height:1.45;font-size:clamp(11px,1.45vw,18px)';}
      else if(s.effect)e('small',s.effect,tile);
@@ -612,6 +625,6 @@ function feliciaR1(r,assets){
   return [['空置换','空传送','空魔枪','空天击'],SlaytiaR1.skills.map(k=>k.name)]
    .some(names=>names.every((name,i)=>key(saved?.[i]?.name??saved?.[i])===key(name)));
  }
- return Object.freeze({matchesSlaytiaArchive,validateSlaytiaRelease:SlaytiaR1.matches,slaytiaStats:SlaytiaR1.stats,slaytiaTalents:Object.freeze(SlaytiaR1.talents.map(t=>Object.freeze({...t}))),slaytiaSkills:Object.freeze(SlaytiaR1.skills.map(skill=>Object.freeze({...skill}))),readRows,filterRows,assetLocation,verifiedPortrait,ownership,mount});
+ return Object.freeze({matchesSlaytiaArchive,validateSlaytiaRelease:c=>!!slaytiaRelease(c),slaytiaR2Skills:SlaytiaR2.skills,slaytiaR2Art,slaytiaStats:SlaytiaR1.stats,slaytiaTalents:Object.freeze(SlaytiaR1.talents.map(t=>Object.freeze({...t}))),slaytiaSkills:Object.freeze(SlaytiaR1.skills.map(skill=>Object.freeze({...skill}))),readRows,filterRows,assetLocation,verifiedPortrait,ownership,mount});
 });
 

@@ -60,3 +60,7 @@ Player-only Android release with the approved star-crystal artwork for official 
 ## Android 0.17.55 / 294 release candidate
 
 Run the full same-commit release matrix for the official roster's Felicia avatar framing. This release checkpoint also covers the magic-gear transaction regression: its expected values use exact decimal rounding so a defense roll of 59.50 is checked against 60, as PostgreSQL returns. No production magic-gear rules, signed resource files, or card-pool settings are changed. This checkpoint does not approve OTA; use the existing approved-ota gate after all checks pass.
+
+## Android 0.17.56 / 295 Slaytia R2 compatibility candidate
+
+Run the same-commit release matrix for the client that can read both current R1 and the proposed R2. This checkpoint authorizes neither OTA release nor a catalog revision switch. Do not activate Slaytia R2 before the compatible client, backend replay and signed character candidate pass staged acceptance.
