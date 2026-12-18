@@ -1,7 +1,6 @@
 // Server-only orchestration; no public route, no keys from request, no deployment.
 import {createHash} from 'node:crypto';
 import {canonicalBytes,verifyOfficialBinding} from './official-resource-authority.mjs';
-import {validatePackage} from './publisher.mjs';
 const REPO='caomei3323886539-dev/aiyer-character-editor';
 const jobs=['account-client','database','gateway','hosted-smoke','publisher'];
 const fail=p=>{throw Error('Trusted publisher: '+p)};
@@ -36,7 +35,7 @@ export function createTrustedPublisher(deps){
   const binding=await verifyOfficialBinding({...artifact,context,resourcePublicKey,authorityPublicKey});
   const e=binding.envelope;
   if(binding.envelopeSha256!==a.envelopeSha256||binding.packageSha256!==a.packageSha256||e.resource.resourceVersion!==a.resourceVersion||e.resource.manifestSha256!==a.manifestSha256)fail('approval binding mismatch');
-  const payload=validatePackage(JSON.parse(artifact.packageBytes.toString('utf8')));
+  const payload=binding.payload;
   if(hash(canonicalBytes(payload))!==e.payloadSha256)fail('payload changed');
   const fresh=await authenticate(accessToken);if(!fresh||fresh.id!==user.id||fresh.role!=='authenticated'||fresh.is_anonymous!==false||!fresh.email_confirmed_at)fail('identity changed');
   const rev=await issue({actor:user.id,approvalId,payload,envelopeSha256:binding.envelopeSha256,packageSha256:binding.packageSha256,sourceCommit:a.sourceCommit,ciRunId:a.ciRunId,clientVersionCode:a.clientVersionCode,resourceVersion:a.resourceVersion,manifestSha256:a.manifestSha256});
