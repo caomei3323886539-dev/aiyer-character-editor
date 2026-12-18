@@ -5,7 +5,7 @@ import sys
 from zipfile import ZipFile
 
 R1 = {
-    "avatar": "3a4f6a638a0f2f3078e0950f3cd9c1a471ce917e261b8091cf9c82419b944834",
+    "avatar": "a264af852a5507a1570db3abf1fb809768a4457fc0e47a92c9ab55a2b5d62455",
     "portrait": "9180c972208e7878bfeeb55697ae14680fd0948ad21a088872eb66452b19e591",
     "battle-portrait": "6871203b44acd6bd06d599d1c2d19b87f8bb29e3a4ae807e021cc8de5fa93cfa",
 }

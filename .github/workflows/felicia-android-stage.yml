@@ -1,7 +1,7 @@
 name: Felicia isolated Android acceptance APK
 on:
   push:
-    branches: [test/felicia-android-stage-290]
+    branches: [test/felicia-android-stage-291]
 permissions:
   contents: read
 jobs:
@@ -33,13 +33,13 @@ jobs:
         run: |
           path=android/app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$path" | head -4
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$path" | grep "package: name='com.aiyer.astralarchive.feliciastage' versionCode='290'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$path" | grep "package: name='com.aiyer.astralarchive.feliciastage.r291' versionCode='291'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$path"
           python3 android/tools/verify_felicia_stage.py "$path"
-          cp "$path" AstralArchive-Felicia-Stage-0.17.51-290.apk
+          cp "$path" AstralArchive-Felicia-Stage-0.17.52-291.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: AstralArchive-Felicia-Stage-0.17.51-290
-          path: AstralArchive-Felicia-Stage-0.17.51-290.apk
+          name: AstralArchive-Felicia-Stage-0.17.52-291
+          path: AstralArchive-Felicia-Stage-0.17.52-291.apk
           if-no-files-found: error
           retention-days: 14
