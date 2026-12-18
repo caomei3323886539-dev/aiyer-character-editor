@@ -12,3 +12,8 @@ test('preserve existing identity on update',()=>assert.equal(plan([{...role,revi
 test('reject unknown engine',()=>assert.throws(()=>plan([{...role,engine:'unknown'}]),/UNSUPPORTED_ENGINE/));
 test('reject malformed hash',()=>assert.throws(()=>plan([{...role,packageSha256:'bad'}]),/INVALID_RELEASE_IDENTITY/));
 test('reject duplicate pool',()=>assert.throws(()=>plan([{...role,poolIds:['a','a']}]),/INVALID_POOL_BINDING/));
+test('strict type and database bounds reject coercible identifiers and digests',()=>{
+ assert.throws(()=>plan([{...role,characterId:[role.characterId]}]),/INVALID_RELEASE_IDENTITY/);
+ assert.throws(()=>plan([{...role,packageSha256:[role.packageSha256]}]),/INVALID_RELEASE_IDENTITY/);
+ assert.throws(()=>plan([{...role,revision:2147483648}]),/INVALID_RELEASE_IDENTITY/);
+});

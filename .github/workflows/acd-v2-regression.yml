@@ -1,7 +1,7 @@
 name: ACD V2 regression
 on:
   push:
-    branches: [integration/acd-v2]
+    branches: [integration/acd-v2, 'feature/acd-v2-*']
     paths:
       - 'backend/astral-online/acd-v2/**'
       - '.github/workflows/acd-v2-regression.yml'
@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
