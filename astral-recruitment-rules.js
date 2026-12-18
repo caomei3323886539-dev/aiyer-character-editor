@@ -18,6 +18,22 @@
  function entries(config,pool){
   return groups(config,pool).flatMap(group=>group.roles.map(role=>({...role,weight:group.weight/group.roles.length})));
  }
+ function disclosure(config, pool){
+  const roster = entries(config, pool);
+  const featured = roster.find(role => role.key === pool.pity.qualifying_character_key);
+  if(pool.pity.qualifying_character_key && !featured) throw Error('限定角色不在卡池名单中');
+  const rarityNames = {5:'五星', 4:'四星', 3:'三星'};
+  const totals = new Map();
+  for(const role of roster){
+   if(role === featured) continue;
+   totals.set(role.rarity, (totals.get(role.rarity) ?? 0) + role.weight);
+  }
+  const summary = [...totals].sort(([a], [b]) => b - a).map(([rarity, weight]) => ({
+   label: '常驻' + (rarityNames[rarity] ?? rarity + '星'), weight
+  }));
+  if(featured) summary.unshift({label: featured.display_name, weight: featured.weight, featured:true});
+  return {entries:roster, featured, summary};
+ }
  // Reference settlement for server tests. The client never uses it to award items.
  function settle(config,pool,state,count,drawInt){
   if(count!==1&&count!==10)throw Error('仅支持单抽或十连');
@@ -55,5 +71,5 @@
   }
   return {cost:config.prices[count],state:next,draws};
  }
- return Object.freeze({groups,entries,settle});
+ return Object.freeze({groups,entries,disclosure,settle});
 });

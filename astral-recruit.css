@@ -51,11 +51,6 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 .recruit-pull{position:relative;display:flex;align-items:center;justify-content:center;gap:2%;padding-inline:3%;width:100%;height:clamp(44px,9dvh,83px);background:url(assets/recruitment/startrack/pull-single-base.png) center/100% 88% no-repeat;color:#153f70;font-size:clamp(10px,min(3.3dvh,2vw),29px);font-weight:850;font-style:italic;white-space:nowrap}
 .recruit-pull-many{background-image:url(assets/recruitment/startrack/pull-double-base.png);color:white;text-shadow:0 1px 2px #1d448d}
 .paper{width:30%;height:95%;object-fit:contain;pointer-events:none}
-#recruitDetails{max-width:min(440px,84vw);max-height:86dvh;border-radius:18px;border:1px solid #acd7fe;color:var(--ink);padding:clamp(16px,4dvh,34px);background:#f2f8ff;text-align:center}
-#recruitDetails::backdrop{background:#0b173aa6}
-#recruitDetails h2{font-size:clamp(17px,5dvh,25px)}
-#recruitDetails p{font-size:clamp(14px,3.3dvh,18px);line-height:1.65;margin:1em auto}
-#recruitDetails button{min-height:44px;padding:6px 30px;color:white;background:#215e9d;border-radius:24px}
 @media(prefers-reduced-motion:no-preference){button:not(:disabled):active{transform:scale(.98)}}
 @media(orientation:portrait){.recruit{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}.directory{grid-row:3;padding:0}.directory::before{display:none}.recruit-tabs{grid-template: minmax(44px,1fr)/repeat(3,minmax(0,1fr))}.recruit-tabs button{height:auto}.recruit-tabs img{height:auto}#poolPane{min-height:clamp(390px,64dvh,580px)}.recruit-footer{grid-template-columns:1fr;gap:0;height:96px;padding-block:5px}.featured{bottom:106px}#poolName{font-size:clamp(17px,5vw,24px)}.recruit-pull{font-size:14px}.recruit-detail{font-size:13px}}
 /* Keep keyboard feedback on the visible banner rather than the full grid cell. */
@@ -102,6 +97,125 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 .recruit-footer .recruit-pull{border-radius:.6vw;background:#e6f1ff;color:#173863;text-shadow:none;transform:skew(-10deg);box-shadow:0 2px 4px #22437240}
 .recruit-footer .recruit-pull-many{background:linear-gradient(112deg,#0be4ff,#14d8f7 74%,#56eafa 74%)}
 
-#recruitRates table{width:100%;border-collapse:collapse;text-align:left}#recruitRates td{border-bottom:1px solid #c6dff4;padding:.35em}.recruit-details-panel{overflow:auto}#recruitDetails{max-height:86dvh;overflow:auto}
 
-.recruit-ticket-icon { display: block; width: 72px; height: 54px; object-fit: contain; margin: 0 0 6px; }
+/* Recruitment disclosure uses one panel for all configured pools. */
+#recruitDetails {
+  --dialog-pad: clamp(13px, 2.4vw, 31px);
+  --dialog-height: min(90dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px));
+  width: min(755px, 90vw, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 12px));
+  max-height: var(--dialog-height);
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: #173653;
+  background: linear-gradient(128deg, #fbfeff, #eff8fff7 70%, #dceffcfa);
+  box-shadow: inset 0 0 0 2px #fff, inset 0 -4px #91dcef;
+  clip-path: polygon(15px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 15px),
+    calc(100% - 15px) 100%, 12px 100%, 0 calc(100% - 12px), 0 15px);
+}
+#recruitDetails::backdrop { background: #10274888; }
+#recruitDetails form {
+  display: flex;
+  flex-direction: column;
+  max-height: var(--dialog-height);
+  padding: 0 var(--dialog-pad);
+}
+.recruit-dialog-head, .recruit-dialog-footer { flex: none; }
+.recruit-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #aacdde;
+}
+.recruit-dialog-head h2 {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  margin: 0;
+  font-size: clamp(19px, 4.3dvh, 32px);
+}
+.recruit-dialog-head h2::before {
+  content: "";
+  width: .32em;
+  height: .87em;
+  margin-left: .16em;
+  background: #16bdea;
+  transform: skew(-24deg);
+}
+#recruitDetails .recruit-dialog-dismiss {
+  width: 44px;
+  min-height: 44px;
+  color: #235278;
+  font: 30px/1 system-ui, sans-serif;
+}
+.recruit-dialog-content {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-block: clamp(6px, 1.5dvh, 13px);
+  font-size: clamp(12px, 2.35dvh, 17px);
+}
+.recruit-dialog-pool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 8px;
+  font-size: clamp(16px, 3.2dvh, 24px);
+}
+#recruitDialogKind {
+  padding: .15em .65em;
+  border-radius: 5px;
+  background: #def1fb;
+  color: #356083;
+  font-size: .68em;
+}
+#recruitDetailsCopy { margin: .24em 0 .45em; color: #48657c; }
+#recruitDetailsCopy:empty { display: none; }
+#recruitRates { margin-top: .35em; }
+#recruitRates section + section { margin-top: clamp(6px, 1.6dvh, 16px); }
+#recruitRates h3 {
+  margin: 0;
+  padding: .28em .75em;
+  border-left: 4px solid #28c3e9;
+  background: linear-gradient(90deg, #d5effa, #edf8fe);
+  font-size: 1.1em;
+}
+#recruitRates dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 0;
+  background: #fcfeff;
+}
+#recruitRates dt, #recruitRates dd {
+  margin: 0;
+  padding: .29em .8em;
+  border-bottom: 1px solid #d8e9f2;
+}
+#recruitRates dd { text-align: right; font-weight: 850; font-variant-numeric: tabular-nums; }
+#recruitRates dt:first-child, #recruitRates dt:first-child + dd { background: #eaf6ff; }
+#recruitRates dt small { margin-inline-start: .7em; color: #526e88; }
+#recruitRates ul {
+  margin: 0;
+  padding: .28em .8em .36em 2em;
+  border: 1px solid #cce5f0;
+  background: #eef8ff;
+  line-height: 1.42;
+}
+#recruitRates li::marker { color: #209fc9; }
+#recruitRates details { margin-top: .35em; }
+#recruitRates summary { cursor: pointer; padding-block: .2em; color: #245778; }
+#recruitRates table { width: 100%; border-collapse: collapse; text-align: left; }
+#recruitRates td, #recruitRates th { border-bottom: 1px solid #c6dff4; padding: .35em; }
+.recruit-dialog-footer { display: flex; justify-content: center; padding-bottom: clamp(7px, 1.6dvh, 15px); }
+.recruit-dialog-footer button {
+  min-width: min(174px, 60%);
+  min-height: 44px;
+  border: 1px solid #78bfd9;
+  border-radius: 6px;
+  background: linear-gradient(#ecfbff, #c2edf8);
+  color: #173653;
+  font-weight: 850;
+}
+#recruitDetails :focus-visible { outline: 2px solid #1679a6; outline-offset: -3px; }
