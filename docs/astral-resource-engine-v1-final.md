@@ -64,3 +64,9 @@ Run the full same-commit release matrix for the official roster's Felicia avatar
 ## Android 0.17.56 / 295 Slaytia R2 compatibility candidate
 
 Run the same-commit release matrix for the client that can read both current R1 and the proposed R2. This checkpoint authorizes neither OTA release nor a catalog revision switch. Do not activate Slaytia R2 before the compatible client, backend replay and signed character candidate pass staged acceptance.
+
+### Android 295: Slaytia revision 2 resource checkpoint
+
+- The 295 V2 signed resource inventory retains the 339 V1 entries and adds only the three unchanged images of `CHR-900001/r2`. Inventory SHA-256: `afd09be744fc97a7e464f11e9ff5bd8a4d2f4a7ad58f514826d5a5c4054e36fb`.
+- The supported Android candidate must be validated on a commit containing the deployed resource inventory. Rebuild and re-run the same-commit preflight after resource distribution; do not reuse the pre-distribution candidate's approval.
+- Resource distribution is independent of character activation. Do not activate revision 2 before the supported player path is available and the existing revision 1 client and in-flight battle behavior are accounted for. This checkpoint neither authorizes OTA publication nor changes the live character.
