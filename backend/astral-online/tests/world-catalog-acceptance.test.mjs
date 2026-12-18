@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {acceptCatalog} from '../world-catalog-acceptance.mjs';
 const fixture=(opts={})=>async(url,init)=>{
  const p=new URL(url).pathname,origin=init.headers.Origin;
@@ -24,4 +25,15 @@ test('acceptance separates reachable empty catalog from published role acceptanc
 test('acceptance refuses public account ownership or unexpected battle fields',async()=>{
  await assert.rejects(acceptCatalog({fetcher:fixture({publicCollection:true})}),/collection read was not rejected/);
  await assert.rejects(acceptCatalog({fetcher:fixture({rows:[{battle_config:{base:{hp:1}}}]})}),/Private battle fields/);
+});
+
+test('Felicia public projection accepts only the approved R1 fields and assets',async()=>{
+ const p=JSON.parse(await readFile(new URL('../../../official-characters/CHR-900002/r1/package.json',import.meta.url)));
+ const {extension,...publicBattle}=p.battleConfig;
+ const row={character_id:p.characterId,revision:p.revision,schema_version:p.schemaVersion,display_name:p.displayName,
+  element:p.element,role:p.role,profile:p.profile,battle_config:publicBattle,asset_manifest:p.assets};
+ assert.equal((await acceptCatalog({fetcher:fixture({rows:[row]})})).publishedCount,1);
+ await assert.rejects(acceptCatalog({fetcher:fixture({rows:[{...row,battle_config:{...publicBattle,extension}}]})}),/Unapproved Felicia public battle fields/);
+ const assets=structuredClone(p.assets);assets[0].sha256='0'.repeat(64);
+ await assert.rejects(acceptCatalog({fetcher:fixture({rows:[{...row,asset_manifest:assets}]})}),/Unapproved Felicia public assets/);
 });

@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Public, read-only live acceptance. Never takes release keys, account tokens or DB passwords.
 import {createRequire} from 'node:module';
+import {readFile} from 'node:fs/promises';
+import {canonicalBytes,readApprovedResourcePackage} from './official-resource-authority.mjs';
 import {pathToFileURL} from 'node:url';
 const require=createRequire(import.meta.url);
 const account=require('../../astral-account-client.js');
@@ -8,6 +10,18 @@ const {readRows,assetLocation,verifiedPortrait}=require('../../astral-official-c
 const clients=['https://appassets.androidplatform.net','https://caomei3323886539-dev.github.io'];
 const route='/functions/v1/astral-account/v1/world-catalog';
 const check=(ok,reason)=>{if(!ok)throw Error(reason)};
+async function verifyPublicFelicia(row){
+ const raw=await readFile(new URL('../../official-characters/CHR-900002/r1/package.json',import.meta.url));
+ const approved=readApprovedResourcePackage(raw), b=approved.battleConfig;
+ const projected={engine:b.engine,candidateSha256:b.candidateSha256,engineSha256:b.engineSha256,
+  skills:b.skills,talentDisplay:b.talentDisplay,progression:b.progression};
+ const same=(a,b)=>canonicalBytes(a).equals(canonicalBytes(b));
+ const sorted=a=>Array.isArray(a)?[...a].sort((x,y)=>x.kind.localeCompare(y.kind)):null;
+ check(row.schema_version===approved.schemaVersion&&row.display_name===approved.displayName&&row.element===approved.element&&row.role===approved.role,'Unexpected Felicia public identity');
+ check(same(row.profile,approved.profile),'Unexpected Felicia public profile fields');
+ check(same(row.battle_config,projected),'Unapproved Felicia public battle fields');
+ check(same(sorted(row.asset_manifest),sorted(approved.assets)),'Unapproved Felicia public assets');
+}
 export async function acceptCatalog({fetcher=fetch,expected=null}={}){
  if(expected)check(/^CHR-[0-9]{6}$/.test(expected.id)&&Number.isSafeInteger(expected.revision)&&expected.revision>0,'Expected role must be a canonical ID and positive revision');
  const fetchChecked=async(origin,url,init,allow=true)=>{
@@ -27,6 +41,7 @@ export async function acceptCatalog({fetcher=fetch,expected=null}={}){
   check(result.status===200&&/no-store/i.test(result.headers.get('cache-control')||''),'Catalog must return 200 without persistent caching');
   for(const row of data){
    check(Object.keys(row).every(k=>['character_id','revision','schema_version','display_name','element','role','profile','battle_config','asset_manifest'].includes(k)),'Unexpected public row keys');
+   if(row.character_id==='CHR-900002'&&row.revision===1){await verifyPublicFelicia(row);continue}
    check(Object.keys(row.profile??{}).every(k=>['race','description'].includes(k)),'Unexpected public profile fields');
    check(Object.keys(row.battle_config??{}).every(k=>k==='skills'),'Private battle fields present');
    check((row.battle_config?.skills??[]).every(s=>Object.keys(s??{}).every(k=>k==='name')),'Private skill fields present');
