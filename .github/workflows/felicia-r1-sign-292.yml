@@ -1,0 +1,85 @@
+name: Sign Felicia R1 images for Android 292
+on:
+  push:
+    branches: [release/felicia-r1-sign-292]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: felicia-r1-resource-292
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.repository == 'caomei3323886539-dev/aiyer-character-editor' && github.ref == 'refs/heads/release/felicia-r1-sign-292'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify pinned acceptance and current client scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/felicia"
+          mkdir -p "$d"
+          git fetch --no-tags origin main
+          git rev-parse origin/main > "$d/base"
+          if git ls-remote --exit-code --heads origin release/felicia-r1-signed-assets-292 >/dev/null; then
+            echo 'A signed resource branch already exists; stop for comparison.'; exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/50248632463" > "$d/run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/50248632463/attempts/1/jobs?per_page=100" > "$d/jobs.json"
+          python - <<'PY'
+          import hashlib,json,os,pathlib,subprocess
+          d=pathlib.Path(os.environ['RUNNER_TEMP'])/'felicia'
+          run=json.loads((d/'run.json').read_text())
+          jobs=json.loads((d/'jobs.json').read_text())
+          sha='dd967bafc2f9d296a08c1f426106d5ffe6a28c3a'
+          assert run['head_sha']==sha and run['head_branch']=='release/acd-felicia-r1-acceptance'
+          assert run['event']=='push' and run['path']=='.github/workflows/astral-online-foundation.yml'
+          assert run['status']=='completed' and run['conclusion']=='success' and run['run_attempt']==1
+          assert run['head_repository']['full_name']==os.environ['GITHUB_REPOSITORY']
+          wf=subprocess.check_output(['git','show',sha+':.github/workflows/astral-online-foundation.yml'])
+          assert hashlib.sha256(wf).hexdigest()=='082ee3bd7437eb68617413fc096251bcc2b5c39f29a4fc6328049cf8ce1522e6'
+          assert jobs['total_count']==5 and sorted(j['name'] for j in jobs['jobs'])==['account-client','database','gateway','hosted-smoke','publisher']
+          assert all(j['status']=='completed' and j['conclusion']=='success' and j['head_sha']==sha for j in jobs['jobs'])
+          base=(d/'base').read_text().strip()
+          info=json.loads(subprocess.check_output(['git','show',base+':android/release-approval.json']))
+          assert info['code']==292 and info['version']=='0.17.53'
+          paths=['official-characters/CHR-900002/r1/package.json']+['assets/character/official/CHR-900002/r1/'+n+'.png' for n in ('avatar','portrait','battle-portrait')]
+          assert not subprocess.check_output(['git','diff','--name-only',sha,base,'--',*paths]).strip()
+          assert not subprocess.check_output(['git','ls-tree','-r',base,'--','resource-updates/292']).strip()
+          PY
+      - name: Sign only the three pinned role images using the configured resource key
+        env:
+          RESOURCE_PRIVATE_KEY: ${{ secrets.ASTRAL_RESOURCE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$RESOURCE_PRIVATE_KEY" || { echo 'Configured Android resource signing key is unavailable.'; exit 1; }
+          d="$RUNNER_TEMP/felicia"
+          key=$(mktemp "$RUNNER_TEMP/felicia-key.XXXXXX")
+          trap 'rm -f "$key"' EXIT
+          chmod 600 "$key"
+          printf '%s\n' "$RESOURCE_PRIVATE_KEY" > "$key"
+          unset RESOURCE_PRIVATE_KEY
+          base64 -d android/app/src/main/assets/resource-signing-public.b64 > "$d/public.der"
+          echo 'a87bfd455a4b592de7d6ef18d40a80a21d01bfc417fad50ea31821f8d80fa59c  '"$d/public.der" | sha256sum -c -
+          python3 android/tools/felicia_r1_resources.py . "$d/staged" "$key" "$d/public.der"
+      - name: Verify and stage a resource-only branch, without changing main
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/felicia"
+          git switch --detach "$(cat "$d/base")"
+          python3 android/tools/deploy_resources.py "$d/staged" . 292 1 "$d/public.der"
+          git add -- resource-updates/292/
+          python3 - <<'PY'
+          import subprocess
+          base='resource-updates/292'
+          expected={base+'/manifest.json',base+'/manifest.sig'}|{base+'/1/assets/character/official/CHR-900002/r1/'+n+'.png' for n in ['avatar','portrait','battle-portrait']}
+          assert set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())==expected
+          PY
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Stage signed Felicia R1 Android 292 resources'
+          git push origin HEAD:refs/heads/release/felicia-r1-signed-assets-292
+          git rev-parse HEAD
