@@ -5,6 +5,9 @@ import T from '../astral-portrait-team.js';
 import S from '../astral-portrait-skills.js';
 import O from '../astral-official-catalog.js';
 import {replayBountyState} from '../backend/astral-online/bounty-replay.mjs';
+import {makeHandler as makeAccount} from '../backend/astral-online/edge/edge-handler.mjs';
+import {catalogForBattleProtocol,R2_PROTOCOL} from '../backend/astral-online/slaytia-release-compat.mjs';
+import Account from '../astral-account-client.js';
 import {createBountyHandler} from '../backend/astral-online/bounty-edge.mjs';
 const id='CHR-900001', kit='slaytia-r2/1';
 const base={hp:20000,mp:1000,attack:100,defense:0,speed:100};
@@ -95,7 +98,7 @@ test('official bounty initializes R2 using account talents, then resumes the pin
   const name=rpcName(u);
   if(name==='user')return Response.json({id:uid});
   if(name==='astral_bounty')return Response.json({enabled:true});
-  if(name==='world-catalog')return Response.json({characters:[row]});
+  if(name==='world-catalog')return Response.json({characters:catalogForBattleProtocol([row],u.includes('/v2/')?R2_PROTOCOL:null)});
   if(name==='astral_collection')return Response.json([{character_id:id,level:20}]);
   if(name==='astral_character_growth'){growthReads++;return Response.json({characterId:id,talents:[1,3]});}
   if(name==='astral_bounty_battle_state'){
@@ -112,11 +115,47 @@ test('official bounty initializes R2 using account talents, then resumes the pin
    body:JSON.stringify({action,requestId:uid,...opts})}));
   const output=await r.json();assert.equal(r.status,200,JSON.stringify(output));return output;
  };
- await req('start',{tier:1,direction:'character_exp'});
+ await req('start',{tier:1,direction:'character_exp',protocol:R2_PROTOCOL});
  assert.equal(saved.allies[0].revision,2);
  assert.equal(saved.allies[0].config.skills[2].slaytiaR2.resonance,25);
  const out=await req('turn',{index:0,slot:0,target:'enemy0'});
  assert.equal(out.index,1);
  assert.equal((await req('resume')).index,1);
  assert.equal(growthReads,1);
+ commands=[];
+ await req('start',{tier:1,direction:'character_exp'});
+ assert.equal(saved.allies[0].revision,1);
+ assert.equal(growthReads,1,'legacy start does not read R2 talents');
+ await req('turn',{index:0,slot:0,target:'enemy0',protocol:R2_PROTOCOL});
+ assert.equal(saved.allies[0].revision,1,'subsequent player updates must not alter an existing battle');
+ assert.equal((await req('resume')).index,1);
+});
+
+test('public compatibility routes retain original R1 art after activation and never publish a hidden role',async()=>{
+ const other={character_id:'CHR-900002',revision:1};
+ let active=[row,other];
+ const account=makeAccount({url:'https://qa.invalid',publicKey:'public',serviceKey:'private',
+  fetcher:async()=>Response.json(active)});
+ const catalog=async v=>(await (await account(new Request('https://qa.invalid/astral-account/'+v+'/world-catalog'))).json()).characters;
+ const legacy=await catalog('v1'),modern=await catalog('v2');
+ assert.deepEqual(legacy.map(r=>r.revision),[1,1]);
+ assert.deepEqual(modern.map(r=>r.revision),[2,1]);
+ assert.ok(O.validateSlaytiaRelease(O.readRows([legacy[0]])[0]));
+ assert.ok(legacy[0].asset_manifest.every(a=>a.path.includes('/r1/')&&a.sha256===O.slaytiaR2Art[a.kind]));
+ for(const asset of modern[0].asset_manifest)assert.ok(O.assetLocation(asset.path,{hostname:'appassets.androidplatform.net'}).endsWith('resource-updates/295/2/'+asset.path));
+ active=[other];
+ assert.deepEqual(await catalog('v1'),[other]);assert.deepEqual(await catalog('v2'),[other]);
+ const knownR1=legacy[0];active=[knownR1,other];
+ assert.deepEqual(await catalog('v1'),active);assert.deepEqual(await catalog('v2'),active);
+});
+
+test('installed protocol starts at 296, and can be read after the account singleton loads',async()=>{
+ for(const build of [294,295,296,297,undefined]){
+  const paths=[];
+  const sdk=Account.create({buildCode:build,fetcher:async url=>{paths.push(new URL(url).pathname);return Response.json({schema:1,characters:[]});}});
+  const before=globalThis.AstralBuildCode;
+  if(build===undefined)globalThis.AstralBuildCode=296;
+  try{await sdk.worldCatalog();assert.deepEqual(paths,['/functions/v1/astral-account/v'+(build>=296||build===undefined?2:1)+'/world-catalog']);}
+  finally{if(before===undefined)delete globalThis.AstralBuildCode;else globalThis.AstralBuildCode=before}
+ }
 });

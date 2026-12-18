@@ -55,6 +55,9 @@ function feliciaR1(r,assets){
   if(!artPath.test(path))throw Error('无效的官方资源位置');
   // APKs never need an update for a newly published asset. Web uses its own
   // release path (also allows the exact same code to run in isolated fixtures).
+  // The signed R2 art is distributed under 295 V2, not copied to root assets.
+  // The renderer still verifies each hash against the official catalog.
+  if(path.startsWith('assets/character/official/CHR-900001/r2/'))return new URL('resource-updates/295/2/'+path,artBase).href;
   return location?.hostname==='appassets.androidplatform.net'?new URL(path,artBase).href:path;
  }
  function filterRows(rows,{query='',element='',role=''}={}){
