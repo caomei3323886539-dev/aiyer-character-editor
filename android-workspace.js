@@ -6,7 +6,7 @@ function renderWorkspace(section,push=true){if(push&&history.state?.workspace!==
 function setNav(section){for(const b of $('nav').children){if(b.dataset.section===section)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
 function returnLobby(){if(window.AstralMessage?.back())return;if(window.AstralTransition?.isBusy()){window.AstralTransition.back();return}if(currentSection==='讨伐'&&window.AstralHuntStages.back())return;if(currentSection==='世界记录'&&window.AstralWorld.back())return;if(currentSection==='武器系统'&&window.AstralWeaponRoster.back())return;if(currentSection==='契约物'&&window.AstralContractBox.back())return;navigate(null,true)}
 function goLobbyHome(){if(!window.AstralTransition?.isBusy())navigate(null,true,true)}
-function showLobby(){$('nav').hidden=false;$('work').hidden=true;$('lobby').hidden=false;setNav('星辉大厅');refreshBoard();window.AstralTerminal?.beforeLobby()}
+function showLobby(){$('nav').hidden=false;$('work').hidden=true;$('lobby').hidden=false;setNav('星辉大厅');refreshBoard();window.AstralLobbyTopbar?.warm();window.AstralTerminal?.beforeLobby()}
 document.body.append($('nav'));
 let currentSection=null,transitioning=false,pending=null;
 const standby=document.createElement('section');standby.className='work';standby.hidden=true;standby.innerHTML='<header><button type="button" class="astral-back-button" aria-label="返回星辉大厅"></button><strong></strong></header><div class="workspace-grid"></div>';document.body.insertBefore(standby,$('nav'));

@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const C={inmana:'因玛那',starstone:'星石'},R={award:'获得',spend:'消耗',adjustment:'调整'};
-let scene=null,uid=null,revision=0,phase='guest',snapshot=null,pending=false;
+let scene=null,uid=null,revision=0,phase='guest',snapshot=null,pending=false,loadedAt=0;
 const listeners=new Set();
 const getAccount=()=>window.AstralAccountUI?.state()?.account;
 const fmt=n=>n.replace(/\B(?=(\d{3})+(?!\d))/g,',');
@@ -9,16 +9,19 @@ function publish(){for(const f of listeners)f(snapshot?.balances||null);render()
 function syncAccount(){
  const id=getAccount()?.user_id||null;
  if(id===uid)return false;
- uid=id;revision++;snapshot=null;pending=false;phase=id?'loading':'guest';publish();
+ uid=id;revision++;snapshot=null;pending=false;loadedAt=0;phase=id?'loading':'guest';publish();
  if(id)refresh();return true;
 }
-async function refresh(){
- if(syncAccount()||!uid||pending)return;
+async function refresh({force=true}={}){
+ if(syncAccount()||!uid||pending||(!force&&Date.now()-loadedAt<10000))return;
  const expected=uid,req=++revision;
- pending=true;snapshot=null;phase='loading';publish();
+ pending=true;phase='loading';publish();
  let response;try{response=await window.AstralAccountUI.readWallet()}catch{}
  if(req!==revision||expected!==getAccount()?.user_id)return;
- pending=false;snapshot=response?.state==='ready'?response.wallet:null;phase=snapshot?'ready':'unavailable';publish();
+ pending=false;
+ if(response?.state==='ready'){snapshot=response.wallet;loadedAt=Date.now();phase='ready'}
+ else phase='unavailable';
+ publish();
 }
 function back(){if(!scene?.open)return false;scene.close();return true}
 function render(){
@@ -31,7 +34,7 @@ function render(){
   const img=create(card,'img');img.src='assets/currency/'+key+'.png';img.alt='';
   const c=create(card,'div');create(c,'h3',title);create(c,'strong',snapshot?fmt(snapshot.balances[key]):'—');
  }
- const note=create(root,'p',({guest:'登录后查看自己的余额与明细。',loading:'正在同步余额…',unavailable:'余额暂未同步。请检查网络后重试。',ready:'余额以服务器记录为准。'})[phase],'aw-note');
+ const note=create(root,'p',({guest:'登录后查看自己的余额与明细。',loading:'正在同步余额…',unavailable:snapshot?'暂未刷新，显示上次同步的余额。':'余额暂未同步。请检查网络后重试。',ready:'余额以服务器记录为准。'})[phase],'aw-note');
  note.setAttribute('role','status');
  if(snapshot){
   create(root,'h3','最近明细');const entries=create(root,'ul',null,'aw-entries');

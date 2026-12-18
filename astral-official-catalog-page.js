@@ -1,12 +1,19 @@
 (function(){
  'use strict';
- const client=window.AstralAccountClient.create();
  const catalog=window.AstralOfficialCatalog;
  const backButton=document.getElementById('catalog-back');
  function parentHost(){
   try{if(window.parent!==window&&window.parent.location.origin===location.origin)return window.parent.AstralCatalogHost}catch{}
   return null;
  }
+ // The Android build metadata is loaded by the lobby, not by this iframe.
+ // Only inherit it from the same-origin Android host. The web catalog keeps its existing route.
+ let installedCode=window.AstralBuildCode;
+ if(location.origin==='https://appassets.androidplatform.net'&&parentHost()){
+  const hostCode=window.parent.AstralBuildCode;
+  if(Number.isSafeInteger(hostCode)&&hostCode>0)installedCode=hostCode;
+ }
+ const client=window.AstralAccountClient.create({buildCode:installedCode});
  function parentWallet(){try{if(parentHost()&&window.parent.AstralWallet)return window.parent.AstralWallet}catch{}return null}
  const api=parentWallet();
  const hudWallet=api&&{subscribe:api.subscribe,open(){if(parentHost()?.close())api.open()}};

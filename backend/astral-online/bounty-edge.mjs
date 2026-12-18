@@ -69,8 +69,11 @@ export function createBountyHandler({ url, anonKey, serviceKey, fetcher=fetch, r
         Authorization:'Bearer '+(admin?serviceKey:access),'Content-Type':'application/json'}});
       const body=await response.json();
       if(!response.ok) {
-        if(response.status===401||response.status===403)throw error('INVALID_SESSION');
         const message=body?.message;
+        if(path.endsWith('/astral_character_growth')&&response.status===403&&message==='GROWTH_NOT_OWNED')
+          throw error('BOUNTY_ROSTER_UNAVAILABLE');
+        if(!admin&&(response.status===401||path==='/auth/v1/user'&&response.status===403))throw error('INVALID_SESSION');
+        if(response.status===403&&message==='INVENTORY_FORBIDDEN')throw error('BOUNTY_ACCOUNT_UNAVAILABLE');
         if(typeof message==='string'&&/^(BOUNTY_[A-Z_]+|STA_INSUFFICIENT)$/.test(message))throw error(message);
         throw error('BOUNTY_UPSTREAM');
       }
@@ -84,8 +87,7 @@ export function createBountyHandler({ url, anonKey, serviceKey, fetcher=fetch, r
       try{input=JSON.parse(raw)}catch{throw error('BOUNTY_INVALID_REQUEST')}
       if(!input||!['start','turn','resume'].includes(input.action)||!uuid.test(input.requestId??''))
         throw error('BOUNTY_INVALID_REQUEST');
-      const gate=await rpc('astral_bounty',{p_action:'read'});
-      const user=await get('/auth/v1/user');
+      const [gate,user]=await Promise.all([rpc('astral_bounty',{p_action:'read'}),get('/auth/v1/user')]);
       if(!uuid.test(user?.id??''))throw error('INVALID_SESSION');
       const state=(p_action,extra={})=>rpc('astral_bounty_battle_state',
         {p_user:user.id,p_request:input.requestId,p_action,...extra},true);

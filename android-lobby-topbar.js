@@ -122,7 +122,7 @@ claim.onclick=async()=>{
  finally{claim.disabled=false}
 };
 const milestones=el('ol',rewards,'at-aal-milestones');
-let progress=null, rules=null, requestId=0, status='';
+let progress=null, rules=null, requestId=0, status='',levelOwner=null,levelPending=null,levelLoadedAt=0;
 function paintAccount(){
  const a=window.AstralAccountUI?.state()?.account;
  const rank=progress?.level??'—';
@@ -146,24 +146,28 @@ function paintAccount(){
  summary.textContent=progress?'Lv. '+rank+(stage?' · '+stage:'')+'　累计 '+valueText(progress.xp)+' EXP'+
    (max?' · 已满级':' · 距升级 '+valueText(limit-current)+' EXP'):status;
 }
-async function syncAccountLevel(){
+function syncAccountLevel({force=true}={}){
  const account=window.AstralAccountUI;
- const id=account?.state()?.account?.user_id;
- const stamp=++requestId;
- progress=null;
- status=id?'正在同步权限等级…':'登录后可查看账号权限等级。';
- paintAccount();
- if(!id)return;
- try{
-  const result=await account.accountLevel();
-  if(stamp!==requestId||account.state()?.account?.user_id!==id)return;
-  progress=result;
- }catch{
-  if(stamp!==requestId)return;
-  status='权限等级暂不可用，重新打开可重试。';
+ const id=account?.state()?.account?.user_id||null;
+ if(id!==levelOwner){
+  levelOwner=id;++requestId;progress=null;levelPending=null;levelLoadedAt=0;
  }
- paintAccount();
+ if(!id){status='登录后可查看账号权限等级。';paintAccount();return Promise.resolve()}
+ if(levelPending)return levelPending;
+ if(!force&&progress&&Date.now()-levelLoadedAt<10000)return Promise.resolve();
+ const stamp=++requestId;
+ status='正在同步权限等级…';paintAccount();
+ levelPending=(async()=>{
+  try{
+   const result=await account.accountLevel();
+   if(stamp!==requestId||account.state()?.account?.user_id!==id)return;
+   progress=result;levelLoadedAt=Date.now();
+  }catch{if(stamp===requestId)status='权限等级暂未同步，联网后自动重试。'}
+  finally{if(stamp===requestId){levelPending=null;paintAccount()}}
+ })();
+ return levelPending;
 }
+
 identity.onclick=async()=>{
  void openProfile();
  void syncAccountLevel();
@@ -195,7 +199,7 @@ window.AstralAccountLevel=Object.freeze({
   return false;
  }
 });
-window.addEventListener('astral-account-change',syncAccountLevel);
+window.addEventListener('astral-account-change',()=>void syncAccountLevel({force:false}));
 void syncAccountLevel();
 
 function valueText(v){if(typeof v==='number'&&(!Number.isSafeInteger(v)||v<0))return '—';const s=String(v??'');if(!/^\d+$/.test(s))return '—';return s.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',')}
@@ -232,5 +236,14 @@ actions.prepend(switchBoard);
 actions.append(settings);setArt(settings,'settings');
 for(const b of [mail,switchBoard,settings])b.classList.add('four-button');
 for(const b of [mail,switchBoard,settings]){let pressed=false;const clear=()=>{pressed=false;b.classList.remove('at-bounce')};b.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;clear();pressed=true});b.addEventListener('pointerup',()=>{if(!pressed)return;pressed=false;b.classList.add('at-bounce')});for(const ev of ['pointercancel','pointerleave','lostpointercapture','blur'])b.addEventListener(ev,clear);b.addEventListener('animationend',e=>{if(e.animationName==='astralTopBounce')b.classList.remove('at-bounce')})}
-window.AstralLobbyTopbar=Object.freeze({refresh});refresh();window.addEventListener('storage',()=>refresh());window.addEventListener('focus',()=>{refresh();fitAll()});window.addEventListener('resize',scheduleFit);if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(scheduleFit);ro.observe(top)}if(document.fonts){document.fonts.ready.then(scheduleFit);document.fonts.addEventListener('loadingdone',scheduleFit)}document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();fitAll()}});
+function warm(force=false){
+ void syncAccountLevel({force});
+ void window.AstralWallet?.refresh({force});
+ if(force)void window.AstralStamina?.refresh();
+ else window.AstralStamina?.warm();
+}
+window.addEventListener('online',()=>warm(true));
+window.addEventListener('focus',()=>warm());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)warm()});
+window.AstralLobbyTopbar=Object.freeze({refresh,warm});refresh();window.addEventListener('storage',()=>refresh());window.addEventListener('focus',()=>{refresh();fitAll()});window.addEventListener('resize',scheduleFit);if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(scheduleFit);ro.observe(top)}if(document.fonts){document.fonts.ready.then(scheduleFit);document.fonts.addEventListener('loadingdone',scheduleFit)}document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();fitAll()}});
 })();

@@ -263,10 +263,12 @@ function feliciaR1(r,assets){
    if(player){
     const model={...c,owned:owned.levels.has(c.id),level:owned.levels.get(c.id),skills:progress?.skills??c.skills,talents:progress?.talents??[]};
     const drawPanes=[];
+     let bondMounted=false;
+     sidebar.mountBond=()=>{if(!bondMounted){bondMounted=true;drawPanes[4]()}};
     ['growth','skill','talent','gear','bond'].forEach((page,n)=>{
      let selected=0;
      function draw(i=selected){selected=i;player.show(panes[n+1],model,page,i,draw)}
-     drawPanes.push(draw);draw();
+     drawPanes.push(draw);if(page!=='bond')draw();
     });
     if(progress&&model.owned&&growth){
      let pending=null,busy=false;
@@ -365,7 +367,7 @@ function feliciaR1(r,assets){
     const b=btn(null,()=>tab(i),toolbar);b.setAttribute('aria-label',label);const img=e('img',null,b);img.src=iconPath+'icon-'+icon+'.png';img.alt='';e('span',label,b);return b
    });
    function tab(i){
-    sidebar.resetGrowth?.(i);if(player)foot.hidden=i!==0;
+    sidebar.resetGrowth?.(i);if(player){foot.hidden=i!==0;if(i===5)sidebar.mountBond?.()}
     panes.forEach((pane,j)=>{pane.hidden=i!==j;buttons[j].setAttribute('aria-selected',String(i===j));buttons[j].tabIndex=i===j?0:-1});bio.hidden=i!==0;sidebar.scrollTop=0;
    }
    buttons.forEach((x,i)=>{
