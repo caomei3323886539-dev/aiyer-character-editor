@@ -18,7 +18,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/astral-official-catalog.test.cjs backend/astral-online/tests/account-client.test.cjs backend/astral-online/tests/character-dimensions.test.cjs
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/dimensions-tests" --no-save @electric-sql/pglite@0.3.14
+          NODE_PATH="$RUNNER_TEMP/dimensions-tests/node_modules" node --test tests/astral-official-catalog.test.cjs backend/astral-online/tests/account-client.test.cjs backend/astral-online/tests/character-dimensions.test.cjs
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 8
