@@ -1,7 +1,7 @@
 // Alpha 3C.1: offline, dual-signature binding. Never a live issuer.
 import {createHash,createPublicKey,verify,constants} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
-import {verifyAssets} from './publisher.mjs';
+import {validatePackage,verifyAssets} from './publisher.mjs';
 import {GROWTH_ENGINE} from './growth-profile.mjs';
 import {sealedFelicia} from './felicia-formal/candidate.mjs';
 const POLICY='astral-official-release-v1',sha=/^[a-f0-9]{64}$/,commit=/^[a-f0-9]{40}$/;
@@ -49,6 +49,15 @@ function resourceBinding(bytes,sig,k,ctx,pkg){
 // This pins the *whole* approved R1 package after canonical normalization.
 const FELICIA_R1='a6c848cf034b7abd1ca25447c67cd9318e22e75287ae4e490d4db73951d5af1d';
 const FELICIA_POLICY='astral-official-release-felicia-r1-public-v1';
+// Validate before the runtime uses any package-controlled path, including download paths.
+export function readApprovedResourcePackage(packageBytes){
+ raw(packageBytes,4_000_000,'package size');
+ const pkg=json(packageBytes,'package JSON');
+ if(pkg?.battleConfig?.engine==='APB-extension/1'){
+  if(hash(packageBytes)!==FELICIA_R1)fail('character revision/engine mismatch');
+ }else validatePackage(pkg);
+ return pkg;
+}
 export async function feliciaReleasePackage(dir){
  const {payload:p}=await sealedFelicia(dir);
  const bytes=canonicalBytes({schemaVersion:p.schema_version,characterId:p.character_id,revision:p.revision,
