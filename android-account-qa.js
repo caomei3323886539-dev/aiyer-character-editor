@@ -33,6 +33,18 @@ function announce(){
 }
 function close(){if(!dialog||!dialog.open)return false;if(busy)return true;dialog.close();dialog.remove();dialog=null;notice='';titleEntry=false;return true}
 function input(parent,label,type,autocomplete){const l=node('label',parent,label,'aa-label');const x=node('input',l);x.type=type;x.autocomplete=autocomplete;x.required=true;x.maxLength=type==='email'?254:128;return x}
+// Use the confirmed public game UID, never the account UUID or stored credentials.
+function syncPlayerUid(){
+ const view=document.getElementById('astralPlayerUid');
+ if(!view)return;
+ const state=window.AstralAccountUI?.state();
+ const uid=state?.account?.uid;
+ const valid=state?.mode==='account'&&Number.isSafeInteger(uid)&&uid>=10000001;
+ view.textContent=valid?'UID: '+uid:'';
+ view.hidden=!valid;
+}
+window.addEventListener('astral-account-change',syncPlayerUid);
+window.addEventListener('pageshow',syncPlayerUid);
 function safelyGuest(){return api.state().mode==='guest'}
 function renderTitleLogin(){
   dialog.id='astralAccount';
@@ -217,5 +229,6 @@ async function materials(fn){
  const actor=api.state().account?.user_id;
  try{return await fn()}finally{if(actor&&actor!==api.state().account?.user_id)announce()}
 }
-window.AstralAccountUI=Object.freeze({stamina:api.stamina,staminaMail:api.staminaMail,commissions:api.commissions,accountLevel:api.accountLevel,bond:(...args)=>api.bond(...args),materialInventory:()=>materials(api.materialInventory),materialActions:()=>materials(api.materialActions),materialExecute:id=>materials(()=>api.materialExecute(id)),readWallet,open,titleReady,back:()=>close()||cancelPending(),state:api.state,readCatalogOwnership});
+window.AstralAccountUI=Object.freeze({characterDimensions:(...args)=>materials(()=>api.characterDimensions(...args)),characterGrowth:(...args)=>materials(()=>api.characterGrowth(...args)),bounty:(...args)=>materials(()=>api.bounty(...args)),stamina:api.stamina,staminaMail:api.staminaMail,currencyMail:api.currencyMail,commissions:api.commissions,accountLevel:api.accountLevel,bond:(...args)=>api.bond(...args),materialInventory:()=>materials(api.materialInventory),materialActions:()=>materials(api.materialActions),materialExecute:id=>materials(()=>api.materialExecute(id)),readWallet,open,titleReady,back:()=>close()||cancelPending(),state:api.state,readCatalogOwnership});
 })();
+

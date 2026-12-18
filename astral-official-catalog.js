@@ -99,7 +99,7 @@ const SlaytiaR1=(()=>{
   }
   return {state:'ready',levels};
  }
- function mount(host,{load,loadArt=verifiedPortrait,loadOwned=async()=>({state:'guest'}),isolated=false,previewPortrait=null,subtitles={},topControls=null,onScreen=()=>{}}){
+ function mount(host,{load,loadArt=verifiedPortrait,loadOwned=async()=>({state:'guest'}),isolated=false,previewPortrait=null,subtitles={},topControls=null,onScreen=()=>{},growth=null,dimensions=null,actor=null,onGrowth=()=>{}}){
   const doc=host.ownerDocument,win=doc.defaultView;
   let epoch=0,list=[],openId=null,limit=12,owned=ownership(),observer=null,rememberId=null,closeListPopup=null;
   const urls=new Set();
@@ -174,7 +174,7 @@ const SlaytiaR1=(()=>{
    }
    rating(c.rarity,caption,'catalog-rank');
    const h=e('h2',c.name,caption);h.tabIndex=-1;h.focus({preventScroll:true});
-   e('span',owned.levels.has(c.id)?'Lv.'+owned.levels.get(c.id):flag(c.id),caption).className='detail-owned';
+   const levelLabel=e('span',owned.levels.has(c.id)?'Lv.'+owned.levels.get(c.id):flag(c.id),caption);levelLabel.className='detail-owned';
    const toolbar=e('div',null,section);toolbar.className='detail-tabs clearblue-detail-nav';toolbar.setAttribute('role','tablist');toolbar.setAttribute('aria-label','角色资料');
    const basic=e('section',null,sidebar),bio=e('section',null,sidebar);basic.className=bio.className='detail-content';
    const skillPane=e('section',null,sidebar),talentPane=e('section',null,sidebar),gearPane=e('section',null,sidebar);
@@ -185,13 +185,14 @@ const SlaytiaR1=(()=>{
    panes.forEach((pane,i)=>{pane.className='detail-content';pane.id='catalog-pane-'+i;pane.tabIndex=0});
    const metricHeader=e('div',null,basic);metricHeader.className='catalog-metrics-head';
    e('h3','基础属性',metricHeader);
-   if(owned.levels.has(c.id))e('strong','Lv.'+owned.levels.get(c.id),metricHeader);
+   const metricLevel=owned.levels.has(c.id)?e('strong','Lv.'+owned.levels.get(c.id),metricHeader):null;
 
    const sl=SlaytiaR1.matches(c),lv=owned.levels.get(c.id)||1;
    const base=sl?SlaytiaR1.stats(lv):null;
    const metrics=e('div',null,basic);metrics.className='catalog-metrics';
+   const statFields={};
    for(const [n,art] of [['生命','hp'],['魔力','mp'],['攻击','attack'],['防御','defense'],['速度','speed']]){
-    const v=e('div',null,metrics),i=e('img',null,v);i.src='assets/character-roster-v1/icon-'+art+'.png';i.alt='';e('small',({hp:'生命值',mp:'魔力值',attack:'攻击力',defense:'防御力'})[art]||n,v);e('strong',base?String(base[art]):'—',v);
+    const v=e('div',null,metrics),i=e('img',null,v);i.src='assets/character-roster-v1/icon-'+art+'.png';i.alt='';e('small',({hp:'生命值',mp:'魔力值',attack:'攻击力',defense:'防御力'})[art]||n,v);statFields[art]=e('strong',base?String(base[art]):'—',v);
    }
    const metricNote=e('p',sl?'Lv.'+lv+' · 裸装基础值　暴击率 25%　暴击伤害 180%　魔力获取效率 120%　治疗加成 0%　元素伤害与抗性 15%':'该角色暂未公开战斗数值。',basic);metricNote.className='catalog-stat-note';metricNote.hidden=true;metricNote.setAttribute('role','status');
    const metricBtn=btn('进阶属性',ev=>{metricNote.hidden=!metricNote.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!metricNote.hidden))},metrics,'catalog-metrics-detail');
@@ -230,10 +231,80 @@ const SlaytiaR1=(()=>{
    }
    if(player){
     const model={...c,owned:owned.levels.has(c.id),level:owned.levels.get(c.id),skills:sl?SlaytiaR1.skills:c.skills,talents:sl?SlaytiaR1.talents:[]};
+    const drawPanes=[];
     ['growth','skill','talent','gear','bond'].forEach((page,n)=>{
-     function draw(i){player.show(panes[n+1],model,page,i,draw)}
-     draw(0)
+     let selected=0;
+     function draw(i=selected){selected=i;player.show(panes[n+1],model,page,i,draw)}
+     drawPanes.push(draw);draw();
     });
+    if(sl&&model.owned&&growth){
+     let pending=null,busy=false;
+     const owner=actor?.();
+     const current=()=>epoch===rev&&(!actor||!!owner&&actor()===owner);
+     function redraw(){for(const draw of drawPanes.slice(0,4))draw();}
+     const update=state=>{
+      if(epoch!==rev)return;
+      model.accountGrowth=state;
+      model.level=state.level;model.stage=state.stage;
+      model.skills=SlaytiaR1.skills.map((skill,i)=>({...skill,level:state.skills?.[i]??1}));
+      model.talents=SlaytiaR1.talents.map((talent,i)=>({...talent,active:state.talents?.includes(i+1)}));
+      owned.levels.set(c.id,state.level);
+      for(const field of [levelLabel,metricLevel])if(field)field.textContent='Lv.'+state.level;
+      const stats=SlaytiaR1.stats(state.level);
+      for(const [key,field] of Object.entries(statFields))field.textContent=String(stats[key]);
+     };
+     model.syncGrowth=async(action='read',payload={})=>{
+      if(busy||!current())return;
+      if(action!=='read'&&!pending){
+       if(!model.accountGrowth)return;
+       const isDimension=!['train','ascend'].includes(action);
+       if(isDimension&&!model.dimensions)return;
+       pending={action,isDimension,payload:{...payload,p_request:crypto.randomUUID(),...(isDimension?
+        {p_expected:model.dimensions.revision}:{p_level:model.accountGrowth.level,p_stage:model.accountGrowth.stage})}};
+      }
+      const request=pending||{action:'read',payload:{}};
+      busy=true;model.growthBusy=true;model.growthNotice='正在同步账号养成…';redraw();
+      try{
+       if(request.isDimension){
+        const state=await dimensions(c.id,request.action,request.payload);
+        if(!current())return;
+        model.dimensions=state;update(state.growth);pending=null;
+       }else{
+        const result=await growth(c.id,request.action,request.payload);
+        if(!current())return;
+        update(result);pending=null;
+        model.dimensions=null;
+        if(dimensions){
+         try{
+          const state=await dimensions(c.id);
+          if(!current())return;
+          model.dimensions=state;update(state.growth);
+         }catch{/* V1 data remains usable if the separate magic gear service is unavailable. */}
+        }
+       }
+       if(!current())return;
+       model.growthNotice=request.action==='read'?'已同步账号养成':'养成已保存至账号';
+       if(request.action!=='read')onGrowth();
+      }catch(e){
+       const errors={GROWTH_LEVEL_CAP:'已达当前等级上限。',GROWTH_ASCENSION_LOCKED:'达到等级上限后才能突破。',
+        GROWTH_STALE:'角色进度已变化，请重新同步。',AMI_INSUFFICIENT_MATERIALS:'账号材料不足。',
+        WALLET_INSUFFICIENT_BALANCE:'因玛那不足。',DIM_STALE:'账号养成已变化，请重新同步。',
+        DIM_RULE_NOT_OPEN:'对应的正式规则尚未开放。',DIM_INSUFFICIENT_STONES:'角色心魂石不足。',
+        DIM_SKILL_CAP:'已达当前技能等级上限。',DIM_ALREADY_ACTIVATED:'该天赋已激活，请重新同步。',
+        DIM_GEAR_EXISTS:'此槽位已构筑，请重新同步。',DIM_GEAR_MISSING:'请先构筑该槽位。',
+        DIM_MAX_LOCKS:'最多锁定两个词条。',DIM_INVALID:'该操作不可用，请重新同步。',
+        DIM_REQUEST_CONFLICT:'提交已失效，请重新同步。'};
+       if(Object.hasOwn(errors,e.code))pending=null;
+       if(!pending||request.isDimension)model.dimensions=null;
+       if(!pending||request.isDimension)model.accountGrowth=null;
+       model.growthNotice=errors[e.code]||'暂时无法同步，请重试。';
+      }finally{
+       busy=false;model.growthBusy=false;model.growthRetry=!!pending;
+       if(current())redraw();
+      }
+     };
+     void model.syncGrowth();
+    }
     if(model.owned)btn('角色养成',()=>tab(1),foot,'glass-grow');
     if(sl&&model.owned){
      const next=SlaytiaR1.stats(Math.min(90,lv+1));

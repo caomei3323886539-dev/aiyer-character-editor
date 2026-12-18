@@ -1,0 +1,286 @@
+{
+  "version": "3.1",
+  "tiers": [
+    {
+      "name": "初级",
+      "level": 5,
+      "cost": 10,
+      "levelConfirmed": true
+    },
+    {
+      "name": "中级",
+      "level": 20,
+      "cost": 15,
+      "levelConfirmed": false
+    },
+    {
+      "name": "高级",
+      "level": 40,
+      "cost": 20,
+      "levelConfirmed": false
+    }
+  ],
+  "trials": [
+    {
+      "name": "基础试炼",
+      "directions": [
+        {
+          "name": "角色培养",
+          "drops": [
+            [
+              {
+                "name": "中级魔导书",
+                "quantity": 6,
+                "materialId": "001",
+                "icon": "assets/materials/icons/001.png"
+              }
+            ],
+            [
+              {
+                "name": "中级魔导书",
+                "quantity": 4,
+                "materialId": "001",
+                "icon": "assets/materials/icons/001.png"
+              },
+              {
+                "name": "高级魔导书",
+                "quantity": 3,
+                "materialId": "002",
+                "icon": "assets/materials/icons/002.png"
+              }
+            ],
+            [
+              {
+                "name": "中级魔导书",
+                "quantity": 3,
+                "materialId": "001",
+                "icon": "assets/materials/icons/001.png"
+              },
+              {
+                "name": "高级魔导书",
+                "quantity": 4,
+                "materialId": "002",
+                "icon": "assets/materials/icons/002.png"
+              },
+              {
+                "name": "特级魔导书",
+                "quantity": 2,
+                "materialId": "003",
+                "icon": "assets/materials/icons/003.png"
+              }
+            ]
+          ]
+        },
+        {
+          "name": "武器培养",
+          "drops": [
+            [
+              {
+                "name": "中级强化石",
+                "quantity": 6,
+                "materialId": "006",
+                "icon": "assets/materials/icons/006.png"
+              }
+            ],
+            [
+              {
+                "name": "中级强化石",
+                "quantity": 4,
+                "materialId": "006",
+                "icon": "assets/materials/icons/006.png"
+              },
+              {
+                "name": "高级强化石",
+                "quantity": 3,
+                "materialId": "007",
+                "icon": "assets/materials/icons/007.png"
+              }
+            ],
+            [
+              {
+                "name": "中级强化石",
+                "quantity": 3,
+                "materialId": "006",
+                "icon": "assets/materials/icons/006.png"
+              },
+              {
+                "name": "高级强化石",
+                "quantity": 4,
+                "materialId": "007",
+                "icon": "assets/materials/icons/007.png"
+              },
+              {
+                "name": "特级强化石",
+                "quantity": 2,
+                "materialId": "008",
+                "icon": "assets/materials/icons/008.png"
+              }
+            ]
+          ]
+        },
+        {
+          "name": "契约物培养",
+          "drops": [
+            [
+              {
+                "name": "初级贝果",
+                "quantity": 6,
+                "materialId": "014",
+                "icon": "assets/materials/icons/contract/初级贝果.png"
+              }
+            ],
+            [
+              {
+                "name": "初级贝果",
+                "quantity": 4,
+                "materialId": "014",
+                "icon": "assets/materials/icons/contract/初级贝果.png"
+              },
+              {
+                "name": "中级贝果",
+                "quantity": 3,
+                "materialId": "015",
+                "icon": "assets/materials/icons/contract/中级贝果.png"
+              }
+            ],
+            [
+              {
+                "name": "初级贝果",
+                "quantity": 3,
+                "materialId": "014",
+                "icon": "assets/materials/icons/contract/初级贝果.png"
+              },
+              {
+                "name": "中级贝果",
+                "quantity": 4,
+                "materialId": "015",
+                "icon": "assets/materials/icons/contract/中级贝果.png"
+              },
+              {
+                "name": "高级贝果",
+                "quantity": 2,
+                "materialId": "016",
+                "icon": "assets/materials/icons/contract/高级贝果.png"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "进阶试炼",
+      "directions": [
+        {
+          "name": "角色进阶",
+          "drops": [
+            [
+              {
+                "name": "新翠之愿",
+                "quantity": 3,
+                "icon": "assets/materials/icons/ascension/新翠之愿.png",
+                "materialId": "017"
+              }
+            ],
+            [
+              {
+                "name": "新翠之愿",
+                "quantity": 2,
+                "icon": "assets/materials/icons/ascension/新翠之愿.png",
+                "materialId": "017"
+              },
+              {
+                "name": "湛蓝之愿",
+                "quantity": 2,
+                "icon": "assets/materials/icons/ascension/湛蓝之愿.png",
+                "materialId": "018"
+              }
+            ],
+            [
+              {
+                "name": "新翠之愿",
+                "quantity": 2,
+                "icon": "assets/materials/icons/ascension/新翠之愿.png",
+                "materialId": "017"
+              },
+              {
+                "name": "湛蓝之愿",
+                "quantity": 3,
+                "icon": "assets/materials/icons/ascension/湛蓝之愿.png",
+                "materialId": "018"
+              },
+              {
+                "name": "圣洁之愿",
+                "quantity": 1,
+                "icon": "assets/materials/icons/ascension/圣洁之愿.png",
+                "materialId": "019"
+              }
+            ]
+          ]
+        },
+        {
+          "name": "武器进阶",
+          "drops": [
+            [
+              {
+                "name": "虹石",
+                "quantity": 3,
+                "icon": "assets/materials/icons/005.png",
+                "materialId": "005"
+              }
+            ],
+            [
+              {
+                "name": "虹石",
+                "quantity": 4,
+                "icon": "assets/materials/icons/005.png",
+                "materialId": "005"
+              }
+            ],
+            [
+              {
+                "name": "虹石",
+                "quantity": 6,
+                "icon": "assets/materials/icons/005.png",
+                "materialId": "005"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "魔装试炼",
+      "directions": [
+        {
+          "name": "魔装通用",
+          "drops": [
+            [
+              {
+                "name": "重构沙漏",
+                "quantity": 4,
+                "icon": "assets/materials/icons/magic-gear/重构沙漏.png",
+                "materialId": "020"
+              }
+            ],
+            [
+              {
+                "name": "重构沙漏",
+                "quantity": 7,
+                "icon": "assets/materials/icons/magic-gear/重构沙漏.png",
+                "materialId": "020"
+              }
+            ],
+            [
+              {
+                "name": "重构沙漏",
+                "quantity": 10,
+                "icon": "assets/materials/icons/magic-gear/重构沙漏.png",
+                "materialId": "020"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

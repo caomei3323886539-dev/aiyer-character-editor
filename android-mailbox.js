@@ -1,4 +1,4 @@
-/* Local notices and server-authorized stamina mail. */
+/* Local notices and server-authorized attachments. */
 (function(){
 'use strict';
 const BASE='assets/mailbox-v1/',KEY='astral_mailbox_read_v1';
@@ -36,33 +36,60 @@ function art(parent,cls,file){const i=el('img',parent,cls);i.src=BASE+file+'.png
 function button(parent,cls,text,fn){const b=el('button',parent,cls,text);b.type='button';if(fn)b.addEventListener('click',fn);return b}
 function dismiss(){if(!dialog?.open)return false;dialog.close();dialog.remove();dialog=null;state=null;ui=null;previousFocus?.focus();previousFocus=null;return true}
 const account=()=>window.AstralAccountUI?.state()?.account;
-async function syncSupply(s,claim=false,claimCommissions=false){
- const owner=account()?.user_id;
- if(!owner||!window.AstralAccountUI?.staminaMail||s.pending)return;
+function currencyEntries(owner,rows){
+ return rows.map(m=>({id:'account/'+owner+'/currency/'+m.id,attachmentId:m.id,
+  subject:m.subject,sender:'舰载系统 U',kind:'补给邮件',paragraphs:[m.body],
+  attachments:[{label:'因玛那',amount:m.amount,icon:'gift-icon'}],
+  serverClaim:true,currency:true,claimed:m.claimed}));
+}
+async function syncSupply(s,{claimStamina=false,claimCommissions=false,currencyIds=null}={}){
+ const owner=account()?.user_id,api=window.AstralAccountUI;
+ if(!owner||!api||!s||s.pending)return;
+ const current=()=>state===s&&account()?.user_id===owner;
  s.pending=true;s.error='';render();
+ const errors=[];
+ const replace=(kind,rows)=>{
+  s.messages=s.messages.filter(m=>!kind(m));
+  s.messages.unshift(...rows);
+ };
  try{
-  const result=await window.AstralAccountUI.staminaMail(claim);
-  if(state!==s||account()?.user_id!==owner)return;
-  const mail={id:'account/'+owner+'/'+result.mailId,subject:'星界活力补给',sender:'舰载系统 U',kind:'补给邮件',
-   paragraphs:['这批活力补充剂可在星界活力面板使用。每个账号可领取一次。'],
-   attachments:['初级','中级','高级'].map((name,index)=>({label:name+'活力补充剂',amount:1,icon:'gift-icon',tier:index+1})),
-   serverClaim:true,claimed:result.claimed};
-  s.messages=[mail,...builtin];
-  try{
-   const commissions=await window.AstralAccountUI?.commissions?.(claimCommissions?'claim_mail':'read');
-   if(state!==s||account()?.user_id!==owner)return;
-   if(commissions?.pendingMail)s.messages.unshift({
-    id:'account/'+owner+'/adc/'+commissions.day,subject:'日常委托补发奖励',sender:'舰载系统 U',kind:'委托邮件',
-    paragraphs:['有 '+commissions.pendingMail+' 档往期活跃奖励待领取。'],attachments:[],serverClaim:true,commission:true,claimed:false
-   });
+  if(api.staminaMail)try{
+   const result=await api.staminaMail(claimStamina);
+   if(!current())return;
+   replace(m=>m.stamina,[{id:'account/'+owner+'/'+result.mailId,subject:'星界活力补给',sender:'舰载系统 U',kind:'补给邮件',
+    paragraphs:['这批活力补充剂可在星界活力面板使用。每个账号可领取一次。'],
+    attachments:['初级','中级','高级'].map((name,index)=>({label:name+'活力补充剂',amount:1,icon:'gift-icon',tier:index+1})),
+    serverClaim:true,stamina:true,claimed:result.claimed}]);
+   if(claimStamina)void window.AstralStamina?.refresh();
+  }catch{errors.push('活力补给')}
+  if(!current())return;
+  if(api.commissions)try{
+   const result=await api.commissions(claimCommissions?'claim_mail':'read');
+   if(!current())return;
+   replace(m=>m.commission,result?.pendingMail?[{
+    id:'account/'+owner+'/adc/'+result.day,subject:'日常委托补发奖励',sender:'舰载系统 U',kind:'委托邮件',
+    paragraphs:['有 '+result.pendingMail+' 档往期活跃奖励待领取。'],attachments:[],serverClaim:true,commission:true,claimed:false
+   }]:[]);
    if(claimCommissions){void window.AstralWallet?.refresh();void window.AstralStamina?.refresh()}
-  }catch{
-   if(claimCommissions&&state===s)s.error='委托邮件领取失败，请重试。';
-  }
-  if(!s.messages.some(m=>m.id===s.selected))s.selected=s.messages[0].id;
-  if(claim)void window.AstralStamina?.refresh();
- }catch{if(state===s)s.error='补给邮件暂时无法同步，请重试。'}
- finally{if(state===s){s.pending=false;render()}}
+  }catch{if(claimCommissions)errors.push('委托邮件')}
+  if(!current())return;
+  if(api.currencyMail)try{
+   const rows=await api.currencyMail(currencyIds);
+   if(!current())return;
+   replace(m=>m.currency,currencyEntries(owner,rows));
+   if(currencyIds)void window.AstralWallet?.refresh();
+  }catch{errors.push('货币邮件')}
+  if(!current())return;
+  if(!s.messages.some(m=>m.id===s.selected))s.selected=s.messages[0]?.id??null;
+  if(errors.length)s.error=errors.join('、')+'暂时无法同步，请重试。';
+ }finally{if(current()){s.pending=false;render()}}
+}
+function claimMessages(s,all=false){
+ if(!s)return;
+ const eligible=s.messages.filter(m=>m.serverClaim&&!m.claimed&&(all||m.id===s.selected));
+ if(!eligible.length)return;
+ const ids=eligible.filter(m=>m.currency).map(m=>m.attachmentId);
+ void syncSupply(s,{claimStamina:eligible.some(m=>m.stamina),claimCommissions:eligible.some(m=>m.commission),currencyIds:ids.length?ids:null});
 }
 function render(restoreRow=false){
  if(!state)return;
@@ -96,7 +123,7 @@ function render(restoreRow=false){
   for(const item of m.attachments){
    const card=el('div',items,'amb-attachment');
    const tile=el('span',card,'amb-item-icon');
-   const path=m.serverClaim&&window.AstralStamina?.supplementIcon(item.tier);
+   const path=m.stamina&&window.AstralStamina?.supplementIcon(item.tier);
    const img=art(tile,'',item.icon);
    if(path){
     img.addEventListener('error',()=>{img.src=BASE+item.icon+'.png'},{once:true});
@@ -118,9 +145,10 @@ function open(source){
  function setMode(mode){if(state.mode!==mode){state.mode=mode;state.selected=null;ui.rows.scrollTop=0;render()}}
  ui.all=button(tabs,'amb-tab','全部邮件',()=>setMode('all'));ui.unread=button(tabs,'amb-tab',undefined,()=>setMode('unread'));el('span',ui.unread,'','未读');ui.count=el('span',ui.unread,'amb-count');ui.total=el('span',tabs,'amb-total');
  ui.rows=el('div',inbox,'amb-rows');const reading=el('section',panes,'amb-reading');reading.setAttribute('aria-label','邮件正文');ui.detail=el('div',reading,'amb-detail');ui.detail.tabIndex=-1;
- const foot=el('footer',reading,'amb-footer');ui.hint=el('span',foot,'amb-hint');const all=ui.claimAll=button(foot,'amb-secondary','全部领取',()=>void syncSupply(state,true,state.messages.some(m=>m.commission)));all.disabled=true;all.setAttribute('aria-describedby','ambClaimStatus');const claim=ui.claim=button(foot,'amb-primary',undefined,()=>{const mail=state.messages.find(m=>m.id===state.selected);void syncSupply(state,!mail?.commission,!!mail?.commission)});claim.disabled=true;claim.setAttribute('aria-describedby','ambClaimStatus');art(claim,'','gift-icon');el('span',claim,'','领取附件');ui.hint.id='ambClaimStatus';
+ const foot=el('footer',reading,'amb-footer');ui.hint=el('span',foot,'amb-hint');const all=ui.claimAll=button(foot,'amb-secondary','全部领取',()=>claimMessages(state,true));all.disabled=true;all.setAttribute('aria-describedby','ambClaimStatus');const claim=ui.claim=button(foot,'amb-primary',undefined,()=>claimMessages(state));claim.disabled=true;claim.setAttribute('aria-describedby','ambClaimStatus');art(claim,'','gift-icon');el('span',claim,'','领取附件');ui.hint.id='ambClaimStatus';
  dialog.showModal();if(state.messages.length){state.selected=state.messages[0].id;mark(state.selected)}render();if(source===undefined)void syncSupply(state);return true
 }
 window.addEventListener('astral-account-change',dismiss);
 window.AstralMailbox=Object.freeze({open,back:dismiss,unreadCount:()=>unread(builtin,read)});
 })();
+

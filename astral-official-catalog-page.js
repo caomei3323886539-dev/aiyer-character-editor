@@ -20,6 +20,16 @@
   topControls:document.getElementById('catalog-top-controls'),
   load:()=>client.worldCatalog(),
   loadOwned:()=>parentHost()?.readOwnership()??{state:'guest'},
+  growth:(...args)=>{
+   if(!parentHost()||!window.parent.AstralAccountUI?.characterGrowth)throw Error('GROWTH_UNAVAILABLE');
+   return window.parent.AstralAccountUI.characterGrowth(...args);
+  },
+  dimensions:(...args)=>{
+   if(!parentHost()||!window.parent.AstralAccountUI?.characterDimensions)throw Error('DIM_UNAVAILABLE');
+   return window.parent.AstralAccountUI.characterDimensions(...args);
+  },
+  actor:()=>parentHost()?window.parent.AstralAccountUI?.state()?.account?.user_id:null,
+  onGrowth:()=>void api?.refresh(),
   loadArt:async asset=>{
    const android=location.hostname==='appassets.androidplatform.net';
    const pinned=/^assets\/character\/official\/CHR-900001\/r1\/(avatar|portrait)\.png$/.test(asset?.path);
@@ -42,7 +52,13 @@
   if(from?.origin===location.origin&&history.length>1)history.back();
   else location.replace(location.hostname==='appassets.androidplatform.net'?'android-landscape.html':'index.html');
  };
+ let activeActor=parentHost()?window.parent.AstralAccountUI?.state()?.account?.user_id:null;
+ function accountChanged(){
+  const next=parentHost()?window.parent.AstralAccountUI?.state()?.account?.user_id:null;
+  if(next!==activeActor){activeActor=next;void view.refresh();}
+ }
+ if(parentHost())window.parent.addEventListener('astral-account-change',accountChanged);
  window.AstralCatalogPage=Object.freeze({back:view.back});
- window.addEventListener('pagehide',event=>{if(!event.persisted){detachStamina?.();view.destroy()}});
+ window.addEventListener('pagehide',event=>{if(!event.persisted){detachStamina?.();if(parentHost())window.parent.removeEventListener('astral-account-change',accountChanged);view.destroy()}});
 })();
 
