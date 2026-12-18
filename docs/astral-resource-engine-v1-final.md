@@ -56,3 +56,7 @@ Device acceptance reported by owner. Candidate 42a67e0ca887bd2ea7a4b8448af949cb1
 ## Android 0.17.25 / 264 release candidate
 
 Player-only Android release with the approved star-crystal artwork for official talent slots. Candidate 6358d7156105063b838f5112a8bc9075952e35f1 passed the signed build and browser entry regression. Build 262 was installed on device; build 264 has not been separately device-tested. The owner requested publication of build 264 after the candidate handoff. This documentation change triggers the existing main-branch preflight, not OTA publication.
+
+## Android 0.17.55 / 294 release candidate
+
+Run the full same-commit release matrix for the official roster's Felicia avatar framing. This release checkpoint also covers the magic-gear transaction regression: its expected values use exact decimal rounding so a defense roll of 59.50 is checked against 60, as PostgreSQL returns. No production magic-gear rules, signed resource files, or card-pool settings are changed. This checkpoint does not approve OTA; use the existing approved-ota gate after all checks pass.
