@@ -70,3 +70,8 @@ Run the same-commit release matrix for the client that can read both current R1 
 - The 295 V2 signed resource inventory retains the 339 V1 entries and adds only the three unchanged images of `CHR-900001/r2`. Inventory SHA-256: `afd09be744fc97a7e464f11e9ff5bd8a4d2f4a7ad58f514826d5a5c4054e36fb`.
 - The supported Android candidate must be validated on a commit containing the deployed resource inventory. Rebuild and re-run the same-commit preflight after resource distribution; do not reuse the pre-distribution candidate's approval.
 - Resource distribution is independent of character activation. Do not activate revision 2 before the supported player path is available and the existing revision 1 client and in-flight battle behavior are accounted for. This checkpoint neither authorizes OTA publication nor changes the live character.
+
+### Android 296: backwards-compatible Slaytia combat
+
+- Preserve the signed Android 295 V2 images and their existing manifest lineage. Android 296 uses the published resource paths from that release and checks each image against the official catalog hash. No role art is copied into the APK.
+- The legacy Android 294/295 protocol projects the previously issued R1 while the new protocol selects the current signed version. A turn or resume continues the exact starting snapshot. Test navigation, account transport, resource verification and combat together on a single immutable commit before offering release.
