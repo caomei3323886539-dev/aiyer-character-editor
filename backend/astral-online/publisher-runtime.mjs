@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {mkdtemp,readFile,realpath,stat,mkdir,writeFile,rm} from 'node:fs/promises';
 import {join,resolve,dirname,sep} from 'node:path';
 import {tmpdir} from 'node:os';
-import {validatePackage} from './publisher.mjs';
+import {readApprovedResourcePackage} from './official-resource-authority.mjs';
 import {createTrustedPublisher} from './trusted-publisher.mjs';
 const exec=promisify(execFile),hash=x=>createHash('sha256').update(x).digest('hex');
 const project='https://pzpqkcaqqkkglvbatosc.supabase.co';
@@ -60,7 +60,8 @@ export function makeArtifactLoader({gitDir,approvalRoot,fetcher=fetch}){
   const readBlob=async(path,max)=>{const tree=(await git(['ls-tree',a.sourceCommit,'--',path],4096)).toString().trim();if(!/^100644 blob [a-f0-9]{40}\t/.test(tree)||tree.split('\t')[1]!==path)fail('nonregular source blob');return git(['cat-file','blob',a.sourceCommit+':'+path],max)};
   const packageBytes=await readBlob('official-characters/'+a.characterId+'/r'+(a.expectedRevision+1)+'/package.json',4_000_000);
   if(hash(packageBytes)!==a.packageSha256)fail('approved package digest');
-  const pkg=JSON.parse(packageBytes.toString('utf8'));validatePackage(pkg);
+  const pkg=readApprovedResourcePackage(packageBytes);
+  if(pkg.characterId!==a.characterId||pkg.revision!==a.expectedRevision+1)fail('approved character revision');
   const root=await mkdtemp(join(tmpdir(),'astral-publish-'));
   try{
    const base=resourceBase+'/'+a.clientVersionCode;
