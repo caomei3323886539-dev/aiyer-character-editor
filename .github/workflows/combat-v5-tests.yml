@@ -39,6 +39,6 @@ jobs:
           node --check android-terminal.js
           node --test tests/portrait-combat.test.cjs tests/portrait-team.test.cjs tests/portrait-elements.test.cjs tests/portrait-synergy.test.cjs tests/portrait-vfx.test.cjs tests/portrait-cinematic.test.cjs tests/hunt-progress.test.cjs tests/hunt-stages.test.mjs tests/apb-rc1.test.cjs
       - name: Slaytia revision and old-client compatibility
-        run: node --test tests/slaytia-r2.test.mjs backend/astral-online/tests/edge.test.mjs
+        run: node --test tests/slaytia-r2.test.mjs tests/slaytia-catalog-frame.test.mjs backend/astral-online/tests/edge.test.mjs
       - name: Android weak-network and bounty regression
         run: node --test tests/network-reliability-297.test.cjs tests/bounty-edge-stability.test.mjs tests/account-persistent-session.test.cjs
