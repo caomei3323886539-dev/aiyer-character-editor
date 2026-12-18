@@ -1,0 +1,7 @@
+# Slaytia R2 version-aware rollout
+Android 294 and 295 run the same public-catalog and bounty protocol. A global revision switch before a compatibility route is deployed removes the character from 294's eligible battle roster.
+
+- Keep v1 catalog and versionless new battles on previously issued CHR-900001 R1 after R2 is published. The projection is only used when the authoritative public catalog already contains this same character at R2. It never creates a character, grants ownership, affects another role, or restores a withdrawn record.
+- Android 296 negotiates R2 by requesting v2 catalog and including the explicit battle protocol on new encounters. Until the official Owner issuance actually publishes R2, both routes report R1. The protocol field does not authorize the caller, create ownership or decide rewards. Resume and turn never re-resolve revision.
+- Reuse the verified 295 V2 signed portrait installation; R2 CDN URLs target those exact image paths and verify bytes against the official catalog. An app rebuild must not amend the signed character envelope.
+- Stage both hosted transports before any 296 installation. Compare the exact deployed account handler (do not silently add unrelated routes) and existing bounty release. Check real responses before activation and exercise the old/new clients, same ownership, new encounter, resumed R1, unchanged grants and exact R2 art. Keep saved sessions pinned. Only then use existing Owner procedures. Do not apply an update with unrelated account or economic changes.

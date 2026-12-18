@@ -6,7 +6,8 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 class AccountError extends Error{constructor(code,status=0){super(code);this.code=code;this.status=status}}
 const fail=(code,status)=>{throw new AccountError(code,status)};
 const known=new Set(['AUTH_REQUIRED','INVALID_SESSION','VERIFIED_ACCOUNT_REQUIRED','ACCOUNT_NOT_PROVISIONED','ACCOUNT_INACTIVE','INVALID_NICKNAME','RATE_LIMITED','UPSTREAM_UNAVAILABLE','ORIGIN_DENIED','BOUNTY_ROSTER_REQUIRED','BOUNTY_DISABLED','BOUNTY_SWEEP_LOCKED','BOUNTY_TIER_LOCKED','BOUNTY_REQUEST_CONFLICT','STA_INSUFFICIENT','GROWTH_LEVEL_CAP','GROWTH_ASCENSION_LOCKED','GROWTH_STALE','AMI_INSUFFICIENT_MATERIALS','WALLET_INSUFFICIENT_BALANCE','DIM_STALE','DIM_RULE_NOT_OPEN','DIM_INSUFFICIENT_STONES','DIM_SKILL_CAP','DIM_ALREADY_ACTIVATED','DIM_GEAR_EXISTS','DIM_GEAR_MISSING','DIM_MAX_LOCKS','DIM_INVALID','DIM_REQUEST_CONFLICT']);
-function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.crypto,vault=null}={}){
+function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.crypto,vault=null,buildCode}={}){
+ const supportR2=()=>{const code=buildCode??globalThis.AstralBuildCode;return Number.isSafeInteger(code)&&code>=296};
  let rememberLogin=true;
  let session=null,account=null,working=false,epoch=0,restoring=false,rememberedUser=null;
  const state=()=>({mode:account?'account':session?'provision':'guest',account:account?{...account}:null,busy:working});
@@ -158,6 +159,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
     const direct=action==='read'||action==='sweep';
     const path=direct?'/rest/v1/rpc/astral_bounty':'/functions/v1/astral-bounty';
     const data=direct?{p_action:action,...payload}:{action,...payload};
+    if(action==='start'&&supportR2())data.protocol='slaytia-r2/1';
     const result=await request(path,{method:'POST',access:session.access,data});
     if(epoch!==generation||account?.user_id!==actor)fail('INVALID_SESSION');
     if(!result||typeof result!=='object')fail('INVALID_RESPONSE');
@@ -281,7 +283,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
    const info=await mfaInfo();if(!info.factors.some(f=>f.id===factorId&&f.status==='unverified'))fail('MFA_FACTOR_UNKNOWN');
    await mfaRequest('factors/'+factorId,'DELETE');return mfaInfo();
   }),
-  worldCatalog:()=>exclusive(async()=>{const x=await api('/v1/world-catalog');if(x?.schema!==1||!Array.isArray(x.characters)||x.characters.length>1000)fail('INVALID_RESPONSE');return x.characters}),
+  worldCatalog:()=>exclusive(async()=>{const x=await api(supportR2()?'/v2/world-catalog':'/v1/world-catalog');if(x?.schema!==1||!Array.isArray(x.characters)||x.characters.length>1000)fail('INVALID_RESPONSE');return x.characters}),
   catalog:()=>exclusive(async()=>{const x=await api('/v1/catalog');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}),
   wallet:async()=>{
    if(!account||!session)fail('ACCOUNT_NOT_PROVISIONED');const before=epoch,id=account.user_id;

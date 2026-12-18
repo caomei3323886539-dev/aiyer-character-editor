@@ -56,3 +56,22 @@ Device acceptance reported by owner. Candidate 42a67e0ca887bd2ea7a4b8448af949cb1
 ## Android 0.17.25 / 264 release candidate
 
 Player-only Android release with the approved star-crystal artwork for official talent slots. Candidate 6358d7156105063b838f5112a8bc9075952e35f1 passed the signed build and browser entry regression. Build 262 was installed on device; build 264 has not been separately device-tested. The owner requested publication of build 264 after the candidate handoff. This documentation change triggers the existing main-branch preflight, not OTA publication.
+
+## Android 0.17.55 / 294 release candidate
+
+Run the full same-commit release matrix for the official roster's Felicia avatar framing. This release checkpoint also covers the magic-gear transaction regression: its expected values use exact decimal rounding so a defense roll of 59.50 is checked against 60, as PostgreSQL returns. No production magic-gear rules, signed resource files, or card-pool settings are changed. This checkpoint does not approve OTA; use the existing approved-ota gate after all checks pass.
+
+## Android 0.17.56 / 295 Slaytia R2 compatibility candidate
+
+Run the same-commit release matrix for the client that can read both current R1 and the proposed R2. This checkpoint authorizes neither OTA release nor a catalog revision switch. Do not activate Slaytia R2 before the compatible client, backend replay and signed character candidate pass staged acceptance.
+
+### Android 295: Slaytia revision 2 resource checkpoint
+
+- The 295 V2 signed resource inventory retains the 339 V1 entries and adds only the three unchanged images of `CHR-900001/r2`. Inventory SHA-256: `afd09be744fc97a7e464f11e9ff5bd8a4d2f4a7ad58f514826d5a5c4054e36fb`.
+- The supported Android candidate must be validated on a commit containing the deployed resource inventory. Rebuild and re-run the same-commit preflight after resource distribution; do not reuse the pre-distribution candidate's approval.
+- Resource distribution is independent of character activation. Do not activate revision 2 before the supported player path is available and the existing revision 1 client and in-flight battle behavior are accounted for. This checkpoint neither authorizes OTA publication nor changes the live character.
+
+### Android 296: backwards-compatible Slaytia combat
+
+- Preserve the signed Android 295 V2 images and their existing manifest lineage. Android 296 uses the published resource paths from that release and checks each image against the official catalog hash. No role art is copied into the APK.
+- The legacy Android 294/295 protocol projects the previously issued R1 while the new protocol selects the current signed version. A turn or resume continues the exact starting snapshot. Test navigation, account transport, resource verification and combat together on a single immutable commit before offering release.

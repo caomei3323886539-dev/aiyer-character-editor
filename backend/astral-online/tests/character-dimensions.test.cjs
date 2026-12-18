@@ -7,6 +7,22 @@ const owner='00000000-0000-4000-8000-000000000001';
 const other='00000000-0000-4000-8000-000000000002';
 const role='CHR-900001';
 const id=n=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
+const qualityPercent=[40,55,70,85,100];
+function expectedAffixValue({max,unit},quality){
+ a.ok(Number.isInteger(quality)&&quality>=0&&quality<qualityPercent.length);
+ if(unit==='级')return 1;
+ // The reference maxima have at most two decimal places. Use integer hundredths
+ // so decimal midpoints in PostgreSQL numeric do not round down in JS.
+ const numerator=Math.round(max*100)*qualityPercent[quality];
+ const divisor=unit==='%'?1000:10000;
+ const rounded=Math.floor((numerator+divisor/2)/divisor);
+ return unit==='%'?rounded/10:Math.max(1,rounded);
+}
+test('affix oracle rounds exact decimal midpoints up',()=>{
+ a.equal(expectedAffixValue({max:85,unit:''},2),60);
+ a.equal(expectedAffixValue({max:7.5,unit:'%'},2),5.3);
+ a.equal(expectedAffixValue({max:1,unit:'级'},0),1);
+});
 test('account progression, read permission, policies, atomic costs, and retries',async()=>{
  const db=new PGlite();
  await db.exec(`create role authenticated;create role anon;create role service_role;
@@ -83,8 +99,8 @@ test('account progression, read permission, policies, atomic costs, and retries'
  for(const r of gear.gear.attack.affixes){
   const conf=reference.find(x=>x.key===r.effectKey&&x.element===r.element);
   a.ok(conf);
-  const max=conf.max*[.4,.55,.7,.85,1][r.quality];
-  a.equal(r.value,r.unit==='级'?1:r.unit==='%'?Math.round(max*10)/10:Math.round(max));
+  a.equal(r.unit,conf.unit);
+  a.equal(r.value,expectedAffixValue(conf,r.quality),`${r.effectKey} ${r.element} quality ${r.quality}`);
  }
  a.equal(new Set(gear.gear.attack.affixes.map(a=>a.key)).size,3);
  await a.rejects(call('equip',id(7),1,null,2),/DIM_STALE/);

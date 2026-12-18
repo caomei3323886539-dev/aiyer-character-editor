@@ -52,9 +52,30 @@ jobs:
               else:
                   assert row.get("baselineMatch") and not row["protected"], row
           assert len(report["candidates"]) == len(cfg["candidates"])
+          import base64, hashlib, tempfile
+          resource_root = "resource-updates/292"
+          felicia_paths = {
+              f"{resource_root}/manifest.json", f"{resource_root}/manifest.sig",
+              *{f"{resource_root}/1/assets/character/official/CHR-900002/r1/{kind}.png"
+                for kind in ("avatar", "portrait", "battle-portrait")},
+          }
+          changes = set(subprocess.check_output(
+              ["git","diff","--name-only",cfg["baseline"],"HEAD","--",resource_root], text=True).splitlines())
+          if changes:
+              additions = set(subprocess.check_output(
+                  ["git","diff","--diff-filter=A","--name-only",cfg["baseline"],"HEAD","--",resource_root], text=True).splitlines())
+              assert changes == additions == felicia_paths, "Only the five new approved Felicia files are permitted under 292"
+              assert hashlib.sha256(Path(f"{resource_root}/manifest.json").read_bytes()).hexdigest() == "57e35ca0a80d362aa327ee4eebece018dc0473fc887ac26ad982391c38595b0f"
+              assert hashlib.sha256(Path(f"{resource_root}/manifest.sig").read_bytes()).hexdigest() == "c09b48be87c4c2dd383bb6083c50a4ab4e46617c2c001202be0d07e50b886f23"
+              der = base64.b64decode(Path("android/app/src/main/assets/resource-signing-public.b64").read_text())
+              assert hashlib.sha256(der).hexdigest() == "a87bfd455a4b592de7d6ef18d40a80a21d01bfc417fad50ea31821f8d80fa59c"
+              with tempfile.TemporaryDirectory() as tmp:
+                  key = Path(tmp) / "resource-public.der"
+                  key.write_bytes(der)
+                  subprocess.check_call(["python3","android/tools/deploy_resources.py","resource-updates",str(Path(tmp)/"check"),"292","1",str(key)])
           for prefix in cfg["protectedPrefixes"]:
-              diff = subprocess.check_output(["git","diff","--name-only",cfg["baseline"],"HEAD","--",prefix], text=True)
-              assert not diff.strip(), diff
+              diff = set(subprocess.check_output(["git","diff","--name-only",cfg["baseline"],"HEAD","--",prefix], text=True).splitlines())
+              assert not (diff - changes), sorted(diff - changes)
           print("PNG files:", report["pngCount"], "bytes:", report["pngBytes"])
           for row in report["candidates"]:
               print(row["path"], "references:", len(row.get("possibleReferences", [])), "aliases:", len(row.get("aliases", [])), row["status"])
