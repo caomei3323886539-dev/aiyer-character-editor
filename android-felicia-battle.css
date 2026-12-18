@@ -1,0 +1,13 @@
+.asoul-battle{box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:10px 14px;min-height:0;max-height:100%;overflow:auto;background:#edf7ff;color:#193456}
+.asoul-header,.asoul-skills,.asoul-targets{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.asoul-header{justify-content:space-between;font-weight:750}
+.asoul-status{margin:0;font-size:.85rem}
+.asoul-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.asoul-side{display:flex;align-items:stretch;gap:6px}
+.asoul-unit{display:grid;flex:1;min-width:0;gap:4px;align-content:start;padding:8px;border-radius:9px;background:#fff;font-size:.8rem}
+.asoul-art{display:block;width:100%;height:clamp(64px,27vh,180px);object-fit:contain}
+.asoul-tags{color:#6441a0}
+.asoul-actions{display:grid;gap:6px}
+.asoul-btn{min-height:44px;border:1px solid #9dc4e1;border-radius:8px;background:#fff;color:#193456;padding:4px 12px;font:inherit}
+.asoul-btn[aria-pressed=true]{background:#d5f0ff;border-color:#2785bb}
+.asoul-btn:disabled{color:#65778b;background:#e7edf5}

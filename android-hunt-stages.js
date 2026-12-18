@@ -33,6 +33,7 @@
     closeIntel(ctx);
     ctx.teamCleanup?.(); ctx.teamCleanup=null;
     ctx.loadingCleanup?.(); ctx.loadingCleanup=null;
+    ctx.soulCleanup?.();ctx.soulCleanup=null;
     if (ctx.phase === 'battle') window.AstralPortraitBattle.unmount();
   }
   function showList(ctx, restoreFocus = false) {
@@ -183,7 +184,7 @@
       if(session!==ctx||ctx.phase!=='team'||ctx.rosterRequest!==request||
         history.state?.huntTeam!==stage.id||!window.AstralPlayerRoster.current(result))return;
       ctx.release=result;
-      render(result.roster.filter(window.AstralPlayerRoster.canBattle),result.message,
+      render(result.roster.filter(c=>window.AstralPlayerRoster.canBattle(c)&&(!c.mechanism||stage.id==='01-01')),result.message,
         result.state==='unavailable'?()=>{ctx.phase='';showTeam(ctx,stage)}:null);
     });
   }
@@ -211,6 +212,11 @@
     leavePage(ctx);
     ctx.phase='battle';
     setTitle(ctx,true);
+    if(character?.some(c=>c.mechanism==='soul-link-v1')){
+      ctx.soulCleanup=window.AstralSoulBattle.mount(ctx.root,{stage,party:character,leave:back,
+        request:window.AstralAccountUI.feliciaBattle});
+      return;
+    }
     window.AstralPortraitBattle.mount(ctx.root,{read:()=>character||[],partyMode:!!character,official:Boolean(ctx.loadRoster),leave:()=>back(),
       initialRole:character?'0':'demo',lockRole:true,portrait:window.AstralHuntTeam.portrait,autoStart:true,stageTitle:stage.title,encounter:{id:stage.id,enemyElement:stage.intel.enemy,resistance:stage.intel.resistance,enemies:stage.enemies,training:stage.training,reward:stage.reward},onResult:result=>{if(session!==ctx||ctx.phase!=='battle'||history.state?.huntStage!==stage.id)throw Error('战斗会话已结束');return P.save(window.localStorage,{...result,stage:stage.id,demo:!character})}});
   }
@@ -250,6 +256,7 @@
     if(!session||session.phase!=='team'||session.backPending||history.state?.huntTeam!==id||
        !openStage(id)||character===undefined)return false;
     if(character===null&&(session.loadRoster||!openStage(id).training))return false;
+    if(character&&window.AstralHuntTeam.formationIssue(session.draft.slots.map(i=>session.draft.roster[i]),openStage(id)))return false;
     const expected=party(session);
     if(character!==null&&(!Array.isArray(character)||!expected||character.length!==expected.length||character.some((c,i)=>c!==expected[i])))return false;
     const state={workspace:'讨伐',huntStage:id,huntDemo:character===null};

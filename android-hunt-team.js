@@ -25,6 +25,13 @@
     }
     return {count, matches, bonus, weaknesses: [...weak.keys()]};
   }
+  function formationIssue(slots,stage) {
+    if(!slots.some(c=>c?.mechanism==='soul-link-v1'))return '';
+    if(stage.id!=='01-01')return '菲莉娅目前仅开放星桥演练验收。';
+    if(slots[0]?.mechanism!=='soul-link-v1')return '请将菲莉娅放在第一个出战位。';
+    if(slots.slice(1).some(c=>c&&c.id!=='CHR-900001'))return '验收队友仅支持已持有的斯蕾缇娅。';
+    return '';
+  }
   function el(parent, tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -94,7 +101,7 @@
     const bonus=el(actions,'span','aht-number');
     const launch = button(actions,'aht-launch','确认出战 ›',()=>{
       const party=draft.slots.filter(i=>Number.isInteger(i)&&roster[i]).map(i=>roster[i]);
-      if(party.length)confirm(party);
+      if(party.length&&!formationIssue(draft.slots.map(i=>roster[i]),stage))confirm(party);
     });
     if(!official){const demo=button(actions,'aht-demo',null,()=>confirm(null));
     el(demo,'span','aht-demo-label','使用训练角色');demo.hidden=!stage.training;demo.disabled=!stage.training;}
@@ -154,8 +161,9 @@
           el(b,'span','aht-slot-name','添加角色');
         }
       });
-      launch.disabled = !summary.count;
-      if(!message||roster.length)status.textContent = count ? '确认 '+count+' 名成员共同出战' : '支持1至3名角色出战';
+      const picked=draft.slots.map(i=>roster[i]),invalid=formationIssue(picked,stage);
+      launch.disabled = !summary.count||Boolean(invalid);
+      if(!message||roster.length)status.textContent = invalid||(picked[0]?.mechanism?'菲莉娅主控，斯蕾缇娅作为队友时自动普攻。':count ? '确认 '+count+' 名成员共同出战' : '支持1至3名角色出战');
     }
     draw(); arrows();
     const escape=e=>{if(e.key==='Escape'&&!bench.hidden){bench.hidden=true;cards[draft.focus].focus()}};
@@ -170,5 +178,5 @@
     }
     return ()=>{};
   }
-  window.AstralHuntTeam = Object.freeze({SIZE,mount,summarize,portrait:art});
+  window.AstralHuntTeam = Object.freeze({SIZE,mount,summarize,formationIssue,portrait:art});
 })();

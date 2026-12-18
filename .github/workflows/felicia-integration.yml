@@ -1,0 +1,31 @@
+name: Felicia official battle acceptance
+on:
+  push:
+    branches: [feature/felicia-official-preflight]
+    paths:
+      - '.github/workflows/felicia-integration.yml'
+      - 'backend/astral-online/felicia/**'
+      - '*felicia*.js'
+      - 'tests/felicia*'
+  pull_request:
+    branches: [feature/account-profile-289]
+permissions:
+  contents: read
+jobs:
+  isolated-battle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Play, restart and settle isolated battles
+        run: |
+          npm install --prefix "$RUNNER_TEMP/felicia" --no-save --no-package-lock @electric-sql/pglite@0.6.3
+          NODE_PATH="$RUNNER_TEMP/felicia/node_modules" node --test tests/felicia-official-battle.test.mjs
+          node --test tests/hunt-stages.test.mjs tests/portrait-combat.test.cjs tests/bounty-replay.test.mjs
+      - name: Exercise landscape controls
+        run: |
+          python -m pip install playwright==1.55.0
+          CHROME="$(command -v google-chrome)" python tests/felicia-landscape.py

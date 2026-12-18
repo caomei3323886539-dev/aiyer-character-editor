@@ -1,0 +1,3 @@
+# Hosted isolated acceptance
+
+The account and battle Edge entrypoints run only on the dedicated staging project. The production project is not supported. Deploy account.mjs and battle.mjs separately as index.ts, including their relative dependencies. Use the immutable RC3 runtime.js and handler.mjs in ../edge for the battle function. JWT gateway validation is off because the handlers validate Auth directly, then require the current session and invitation through the service-only RPC. The tester allowlist is provisioned out of band. Signed roles and the public authority anchor are populated only after offline verification. The acceptance APK is a distinct Android app; no OTA, stamina, loot, paid actions or account transfer.
