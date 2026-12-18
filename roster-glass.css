@@ -34,6 +34,8 @@ body.asu-catalog[data-screen=list] #catalog:has(.rg){display:block!important;bac
 #catalog .rg .rg-card[aria-pressed=true]:after{background-image:url(assets/roster-glass/card/selected.png)}
 #catalog .rg .rg-cover{position:absolute;inset:5% 4.4%;border-radius:9%;overflow:hidden}
 #catalog .rg .rg-cover img{width:100%;height:100%;object-fit:cover}
+/* Frame Felicia’s signed avatar closer without changing the asset or its placement elsewhere. */
+#catalog .rg .rg-card[data-id="CHR-900002"] .rg-cover img{transform:scale(1.52);transform-origin:50% 100%}
 #catalog .rg .rg-lock{position:absolute;inset:0;background-image:url(assets/roster-glass/card/locked.png)}
 #catalog .rg .rg-pending{position:absolute;inset:40% 5% auto;background:#ffffffcd}
 #catalog .rg .rg-level{position:absolute;right:18%;top:6%;font-size:.84em;background-image:url(assets/roster-glass/card/level.png);padding:0 3%}
