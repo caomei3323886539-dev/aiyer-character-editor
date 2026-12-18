@@ -1,0 +1,90 @@
+name: Felicia R1 public catalog acceptance
+on:
+  push:
+    branches: [release/acd-felicia-r1-acceptance]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  account-client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/astral-official-catalog.test.cjs backend/astral-online/tests/account-client.test.cjs backend/astral-online/tests/character-dimensions.test.cjs
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture
+          POSTGRES_DB: acceptance
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Apply production-format SQL to isolated PostgreSQL
+        env:
+          PGPASSWORD: fixture
+        run: |
+          set -euo pipefail
+          d=backend/astral-online
+          node "$d/felicia-formal/ci-database.mjs" > /tmp/felicia-release-fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d acceptance \
+            -f "$d/tests/auth-fixture.sql" -f "$d/schema.sql" -f "$d/publisher.sql" \
+            -f "$d/public-world-catalog.sql" -f "$d/trusted-publisher.sql" \
+            -f "$d/tests/trusted-publisher-isolation.sql" -f "$d/felicia-formal/publisher-compatibility.sql" \
+            -f "$d/tests/public-world-catalog.test.sql" -f /tmp/felicia-release-fixture.sql
+  gateway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test backend/astral-online/tests/gateway.test.mjs backend/astral-online/tests/edge.test.mjs backend/astral-online/tests/trusted-publisher.test.mjs
+  hosted-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test backend/astral-online/felicia-formal/public-signature.test.mjs backend/astral-online/tests/world-catalog-acceptance.test.mjs
+  publisher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          node --test backend/astral-online/tests/publisher.test.mjs \
+            backend/astral-online/felicia-formal/public-signature.test.mjs \
+            backend/astral-online/felicia-formal/recruitment-gate.test.mjs
