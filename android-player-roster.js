@@ -11,15 +11,22 @@
  const dataUrl=blob=>new Promise((resolve,reject)=>{
   const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);
  });
- async function officialArt(c,kind){
-  const asset=c.assets[kind];if(!asset)return '';
+ // Public, verified artwork only; no ownership or account data is cached here.
+ const artCache=new Map();
+ function officialArt(c,kind){
+  const asset=c.assets[kind];if(!asset)return Promise.resolve('');
+  const key=asset.path+':'+asset.sha256+':'+asset.bytes;
+  if(artCache.has(key))return artCache.get(key);
   const catalog=window.AstralOfficialCatalog;
-  try{
+  const pending=(async()=>{
    if(location.hostname==='appassets.androidplatform.net'&&c.id==='CHR-900001'&&c.revision===1){
     try{return await dataUrl(await catalog.verifiedPortrait(asset))}catch{}
    }
-   return await dataUrl(await catalog.verifiedPortrait(asset,{fetcher:(path,init)=>fetch(catalog.assetLocation(path,location),init)}));
-  }catch{return ''}
+   return dataUrl(await catalog.verifiedPortrait(asset,{fetcher:(path,init)=>fetch(catalog.assetLocation(path,location),init)}));
+  })().catch(()=>{if(artCache.get(key)===pending)artCache.delete(key);return ''});
+  if(artCache.size>=8)artCache.delete(artCache.keys().next().value);
+  artCache.set(key,pending);
+  return pending;
  }
  async function sync(stamp){
   const result=(state,message,roster=[])=>Object.freeze({...stamp,state,message,roster:Object.freeze(roster)});
@@ -34,6 +41,7 @@
    if(!current(stamp)||owned.state!=='ready')throw Error('collection');
    const released=catalog.readRows(rows).filter(c=>owned.levels.has(c.id));
    // Bound parallel art requests; one broken optional portrait never grants access.
+   const portraits=new Map(released.slice(0,4).map(c=>[c.id,officialArt(c,'portrait')]));
    const bonds=new Map();
    if(window.AstralAccountUI.bond){
     for(const c of released.filter(c=>catalog.validateSlaytiaRelease(c))){
@@ -48,9 +56,11 @@
     roster.push(...await Promise.all(released.slice(i,i+4).map(async c=>{
      const canBattle=catalog.validateSlaytiaRelease(c);
      const level=owned.levels.get(c.id);
-     const [portrait,battlePortrait]=await Promise.all([officialArt(c,'portrait'),canBattle?officialArt(c,'battle-portrait'):null]);
+     const [portrait,battlePortrait,growth]=await Promise.all([
+      portraits.get(c.id)||officialArt(c,'portrait'),canBattle?officialArt(c,'battle-portrait'):null,
+      canBattle&&c.revision===2?window.AstralAccountUI.characterGrowth(c.id):null
+     ]);
      const bond=bonds.get(c.id);
-     const growth=canBattle&&c.revision===2?await window.AstralAccountUI.characterGrowth(c.id):null;
      if(canBattle&&c.revision===2&&(growth?.characterId!==c.id||!Array.isArray(growth.talents)))throw Error('R2 growth unavailable');
      const active=new Set(growth?.talents||[]);
      const player=Object.freeze({id:c.id,revision:c.revision,name:c.name,element:c.element,

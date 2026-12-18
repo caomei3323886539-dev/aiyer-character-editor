@@ -179,7 +179,7 @@ begin
  select p.* into c from astral_online.player_characters p
   join astral_online.characters v on v.character_id=p.character_id
   where p.user_id=actor and p.character_id=p_character
-   and v.status='published' and v.current_revision=1 and v.published_at<=clock_timestamp()
+   and v.status='published' and v.current_revision in (1,2) and v.published_at<=clock_timestamp()
   for update of p;
  if not found then raise exception 'GROWTH_NOT_OWNED' using errcode='42501';end if;
  select * into g from astral_game_private.ami_character where user_id=actor and character_id=p_character;

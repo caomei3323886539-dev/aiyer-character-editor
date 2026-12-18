@@ -347,7 +347,7 @@ async function bountyCall(action,payload={}){
   }
  }catch(e){
   const reasons={STA_INSUFFICIENT:'体力不足。',BOUNTY_ROSTER_REQUIRED:'需要持有可正式出战的斯蕾缇娅。',
-   BOUNTY_DISABLED:'大陆悬赏尚未开放。',BOUNTY_SWEEP_LOCKED:'本难度首通后解锁扫荡。',
+   BOUNTY_ROSTER_UNAVAILABLE:'角色养成数据尚未同步，稍后重试。',BOUNTY_ACCOUNT_UNAVAILABLE:'暂未取得出战权限，请稍后重试。',BOUNTY_DISABLED:'大陆悬赏尚未开放。',BOUNTY_SWEEP_LOCKED:'本难度首通后解锁扫荡。',
    BOUNTY_TIER_LOCKED:'先通关上一难度。',BOUNTY_REQUEST_CONFLICT:'操作已变化，请同步战斗。'};
   bountyNotice=reasons[e.code]||'请求未确认，请重试。';
   if(reasons[e.code])bountyPending=null;

@@ -2,11 +2,13 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AstralAccountClient=api})(globalThis,function(){
 'use strict';
 const URL_BASE='https://pzpqkcaqqkkglvbatosc.supabase.co',PUBLIC_KEY='sb_publishable_XsYhfKarMl3cM2W6SvuMbw_WSDR8R98';
+const publicCatalogs=new Map();
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 class AccountError extends Error{constructor(code,status=0){super(code);this.code=code;this.status=status}}
 const fail=(code,status)=>{throw new AccountError(code,status)};
-const known=new Set(['AUTH_REQUIRED','INVALID_SESSION','VERIFIED_ACCOUNT_REQUIRED','ACCOUNT_NOT_PROVISIONED','ACCOUNT_INACTIVE','INVALID_NICKNAME','RATE_LIMITED','UPSTREAM_UNAVAILABLE','ORIGIN_DENIED','BOUNTY_ROSTER_REQUIRED','BOUNTY_DISABLED','BOUNTY_SWEEP_LOCKED','BOUNTY_TIER_LOCKED','BOUNTY_REQUEST_CONFLICT','STA_INSUFFICIENT','GROWTH_LEVEL_CAP','GROWTH_ASCENSION_LOCKED','GROWTH_STALE','AMI_INSUFFICIENT_MATERIALS','WALLET_INSUFFICIENT_BALANCE','DIM_STALE','DIM_RULE_NOT_OPEN','DIM_INSUFFICIENT_STONES','DIM_SKILL_CAP','DIM_ALREADY_ACTIVATED','DIM_GEAR_EXISTS','DIM_GEAR_MISSING','DIM_MAX_LOCKS','DIM_INVALID','DIM_REQUEST_CONFLICT']);
+const known=new Set(['AUTH_REQUIRED','INVALID_SESSION','VERIFIED_ACCOUNT_REQUIRED','ACCOUNT_NOT_PROVISIONED','ACCOUNT_INACTIVE','INVALID_NICKNAME','RATE_LIMITED','UPSTREAM_UNAVAILABLE','ORIGIN_DENIED','BOUNTY_ROSTER_REQUIRED','BOUNTY_ROSTER_UNAVAILABLE','BOUNTY_ACCOUNT_UNAVAILABLE','BOUNTY_UPSTREAM','GROWTH_NOT_OWNED','BOUNTY_DISABLED','BOUNTY_SWEEP_LOCKED','BOUNTY_TIER_LOCKED','BOUNTY_REQUEST_CONFLICT','STA_INSUFFICIENT','GROWTH_LEVEL_CAP','GROWTH_ASCENSION_LOCKED','GROWTH_STALE','AMI_INSUFFICIENT_MATERIALS','WALLET_INSUFFICIENT_BALANCE','DIM_STALE','DIM_RULE_NOT_OPEN','DIM_INSUFFICIENT_STONES','DIM_SKILL_CAP','DIM_ALREADY_ACTIVATED','DIM_GEAR_EXISTS','DIM_GEAR_MISSING','DIM_MAX_LOCKS','DIM_INVALID','DIM_REQUEST_CONFLICT']);
 function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.crypto,vault=null,buildCode}={}){
+ const catalogs=fetcher===globalThis.fetch?publicCatalogs:new Map();
  const supportR2=()=>{const code=buildCode??globalThis.AstralBuildCode;return Number.isSafeInteger(code)&&code>=296};
  let rememberLogin=true;
  let session=null,account=null,working=false,epoch=0,restoring=false,rememberedUser=null;
@@ -21,15 +23,15 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   if(!await persist(account.user_id)){await forget();return false}
   rememberedUser=account.user_id;return true;
  }
- const permanentRefresh=e=>[400,401,403].includes(e?.status);
+ const permanentRefresh=e=>e?.code==='CREDENTIAL_REVOKED';
  const transient=e=>e?.code==='NETWORK_ERROR'||e?.status===429||e?.status>=500;
 
  function credentials(email,password,signup){email=String(email||'').trim();if(email.length>254||!/^\S+@\S+\.\S+$/.test(email))fail('INVALID_EMAIL');if(typeof password!=='string'||password.length<1||password.length>128||(signup&&password.length<8))fail('INVALID_PASSWORD');return {email,password}}
  function nicknameValue(v){v=String(v||'').trim();if([...v].length<1||[...v].length>40||/[\u0000-\u001f\u007f]/.test(v))fail('INVALID_NICKNAME');return v}
- async function request(path,{method='GET',data,access}={}){
+ async function request(path,{method='GET',data,access,timeout}={}){
   const headers={apikey:PUBLIC_KEY,Accept:'application/json'};if(data!==undefined)headers['Content-Type']='application/json';if(access)headers.Authorization='Bearer '+access;
-  let res;try{res=await fetcher(URL_BASE+path,{method,headers,body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(restoring?6000:15000)})}catch{fail('NETWORK_ERROR')}
-  if(!res.ok){let j={};try{j=await res.json()}catch{}const code=j?.code==='P0001'&&known.has(j?.message)?j.message:j?.error_code||j?.code||j?.error;const map={invalid_credentials:'INVALID_CREDENTIALS',email_not_confirmed:'EMAIL_NOT_CONFIRMED',over_email_send_rate_limit:'RATE_LIMITED',over_request_rate_limit:'RATE_LIMITED',email_address_not_authorized:'EMAIL_DELIVERY_RESTRICTED',weak_password:'INVALID_PASSWORD',signup_disabled:'SIGNUP_DISABLED'};
+  let res;try{res=await fetcher(URL_BASE+path,{method,headers,body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(timeout??(restoring?6000:15000))})}catch{fail('NETWORK_ERROR')}
+  if(!res.ok){let j={};try{j=await res.json()}catch{}const code=['P0001','42501'].includes(j?.code)&&known.has(j?.message)?j.message:j?.error_code||j?.code||j?.error;const map={refresh_token_not_found:'CREDENTIAL_REVOKED',refresh_token_already_used:'CREDENTIAL_REVOKED',session_not_found:'CREDENTIAL_REVOKED',session_expired:'CREDENTIAL_REVOKED',user_banned:'CREDENTIAL_REVOKED',invalid_credentials:'INVALID_CREDENTIALS',email_not_confirmed:'EMAIL_NOT_CONFIRMED',over_email_send_rate_limit:'RATE_LIMITED',over_request_rate_limit:'RATE_LIMITED',email_address_not_authorized:'EMAIL_DELIVERY_RESTRICTED',weak_password:'INVALID_PASSWORD',signup_disabled:'SIGNUP_DISABLED'};
    fail(map[code]||(known.has(code)?code:res.status===429?'RATE_LIMITED':res.status===401?'INVALID_SESSION':'REQUEST_FAILED'),res.status)}
   if(res.status===204)return null;const raw=await res.text();if(!raw)return null;try{return JSON.parse(raw)}catch{fail('INVALID_RESPONSE')}
  }
@@ -49,6 +51,43 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
  async function protectedCall(p,method='GET',data){
   if(!session)fail('AUTH_REQUIRED');if(session.expires-now()<60000)await refresh();
   try{return await api(p,{method,data,access:session.access})}catch(e){if(e.status!==401)throw e;await refresh();return api(p,{method,data,access:session.access})}
+ }
+ async function readWithRetry(run){
+  try{return await run(4000)}catch(e){
+   if(!(e.code==='NETWORK_ERROR'||[502,503,504].includes(e.status)))throw e;
+   await new Promise(resolve=>setTimeout(resolve,160));
+   return run(4000);
+  }
+ }
+ async function accountOperation(actor,before,fn){
+  // Queue briefly behind an in-flight refresh/read instead of reporting a fresh login failure.
+  for(let i=0;working&&before===epoch&&i<100;i++)await new Promise(resolve=>setTimeout(resolve,40));
+  return exclusive(async()=>{
+   const check=()=>{if(!session||before!==epoch||account?.user_id!==actor)fail('INVALID_SESSION')};
+   check();
+   if(session.expires-now()<60000)await refresh();
+   check();
+   let result;
+   try{result=await fn(session.access)}catch(e){
+    // A domain 403, network timeout, or backend 5xx never erases a valid session.
+    if(e.status!==401||!['INVALID_SESSION','AUTH_REQUIRED'].includes(e.code))throw e;
+    check();await refresh();check();
+    result=await fn(session.access);
+   }
+   check();return result;
+  });
+ }
+ function worldCatalog(){
+  const route=supportR2()?'/v2/world-catalog':'/v1/world-catalog';
+  const old=catalogs.get(route);
+  if(old?.pending)return old.pending.then(x=>structuredClone(x));
+  if(old?.until>now())return Promise.resolve(structuredClone(old.rows));
+  const entry={};catalogs.set(route,entry);
+  entry.pending=readWithRetry(timeout=>api(route,{timeout})).then(x=>{
+   if(x?.schema!==1||!Array.isArray(x.characters)||x.characters.length>1000)fail('INVALID_RESPONSE');
+   entry.rows=x.characters;entry.until=now()+15000;return entry.rows;
+  }).catch(e=>{catalogs.delete(route);throw e}).finally(()=>{entry.pending=null});
+  return entry.pending.then(x=>structuredClone(x));
  }
  async function mfaRequest(path,method='GET',data){
   if(!session||!account||!['admin','owner'].includes(account.authority))fail('MFA_ADMIN_REQUIRED');
@@ -88,7 +127,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
     account.internalTester=false;
    }
    return state();
-  }catch(e){if(e.code==='ACCOUNT_NOT_PROVISIONED'){account=null;return state()}if(e.status===401||e.status===403){clear();await forget()}throw e}
+  }catch(e){if(e.code==='ACCOUNT_NOT_PROVISIONED'){account=null;return state()}if(permanentRefresh(e)||e.code==='ACCOUNT_INACTIVE'||e.code==='VERIFIED_ACCOUNT_REQUIRED'){clear();await forget()}throw e}
  }
  async function restoreAccount(){
   if(!vault||session)return {outcome:'empty'};
@@ -106,9 +145,10 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
    if(!rememberedUser)await enrollRemember();
    return {outcome:'restored'};
   }catch(e){
-   if(!transient(e))await forget();
+   const invalid=permanentRefresh(e)||(!transient(e)&&['INVALID_ACCOUNT_RESPONSE','ACCOUNT_INACTIVE','VERIFIED_ACCOUNT_REQUIRED'].includes(e.code));
+   if(invalid)await forget();
    clear();
-   return {outcome:transient(e)?'offline':'invalid'};
+   return {outcome:invalid?'invalid':'offline'};
   }finally{restoring=false}
  }
 
@@ -152,35 +192,24 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
  async function bountyRequest(action='read',payload={}){
   if(!account||!session)fail('AUTH_REQUIRED');
   const generation=epoch, actor=account.user_id;
-  return exclusive(async()=>{
-   try{
-    if(session.expires-now()<60000)await refresh();
-    if(epoch!==generation||account?.user_id!==actor)fail('INVALID_SESSION');
-    const direct=action==='read'||action==='sweep';
-    const path=direct?'/rest/v1/rpc/astral_bounty':'/functions/v1/astral-bounty';
-    const data=direct?{p_action:action,...payload}:{action,...payload};
-    if(action==='start'&&supportR2())data.protocol='slaytia-r2/1';
-    const result=await request(path,{method:'POST',access:session.access,data});
-    if(epoch!==generation||account?.user_id!==actor)fail('INVALID_SESSION');
-    if(!result||typeof result!=='object')fail('INVALID_RESPONSE');
-    return result;
-   }catch(e){if(e.status===401||e.status===403)clear();throw e}
-  });
+  const direct=action==='read'||action==='sweep';
+  const path=direct?'/rest/v1/rpc/astral_bounty':'/functions/v1/astral-bounty';
+  const data=direct?{p_action:action,...payload}:{action,...payload};
+  if(action==='start'&&supportR2())data.protocol='slaytia-r2/1';
+  const result=await accountOperation(actor,generation,access=>action==='read'?readWithRetry(timeout=>request(path,{method:'POST',access,data,timeout})):request(path,{method:'POST',access,data}));
+  if(!result||typeof result!=='object')fail('INVALID_RESPONSE');
+  return result;
  }
  async function characterGrowth(characterId,action='read',payload={}){
   if(!account||!session)fail('AUTH_REQUIRED');
   if(characterId!=='CHR-900001'||!['read','train','ascend'].includes(action))fail('INVALID_ACTION');
-  const generation=epoch, actor=account.user_id;
-  return exclusive(async()=>{
-   try{
-    if(session.expires-now()<60000)await refresh();
-    if(epoch!==generation||account?.user_id!==actor)fail('INVALID_SESSION');
-    const result=await request('/rest/v1/rpc/astral_character_growth',{method:'POST',access:session.access,
-     data:{...payload,p_character:characterId,p_action:action}});
-    if(epoch!==generation||account?.user_id!==actor)fail('INVALID_SESSION');
-    return validateGrowth(result,actor,characterId);
-   }catch(e){if(e.status===401||e.status===403)clear();throw e}
+  const generation=epoch,actor=account.user_id;
+  const data={...payload,p_character:characterId,p_action:action};
+  const result=await accountOperation(actor,generation,access=>{
+   const run=timeout=>request('/rest/v1/rpc/astral_character_growth',{method:'POST',access,data,timeout});
+   return action==='read'?readWithRetry(run):run();
   });
+  return validateGrowth(result,actor,characterId);
  }
  function validateGrowth(result,actor,characterId){
   const inRange=(n,from,to)=>Number.isSafeInteger(n)&&n>=from&&n<=to;
@@ -283,7 +312,7 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
    const info=await mfaInfo();if(!info.factors.some(f=>f.id===factorId&&f.status==='unverified'))fail('MFA_FACTOR_UNKNOWN');
    await mfaRequest('factors/'+factorId,'DELETE');return mfaInfo();
   }),
-  worldCatalog:()=>exclusive(async()=>{const x=await api(supportR2()?'/v2/world-catalog':'/v1/world-catalog');if(x?.schema!==1||!Array.isArray(x.characters)||x.characters.length>1000)fail('INVALID_RESPONSE');return x.characters}),
+  worldCatalog,
   catalog:()=>exclusive(async()=>{const x=await api('/v1/catalog');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}),
   wallet:async()=>{
    if(!account||!session)fail('ACCOUNT_NOT_PROVISIONED');const before=epoch,id=account.user_id;
@@ -298,7 +327,12 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
     }catch(e){if(e.status===401||e.code==='ACCOUNT_INACTIVE')clear();throw e}
    });
   },
-  collection:()=>exclusive(async()=>{if(!account)fail('ACCOUNT_NOT_PROVISIONED');try{const x=await protectedCall('/v1/collection');if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');return x.characters}catch(e){if(e.status===401||e.status===403)clear();throw e}}),
+  collection:async()=>{
+   if(!account||!session)fail('ACCOUNT_NOT_PROVISIONED');
+   const x=await accountOperation(account.user_id,epoch,access=>readWithRetry(timeout=>api('/v1/collection',{access,timeout})));
+   if(!Array.isArray(x?.characters))fail('INVALID_RESPONSE');
+   return x.characters;
+  },
   commissions:async(action='read')=>{
    const actor=account?.user_id,before=epoch;
    for(let retry=0;working&&retry<100&&before===epoch;retry++)await new Promise(resolve=>setTimeout(resolve,80));
