@@ -467,5 +467,20 @@ window.AstralUpdateUI.openNews=()=>{
 panel.addEventListener('cancel',e=>{e.preventDefault();back()});
 tools.querySelectorAll('button').forEach(el=>el.onclick=()=>openPanel(el.dataset.panel));b.style.display='none';badge.style.display='none';resource.style.display='none';
 lastForegroundProbe=Date.now();bridge.refreshAnnouncements?.();allCheck=true;auto=true;lock(true);bridge.autoCheck();syncForeground();},manual(){if(resourceRunning||checking||d.open)return false;allCheck=true;clientOnly=false;auto=false;bridge.check();return true},manualResource(){if(resourceRunning||checking||d.open)return false;allCheck=false;resourceAuto=false;bridge.resourceCheck();return true}};
-const settingsUpdates=document.getElementById('astralSettingsUpdates');if(settingsUpdates){settingsUpdates.hidden=false;document.getElementById('astralSettingsUpdateUnavailable').hidden=true;for(const [id,action] of [['astralCheckUpdate','manual'],['astralCheckResources','manualResource']]){document.getElementById(id).onclick=()=>{if(window.AstralUpdateUI[action]())document.getElementById('dialog')?.close();else window.AstralMessage?.notify('已有更新任务正在进行')}}}
+const quarkShare='https://pan.quark.cn/s/efa0b629955e#/list/share';
+function openQuarkDownload(){
+ if(window.AstralDevice?.openWorldLink)window.AstralDevice.openWorldLink(quarkShare);
+ else window.open(quarkShare,'_blank','noopener,noreferrer');
+}
+const settingsUpdates=document.getElementById('astralSettingsUpdates');if(settingsUpdates){
+ settingsUpdates.hidden=false;
+ const manualDownload=document.createElement('button');
+ manualDownload.type='button';
+ manualDownload.textContent='夸克网盘下载 · 289';
+ manualDownload.onclick=openQuarkDownload;
+ settingsUpdates.append(manualDownload);
+ const hint=document.createElement('p');
+ hint.textContent='当前分享为 0.17.50（289）。打开夸克后登录下载，适用于手动安装。';
+ settingsUpdates.append(hint);
+document.getElementById('astralSettingsUpdateUnavailable').hidden=true;for(const [id,action] of [['astralCheckUpdate','manual'],['astralCheckResources','manualResource']]){document.getElementById(id).onclick=()=>{if(window.AstralUpdateUI[action]())document.getElementById('dialog')?.close();else window.AstralMessage?.notify('已有更新任务正在进行')}}}
 })();
