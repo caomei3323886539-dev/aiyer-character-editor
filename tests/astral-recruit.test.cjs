@@ -95,3 +95,24 @@ test('the regular pool uses its own large art without changing its carousel bann
  assert.equal((img.readUInt32LE(21)&0x3fff)+1,1536);
  assert.equal(((img.readUInt32LE(21)>>>14)&0x3fff)+1,1024);
 });
+
+test('PWA refreshes cached recruitment config online and reuses it offline',async()=>{
+ const scope='https://example.test/game/';
+ let listener,response,online=true,lastOptions,value={label:'stale roster'};
+ const cache={match:async()=>value,put:async(_,r)=>{value=r}};
+ const vm=require('node:vm');
+ vm.runInNewContext(src('service-worker.js'),{
+  self:{registration:{scope},location:new URL(scope),addEventListener:(name,fn)=>{if(name==='fetch')listener=fn}},
+  URL,Response,caches:{open:async()=>cache},fetch:async(_,opts)=>{
+   lastOptions=opts;
+   if(!online)throw Error('offline');
+   return {ok:true,label:'current roster',clone(){return this}};
+  }
+ });
+ const read=()=>{listener({request:{method:'GET',url:scope+'assets/recruitment/season-one.json'},
+  respondWith:r=>{response=r}});return response};
+ assert.equal((await read()).label,'current roster');
+ assert.equal(lastOptions.cache,'no-cache');
+ online=false;
+ assert.equal((await read()).label,'current roster');
+});
