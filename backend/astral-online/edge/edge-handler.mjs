@@ -1,4 +1,5 @@
 // Astral Online Alpha 2 / hosted edge gateway. No embedded credentials.
+import {catalogForBattleProtocol, R2_PROTOCOL} from '../slaytia-release-compat.mjs';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 class Fault extends Error {constructor(status,code){super(code);this.status=status;this.code=code}}
 const fail=(status,code)=>{throw new Fault(status,code)};
@@ -40,7 +41,7 @@ export function makeHandler({url,publicKey,serviceKey,allowedOrigins=[],fetcher=
    const u=new URL(req.url);if(u.search)fail(404,'NOT_FOUND');
    const path=u.pathname.replace(/^\/(?:functions\/v1\/)?astral-account(?=\/|$)/,'');
    if(path==='/health'&&req.method==='GET')return send(200,{status:'ok',version:'alpha2-edge'});
-   if(path==='/v1/world-catalog'&&req.method==='GET'){const rows=await rpc('astral_world_catalog');if(!Array.isArray(rows)||rows.length>1000)fail(503,'INVALID_WORLD_CATALOG');return send(200,{schema:1,characters:rows})}
+   if((path==='/v1/world-catalog'||path==='/v2/world-catalog')&&req.method==='GET'){const rows=await rpc('astral_world_catalog');if(!Array.isArray(rows)||rows.length>1000)fail(503,'INVALID_WORLD_CATALOG');return send(200,{schema:1,characters:catalogForBattleProtocol(rows,path==='/v2/world-catalog'?R2_PROTOCOL:null)})}
    if(path==='/v1/catalog'&&req.method==='GET'){const rows=await rpc('astral_catalog');if(!Array.isArray(rows))fail(503,'INVALID_CATALOG');return send(200,{characters:rows})}
    if(path==='/v1/account'&&req.method==='POST'){
     const who=await identity(req),x=await readBody(req);
