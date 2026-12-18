@@ -1,0 +1,122 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import C from '../astral-portrait-combat.js';
+import T from '../astral-portrait-team.js';
+import S from '../astral-portrait-skills.js';
+import O from '../astral-official-catalog.js';
+import {replayBountyState} from '../backend/astral-online/bounty-replay.mjs';
+import {createBountyHandler} from '../backend/astral-online/bounty-edge.mjs';
+const id='CHR-900001', kit='slaytia-r2/1';
+const base={hp:20000,mp:1000,attack:100,defense:0,speed:100};
+const foe={...base,hp:20000,attack:1,speed:1};
+const make=(rev=2,unlocked=[],options={})=>S.compile({
+ id,revision:rev,slaytiaRules:rev===2?kit:undefined,
+ combat:{talents:O.slaytiaTalents.map((v,i)=>({...v,active:unlocked.includes(i+1)}))}
+},{base,advanced:options});
+const last=s=>s.log.at(-1);
+const marker=(s,key='ally')=>s.enemy.slaytiaRifts?.[key];
+const p=(config=make())=>C.create(base,foe,config);
+const basicNames=O.slaytiaSkills.map(s=>({name:s.name}));
+const row={character_id:id,revision:2,schema_version:1,display_name:'斯蕾缇娅',element:'空数',role:'输出',
+ profile:{race:'天翼族'},battle_config:{skills:basicNames},asset_manifest:['portrait','battle-portrait','avatar'].map(kind=>({
+ kind,path:'assets/character/official/'+id+'/r2/'+kind+'.png',
+ sha256:O.slaytiaR2Art[kind],bytes:100
+ }))};
+test('R2 accepts the same published identity and assets; R1 retains its exact numbers',()=>{
+ assert.equal(O.validateSlaytiaRelease(O.readRows([row])[0]),true);
+ assert.equal(O.validateSlaytiaRelease(O.readRows([{...row,revision:2,display_name:'错名'}])[0]),false);
+ assert.deepEqual(O.slaytiaSkills.map(x=>x.percent),[100,325,180,1021]);
+ assert.deepEqual(O.slaytiaR2Skills.map(x=>x.percent),[120,375,180,1021]);
+ const old=S.compile({id,revision:1},{base});
+ assert.equal(last(C.step(p(old),0)).damage,100);
+ assert.equal(last(C.step(p(old),1)).damage,325);
+ assert.equal(marker(C.step(p(old),1)),undefined);
+});
+test('six-action loop, 5-stack cap, capped basic bonus, and accurate total MP use',()=>{
+ let s=p();const start=s.ally.mp;
+ const out=[];
+ for(const i of [1,0,0,1,2,3]){s=C.step(s,i);out.push([last(s).hits,marker(s)?.stacks??0]);}
+ assert.deepEqual(out,[[5,2],[1,3],[1,4],[6,5],[1,5],[3,0]]);
+ assert.equal(start-s.ally.mp,750);
+ assert.equal(s.ally.slaytiaResonance,0);
+ assert.equal(last(s).damage,Math.round(1021*1.18*1.15*1.1)+Math.round(200*1.18*1.15*1.1)+Math.round(100*1.18*1.15*1.1));
+ let max=p();max.enemy.slaytiaRifts={ally:{stacks:5,remaining:1}};
+ max.ally.mp=900;
+ max=C.step(max,0);assert.equal(last(max).damage,173);assert.equal(max.ally.mp,950);
+ assert.deepEqual(marker(max),{stacks:5,remaining:3});
+});
+test('mark duration counts only the target’s actions; teammates have no benefit',()=>{
+ const s=p();s.enemy.slaytiaRifts={other:{stacks:5,remaining:3}};
+ const hit=C.step(s,0);
+ assert.equal(last(hit).damage,120);assert.equal(marker(hit,'other').remaining,3);
+ let tick={...hit,ally:{...hit.ally,next:1e5}};
+ for(const remaining of [2,1,0]){tick=C.step(tick);assert.equal(marker(tick,'other')?.remaining??0,remaining);}
+ assert.equal(marker(hit,'other').remaining,3,'input state was not mutated');
+});
+test('resonance affects second displacement, survives wait and never stacks',()=>{
+ let s=C.step(p(),2);
+ const first=last(s).damage;assert.equal(first,180);
+ s=C.step(s,-1);assert.equal(s.ally.slaytiaResonance,18);
+ s=C.step(s,2);assert.equal(last(s).damage,Math.round(180*1.18*1.03*1.1));
+ assert.equal(s.ally.slaytiaResonance,18);
+ s=C.step(s,0);assert.equal(s.ally.slaytiaResonance,0);
+});
+test('talents preserve original conditions, and ultimate clears marks after all segments',()=>{
+ const s=p(make(2,[1,2,3,4],{energyEfficiency:120}));
+ const main=C.step(s,1);assert.equal(last(main).cost,128);assert.equal(last(main).manaGain,12);
+ const move=C.step(s,2);assert.equal(move.ally.slaytiaResonance,25);
+ const marked=p(make(2,[4]));marked.enemy.slaytiaRifts={ally:{stacks:5,remaining:3}};
+ const fin=C.step(marked,3);assert.equal(marker(fin),undefined);
+ assert.equal(last(fin).damage,[1021,200,100].reduce((a,n)=>a+Math.round(n*1.2*1.15),0));
+ assert.equal(C.available({...fin,ally:{...fin.ally,mp:1000}},3),false);
+});
+test('lack of mana changes nothing, and a lethal first strike does not apply marks or continue',()=>{
+ const s=p();s.ally.mp=0;
+ assert.throws(()=>C.step(s,1),/魔力不足/);assert.equal(s.turn,0);
+ const first=p();first.enemy.hp=30;
+ const dead=C.step(first,1);assert.equal(last(dead).hits,1);assert.equal(dead.enemy.hp,0);assert.equal(marker(dead),undefined);
+});
+test('server replay pins old and new configs, mark state and source identity separately',()=>{
+ for(const rev of [1,2]){
+  const snapshot={seed:301,allies:[{name:'斯蕾缇娅',base,revision:rev,config:make(rev)}],enemies:[{name:'目标',base:foe}]};
+  const steps=[{slot:1,target:'enemy0'},{slot:0,target:'enemy0'}];
+  const life=T.step(T.step(T.create(snapshot.allies,snapshot.enemies,{seed:301}),1),0);
+  const replay=replayBountyState(JSON.parse(JSON.stringify(snapshot)),steps);
+  assert.deepEqual(replay,life);
+  assert.deepEqual(replay.enemy.slaytiaRifts?.ally0,rev===2?{stacks:3,remaining:3}:undefined);
+ }
+});
+test('official bounty initializes R2 using account talents, then resumes the pinned snapshot',async()=>{
+ const uid='00000000-0000-4000-8000-000000000001';
+ let saved, growthReads=0, commands=[];
+ const rpcName=u=>u.split('/').at(-1);
+ const fetcher=async(u,init)=>{
+  const args=init.body?JSON.parse(init.body):{};
+  const name=rpcName(u);
+  if(name==='user')return Response.json({id:uid});
+  if(name==='astral_bounty')return Response.json({enabled:true});
+  if(name==='world-catalog')return Response.json({characters:[row]});
+  if(name==='astral_collection')return Response.json([{character_id:id,level:20}]);
+  if(name==='astral_character_growth'){growthReads++;return Response.json({characterId:id,talents:[1,3]});}
+  if(name==='astral_bounty_battle_state'){
+   if(args.p_action==='init')saved=args.p_snapshot;
+   if(args.p_action==='advance'&&args.p_command)commands=[...commands,args.p_command];
+   return Response.json({snapshot:saved,commands,tier:1});
+  }
+  throw Error(u);
+ };
+ const handler=createBountyHandler({url:'https://test.invalid',anonKey:'anon',serviceKey:'test-server',fetcher,
+  random:{getRandomValues:()=>[1]}});
+ const req=async(action,opts={})=>{
+  const r=await handler(new Request('https://test.invalid',{method:'POST',headers:{authorization:'Bearer test-token'},
+   body:JSON.stringify({action,requestId:uid,...opts})}));
+  const output=await r.json();assert.equal(r.status,200,JSON.stringify(output));return output;
+ };
+ await req('start',{tier:1,direction:'character_exp'});
+ assert.equal(saved.allies[0].revision,2);
+ assert.equal(saved.allies[0].config.skills[2].slaytiaR2.resonance,25);
+ const out=await req('turn',{index:0,slot:0,target:'enemy0'});
+ assert.equal(out.index,1);
+ assert.equal((await req('resume')).index,1);
+ assert.equal(growthReads,1);
+});

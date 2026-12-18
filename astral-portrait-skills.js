@@ -26,7 +26,8 @@ function parse(s){
 }
 function officialSlaytia(c,snapshot){
  const catalog=typeof module==='object'&&module.exports?require('./astral-official-catalog.js'):globalThis.AstralOfficialCatalog;
- const kit=catalog?.slaytiaSkills;
+ const r2=c?.id==='CHR-900001'&&c.revision===2&&c.slaytiaRules==='slaytia-r2/1';
+ const kit=r2?catalog?.slaytiaR2Skills:catalog?.slaytiaSkills;
  const mp=number(snapshot?.base?.mp);
  if(!kit||mp===null||!catalog.matchesSlaytiaArchive(c))return null;
  const talents=c.combat?.talents;
@@ -34,9 +35,9 @@ function officialSlaytia(c,snapshot){
  const skills=kit.map((k,i)=>{
   const effects=[{type:'damage',stat:'attack',percent:k.percent*(i===3&&unlocked('裂界神辉')?1.2:1),element:'空数'}];
   if(i===0)effects.push({type:'manaGain',value:Math.round(mp*.05),fixedRecovery:true});
-  if(i===2)effects.push({type:'buff',stat:'attack',percent:unlocked('星间回响')?25:18,duration:1});
+  if(i===2&&!r2)effects.push({type:'buff',stat:'attack',percent:unlocked('星间回响')?25:18,duration:1});
   return {slot:slots[i],name:k.name,cost:Math.round(mp*k.costPct*(i===1&&unlocked('空枢行迹')?0.85:1)/100),cooldown:Math.max(0,k.cooldown-1),
-   hits:i===1?5:1,minAction:1,effects,enabled:true,issues:[],source:'斯蕾缇娅官方技能'};
+   hits:i===1?5:1,...(r2?{slaytiaR2:{revision:'slaytia-r2/1',slot:i,resonance:unlocked('星间回响')?25:18,ultimateMultiplier:unlocked('裂界神辉')?1.2:1}}:{}),minAction:1,effects,enabled:true,issues:[],source:'斯蕾缇娅官方技能'};
  });
  // The official four talents are applied above, once per effect.
  const officialNames=new Set(catalog.slaytiaTalents.map(t=>t.name));
