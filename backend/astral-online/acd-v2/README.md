@@ -182,3 +182,20 @@ approval does not activate anything. No login is provisioned by the migration;
 future provisioning must use a restricted staging-only identity and grant it
 only the ability to switch to this worker. Do not reuse production keys, a
 general-purpose database login or a service-role token.
+
+### Loopback staging HTTP entry point
+
+`serveHostedAcceptanceStudio(config)` assembles the same stored approval
+handler and restricted PostgreSQL connection behind a Node loopback
+listener. Use a separate staging HTTPS host. Forward only the two same-origin
+POST routes to the loopback port, without rewriting Origin or terminating
+authentication at the proxy. Do not serve this listener directly on a
+public network; the HTTPS proxy and its rate limits are separate deployment
+configuration. Configure the ingress process from the host's secret store,
+not the browser or Git. Call `close()` during shutdown to drain requests and
+close the DB pool.
+
+The regression now sends requests over a real local socket from the browser
+transport through the handler, pinned files, and the existing verifiers.
+Auth and the PostgreSQL query transport in that test are fixtures; no live
+Owner, TLS ingress, or production credentials are exercised by it.

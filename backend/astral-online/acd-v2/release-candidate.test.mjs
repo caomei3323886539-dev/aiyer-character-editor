@@ -1,3 +1,4 @@
+import {listenAcceptanceStudio} from './studio-server.mjs';
 import {makeAcceptanceStudioHandler} from './studio-http.mjs';
 import {makeAcceptanceStudioClient} from './studio-browser.mjs';
 import test from 'node:test';
@@ -297,8 +298,10 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
   const deps={origin,query,candidates,auth:confirmationConfig.auth,ci:confirmationConfig.ci,authorityPublicKey};
   assert.throws(()=>makeStoredAcceptanceStudio({...deps,projectRef:'production'}),/STUDIO_ACCEPTANCE_PROJECT_REQUIRED/);
   const stored=makeStoredAcceptanceStudio({...deps,projectRef:'ertlbibrsblzyhlijmir'});
+  const listener=await listenAcceptanceStudio({origin,handle:stored});
+  t.after(listener.close);
   const client=makeAcceptanceStudioClient({getAccessToken:async()=>token(),fetcher:(path,init)=>
-   stored(new Request(origin+path,{...init,headers:{...init.headers,origin}}))});
+   fetch(listener.localOrigin+path,{...init,headers:{...init.headers,origin}})});
   const unknown='00000000-0000-4000-8000-000000000009';
   await assert.rejects(client.review(unknown),/BATCH_CANDIDATE_MISSING/);
   assert.equal(snaps,0);
