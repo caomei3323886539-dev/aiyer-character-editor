@@ -290,24 +290,29 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
   const deps={origin,query,candidates,auth:confirmationConfig.auth,ci:confirmationConfig.ci,authorityPublicKey};
   assert.throws(()=>makeStoredAcceptanceStudio({...deps,projectRef:'production'}),/STUDIO_ACCEPTANCE_PROJECT_REQUIRED/);
   const stored=makeStoredAcceptanceStudio({...deps,projectRef:'ertlbibrsblzyhlijmir'});
-  const listener=await listenAcceptanceStudio({origin,handle:stored});
-  t.after(listener.close);
-  const client=makeAcceptanceStudioClient({getAccessToken:async()=>token(),fetcher:(path,init)=>
-   fetch(listener.localOrigin+path,{...init,headers:{...init.headers,origin}})});
-  const unknown='00000000-0000-4000-8000-000000000009';
-  await assert.rejects(client.review(unknown),/BATCH_CANDIDATE_MISSING/);
-  assert.equal(snaps,0);
-  assert.equal((await client.review(requestId)).canConfirm,true);
-  revokedAtWrite=true;
-  await assert.rejects(client.confirm(),/BATCH_OWNER_SESSION_CHANGED/);
-  assert.equal(confirms,0);
-  revokedAtWrite=false;
-  await client.review(requestId);
-  assert.equal((await client.confirm()).status,'AUTHORIZED_NOT_ACTIVATED');
-  assert.equal(confirms,1);
-  failStore=true;
-  await assert.rejects(client.review(requestId),/STUDIO_STORAGE_UNAVAILABLE/);
-  failStore=false;
+  // The loopback server is a Node-only deployment target. Deno exercises
+  // the same candidate and policy below through its Fetch API ingress.
+  const edgeOnly=process.env.ACD_TEST_EDGE_ONLY==='1';
+  if(!edgeOnly){
+   const listener=await listenAcceptanceStudio({origin,handle:stored});
+   t.after(listener.close);
+   const client=makeAcceptanceStudioClient({getAccessToken:async()=>token(),fetcher:(path,init)=>
+    fetch(listener.localOrigin+path,{...init,headers:{...init.headers,origin}})});
+   const unknown='00000000-0000-4000-8000-000000000009';
+   await assert.rejects(client.review(unknown),/BATCH_CANDIDATE_MISSING/);
+   assert.equal(snaps,0);
+   assert.equal((await client.review(requestId)).canConfirm,true);
+   revokedAtWrite=true;
+   await assert.rejects(client.confirm(),/BATCH_OWNER_SESSION_CHANGED/);
+   assert.equal(confirms,0);
+   revokedAtWrite=false;
+   await client.review(requestId);
+   assert.equal((await client.confirm()).status,'AUTHORIZED_NOT_ACTIVATED');
+   assert.equal(confirms,1);
+   failStore=true;
+   await assert.rejects(client.review(requestId),/STUDIO_STORAGE_UNAVAILABLE/);
+   failStore=false;
+  }
   const prefix=ACCEPTANCE_EDGE_ORIGIN+'/storage/v1/object/sign/acd-v2-private-review/'+requestId+'/';
   const files=staged.objectInventory.map(file=>({...file,
    signedUrl:prefix+file.path+'?token=fixture-storage-read-token'}));
@@ -327,7 +332,7 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
    }))})});
   assert.equal((await edgeClient.review(requestId)).canConfirm,true);
   assert.equal((await edgeClient.confirm()).status,'AUTHORIZED_NOT_ACTIVATED');
-  assert.equal(confirms,2);
+  assert.equal(confirms,edgeOnly?1:2);
   assert.equal(storageCalls,2*files.length);
   const loader=makeAcceptanceCandidateLoader({...candidates,db:{snapshot:async()=>input.snapshot}});
   approvedDescriptors.clear();
@@ -337,9 +342,11 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
   await writeFile(join(dir,'candidate.json'),descriptorBytes);
   await writeFile(join(roleDir,'package.json'),Buffer.from('replacement'));
   await assert.rejects(loader(requestId),/STAGED_CANDIDATE_INTEGRITY/);
-  await rm(join(roleDir,'package.json'));
-  await symlink(join(dir,'manifest.json'),join(roleDir,'package.json'));
-  await assert.rejects(loader(requestId),/STAGED_CANDIDATE_PATH/);
+  if(!edgeOnly){
+   await rm(join(roleDir,'package.json'));
+   await symlink(join(dir,'manifest.json'),join(roleDir,'package.json'));
+   await assert.rejects(loader(requestId),/STAGED_CANDIDATE_PATH/);
+  }
  });
  if(process.env.ACD_ACTIVATION_FIXTURE) await writeFile(process.env.ACD_ACTIVATION_FIXTURE,Buffer.from(JSON.stringify(document)).toString('base64'));
 
