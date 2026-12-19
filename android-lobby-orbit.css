@@ -231,9 +231,9 @@ dialog.at-profile.at-profile-v2{
 }
 .at-profile-v2 .at-profile-slot::after{
  position:absolute;z-index:0;inset:0;pointer-events:none;content:"";
- background:url("assets/character-atlas/card/card-frame.png") center/100% 100% no-repeat;
+ background:url("assets/roster-glass/card/frame.png") center/100% 100% no-repeat;
 }
-.at-profile-v2 .at-profile-slot-selected::after{background-image:url("assets/character-atlas/card/card-frame-selected.png")}
+.at-profile-v2 .at-profile-slot-selected::after{background-image:url("assets/roster-glass/card/selected.png")}
 .at-profile-v2 .at-profile-slot img{position:absolute;z-index:-1;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:cover;object-position:center 15%;border-radius:8px}
 .at-profile-v2 .at-profile-plus{position:absolute;top:26%;left:50%;transform:translate(-50%,-50%);font-size:clamp(17px,2vw,38px)}
 .at-profile-v2 .at-profile-empty{position:absolute;top:45%;font-size:clamp(10px,1.05vw,21px)}

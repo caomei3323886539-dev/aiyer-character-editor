@@ -77,6 +77,13 @@ with sync_playwright() as pw:
     dlg.get_by_role('button',name='保存',exact=True).click()
     slots=dlg.get_by_role('combobox')
     slots.nth(0).select_option('CHR-900001')
+    assert dlg.locator('.at-profile-slots').evaluate(r'''async box=>{
+      const cards=[...box.querySelectorAll('.at-profile-slot')];
+      const urls=cards.map(c=>getComputedStyle(c,'::after').backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]);
+      return urls[0].endsWith('assets/roster-glass/card/selected.png')
+        && urls[1].endsWith('assets/roster-glass/card/frame.png')
+        && (await Promise.all(urls.map(async u=>(await fetch(u)).ok))).every(Boolean);
+    }''')
     assert not slots.nth(1).locator('option[value="CHR-900001"]').count()
     dlg.get_by_role('button',name='返回主页',exact=True).click()
     identity.click()
