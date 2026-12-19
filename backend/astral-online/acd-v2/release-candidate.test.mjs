@@ -2,7 +2,10 @@ import {makeAcceptanceStudioHandler} from './studio-http.mjs';
 import {makeAcceptanceStudioClient} from './studio-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile,writeFile} from 'node:fs/promises';
+import {cp,mkdir,mkdtemp,readFile,rm,symlink,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {makeStoredAcceptanceStudio,makeAcceptanceCandidateLoader} from './studio-storage.mjs';
 import {createHash,generateKeyPairSync,sign} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {canonicalBytes,pinnedResourceKey,prepareOfficialBinding} from '../official-resource-authority.mjs';
@@ -89,7 +92,7 @@ test('canonical role bytes, exact revision, manifest hashes and protected extens
  ]){const f=configure();mutate(f);assert.throws(()=>prepareReleaseCandidate(f),error)}
 });
 
-test('hand off actual Felicia resource signature to unchanged V1 verifier without granting approval',async()=>{
+test('hand off actual Felicia resource signature to unchanged V1 verifier without granting approval',async t=>{
  const input=configure({onlyFelicia:true});
  const [manifestBytes,resourceSignature,resourcePublicKey]=await Promise.all([
   readFile(new URL('resource-updates/292/manifest.json',cwd)),
@@ -244,6 +247,84 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
  assert.equal(approvedViaBrowser.status,'AUTHORIZED_NOT_ACTIVATED');
  await assert.rejects(browser.confirm(),/REVIEW_NOT_CONFIRMABLE/);
  assert.equal(successes,2);
+ await t.test('stored Studio serves pinned files and uses only the private review and snapshot statements',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'acd-studio-storage-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const dir=join(root,requestId);
+  const roleDir=join(dir,'roles',felicia.characterId);
+  const hash=b=>createHash('sha256').update(b).digest('hex');
+  await mkdir(roleDir,{recursive:true});
+  await cp(binding.repoRoot,join(dir,'resources'),{recursive:true});
+  const descriptor={
+   schema:'acd-studio-staged-candidate/1',target:'isolated-acceptance',requestId,sourceCommit,buildCode,ciRunId:123,
+   expectedCandidateSha256:unbound.expectedCandidateSha256,manifestSha256:hash(manifestBytes),
+   resourceSignatureSha256:hash(resourceSignature),roles:[{
+    key:'felicia',characterId:felicia.characterId,expectedRevision:0,minimumResourceVersion:1,
+    approvalId:context.approvalId,poolIds:[],packageSha256:hash(feliciaBytes),
+    envelopeSha256:hash(signingBytes),authoritySignatureSha256:hash(finalBinding.authoritySignature),
+   }],
+  };
+  const descriptorBytes=canonicalBytes(descriptor);
+  await Promise.all([
+   writeFile(join(dir,'candidate.json'),descriptorBytes),
+   writeFile(join(dir,'manifest.json'),manifestBytes),
+   writeFile(join(dir,'manifest.sig'),resourceSignature),
+   writeFile(join(roleDir,'package.json'),feliciaBytes),
+   writeFile(join(roleDir,'envelope.json'),signingBytes),
+   writeFile(join(roleDir,'owner.sig'),finalBinding.authoritySignature),
+  ]);
+  const approvedDescriptors=new Map([[requestId,hash(descriptorBytes)]]);
+  const candidates={root,approvedDescriptors,engineCapabilities:input.engineCapabilities};
+  const store=new Map();
+  let snaps=0, confirms=0, revokedAtWrite=false, failStore=false;
+  const query=async(statement,params)=>{
+   if(failStore)throw Error('internal staging connection failure');
+   const value=value=>({rows:[{value}]});
+   if(statement==='select astral_acd_v2.get_reservation_snapshot($1::uuid) as value'){
+    assert.deepEqual(params,[requestId]);snaps++;return value(input.snapshot);
+   }
+   if(statement==='select astral_acd_v2.get_owner_review($1::uuid) as value')return value(store.get(params[0])?.record??null);
+   const [record,doc]=params.map(raw=>JSON.parse(raw));
+   assert.deepEqual(doc,document);
+   if(statement==='select astral_acd_v2.save_owner_review($1::jsonb,$2::jsonb)'){
+    store.set(record.reviewId,{record,doc});return value(null);
+   }
+   assert.equal(statement,'select astral_acd_v2.confirm_owner_review($1::jsonb,$2::jsonb) as value');
+   assert.deepEqual(store.get(record.reviewId),{record,doc});
+   if(revokedAtWrite)throw Object.assign(Error('BATCH_OWNER_SESSION_CHANGED'),{code:'P0001'});
+   confirms++;return value({authorizationId:record.reviewId,status:'AUTHORIZED_NOT_ACTIVATED'});
+  };
+  const deps={origin,query,candidates,auth:confirmationConfig.auth,ci:confirmationConfig.ci,authorityPublicKey};
+  assert.throws(()=>makeStoredAcceptanceStudio({...deps,projectRef:'production'}),/STUDIO_ACCEPTANCE_PROJECT_REQUIRED/);
+  const stored=makeStoredAcceptanceStudio({...deps,projectRef:'ertlbibrsblzyhlijmir'});
+  const client=makeAcceptanceStudioClient({getAccessToken:async()=>token(),fetcher:(path,init)=>
+   stored(new Request(origin+path,{...init,headers:{...init.headers,origin}}))});
+  const unknown='00000000-0000-4000-8000-000000000009';
+  await assert.rejects(client.review(unknown),/BATCH_CANDIDATE_MISSING/);
+  assert.equal(snaps,0);
+  assert.equal((await client.review(requestId)).canConfirm,true);
+  revokedAtWrite=true;
+  await assert.rejects(client.confirm(),/BATCH_OWNER_SESSION_CHANGED/);
+  assert.equal(confirms,0);
+  revokedAtWrite=false;
+  await client.review(requestId);
+  assert.equal((await client.confirm()).status,'AUTHORIZED_NOT_ACTIVATED');
+  assert.equal(confirms,1);
+  failStore=true;
+  await assert.rejects(client.review(requestId),/STUDIO_STORAGE_UNAVAILABLE/);
+  failStore=false;
+  const loader=makeAcceptanceCandidateLoader({...candidates,db:{snapshot:async()=>input.snapshot}});
+  approvedDescriptors.clear();
+  assert.equal((await loader(requestId)).ciRunId,123);
+  await writeFile(join(dir,'candidate.json'),canonicalBytes({...descriptor,ciRunId:124}));
+  await assert.rejects(loader(requestId),/STAGED_CANDIDATE_INTEGRITY/);
+  await writeFile(join(dir,'candidate.json'),descriptorBytes);
+  await writeFile(join(roleDir,'package.json'),Buffer.from('replacement'));
+  await assert.rejects(loader(requestId),/STAGED_CANDIDATE_INTEGRITY/);
+  await rm(join(roleDir,'package.json'));
+  await symlink(join(dir,'manifest.json'),join(roleDir,'package.json'));
+  await assert.rejects(loader(requestId),/STAGED_CANDIDATE_PATH/);
+ });
  if(process.env.ACD_ACTIVATION_FIXTURE) await writeFile(process.env.ACD_ACTIVATION_FIXTURE,Buffer.from(JSON.stringify(document)).toString('base64'));
 
 });

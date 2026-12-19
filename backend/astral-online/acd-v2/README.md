@@ -130,3 +130,36 @@ account/CI responses. No listening service or Studio website is installed by
 this change. Deployment still requires a staging host, trusted immutable
 artifact loading and a private database broker; none of these may use player
 credentials, grant new V1 worker privileges, or point to production.
+
+### Stored acceptance Studio
+
+`makeStoredAcceptanceStudio` wires the browser review/confirm routes to a
+read-only staging directory and parameterized private PostgreSQL statements.
+It has no activate route and must not use the V1 publisher worker, service-role
+REST client, or a production connection. Set the project ref on the host to
+`ertlbibrsblzyhlijmir` and separately verify that both the private PostgreSQL
+connection and staging Auth point there before serving traffic. This factory
+does not provision credentials, roles, an HTTP listener, or deploy a website.
+
+For each server-allowlisted request UUID, place these files below
+`<root>/<request UUID>/`: `candidate.json`, `manifest.json`, `manifest.sig`,
+`resources/assets/…`, and `roles/<CHR-ID>/{package.json,envelope.json,owner.sig}`.
+The operator controls the read-only mount (including its parents). Pin the exact
+SHA-256 bytes of `candidate.json` in trusted configuration; the descriptor pins
+all other input documents and signatures. Use the package bytes already
+approved by V1, the original signature bytes (not base64 files) and the signed
+manifest's original bytes. Generate a new review (not an in-place change)
+when the approved descriptor changes. The descriptor has schema
+`acd-studio-staged-candidate/1`, target `isolated-acceptance`, request ID, source
+commit, build code, CI run, the recorded candidate hash, the two resource
+document hashes and the role entries; see the stored Studio regression for the
+exact shape. The reservation snapshot comes from the private DB at each review
+and confirmation. Signed asset digests and Owner signatures are still checked
+by the unchanged V1 verifier. Linked pools remain read-only.
+
+Apply the staging SQL through `owner-confirmation.sql`. Its writes recheck the
+live verified Owner session and bound TOTP under database locks, in the same
+transaction as the approval. The adapter accepts a server-only
+`query(sql, values)` function compatible with PostgreSQL drivers. Provisioning a
+restricted staging identity and verifying the real hosted path are separate
+steps; do not expose the SQL functions through a public API.

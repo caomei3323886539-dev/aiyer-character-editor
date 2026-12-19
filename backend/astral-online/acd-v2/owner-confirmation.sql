@@ -14,6 +14,24 @@ create table astral_acd_v2.owner_reviews (
 alter table astral_acd_v2.owner_reviews enable row level security;
 revoke all on astral_acd_v2.owner_reviews from public,anon,authenticated,service_role,astral_publisher_worker;
 
+-- Serialize with revocation, AAL downgrade or factor removal inside the
+-- same transaction as the review write. Identity comes from server-verified
+-- Auth, never from the request body.
+create function astral_acd_v2.require_live_owner_session(p_owner uuid,p_session uuid)
+returns void language plpgsql security invoker set search_path='' as $live$
+begin
+ perform 1 from auth.users where id=p_owner and email_confirmed_at is not null and not is_anonymous for share;
+ if not found then raise exception 'BATCH_OWNER_SESSION_CHANGED';end if;
+ perform 1 from auth.sessions where id=p_session and user_id=p_owner and aal::text='aal2'
+  and (not_after is null or not_after>clock_timestamp()) for share;
+ if not found then raise exception 'BATCH_OWNER_SESSION_CHANGED';end if;
+ perform 1 from auth.mfa_factors where user_id=p_owner and factor_type='totp' and status='verified'
+  order by id limit 1 for share;
+ if not found then raise exception 'BATCH_OWNER_SESSION_CHANGED';end if;
+end;$live$;
+revoke all on function astral_acd_v2.require_live_owner_session(uuid,uuid)
+ from public,anon,authenticated,service_role,astral_publisher_worker;
+
 -- Authenticated Identity and validated artifact enter only from trusted server
 -- code; these remain operator-only and do not authenticate JWTs themselves.
 create function astral_acd_v2.save_owner_review(p_record jsonb,p_document jsonb)
@@ -29,6 +47,7 @@ begin
  if not found then raise exception 'BATCH_AUTHORITY_CHANGED';end if;
  perform 1 from astral_online.accounts where user_id=(p_record->>'ownerId')::uuid and authority='owner' and status='active' for share;
  if not found then raise exception 'BATCH_OWNER_REQUIRED';end if;
+ perform astral_acd_v2.require_live_owner_session((p_record->>'ownerId')::uuid,(p_record->>'sessionId')::uuid);
  insert into astral_acd_v2.owner_reviews(review_id,request_id,owner_id,session_id,authority_generation,review_sha256,expires_at,approval_document)
  values((p_record->>'reviewId')::uuid,(p_record->>'requestId')::uuid,(p_record->>'ownerId')::uuid,
   (p_record->>'sessionId')::uuid,(select coalesce(max(event_id),0) from astral_release_private.approval_events
@@ -51,6 +70,7 @@ begin
  if not found then raise exception 'AUTHORITY_LOCKED';end if;
  perform 1 from astral_online.accounts where user_id=(p_record->>'ownerId')::uuid and authority='owner' and status='active' for share;
  if not found then raise exception 'BATCH_OWNER_REQUIRED';end if;
+ perform astral_acd_v2.require_live_owner_session((p_record->>'ownerId')::uuid,(p_record->>'sessionId')::uuid);
  select * into r from astral_acd_v2.owner_reviews where review_id=(p_record->>'reviewId')::uuid for update;
  if not found or r.request_id::text is distinct from p_record->>'requestId'
   or r.owner_id::text is distinct from p_record->>'ownerId'
