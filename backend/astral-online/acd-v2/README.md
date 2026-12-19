@@ -92,3 +92,20 @@ new grants. The controller still needs a trusted credential broker and immutable
 candidate storage wired by the release service. No public endpoint, live Site/deploy,
 key material, or production database connection is shipped here. Pool-linked
 activation remains disabled until authoritative pool validation is installed.
+
+### Approved recruitment configuration
+
+For linked candidates the Owner preview discards the submitted pool map and
+loads the season-one file from an operator-approved immutable Git commit and
+verifies the full file hash and configured revision. Pool membership comes
+from that exact config, not from the character package. The preview lists the
+approved slot count and unresolved configuration slots; those counts are not
+proof of current publication or eligibility. An updated config revision or
+changed bytes invalidate the old candidate review.
+
+Pool-linked candidates are still review-only: the controller issues no
+confirmable review ID and creates no activation authorization for them. The
+existing unlinked role flow is unchanged. No draws, balance changes, reward
+grants or updates to the approved configuration are implemented here. A
+transactional pool-binding adapter and live publication checks are still
+required before enabling pool-linked activation.
