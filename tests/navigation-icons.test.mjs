@@ -42,7 +42,7 @@ test('lobby launches without the previous rail, plates or baked-in identity',()=
 });
 test('redrawn account plate exposes live nickname, level and XP',()=>{
  const js=get('android-lobby-topbar.js').toString();
- const ctx=vm.createContext({window:{},profileName:{},copy:{dataset:{}},uidText:{},profileRank:{},profileXP:{},claim:{},summary:{},level:{},nickname:{},xpText:{},bar:{style:{setProperty(k,v){this[k]=v}}},xp:{classList:{toggle(){}}},identity:{setAttribute(_key,value){this.label=value}}});
+ const ctx=vm.createContext({window:{},dialog:{dataset:{}},profileName:{},copy:{dataset:{}},uidText:{},profileRank:{},profileXP:{},claim:{},summary:{},level:{},nickname:{},xpText:{},bar:{style:{setProperty(k,v){this[k]=v}}},xp:{classList:{toggle(){}}},identity:{setAttribute(_key,value){this.label=value}}});
  vm.runInContext(js.slice(js.indexOf('function valueText'),js.indexOf('function compactText')),ctx);
  const paintStart=js.indexOf('let progress=');
  const paintEnd=js.indexOf('function syncAccountLevel',paintStart);
@@ -54,12 +54,14 @@ test('redrawn account plate exposes live nickname, level and XP',()=>{
   vm.runInContext('progress=fixtureProgress;paintAccount()',ctx);
   return [ctx.level.textContent,ctx.nickname.textContent,ctx.bar.style['--progress']];
  };
- assert.deepEqual(paint({nickname:'<a>'},{level:8,xp:123,levelStartXp:100,nextLevelXp:150}),['Lv. 8','<a>','46%']
+ assert.deepEqual(paint({nickname:'<a>',uid:10000001},{level:8,xp:123,levelStartXp:100,nextLevelXp:150}),['Lv. 8','<a>','46%']
  ); assert.match(ctx.identity.label,/<a>/);
  assert.equal(ctx.xpText.textContent,'23 / 50');
+ assert.equal(ctx.dialog.dataset.profileUid,'UID 10000001');
  assert.equal(paint({nickname:'小羽'},{level:42,xp:112200,levelStartXp:112200,nextLevelXp:null})[2],'100%');
  assert.deepEqual(paint({authority:'player',nickname:'小羽'}),['Lv. —','小羽','0%']);
  assert.deepEqual(paint(null),['Lv. —','访客','0%']);
+ assert.equal(ctx.dialog.dataset.profileUid,undefined);
 });
 
 test('retired lobby artwork stays out of current assets and startup routes',()=>{
