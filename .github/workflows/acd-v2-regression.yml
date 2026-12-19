@@ -4,10 +4,12 @@ on:
     branches: [integration/acd-v2, 'feature/acd-v2-*']
     paths:
       - 'backend/astral-online/acd-v2/**'
+      - 'assets/recruitment/season-one.json'
       - '.github/workflows/acd-v2-regression.yml'
   pull_request:
     paths:
       - 'backend/astral-online/acd-v2/**'
+      - 'assets/recruitment/season-one.json'
       - '.github/workflows/acd-v2-regression.yml'
 permissions:
   contents: read

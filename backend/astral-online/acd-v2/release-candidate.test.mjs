@@ -9,6 +9,7 @@ import {GROWTH_ENGINE} from '../growth-profile.mjs';
 import {prepareReleaseCandidate,verifyReleaseCandidate} from './release-candidate.mjs';
 import {prepareAcceptanceActivation} from './batch-activation.mjs';
 import {makeAcceptanceOwnerConfirmation} from './owner-confirmation.mjs';
+import {indexApprovedRecruitment} from './recruitment-snapshot.mjs';
 
 const cwd=new URL('../../../',import.meta.url);
 const requestId='00000000-0000-4000-8000-000000000008', buildCode=292, sourceCommit='a'.repeat(40);
@@ -131,6 +132,12 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
  const repository={full_name:'caomei3323886539-dev/aiyer-character-editor'};
  const goodJobs=['account-client','database','gateway','hosted-smoke','publisher'];
  const records=new Map();
+ const rosterBytes=await readFile(new URL('assets/recruitment/season-one.json',cwd));
+ let approvedSource={commit:'a'.repeat(40),revision:1,sha256:createHash('sha256').update(rosterBytes).digest('hex')};
+ const pinned=snapshot=>indexApprovedRecruitment(rosterBytes,snapshot).pools;
+ const linked={...input,pools:pinned(approvedSource),inputs:[{...input.inputs[0],poolIds:['limited-felicia-s1']}]};
+ const linkedDigest=prepareReleaseCandidate(linked).candidateSha256;
+ let poolMode=false;
  const service=makeAcceptanceOwnerConfirmation({
   auth:{publicKey:'sb_publishable_fixture',fetcher:async url=>{
    const u=new URL(url);
@@ -151,7 +158,12 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
     conclusion:complete||i?'success':'failure'}))});
   }},
   authorityPublicKey,
-  loadCandidate:async()=>({input,ciRunId:123,expectedCandidateSha256:unbound.expectedCandidateSha256,bindings:unbound.bindings}),
+  recruitment:{getApprovedSource:async()=>approvedSource,fetcher:async()=>new Response(rosterBytes)},
+  loadCandidate:async()=>({
+   // Ignore even an empty or mislabeled map from the candidate loader.
+   input:poolMode?{...linked,pools:new Map()}:input,ciRunId:123,
+   expectedCandidateSha256:poolMode?linkedDigest:unbound.expectedCandidateSha256,bindings:unbound.bindings
+  }),
   reviews:{
    insert:async({record,document:reviewed})=>{assert.deepEqual(reviewed,document);records.set(record.reviewId,record)},
    get:async id=>records.get(id),
@@ -185,6 +197,21 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
  now=view.expiresAt;
  await assert.rejects(service.confirm(confirmation),/BATCH_REVIEW_INVALID/);
  assert.equal(successes,1);
+ poolMode=true;
+ const withPool=await service.review({accessToken:token(),requestId});
+ assert.equal(withPool.status,'POOL_REVIEW_ONLY');
+ assert.equal(withPool.poolCheck.bindings[0].poolId,'limited-felicia-s1');
+ assert.equal(withPool.poolCheck.bindings[0].poolStatus,'browse-only');
+ assert.equal(withPool.poolCheck.bindings[0].slotCount,13);
+ assert.equal(withPool.poolCheck.bindings[0].unresolvedConfigSlotCount,12);
+ assert.equal(withPool.authorizationReady,false);
+ assert.equal(withPool.reviewId,null);
+ assert.equal(records.size,1);
+ await assert.rejects(service.confirm({accessToken:token(),reviewId:withPool.reviewId,reviewSha256:withPool.reviewSha256}),/INVALID_BATCH_REVIEW/);
+ approvedSource={...approvedSource,revision:2};
+ await assert.rejects(service.review({accessToken:token(),requestId}),/CANDIDATE_REVIEW_CHANGED/);
+ assert.equal(successes,1);
+
  if(process.env.ACD_ACTIVATION_FIXTURE) await writeFile(process.env.ACD_ACTIVATION_FIXTURE,Buffer.from(JSON.stringify(document)).toString('base64'));
 
 });
