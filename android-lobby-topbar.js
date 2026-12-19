@@ -12,18 +12,23 @@ const xp=el('span',identity,'at-xp');
 const bar=el('i',xp);
 const xpText=el('span',identity,'at-xp-text');
 xp.setAttribute('aria-hidden','true');
-const dialog=el('dialog',document.body,'at-aal at-profile');
+const dialog=el('dialog',document.body,'at-aal at-profile at-profile-v2');
 const header=el('header',dialog,'at-profile-head');
-const back=el('button',header,'','←');back.type='button';back.setAttribute('aria-label','返回');
+const back=el('button',header,'at-profile-back');back.type='button';back.setAttribute('aria-label','返回');
 back.onclick=()=>dialog.close();
 const title=el('h2',header,'','个人档案');
 title.id='astralAccountLevelTitle';
 dialog.setAttribute('aria-labelledby',title.id);
-const close=el('button',header,'','⌂');close.type='button';close.setAttribute('aria-label','返回主页');
+const close=el('button',header,'at-profile-home');close.type='button';close.setAttribute('aria-label','返回主页');
 close.onclick=()=>dialog.close();
 const art=el('img',dialog,'at-profile-art');art.alt='';
+const sections=el('nav',dialog,'at-profile-sections');
+sections.setAttribute('aria-label','档案分区');
 const panels=el('div',dialog,'at-profile-panels');
-const info=el('section',panels,'at-profile-panel');
+panels.tabIndex=0;
+panels.setAttribute('aria-label','个人档案内容');
+panels.setAttribute('role','region');
+const info=el('section',panels,'at-profile-panel at-profile-info');
 el('h3',info,'','账号信息');
 const avatar=el('img',info,'at-profile-avatar');avatar.alt='';avatar.hidden=true;
 const profileName=el('strong',info,'at-profile-name');
@@ -38,14 +43,31 @@ copy.onclick=async()=>{
  try{await navigator.clipboard.writeText(copy.dataset.uid);profileStatus.textContent='UID 已复制。'}
  catch{profileStatus.textContent='无法复制，请长按选中 UID。'}
 };
-const signature=el('section',panels,'at-profile-panel');
+const signature=el('section',panels,'at-profile-panel at-profile-signature-panel');
 el('h3',signature,'','个人签名');
 const signatureInput=el('input',signature,'at-profile-signature');signatureInput.maxLength=60;
 signatureInput.setAttribute('aria-label','个人签名');signatureInput.placeholder='填写个人签名';
 const saveSignature=el('button',signature,'','保存');saveSignature.type='button';
-const showcase=el('section',panels,'at-profile-panel');
+const showcase=el('section',panels,'at-profile-panel at-profile-showcase');
 el('h3',showcase,'','展示角色');
 const slots=el('div',showcase,'at-profile-slots');
+const jump=el('button',showcase,'at-profile-choose','更换角色');jump.type='button';
+jump.disabled=true;
+jump.onclick=()=>slots.querySelector('select:not(:disabled)')?.focus();
+const sectionButtons=[['账号信息',info],['个人签名',signature],['展示角色',showcase]].map(([label,target],index)=>{
+ const button=el('button',sections,'at-profile-section',label);button.type='button';
+ target.id='astralProfileSection'+index;
+ button.setAttribute('aria-controls',target.id);
+ const activate=()=>sectionButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+ button.onclick=()=>{
+  activate();
+  const offset=target.getBoundingClientRect().top-panels.getBoundingClientRect().top+panels.scrollTop;
+  panels.scrollTo({top:offset,behavior:'instant'});
+  const field=target.querySelector('input:not(:disabled),select:not(:disabled)');
+  field?.focus({preventScroll:true});
+ };
+ return button;
+});
 const rewards=el('details',panels,'at-profile-panel');
 el('summary',rewards,'','权限等级与阶段奖励');
 const summary=el('p',rewards,'');
@@ -64,12 +86,13 @@ function saveProfile(data){
 saveSignature.onclick=()=>saveProfile({...readProfile(),signature:signatureInput.value.trim()});
 function renderShowcase(){
  slots.replaceChildren();
+ jump.disabled=!roster.length;
  const saved=readProfile();
  for(let index=0;index<3;index++){
   const id=saved.slots?.[index], selected=roster.find(character=>character.id===id);
-  const card=el('label',slots,'at-profile-slot');
+  const card=el('label',slots,'at-profile-slot'+(selected?' at-profile-slot-selected':''));
   if(selected?.portrait){const img=el('img',card,'');img.src=selected.portrait;img.alt='';}
-  else el('span',card,'at-profile-plus','＋');
+  else {el('span',card,'at-profile-plus','＋');el('span',card,'at-profile-empty','未设置');}
   const select=el('select',card,'');select.disabled=!roster.length;
   select.setAttribute('aria-label','展示角色 '+(index+1));
   el('option',select,'','空位').value='';
@@ -96,9 +119,12 @@ async function openProfile(){
  art.hidden=avatar.hidden=!src;
  if(src){art.src=avatar.src=src;}else{art.removeAttribute('src');avatar.removeAttribute('src');}
  const background=document.getElementById('bg')?.getAttribute('src');
- dialog.style.backgroundImage=background?'url('+JSON.stringify(background)+')':'';
+ dialog.style.setProperty('--at-profile-scene',background?'url('+JSON.stringify(background)+')':'');
  renderShowcase();
  dialog.showModal();
+ panels.scrollTop=0;
+ rewards.open=false;
+ sectionButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===0)));
  try{
   const result=await window.AstralPlayerRoster?.load();
   if(dialog.open&&profileOwner===owner&&account()?.user_id===owner&&result?.state==='ready'){

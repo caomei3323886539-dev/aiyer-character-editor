@@ -11,7 +11,7 @@ on:
         type: string
         default: '正式版本更新'
   push:
-    branches: [fix/android-lobby-bond-298, fix/android-network-297, feature/magic-gear-uid-288, feature/character-dimensions-287, feature/currency-mail-286, feature/player-only-client, maintenance/asset-governance-v1-round5, integration/character-glass-248, main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
+    branches: [feature/account-profile-layout-299, fix/android-lobby-bond-298, fix/android-network-297, feature/magic-gear-uid-288, feature/character-dimensions-287, feature/currency-mail-286, feature/player-only-client, maintenance/asset-governance-v1-round5, integration/character-glass-248, main, integration/astral-resource-engine-v1-rc1, integration/ael-v1-rc1, integration/ael-v1-rc2, integration/ami-rc4]
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
       - 'android/**'
@@ -69,6 +69,7 @@ jobs:
           python -m pip install playwright==1.55.0
           CHROME="$(which google-chrome)" python tests/roster-glass.py
           CHROME="$(which google-chrome)" python tests/player-only-client.py
+          CHROME="$(which google-chrome)" python tests/account-profile-layout.py
           node --check android-backpack.js
           node --check android-account-qa.js
           node --test tests/acd-ami-materials.test.mjs tests/acd-ami-client.test.mjs
