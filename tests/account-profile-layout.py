@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 root = Path.cwd()
 art = Path(os.getenv('ASTRAL_PROFILE_ASSETS', root))
@@ -80,14 +80,16 @@ with sync_playwright() as pw:
     assert not slots.nth(1).locator('option[value="CHR-900001"]').count()
     dlg.get_by_role('button',name='返回主页',exact=True).click()
     identity.click()
-    assert field.input_value()=='星光' and slots.nth(0).input_value()=='CHR-900001'
+    expect(field).to_have_value('星光')
+    expect(slots.nth(0)).to_have_value('CHR-900001')
     dlg.get_by_text('权限等级与阶段奖励',exact=True).click()
     dlg.get_by_role('button',name='领取累计升级货币').click()
     assert p.evaluate('claims')==1
     p.evaluate("owner='account-b';dispatchEvent(new Event('astral-account-change'))")
     assert not dlg.is_visible()
     identity.click()
-    assert field.input_value()=='' and slots.nth(0).input_value()==''
+    expect(field).to_have_value('')
+    expect(slots.nth(0)).to_have_value('')
     p.evaluate("owner=null;dispatchEvent(new Event('astral-account-change'))")
     identity.click()
     assert field.is_disabled() and dlg.get_by_role('button',name='复制',exact=True).is_disabled()

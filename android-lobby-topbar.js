@@ -53,7 +53,12 @@ el('h3',showcase,'','展示角色');
 const slots=el('div',showcase,'at-profile-slots');
 const jump=el('button',showcase,'at-profile-choose','更换角色');jump.type='button';
 jump.disabled=true;
-jump.onclick=()=>slots.querySelector('select:not(:disabled)')?.focus();
+jump.onclick=()=>{
+ const select=slots.querySelector('select:not(:disabled)');
+ if(!select)return;
+ select.focus();
+ try{select.showPicker?.()}catch {/* Slot remains focused on WebViews that disallow opening it programmatically. */}
+};
 const sectionButtons=[['账号信息',info],['个人签名',signature],['展示角色',showcase]].map(([label,target],index)=>{
  const button=el('button',sections,'at-profile-section',label);button.type='button';
  target.id='astralProfileSection'+index;
@@ -102,8 +107,10 @@ function renderShowcase(){
   }
   select.value=selected?.id||'';
   select.onchange=()=>{
-   const next=Array.from({length:3},(_,j)=>j===index?select.value:(saved.slots?.[j]||''));
-   saveProfile({...saved,slots:next});renderShowcase();
+   const latest=readProfile();
+   const next=Array.from({length:3},(_,j)=>j===index?select.value:(latest.slots?.[j]||''));
+   if(select.value&&next.filter(value=>value===select.value).length>1){renderShowcase();return;}
+   saveProfile({...latest,slots:next});renderShowcase();
   };
  }
 }
