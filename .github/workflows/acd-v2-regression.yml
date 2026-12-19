@@ -47,6 +47,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Run registry and unchanged V1 authorization tests in isolated PostgreSQL
         run: |
           set -euo pipefail
@@ -57,3 +60,10 @@ jobs:
             -f "$d/production-authorization.sql" \
             -f "$d/acd-v2/registry-reservations.sql" -f "$d/acd-v2/registry-reservations.test.sql"
           bash "$d/acd-v2/registry-concurrency.test.sh"
+      - name: Preflight a native PostgreSQL reservation snapshot
+        run: |
+          set -euo pipefail
+          d=backend/astral-online/acd-v2
+          psql -XqAt -v ON_ERROR_STOP=1 -f "$d/registry-snapshot.sql" \
+            -f "$d/registry-snapshot.test.sql" > "$RUNNER_TEMP/registry-snapshot.json"
+          ACD_REGISTRY_FIXTURE="$RUNNER_TEMP/registry-snapshot.json" node --test "$d/release-candidate.test.mjs"
