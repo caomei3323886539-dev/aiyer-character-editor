@@ -280,16 +280,16 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
   const query=async(statement,params)=>{
    if(failStore)throw Error('internal staging connection failure');
    const value=value=>({rows:[{value}]});
-   if(statement==='select astral_acd_v2.get_reservation_snapshot($1::uuid) as value'){
+   if(statement==='select astral_acd_studio_private.snapshot($1::uuid) as value'){
     assert.deepEqual(params,[requestId]);snaps++;return value(input.snapshot);
    }
-   if(statement==='select astral_acd_v2.get_owner_review($1::uuid) as value')return value(store.get(params[0])?.record??null);
+   if(statement==='select astral_acd_studio_private.read_review($1::uuid,$2::uuid,$3::uuid) as value'){assert.deepEqual(params.slice(1),[ownerId,sessionId]);return value(store.get(params[0])?.record??null);}
    const [record,doc]=params.map(raw=>JSON.parse(raw));
    assert.deepEqual(doc,document);
-   if(statement==='select astral_acd_v2.save_owner_review($1::jsonb,$2::jsonb)'){
+   if(statement==='select astral_acd_studio_private.save_review($1::jsonb,$2::jsonb)'){
     store.set(record.reviewId,{record,doc});return value(null);
    }
-   assert.equal(statement,'select astral_acd_v2.confirm_owner_review($1::jsonb,$2::jsonb) as value');
+   assert.equal(statement,'select astral_acd_studio_private.confirm_review($1::jsonb,$2::jsonb) as value');
    assert.deepEqual(store.get(record.reviewId),{record,doc});
    if(revokedAtWrite)throw Object.assign(Error('BATCH_OWNER_SESSION_CHANGED'),{code:'P0001'});
    confirms++;return value({authorizationId:record.reviewId,status:'AUTHORIZED_NOT_ACTIVATED'});

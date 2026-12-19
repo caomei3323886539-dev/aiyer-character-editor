@@ -163,3 +163,22 @@ transaction as the approval. The adapter accepts a server-only
 `query(sql, values)` function compatible with PostgreSQL drivers. Provisioning a
 restricted staging identity and verifying the real hosted path are separate
 steps; do not expose the SQL functions through a public API.
+
+### Staging database connector
+
+Install `studio-db.sql` only in the locked Felicia acceptance project. It is
+additive: the new review worker cannot log in, cannot activate a batch, and
+cannot read player tables or the generic V1 publication schema. Its private
+bridge exposes only candidate snapshot, save, owner/session-scoped read, and
+confirmation. Existing game permissions are unchanged. Do not expose this
+schema through the Supabase Data API.
+
+A dedicated server adapter can construct `makeHostedAcceptanceStudio` with
+a PostgreSQL Pool constructor, dedicated staging login, and the provider's
+trusted CA. The adapter only permits the direct staging DB or its Singapore
+session pooler on port 5432, requires verified TLS, and runs the four
+parameterized statements under a transaction-local worker role. Successful
+approval does not activate anything. No login is provisioned by the migration;
+future provisioning must use a restricted staging-only identity and grant it
+only the ability to switch to this worker. Do not reuse production keys, a
+general-purpose database login or a service-role token.

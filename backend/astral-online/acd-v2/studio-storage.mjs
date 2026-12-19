@@ -89,12 +89,12 @@ export function makeAcceptanceCandidateLoader({root,approvedDescriptors,db,engin
  };
 }
 
-const sql={
- snapshot:'select astral_acd_v2.get_reservation_snapshot($1::uuid) as value',
- insert:'select astral_acd_v2.save_owner_review($1::jsonb,$2::jsonb)',
- get:'select astral_acd_v2.get_owner_review($1::uuid) as value',
- confirm:'select astral_acd_v2.confirm_owner_review($1::jsonb,$2::jsonb) as value',
-};
+export const studioStatements=Object.freeze({
+ snapshot:'select astral_acd_studio_private.snapshot($1::uuid) as value',
+ insert:'select astral_acd_studio_private.save_review($1::jsonb,$2::jsonb)',
+ get:'select astral_acd_studio_private.read_review($1::uuid,$2::uuid,$3::uuid) as value',
+ confirm:'select astral_acd_studio_private.confirm_review($1::jsonb,$2::jsonb) as value',
+});
 const safeErrors=new Set(['BATCH_OWNER_SESSION_CHANGED','BATCH_REVIEW_INVALID','BATCH_AUTHORITY_CHANGED',
  'BATCH_AUTHORIZATION_INACTIVE','BATCH_OWNER_REQUIRED','AUTHORITY_LOCKED']);
 export function makeAcceptanceStudioStore(query){
@@ -107,10 +107,10 @@ export function makeAcceptanceStudioStore(query){
   }
  };
  return {
-  snapshot:id=>value(sql.snapshot,[id]),
-  insert:({record,document})=>value(sql.insert,[JSON.stringify(record),JSON.stringify(document)]),
-  get:id=>value(sql.get,[id]),
-  confirmExact:({record,document})=>value(sql.confirm,[JSON.stringify(record),JSON.stringify(document)]),
+  snapshot:id=>value(studioStatements.snapshot,[id]),
+  insert:({record,document})=>value(studioStatements.insert,[JSON.stringify(record),JSON.stringify(document)]),
+  get:(id,owner)=>value(studioStatements.get,[id,owner.id,owner.sessionId]),
+  confirmExact:({record,document})=>value(studioStatements.confirm,[JSON.stringify(record),JSON.stringify(document)]),
  };
 }
 
