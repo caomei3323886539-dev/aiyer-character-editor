@@ -1,7 +1,8 @@
-name: Felicia R1 public catalog acceptance
+name: Astral Online foundation acceptance
 on:
   push:
-    branches: [release/acd-felicia-r1-acceptance]
+    # Candidate refs are non-production. This workflow never deploys or signs.
+    branches: [release/acd-felicia-r1-acceptance, 'release/acd-v2-acceptance-*']
 permissions:
   contents: read
 defaults:

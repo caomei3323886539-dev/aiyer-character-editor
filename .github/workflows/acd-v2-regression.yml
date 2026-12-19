@@ -1,11 +1,8 @@
 name: ACD V2 regression
 on:
   push:
-    branches: [integration/acd-v2, 'feature/acd-v2-*']
-    paths:
-      - 'backend/astral-online/acd-v2/**'
-      - 'assets/recruitment/season-one.json'
-      - '.github/workflows/acd-v2-regression.yml'
+    # Run on every candidate push, including package-only updates.
+    branches: [integration/acd-v2, 'feature/acd-v2-*', 'release/acd-v2-acceptance-*']
   pull_request:
     paths:
       - 'backend/astral-online/acd-v2/**'
