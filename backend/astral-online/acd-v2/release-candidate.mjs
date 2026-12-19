@@ -96,14 +96,14 @@ export function prepareReleaseCandidate({requestId,sourceCommit,buildCode,resour
  * expectedCandidateSha256 is the operator's recorded candidate, not an approval.
  * Success does not authorize activation or recruitment.
  */
-export async function verifyReleaseCandidate(input,{expectedCandidateSha256,bindings,authorityPublicKey}){
+export async function verifyReleaseCandidate(input,{expectedCandidateSha256,bindings,authorityPublicKey,includeActivationEvidence=false}){
  const candidate=prepareReleaseCandidate(input);
  if(candidate.candidateSha256!==expectedCandidateSha256)fail('CANDIDATE_REVIEW_CHANGED');
  const {descriptor,review}=candidate;
  const {registry}=parseSnapshot(input.snapshot,input.requestId);
  const verified=await verifyBatch({entries:review.plan.roles,registry,
   supportedEngines:new Set(review.evidence.engineCapabilities.map(x=>x.engine)),bindings,authorityPublicKey,
-  sourceCommit:descriptor.sourceCommit,clientVersionCode:descriptor.buildCode});
+  sourceCommit:descriptor.sourceCommit,clientVersionCode:descriptor.buildCode,includeActivationEvidence});
  if(verified.plan.planSha256!==review.plan.planSha256)fail('CANDIDATE_PLAN_MISMATCH');
  return {...candidate,status:verified.status,signaturesVerified:true,results:verified.results,liveChecksRequired:true};
 }
