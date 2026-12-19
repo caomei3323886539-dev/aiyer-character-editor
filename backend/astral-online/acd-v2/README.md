@@ -199,3 +199,21 @@ The regression now sends requests over a real local socket from the browser
 transport through the handler, pinned files, and the existing verifiers.
 Auth and the PostgreSQL query transport in that test are fixtures; no live
 Owner, TLS ingress, or production credentials are exercised by it.
+
+### Prepare the private acceptance candidate directory
+
+From trusted staging tooling, call `stageVerifiedStudioCandidate` in
+`studio-candidate-bundle.mjs` with an existing private staging root,
+the exact candidate inputs and recorded candidate SHA-256, the existing
+signature-verification bindings and public key, and the candidate CI run ID.
+The helper does not take a private key. It copies only referenced signed assets,
+writes the existing Studio directory format under the request ID, then reloads
+it through the same loader the review server uses and verifies the copy. An
+existing request directory is never overwritten; a failed copy is not pinned.
+
+A successful result provides the descriptor SHA-256 to record in the private
+host's `approvedDescriptors` map. It is **not** Owner approval, live CI
+attestation, deployment, or permission to activate the role. Keep the root
+private and writable only by trusted staging tooling, and mount it read-only
+for the hosted reviewer. Real review still reads the current reservation and
+CI evidence and checks the Owner's active MFA session.

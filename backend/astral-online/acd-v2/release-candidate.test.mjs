@@ -1,9 +1,10 @@
+import {stageVerifiedStudioCandidate} from './studio-candidate-bundle.mjs';
 import {listenAcceptanceStudio} from './studio-server.mjs';
 import {makeAcceptanceStudioHandler} from './studio-http.mjs';
 import {makeAcceptanceStudioClient} from './studio-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cp,mkdir,mkdtemp,readFile,rm,symlink,writeFile} from 'node:fs/promises';
+import {mkdtemp,readFile,rm,symlink,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {makeStoredAcceptanceStudio,makeAcceptanceCandidateLoader} from './studio-storage.mjs';
@@ -254,27 +255,17 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
   const dir=join(root,requestId);
   const roleDir=join(dir,'roles',felicia.characterId);
   const hash=b=>createHash('sha256').update(b).digest('hex');
-  await mkdir(roleDir,{recursive:true});
-  await cp(binding.repoRoot,join(dir,'resources'),{recursive:true});
-  const descriptor={
-   schema:'acd-studio-staged-candidate/1',target:'isolated-acceptance',requestId,sourceCommit,buildCode,ciRunId:123,
-   expectedCandidateSha256:unbound.expectedCandidateSha256,manifestSha256:hash(manifestBytes),
-   resourceSignatureSha256:hash(resourceSignature),roles:[{
-    key:'felicia',characterId:felicia.characterId,expectedRevision:0,minimumResourceVersion:1,
-    approvalId:context.approvalId,poolIds:[],packageSha256:hash(feliciaBytes),
-    envelopeSha256:hash(signingBytes),authoritySignatureSha256:hash(finalBinding.authoritySignature),
-   }],
-  };
-  const descriptorBytes=canonicalBytes(descriptor);
-  await Promise.all([
-   writeFile(join(dir,'candidate.json'),descriptorBytes),
-   writeFile(join(dir,'manifest.json'),manifestBytes),
-   writeFile(join(dir,'manifest.sig'),resourceSignature),
-   writeFile(join(roleDir,'package.json'),feliciaBytes),
-   writeFile(join(roleDir,'envelope.json'),signingBytes),
-   writeFile(join(roleDir,'owner.sig'),finalBinding.authoritySignature),
-  ]);
-  const approvedDescriptors=new Map([[requestId,hash(descriptorBytes)]]);
+  const config={root,input,verification:unbound,ciRunId:123};
+  await assert.rejects(stageVerifiedStudioCandidate({...config,verification:{...bad,
+   expectedCandidateSha256:unbound.expectedCandidateSha256}}),/signature invalid/);
+  const staged=await stageVerifiedStudioCandidate(config);
+  assert.equal(staged.status,'STAGED_FILES_VERIFIED_OFFLINE');
+  assert.equal(staged.ownerApprovalRequired,true);
+  await assert.rejects(stageVerifiedStudioCandidate(config),{code:'EEXIST'});
+  const descriptorBytes=await readFile(join(dir,'candidate.json'));
+  const descriptor=JSON.parse(descriptorBytes);
+  assert.equal(staged.descriptorSha256,hash(descriptorBytes));
+  const approvedDescriptors=new Map([[requestId,staged.descriptorSha256]]);
   const candidates={root,approvedDescriptors,engineCapabilities:input.engineCapabilities};
   const store=new Map();
   let snaps=0, confirms=0, revokedAtWrite=false, failStore=false;
