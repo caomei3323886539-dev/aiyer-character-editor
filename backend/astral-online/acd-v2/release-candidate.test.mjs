@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {generateKeyPairSync,sign} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {canonicalBytes,pinnedResourceKey,prepareOfficialBinding} from '../official-resource-authority.mjs';
 import {reviewArchive} from '../archive-review.mjs';
 import {GROWTH_ENGINE} from '../growth-profile.mjs';
 import {prepareReleaseCandidate,verifyReleaseCandidate} from './release-candidate.mjs';
+import {prepareAcceptanceActivation} from './batch-activation.mjs';
 
 const cwd=new URL('../../../',import.meta.url);
 const requestId='00000000-0000-4000-8000-000000000008', buildCode=292, sourceCommit='a'.repeat(40);
@@ -108,6 +109,17 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
  await assert.rejects(verifyReleaseCandidate({...input,sourceCommit:'b'.repeat(40)},cfg),/CANDIDATE_REVIEW_CHANGED/);
  const bad={...cfg,bindings:new Map([[felicia.characterId,{...finalBinding,authoritySignature:Buffer.alloc(256)}]])};
  await assert.rejects(verifyReleaseCandidate(input,bad),/signature invalid/);
+ await assert.rejects(prepareAcceptanceActivation(input,cfg,123),/BATCH_POOL_ACTIVATION_NOT_CONFIGURED/);
+ input.inputs[0].poolIds=[];
+ const unbound={...cfg,expectedCandidateSha256:prepareReleaseCandidate(input).candidateSha256};
+ const document=await prepareAcceptanceActivation(input,unbound,123);
+ assert.equal(document.target,'isolated-acceptance');
+ assert.equal(document.members[0].payload.battle_config.engine,'APB-extension/1');
+ assert.equal(document.members[0].payload.battle_config.extension.soulRules.schema,'soul-link-v1');
+ assert.equal(document.members[0].envelope_sha256,verified.results[0].envelopeSha256);
+ await assert.rejects(prepareAcceptanceActivation(input,{...bad,expectedCandidateSha256:unbound.expectedCandidateSha256},123),/signature invalid/);
+ if(process.env.ACD_ACTIVATION_FIXTURE) await writeFile(process.env.ACD_ACTIVATION_FIXTURE,Buffer.from(JSON.stringify(document)).toString('base64'));
+
 });
 
 if(process.env.ACD_REGISTRY_FIXTURE) test('native PostgreSQL snapshot flows into mixed release preflight without translation',async()=>{

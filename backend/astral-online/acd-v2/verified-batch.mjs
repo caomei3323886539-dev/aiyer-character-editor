@@ -3,7 +3,7 @@ import {verifyOfficialBinding,pinnedResourceKey} from '../official-resource-auth
 
 // Trusted server configuration only. Never expose this as a request handler.
 // This module does not grant approval or activate production records.
-export async function verifyBatch({entries,registry,supportedEngines,bindings,authorityPublicKey,sourceCommit,clientVersionCode}) {
+export async function verifyBatch({entries,registry,supportedEngines,bindings,authorityPublicKey,sourceCommit,clientVersionCode,includeActivationEvidence=false}) {
  const plan=planRelease(entries,registry,supportedEngines);
  if(!(bindings instanceof Map)||bindings.size!==plan.roles.length||typeof sourceCommit!=='string'||!/^[a-f0-9]{40}$/.test(sourceCommit)||!Number.isSafeInteger(clientVersionCode))throw Error('INVALID_BATCH_CONTEXT');
  const resourcePublicKey=await pinnedResourceKey();
@@ -19,7 +19,8 @@ export async function verifyBatch({entries,registry,supportedEngines,bindings,au
      e.sourceCommit!==sourceCommit||e.resource.clientVersionCode!==clientVersionCode||
      verified.payload.battle_config.engine!==role.engine||approvals.has(e.approvalId))throw Error('BATCH_BINDING_MISMATCH');
   approvals.add(e.approvalId);
-  results.push({characterId:role.characterId,revision:role.revision,approvalId:e.approvalId,envelopeSha256:verified.envelopeSha256,packageSha256:e.packageSha256});
+  results.push({characterId:role.characterId,revision:role.revision,approvalId:e.approvalId,envelopeSha256:verified.envelopeSha256,packageSha256:e.packageSha256,
+   ...(includeActivationEvidence?{payload:verified.payload,authorityKeyFingerprint:e.authorityKeyFingerprint}:{})});
  }
  return {schema:'acd-verified-batch/2',plan,results,sourceCommit,clientVersionCode,status:'SIGNATURES_VERIFIED_OFFLINE',productionMutation:false,approvalRequired:true,liveChecksRequired:true};
 }

@@ -67,3 +67,14 @@ jobs:
           psql -XqAt -v ON_ERROR_STOP=1 -f "$d/registry-snapshot.sql" \
             -f "$d/registry-snapshot.test.sql" > "$RUNNER_TEMP/registry-snapshot.json"
           ACD_REGISTRY_FIXTURE="$RUNNER_TEMP/registry-snapshot.json" node --test "$d/release-candidate.test.mjs"
+      - name: Verify atomic V2 activation against the unchanged V1 publisher
+        run: |
+          set -euo pipefail
+          d=backend/astral-online
+          export ACD_ACTIVATION_FIXTURE="$RUNNER_TEMP/activation-fixture.b64"
+          node --test "$d/acd-v2/release-candidate.test.mjs"
+          {
+            printf "select set_config('acd_test.verified_document','%s',false) is not null;\n" "$(cat "$ACD_ACTIVATION_FIXTURE")"
+            cat "$d/acd-v2/batch-activation.test.sql"
+          } | psql -X -v ON_ERROR_STOP=1 -f "$d/felicia-formal/publisher-compatibility.sql" \
+            -f "$d/acd-v2/batch-activation.sql" -f -

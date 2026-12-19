@@ -54,3 +54,24 @@ signature checks through `verifyBatch`. It does not create an approval,
 authorise pool binding, publish or activate anything. A release still requires
 independent Owner approval of the exact batch and a live transactional
 recheck; the additional batch authorisation is not implemented by this change.
+
+### Isolated batch activation
+
+`prepareAcceptanceActivation` re-runs the exact candidate's V1 verification
+before emitting a private DB operator document. This document is deliberately
+not an approval. Do not persist it in a public artifact or accept it from a
+client. In an isolated database, the operator can register the exact candidate
+against a reserved batch and an active Owner. A batch authorization expires
+within 15 minutes and may be revoked before use. Approval creation, each
+unchanged V1 issue call, and the final retry receipt commit together. If any
+role fails, the whole transaction rolls back. An exact retry retrieves the
+original receipt without issuing again.
+
+The acceptance SQL does not grant execution to the V1 worker, application
+service role or clients. It does not authenticate a browser session or inspect
+MFA; no production adapter is present. Keep it off production. Next: connect
+an authenticated Owner approval to the exact review, validate CI provenance
+online via the trusted publisher, and add an authoritative pool adapter.
+Pool-linked activation is explicitly rejected until that adapter exists.
+No ownership grants, account writes, pool opening, or probability changes
+are part of this SQL.
