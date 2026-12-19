@@ -268,3 +268,18 @@ CI, current reservation and Owner session. After each review or confirmation
 attempt the directory is removed. On unavailable or changed storage, it fails
 closed. The local tests use signed fixture bytes with a simulated Storage
 response; they do not create a cloud bucket or issue a real approval.
+
+### Run the Edge runtime acceptance fixture
+
+Run `bash backend/astral-online/acd-v2/studio-edge-runtime.test.sh` with
+Deno 2.6.3. This copies the tracked code and signed fixture into a disposable
+directory and grants Deno scoped file access, with no network access. Its
+temporary CommonJS marker is required for Deno to interpret the original UMD
+combat modules loaded by the V1 verifier. Keep that packaging marker in any
+future Edge artifact without introducing a repo-wide package type change.
+
+This tests the Fetch API Edge transport with the unchanged signed resource
+and release verifier in Deno. It does not mock the runtime using Node. The
+Node job continues to cover the standalone Node HTTP listener and symlink
+handling. Auth, GitHub responses, database, and object downloads are still
+fixtures: this is not a live Supabase Edge deployment or production receipt.
