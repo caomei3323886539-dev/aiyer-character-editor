@@ -12,6 +12,7 @@ begin
    or has_function_privilege(r,'astral_acd_v2.revoke_acceptance_batch(uuid,uuid)','execute')
    or has_function_privilege(r,'astral_acd_v2.confirm_owner_review(jsonb,jsonb)','execute')
    or has_function_privilege(r,'astral_acd_v2.get_owner_review(uuid)','execute')
+   or has_function_privilege(r,'astral_acd_v2.require_live_owner_session(uuid,uuid)','execute')
    or has_function_privilege(r,'astral_acd_v2.save_owner_review(jsonb,jsonb)','execute')
    or has_table_privilege(r,'astral_acd_v2.owner_reviews','select,insert,update') then
    raise exception 'Batch privilege leaked: %',r;
@@ -41,7 +42,9 @@ declare
  stale_review jsonb;
  until_at timestamptz:=clock_timestamp()+interval '10 minutes';
 begin
- insert into auth.users(id) values(owner_id),(admin_id);
+ insert into auth.users(id,email_confirmed_at) values(owner_id,clock_timestamp()),(admin_id,clock_timestamp());
+ insert into auth.sessions values(req,owner_id,'aal2',null),(first_try,owner_id,'aal2',null);
+ insert into auth.mfa_factors values(req,owner_id,'totp','verified');
  insert into astral_online.accounts(user_id,nickname,authority) values(owner_id,'CI Owner','owner'),(admin_id,'CI Admin','admin');
  perform astral_release_private.configure_authority(false,fp,'Acceptance only');
  perform astral_release_private.configure_authority(true,fp,'Acceptance only');
@@ -126,6 +129,31 @@ begin
   perform astral_acd_v2.confirm_owner_review(review,failed);
   raise exception 'changed body accepted';
  exception when raise_exception then if sqlerrm<>'BATCH_REVIEW_INVALID' then raise;end if;end;
+ update auth.sessions set aal='aal1' where id=req;
+ begin
+  perform astral_acd_v2.confirm_owner_review(review,mix);
+  raise exception 'AAL1 review accepted';
+ exception when raise_exception then if sqlerrm<>'BATCH_OWNER_SESSION_CHANGED' then raise;end if;end;
+ update auth.sessions set aal='aal2',not_after=clock_timestamp()-interval '1 second' where id=req;
+ begin
+  perform astral_acd_v2.confirm_owner_review(review,mix);
+  raise exception 'expired session review accepted';
+ exception when raise_exception then if sqlerrm<>'BATCH_OWNER_SESSION_CHANGED' then raise;end if;end;
+ update auth.sessions set not_after=null where id=req;
+ delete from auth.mfa_factors where id=req;
+ begin
+  perform astral_acd_v2.confirm_owner_review(review,mix);
+  raise exception 'removed factor review accepted';
+ exception when raise_exception then if sqlerrm<>'BATCH_OWNER_SESSION_CHANGED' then raise;end if;end;
+ insert into auth.mfa_factors values(req,owner_id,'totp','verified');
+ delete from auth.sessions where id=req;
+ begin
+  perform astral_acd_v2.confirm_owner_review(review,mix);
+  raise exception 'revoked session review accepted';
+ exception when raise_exception then if sqlerrm<>'BATCH_OWNER_SESSION_CHANGED' then raise;end if;end;
+ if exists(select 1 from astral_acd_v2.batch_authorizations where authorization_id=second_try)
+ then raise exception 'inactive session left authorization';end if;
+ insert into auth.sessions values(req,owner_id,'aal2',null);
  confirm_result:=astral_acd_v2.confirm_owner_review(review,mix);
  if confirm_result is distinct from astral_acd_v2.confirm_owner_review(review,mix)
   or confirm_result->>'status' is distinct from 'AUTHORIZED_NOT_ACTIVATED'

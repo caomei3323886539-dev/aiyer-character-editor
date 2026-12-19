@@ -80,4 +80,5 @@ jobs:
             printf "select set_config('acd_test.verified_document','%s',false) is not null;\n" "$(cat "$ACD_ACTIVATION_FIXTURE")"
             cat "$d/acd-v2/batch-activation.test.sql"
           } | psql -X -v ON_ERROR_STOP=1 -f "$d/felicia-formal/publisher-compatibility.sql" \
+            -f "$d/tests/operator-auth-fixture.sql" \
             -f "$d/acd-v2/batch-activation.sql" -f "$d/acd-v2/owner-confirmation.sql" -f -
