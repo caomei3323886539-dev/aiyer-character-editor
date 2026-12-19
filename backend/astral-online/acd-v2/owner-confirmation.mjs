@@ -73,7 +73,7 @@ export function makeAcceptanceOwnerConfirmation({auth,ci,authorityPublicKey,load
   async confirm({accessToken,reviewId,reviewSha256}){
    if(!validId(reviewId)||typeof reviewSha256!=='string'||!sha.test(reviewSha256))fail('INVALID_BATCH_REVIEW');
    const owner=await authenticate(accessToken);
-   const record=await reviews.get(reviewId);
+   const record=await reviews.get(reviewId,owner);
    const check=()=>{
     if(!record||record.reviewId!==reviewId||!validId(record.requestId)||record.ownerId!==owner.id||
       record.sessionId!==owner.sessionId||record.reviewSha256!==reviewSha256||
@@ -86,7 +86,7 @@ export function makeAcceptanceOwnerConfirmation({auth,ci,authorityPublicKey,load
    check();
    // Production wiring must compare-and-consume this exact stored review and
    // create private batch authorization in one transaction. No direct issue.
-   // No DB adapter or public HTTP endpoint is installed by this module.
+   // This controller does not activate a batch.
    const result=await reviews.confirmExact({record,document:v.document});
    if(result?.authorizationId!==reviewId||result?.status!=='AUTHORIZED_NOT_ACTIVATED')fail('BATCH_AUTHORIZATION_RECEIPT_INVALID');
    return {authorizationId:reviewId,status:result.status,candidateSha256:v.document.candidate_sha256};

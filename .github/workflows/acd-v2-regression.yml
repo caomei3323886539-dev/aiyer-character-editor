@@ -82,3 +82,5 @@ jobs:
           } | psql -X -v ON_ERROR_STOP=1 -f "$d/felicia-formal/publisher-compatibility.sql" \
             -f "$d/tests/operator-auth-fixture.sql" \
             -f "$d/acd-v2/batch-activation.sql" -f "$d/acd-v2/owner-confirmation.sql" -f -
+      - name: Verify the staging-only review worker can reach only its four scoped functions
+        run: psql -X -v ON_ERROR_STOP=1 -f backend/astral-online/acd-v2/studio-db.test.sql
