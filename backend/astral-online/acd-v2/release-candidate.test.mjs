@@ -1,3 +1,4 @@
+import {ACCEPTANCE_STUDIO_ORIGIN,makeAcceptanceEdgeFetch,makeAcceptanceEdgeIngress} from './studio-edge.mjs';
 import {stageVerifiedStudioCandidate} from './studio-candidate-bundle.mjs';
 import {listenAcceptanceStudio} from './studio-server.mjs';
 import {makeAcceptanceStudioHandler} from './studio-http.mjs';
@@ -307,6 +308,15 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
   failStore=true;
   await assert.rejects(client.review(requestId),/STUDIO_STORAGE_UNAVAILABLE/);
   failStore=false;
+  const edgeHandle=makeAcceptanceEdgeIngress({handle:makeStoredAcceptanceStudio({...deps,
+   origin:ACCEPTANCE_STUDIO_ORIGIN,projectRef:'ertlbibrsblzyhlijmir'})});
+  const edgeClient=makeAcceptanceStudioClient({getAccessToken:async()=>token(),
+   fetcher:makeAcceptanceEdgeFetch({fetcher:(url,init)=>edgeHandle(new Request(url,{
+    ...init,headers:{...init.headers,origin:ACCEPTANCE_STUDIO_ORIGIN},
+   }))})});
+  assert.equal((await edgeClient.review(requestId)).canConfirm,true);
+  assert.equal((await edgeClient.confirm()).status,'AUTHORIZED_NOT_ACTIVATED');
+  assert.equal(confirms,2);
   const loader=makeAcceptanceCandidateLoader({...candidates,db:{snapshot:async()=>input.snapshot}});
   approvedDescriptors.clear();
   assert.equal((await loader(requestId)).ciRunId,123);

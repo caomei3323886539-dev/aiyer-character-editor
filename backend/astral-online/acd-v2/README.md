@@ -233,3 +233,18 @@ Do not reuse the workflow digest from the original Felicia R1 commit.
 These are read-only test workflows. They do not use a production environment,
 sign releases, publish artifacts, or substitute for a real hosted Owner
 session, approved candidate signatures, and device acceptance.
+
+### Staging-only Edge transport
+
+`studio-edge.mjs` adds the locked-down transport for a potential Edge
+deployment. The browser adapter sends the existing review/confirm payload and
+bearer only to the isolated Supabase project and its two named routes. The
+server adapter validates the exact acceptance Site origin and allowed
+preflight headers, then invokes the unchanged reviewer in-process. It does
+not accept a different host, configure gateway JWT checks, set up the
+database connection or provide an activation route. Keep the existing
+bounded reviewer and Owner/TOTP checks in the host.
+
+The test runs the staged Felicia fixture through both the loopback and Edge
+transport contracts. This is a local transport test, not proof of a deployed
+Edge gateway, live Owner approval, or a real issuance.
