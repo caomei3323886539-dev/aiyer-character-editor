@@ -283,3 +283,17 @@ and release verifier in Deno. It does not mock the runtime using Node. The
 Node job continues to cover the standalone Node HTTP listener and symlink
 handling. Auth, GitHub responses, database, and object downloads are still
 fixtures: this is not a live Supabase Edge deployment or production receipt.
+
+### Hosted read-only readiness pilot
+
+Deploy the separate `astral-acd-v2-readiness` function only on the isolated
+project, not on the production project. Package `studio-readiness.entry.mjs`,
+`studio-readiness.mjs`, and a generated `studio-readiness.config.mjs` that
+default-exports the project's publishable browser key. Require gateway JWT
+verification. This pilot calls the unchanged operator-status RPC with the
+user's bearer and only returns limited checks to a live Owner at MFA level
+2. It never reads credentials, deploys candidates, issues roles, creates
+approvals or rolls back. Its capability flags must not be repurposed for
+writes; the real approval/activation/rollback transports require independent
+verified wiring. No explicit readiness response, wrong origin, expired or
+non-owner session implies a locked UI.
