@@ -58,6 +58,7 @@ with sync_playwright() as pw:
           const urls=b.map(x=>getComputedStyle(x).backgroundImage.match(/url\\(["']?(.*?)["']?\\)/)?.[1]);
           const bytes=await Promise.all(urls.map(async (s)=>{const r=await fetch(s);return r.ok&&(await r.arrayBuffer()).byteLength>1000}));
           return urls[0].endsWith('assets/shared-ui/universal-back.png')&&urls[1].endsWith('assets/suntrack-profile/home.png')
+            && d.dataset.profileUid==='UID 10000001'
             && bytes.every(Boolean) && b.every(x=>!x.textContent.trim()&&x.offsetWidth>=48&&x.offsetHeight>=48)
             && d.getBoundingClientRect().width===innerWidth&&d.getBoundingClientRect().height===innerHeight
             && rects.every(r=>r.left>=-1&&r.right<=innerWidth+1)

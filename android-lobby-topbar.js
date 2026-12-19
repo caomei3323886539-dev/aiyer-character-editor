@@ -172,6 +172,7 @@ function paintAccount(){
  profileName.textContent=nickname.textContent;
  const uid=String(a?.uid??'');copy.dataset.uid=uid;copy.disabled=!uid;
  uidText.textContent='UID '+(uid||'—');
+ if(uid)dialog.dataset.profileUid='UID '+uid;else delete dialog.dataset.profileUid;
  profileRank.textContent='Lv. '+rank+'　EXP '+xpText.textContent;
  profileXP.value=percent;
  claim.hidden=!progress||!Array.isArray(progress.rewardClaims)||progress.rewardClaims.length>=progress.level-1;

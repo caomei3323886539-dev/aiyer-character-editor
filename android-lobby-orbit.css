@@ -151,6 +151,12 @@ dialog.at-profile.at-profile-v2{
  background:linear-gradient(#ecf8ff16,#e4f2ff26),var(--at-profile-scene,url("assets/lobby-orbit/terrace-day.webp")) center/cover no-repeat,var(--profile-sky);
 }
 .at-profile-v2 [hidden]{display:none!important}
+.at-profile-v2[data-profile-uid]::after{
+ content:attr(data-profile-uid);position:absolute;z-index:2;pointer-events:none;
+ left:max(var(--profile-pad),env(safe-area-inset-left));bottom:var(--profile-bottom);
+ border:1px solid #afcee999;border-radius:6px;padding:.25em .55em;color:#fff;background:#142e54ed;
+ font-size:clamp(10px,1vw,20px);font-variant-numeric:tabular-nums;font-weight:600;
+}
 .at-profile-v2 .at-profile-head{
  position:absolute;z-index:2;top:var(--profile-top);left:max(var(--profile-pad),env(safe-area-inset-left));
  width:clamp(265px,29vw,600px);height:clamp(54px,12.7dvh,122px);padding:0 clamp(5px,.5vw,10px);box-sizing:border-box;
@@ -254,5 +260,5 @@ dialog.at-profile.at-profile-v2{
  .at-profile-v2 .at-profile-head{width:min(92%,600px);top:max(7px,env(safe-area-inset-top))}
  .at-profile-v2 .at-profile-art{left:14%;top:14dvh;width:72%;height:49dvh;opacity:.8}
  .at-profile-v2 .at-profile-sections{top:21dvh;width:auto}
- .at-profile-v2 .at-profile-panels{inset:49dvh max(8px,env(safe-area-inset-right)) var(--profile-bottom) max(8px,env(safe-area-inset-left));width:auto;min-width:0}
+ .at-profile-v2 .at-profile-panels{inset:49dvh max(8px,env(safe-area-inset-right)) calc(var(--profile-bottom) + 24px) max(8px,env(safe-area-inset-left));width:auto;min-width:0}
 }
