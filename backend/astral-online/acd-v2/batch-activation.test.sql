@@ -214,7 +214,7 @@ begin
    'key','standard','characterId',cid,'expectedRevision',rev-1)));
   member:=jsonb_build_object('key','standard','character_id',cid,'expected_revision',rev-1,
    'pool_ids','[]'::jsonb,'approval_id','ci-forward-restore-'||rev::text,
-   'envelope_sha256',repeat('a',64),'package_sha256',stamp,
+   'envelope_sha256',repeat(case when rev=2 then 'd' else 'f' end,64),'package_sha256',stamp,
    'payload',config1||jsonb_build_object('revision',rev,
     'display_name',case when rev=2 then 'CI changed configuration' else config1->>'display_name' end));
   prepared:=doc||jsonb_build_object('request_id',req,'candidate_sha256',stamp,'members',jsonb_build_array(member),
