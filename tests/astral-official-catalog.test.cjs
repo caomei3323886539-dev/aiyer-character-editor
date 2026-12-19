@@ -31,7 +31,11 @@ test('world catalog name search and filters do not use ownership or archive data
 });
 test('new version assets can load from the pinned Android release origin',()=>{
  const p='assets/character/official/CHR-900001/r2/portrait.png';
- assert.equal(assetLocation(p,{hostname:'appassets.androidplatform.net'}),'https://caomei3323886539-dev.github.io/aiyer-character-editor/'+p);
+ const manifest=require('../resource-updates/295/manifest.json');
+ assert.equal(manifest.clientVersionCode,295);
+ assert.equal(manifest.resourceVersion,2);
+ assert.equal(manifest.files.find(f=>f.path===p)?.size,2254395);
+ assert.equal(assetLocation(p,{hostname:'appassets.androidplatform.net'}),'https://caomei3323886539-dev.github.io/aiyer-character-editor/resource-updates/295/2/'+p);
  assert.equal(assetLocation(p,{hostname:'127.0.0.1'}),p);
  assert.throws(()=>assetLocation('https://example.org/a.png',{hostname:'appassets.androidplatform.net'}));
 });
