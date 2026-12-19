@@ -297,3 +297,19 @@ approvals or rolls back. Its capability flags must not be repurposed for
 writes; the real approval/activation/rollback transports require independent
 verified wiring. No explicit readiness response, wrong origin, expired or
 non-owner session implies a locked UI.
+
+### Prepare a forward rollback
+
+For standard supported roles, `prepareForwardRollback` compares exact
+operator-pinned current and immediately prior canonical packages from trusted
+history, retaining the character ID. It proposes a new monotonic revision
+that uses the prior configuration and lists the exact historical resource
+bytes to copy into new revision paths. The result is not signed or approved.
+The new resource manifest, existing signature checks, fresh Owner approval,
+and normal transactional release are still required. Pool assignments are
+not modified; sealed extensions remain outside this standard automation.
+
+The disposable PostgreSQL fixture exercises independent Owner-confirmation
+and activation for an R1 → R2 → restored-as-R3 sequence with fixture evidence;
+it checks replay receipts, audit and the unchanged player's level and
+breakthrough. It is not a live, signed release or a deployed rollback route.

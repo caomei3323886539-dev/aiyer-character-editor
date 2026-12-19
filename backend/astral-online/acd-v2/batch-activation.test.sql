@@ -179,4 +179,70 @@ begin
  exception when raise_exception then if sqlerrm<>'BATCH_CATALOG_CHANGED' then raise; end if; end;
  raise notice 'ACD acceptance: grants, owner, pools, exact membership, atomic rollback, revocation, authority lock, digest, replay, sealed extension and no player grants passed';
 end;$suite$;
+-- Disposable PostgreSQL acceptance fixture. These payloads simulate already
+-- verified approval documents; nothing here is a hosted issuance request.
+do $forward_restore$
+declare
+ owner_id constant uuid:='00000000-0000-4000-8000-000000000031';
+ session_id constant uuid:='00000000-0000-4000-8000-000000000046';
+ cid constant text:='CHR-900001';
+ config1 jsonb;
+ owned_before jsonb;
+ owned_after jsonb;
+ doc jsonb:=convert_from(decode(current_setting('acd_test.verified_document'),'base64'),'UTF8')::jsonb;
+ prior_resource bigint:=(doc->>'resource_version')::bigint;
+ rev int;
+ req uuid;
+ approval uuid;
+ stamp text;
+ member jsonb;
+ prepared jsonb;
+ review jsonb;
+ receipt jsonb;
+begin
+ select to_jsonb(v)-'created_at' into strict config1 from astral_online.character_versions v
+  where v.character_id=cid and v.revision=1;
+ insert into astral_online.player_characters(user_id,character_id,acquired_via,level,breakthrough)
+  values(owner_id,cid,'test_grant',42,4);
+ select to_jsonb(p) into strict owned_before from astral_online.player_characters p
+  where p.user_id=owner_id and p.character_id=cid;
+ for rev in 2..3 loop
+  req:=('00000000-0000-4000-8000-00000000006'||rev::text)::uuid;
+  approval:=('00000000-0000-4000-8000-00000000007'||rev::text)::uuid;
+  stamp:=repeat(rev::text,64);
+  perform astral_acd_v2.reserve_batch(req,jsonb_build_array(jsonb_build_object(
+   'key','standard','characterId',cid,'expectedRevision',rev-1)));
+  member:=jsonb_build_object('key','standard','character_id',cid,'expected_revision',rev-1,
+   'pool_ids','[]'::jsonb,'approval_id','ci-forward-restore-'||rev::text,
+   'envelope_sha256',repeat(case when rev=2 then 'd' else 'f' end,64),'package_sha256',stamp,
+   'payload',config1||jsonb_build_object('revision',rev,
+    'display_name',case when rev=2 then 'CI changed configuration' else config1->>'display_name' end));
+  prepared:=doc||jsonb_build_object('request_id',req,'candidate_sha256',stamp,'members',jsonb_build_array(member),
+   'resource_version',prior_resource+rev-1,'manifest_sha256',stamp,'source_commit',repeat(rev::text,40),'pools','[]'::jsonb);
+  review:=jsonb_build_object('reviewId',approval,'requestId',req,'ownerId',owner_id,'sessionId',session_id,
+   'reviewSha256',stamp,'expiresAt',floor(extract(epoch from clock_timestamp()+interval '4 minutes')*1000)::bigint);
+  perform astral_acd_v2.save_owner_review(review,prepared);
+  if (astral_acd_v2.confirm_owner_review(review,prepared)->>'status') is distinct from 'AUTHORIZED_NOT_ACTIVATED'
+   then raise exception 'review did not produce independent approval';end if;
+  if (select current_revision from astral_online.characters where character_id=cid) is distinct from rev-1
+   then raise exception 'review activated without execution';end if;
+  receipt:=astral_acd_v2.activate_acceptance_batch(approval,owner_id,stamp);
+  if receipt is distinct from astral_acd_v2.activate_acceptance_batch(approval,owner_id,stamp)
+   or receipt#>>'{roles,0,revision}' is distinct from rev::text
+   or (select current_revision from astral_online.characters where character_id=cid) is distinct from rev
+   then raise exception 'forward revision was not atomic and idempotent';end if;
+  select to_jsonb(p) into strict owned_after from astral_online.player_characters p
+   where p.user_id=owner_id and p.character_id=cid;
+  if owned_before is distinct from owned_after then raise exception 'player ownership or growth changed';end if;
+ end loop;
+ if (select display_name from astral_online.character_versions where character_id=cid and revision=2)
+   is distinct from 'CI changed configuration'
+  or (select to_jsonb(v)-'revision'-'created_at' from astral_online.character_versions v
+     where v.character_id=cid and v.revision=3) is distinct from config1-'revision'
+  or (select count(*) from astral_online.player_characters where character_id=cid)<>1
+  or (select count(*) from astral_online.release_history where character_id=cid)<>3
+  or (select current_revision from astral_online.characters where character_id='CHR-900002') is distinct from 1
+  then raise exception 'restore changed history, player rows, or the sealed role';end if;
+ raise notice 'CI forward restore: R1→R2→R3, fresh approval per revision, retry and retained player ownership/growth';
+end;$forward_restore$;
 rollback;

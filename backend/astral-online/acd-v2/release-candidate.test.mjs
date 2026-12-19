@@ -1,3 +1,4 @@
+import {prepareForwardRollback} from './rollback-plan.mjs';
 import {ACCEPTANCE_EDGE_ORIGIN,ACCEPTANCE_STUDIO_ORIGIN,makeAcceptanceEdgeFetch,makeAcceptanceEdgeIngress} from './studio-edge.mjs';
 import {stageVerifiedStudioCandidate} from './studio-candidate-bundle.mjs';
 import {listenAcceptanceStudio} from './studio-server.mjs';
@@ -49,6 +50,29 @@ const configure=({onlyFelicia=false}={})=>{
    ['APB-extension/1',{kind:'pinned-extension',minBuildCode:292,characterIds:[felicia.characterId]}]]),
   pools:new Map([['felicia-limited',{allowedCharacterIds:[felicia.characterId],revision:1,configSha256:'f'.repeat(64),status:'browse-only'}]])};
 };
+test('prepare a forward rollback without replacing current or archived role data',()=>{
+ const r2={...standard,revision:2,displayName:'CI R2',assets:standard.assets.map(a=>({...a,path:a.path.replace('/r1/','/r2/')}))};
+ const hash=b=>createHash('sha256').update(b).digest('hex');
+ const currentBytes=canonicalBytes(r2),previousBytes=canonicalBytes(standard);
+ const request={characterId:standard.characterId,expectedCurrentRevision:2,currentBytes,previousBytes,
+  currentSha256:hash(currentBytes),previousSha256:hash(previousBytes)};
+ const plan=prepareForwardRollback(request);
+ const draft=JSON.parse(plan.candidateBytes);
+ assert.equal(draft.characterId,standard.characterId);
+ assert.equal(draft.revision,3);
+ assert.equal(draft.displayName,standard.displayName);
+ assert.deepEqual(draft.battleConfig,standard.battleConfig);
+ assert.equal(plan.status,'ROLLBACK_DRAFT_NOT_SIGNED');
+ assert.equal(plan.requiresNewSignedResources,true);assert.equal(plan.requiresNewOwnerApproval,true);
+ assert.equal(plan.productionMutation,false);
+ assert.equal(plan.assetCopies.length,3);
+ assert.ok(plan.assetCopies.every(x=>x.from.includes('/r1/')&&x.to.includes('/r3/')));
+ assert.equal(prepareForwardRollback(request).planSha256,plan.planSha256);
+ assert.equal(JSON.parse(currentBytes).displayName,'CI R2');
+ assert.throws(()=>prepareForwardRollback({...request,expectedCurrentRevision:3}),/ROLLBACK_HISTORY_MISMATCH/);
+ assert.throws(()=>prepareForwardRollback({...request,previousBytes:currentBytes}),/ROLLBACK_ARCHIVE_PIN_MISMATCH/);
+ assert.throws(()=>prepareForwardRollback({...request,characterId:felicia.characterId}),/ROLLBACK_HISTORY_MISMATCH/);
+});
 function patchManifest(input,fn){const m=JSON.parse(input.resourceManifestBytes);fn(m);input.resourceManifestBytes=canonicalBytes(m)}
 
 test('mixed standard and sealed Felicia batches are stable across input and snapshot row ordering',()=>{
