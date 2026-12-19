@@ -1,3 +1,5 @@
+import {makeAcceptanceStudioHandler} from './studio-http.mjs';
+import {makeAcceptanceStudioClient} from './studio-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -138,7 +140,7 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
  const linked={...input,pools:pinned(approvedSource),inputs:[{...input.inputs[0],poolIds:['limited-felicia-s1']}]};
  const linkedDigest=prepareReleaseCandidate(linked).candidateSha256;
  let poolMode=false;
- const service=makeAcceptanceOwnerConfirmation({
+ const confirmationConfig={
   auth:{publicKey:'sb_publishable_fixture',fetcher:async url=>{
    const u=new URL(url);
    assert.equal(u.origin,'https://ertlbibrsblzyhlijmir.supabase.co');
@@ -172,7 +174,8 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
    },
   },
   clock:()=>now,
- });
+ };
+ const service=makeAcceptanceOwnerConfirmation(confirmationConfig);
  await assert.rejects(service.review({accessToken:token(sessionId,'aal1'),requestId}),/TOTP MFA required/);
  authority='admin';
  await assert.rejects(service.review({accessToken:token(),requestId}),/Owner required/);
@@ -212,6 +215,35 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
  await assert.rejects(service.review({accessToken:token(),requestId}),/CANDIDATE_REVIEW_CHANGED/);
  assert.equal(successes,1);
 
+
+ const origin='https://acd-studio.acceptance.test';
+ const handler=makeAcceptanceStudioHandler({origin,confirmation:confirmationConfig});
+ let sessionToken=token();
+ const submit=(path,init)=>handler(new Request(origin+path,{...init,headers:{...init.headers,origin}}));
+ const browser=makeAcceptanceStudioClient({getAccessToken:async()=>sessionToken,fetcher:submit,clock:()=>now});
+ const route=(path,body,headers={})=>handler(new Request(origin+'/acd-v2/owner/'+path,{method:'POST',
+  body:JSON.stringify(body),headers:{'content-type':'application/json',authorization:'Bearer '+sessionToken,origin,...headers}}));
+ const noActivate=await route('activate',{requestId});
+ assert.equal(noActivate.status,404);
+ assert.equal((await route('review',{requestId,environment:'production'})).status,400);
+ assert.equal((await route('review',{requestId},{origin:'https://elsewhere.test'})).status,403);
+ assert.equal((await route('review',{requestId},{authorization:''})).status,401);
+ assert.equal((await route('review',{data:'x'.repeat(3000)})).status,400);
+ assert.equal(noActivate.headers.get('cache-control'),'no-store');
+ approvedSource={...approvedSource,revision:1};
+ const linkedPreview=await browser.review(requestId);
+ assert.equal(linkedPreview.canConfirm,false);
+ await assert.rejects(browser.confirm(),/REVIEW_NOT_CONFIRMABLE/);
+ poolMode=false;
+ assert.equal((await browser.review(requestId)).canConfirm,true);
+ sessionToken=token(otherSession);
+ await assert.rejects(browser.confirm(),/BATCH_REVIEW_INVALID/);
+ sessionToken=token();
+ assert.equal((await browser.review(requestId)).canConfirm,true);
+ const approvedViaBrowser=await browser.confirm();
+ assert.equal(approvedViaBrowser.status,'AUTHORIZED_NOT_ACTIVATED');
+ await assert.rejects(browser.confirm(),/REVIEW_NOT_CONFIRMABLE/);
+ assert.equal(successes,2);
  if(process.env.ACD_ACTIVATION_FIXTURE) await writeFile(process.env.ACD_ACTIVATION_FIXTURE,Buffer.from(JSON.stringify(document)).toString('base64'));
 
 });
