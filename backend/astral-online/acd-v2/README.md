@@ -109,3 +109,24 @@ existing unlinked role flow is unchanged. No draws, balance changes, reward
 grants or updates to the approved configuration are implemented here. A
 transactional pool-binding adapter and live publication checks are still
 required before enabling pool-linked activation.
+
+### Acceptance Studio HTTP and browser integration
+
+Mount `makeAcceptanceStudioHandler` on a dedicated HTTPS acceptance origin with
+the existing trusted Owner confirmation configuration (artifact loader, review
+store, CI policy, current approved pool source, acceptance Auth). It exposes two
+same-origin JSON POSTs, `/acd-v2/owner/review` and `/acd-v2/owner/confirm`.
+Authentication uses the existing acceptance session bearer, not cookies or
+client-supplied release configuration. The browser adapter
+`makeAcceptanceStudioClient` accepts the Studio's existing token-read callback,
+keeps the review in memory only, and sends the exact reviewed ID and digest.
+Call `reset()` when switching accounts or closing the review. Render confirm
+only when `canConfirm` is true, and show a confirmation response as
+**authorized, not activated**. There is intentionally no activate route.
+
+Browser-to-controller tests exercise both authorized and pool-review-only
+paths using the actual sealed Felicia asset fixture and simulated upstream
+account/CI responses. No listening service or Studio website is installed by
+this change. Deployment still requires a staging host, trusted immutable
+artifact loading and a private database broker; none of these may use player
+credentials, grant new V1 worker privileges, or point to production.
