@@ -15,7 +15,8 @@ git ls-files -z -- ':(top,glob)*.js' backend/astral-online \
 printf '%s\n' '{"type":"commonjs","private":true}' > "$work/package.json"
 (
   cd "$work"
-  ACD_TEST_EDGE_ONLY=1 deno test --allow-read=/tmp --allow-write=/tmp \
-    --allow-env=ACD_TEST_EDGE_ONLY,ACD_ACTIVATION_FIXTURE,ACD_REGISTRY_FIXTURE,TMPDIR \
+  unset ACD_ACTIVATION_FIXTURE ACD_REGISTRY_FIXTURE
+  TMPDIR="$work" ACD_TEST_EDGE_ONLY=1 deno test --allow-read=/tmp --allow-write=/tmp \
+    --allow-env=ACD_TEST_EDGE_ONLY,ACD_ACTIVATION_FIXTURE,ACD_REGISTRY_FIXTURE,TMPDIR,TMP,TEMP \
     backend/astral-online/acd-v2/{release-candidate,studio-edge,studio-private-objects}.test.mjs
 )
