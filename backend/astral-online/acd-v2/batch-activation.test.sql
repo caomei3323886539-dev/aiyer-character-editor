@@ -9,7 +9,11 @@ begin
    or has_table_privilege(r,'astral_acd_v2.batch_authorizations','select,insert,update')
    or has_function_privilege(r,'astral_acd_v2.authorize_acceptance_batch(uuid,uuid,uuid,text,timestamptz,jsonb)','execute')
    or has_function_privilege(r,'astral_acd_v2.activate_acceptance_batch(uuid,uuid,text)','execute')
-   or has_function_privilege(r,'astral_acd_v2.revoke_acceptance_batch(uuid,uuid)','execute') then
+   or has_function_privilege(r,'astral_acd_v2.revoke_acceptance_batch(uuid,uuid)','execute')
+   or has_function_privilege(r,'astral_acd_v2.confirm_owner_review(jsonb,jsonb)','execute')
+   or has_function_privilege(r,'astral_acd_v2.get_owner_review(uuid)','execute')
+   or has_function_privilege(r,'astral_acd_v2.save_owner_review(jsonb,jsonb)','execute')
+   or has_table_privilege(r,'astral_acd_v2.owner_reviews','select,insert,update') then
    raise exception 'Batch privilege leaked: %',r;
   end if;
  end loop;
@@ -32,6 +36,9 @@ declare
  mix jsonb;
  failed jsonb;
  receipt jsonb;
+ review jsonb;
+ confirm_result jsonb;
+ stale_review jsonb;
  until_at timestamptz:=clock_timestamp()+interval '10 minutes';
 begin
  insert into auth.users(id) values(owner_id),(admin_id);
@@ -99,7 +106,31 @@ begin
   raise exception 'unexpected expired activation';
  exception when raise_exception then if sqlerrm<>'BATCH_AUTHORIZATION_INACTIVE' then raise; end if; end;
 
- perform astral_acd_v2.authorize_acceptance_batch(second_try,req,owner_id,stamp,until_at,mix);
+ review:=jsonb_build_object('reviewId',second_try,'requestId',req,'ownerId',owner_id,'sessionId',req,
+  'reviewSha256',stamp,'expiresAt',floor(extract(epoch from clock_timestamp()+interval '4 minutes')*1000)::bigint);
+ stale_review:=review||jsonb_build_object('reviewId','00000000-0000-4000-8000-000000000049');
+ perform astral_acd_v2.save_owner_review(stale_review,mix);
+ perform astral_release_private.configure_authority(false,fp,'CI lock after review');
+ perform astral_release_private.configure_authority(true,fp,'CI restore after review');
+ begin
+  perform astral_acd_v2.confirm_owner_review(stale_review,mix);
+  raise exception 'review revived after authority generation changed';
+ exception when raise_exception then if sqlerrm<>'BATCH_AUTHORITY_CHANGED' then raise;end if;end;
+ perform astral_acd_v2.save_owner_review(review,mix);
+ if astral_acd_v2.get_owner_review(second_try) is distinct from review then raise exception 'review round trip mismatch';end if;
+ begin
+  perform astral_acd_v2.confirm_owner_review(review||jsonb_build_object('sessionId',first_try),mix);
+  raise exception 'unexpected session allowed';
+ exception when raise_exception then if sqlerrm<>'BATCH_REVIEW_INVALID' then raise;end if;end;
+ begin
+  perform astral_acd_v2.confirm_owner_review(review,failed);
+  raise exception 'changed body accepted';
+ exception when raise_exception then if sqlerrm<>'BATCH_REVIEW_INVALID' then raise;end if;end;
+ confirm_result:=astral_acd_v2.confirm_owner_review(review,mix);
+ if confirm_result is distinct from astral_acd_v2.confirm_owner_review(review,mix)
+  or confirm_result->>'status' is distinct from 'AUTHORIZED_NOT_ACTIVATED'
+  or exists(select 1 from astral_online.characters where character_id in ('CHR-900001','CHR-900002'))
+ then raise exception 'review confirmation not idempotent or mutated catalog';end if;
  begin
   perform astral_acd_v2.activate_acceptance_batch(second_try,owner_id,repeat('c',64));
   raise exception 'unexpected cross-candidate activation';

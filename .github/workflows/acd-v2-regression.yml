@@ -24,6 +24,7 @@ jobs:
           node-version: '22'
       - run: node --test backend/astral-online/acd-v2/*.test.mjs
       - run: node --check backend/astral-online/acd-v2/verified-batch.mjs
+      - run: node --test backend/astral-online/tests/publisher-runtime.test.mjs
   registry-postgres:
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -77,4 +78,4 @@ jobs:
             printf "select set_config('acd_test.verified_document','%s',false) is not null;\n" "$(cat "$ACD_ACTIVATION_FIXTURE")"
             cat "$d/acd-v2/batch-activation.test.sql"
           } | psql -X -v ON_ERROR_STOP=1 -f "$d/felicia-formal/publisher-compatibility.sql" \
-            -f "$d/acd-v2/batch-activation.sql" -f -
+            -f "$d/acd-v2/batch-activation.sql" -f "$d/acd-v2/owner-confirmation.sql" -f -

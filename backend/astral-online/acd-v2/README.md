@@ -75,3 +75,20 @@ online via the trusted publisher, and add an authoritative pool adapter.
 Pool-linked activation is explicitly rejected until that adapter exists.
 No ownership grants, account writes, pool opening, or probability changes
 are part of this SQL.
+
+### Owner review and confirmation (acceptance only)
+
+The private controller reuses the V1 verifier for the exact trusted GitHub workflow,
+commit, branch and successful job attempt and the existing dual-signature candidate
+verification. The existing Supabase Auth and operator-status checks also require a
+live, TOTP-backed Owner session on the designated acceptance project, not just an
+authenticated admin. Confirmation requires a saved, unexpired review for the same
+Owner session and binds the candidate, package/asset evidence and exact CI attempt.
+It revalidates before writing an authorization. Review confirmation is serialized
+with the private DB authorization; it does not perform activation.
+
+`owner-confirmation.sql` provides operator-only save/read/confirm functions, with no
+new grants. The controller still needs a trusted credential broker and immutable
+candidate storage wired by the release service. No public endpoint, live Site/deploy,
+key material, or production database connection is shipped here. Pool-linked
+activation remains disabled until authoritative pool validation is installed.
