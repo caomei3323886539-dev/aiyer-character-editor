@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
-import {generateKeyPairSync,sign} from 'node:crypto';
+import {createHash,generateKeyPairSync,sign} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {canonicalBytes,pinnedResourceKey,prepareOfficialBinding} from '../official-resource-authority.mjs';
 import {reviewArchive} from '../archive-review.mjs';
 import {GROWTH_ENGINE} from '../growth-profile.mjs';
 import {prepareReleaseCandidate,verifyReleaseCandidate} from './release-candidate.mjs';
 import {prepareAcceptanceActivation} from './batch-activation.mjs';
+import {makeAcceptanceOwnerConfirmation} from './owner-confirmation.mjs';
 
 const cwd=new URL('../../../',import.meta.url);
 const requestId='00000000-0000-4000-8000-000000000008', buildCode=292, sourceCommit='a'.repeat(40);
@@ -118,6 +119,72 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
  assert.equal(document.members[0].payload.battle_config.extension.soulRules.schema,'soul-link-v1');
  assert.equal(document.members[0].envelope_sha256,verified.results[0].envelopeSha256);
  await assert.rejects(prepareAcceptanceActivation(input,{...bad,expectedCandidateSha256:unbound.expectedCandidateSha256},123),/signature invalid/);
+
+ const ownerId='ba977544-7ffb-4f30-a4be-34002b39c681';
+ const sessionId='0dab8ea3-dc57-44ea-a940-637a6ebc70fd';
+ const otherSession='0dab8ea3-dc57-44ea-a940-637a6ebc70fe';
+ const token=(sid=sessionId,aal='aal2')=>'eyJhbGciOiJSUzI1NiJ9.'+
+  Buffer.from(JSON.stringify({sub:ownerId,session_id:sid,aal,exp:Date.now()/1000+1000})).toString('base64url')+'.fixture';
+ let live=true, authority='owner', runAttempt=1, complete=true, now=Date.now(), successes=0;
+ const workflow=Buffer.from('approved fixture workflow');
+ const branch='release-fixture';
+ const repository={full_name:'caomei3323886539-dev/aiyer-character-editor'};
+ const goodJobs=['account-client','database','gateway','hosted-smoke','publisher'];
+ const records=new Map();
+ const service=makeAcceptanceOwnerConfirmation({
+  auth:{publicKey:'sb_publishable_fixture',fetcher:async url=>{
+   const u=new URL(url);
+   assert.equal(u.origin,'https://ertlbibrsblzyhlijmir.supabase.co');
+   if(u.pathname==='/auth/v1/user')return Response.json({id:ownerId,role:'authenticated',is_anonymous:false,
+    email_confirmed_at:'2025-01-01T00:00:00Z',factors:[{factor_type:'totp',status:'verified'}]});
+   if(u.pathname==='/rest/v1/rpc/astral_account')return Response.json({user_id:ownerId,status:'active',authority});
+   assert.equal(u.pathname,'/rest/v1/rpc/astral_operator_status');
+   return Response.json({schemaVersion:1,authority,sessionActive:live,mfaSession:true,totpBound:true});
+  }},
+  ci:{branch,workflowSha256:createHash('sha256').update(workflow).digest('hex'),fetcher:async url=>{
+   const p=new URL(url).pathname;
+   if(p.endsWith('/actions/runs/123'))return Response.json({id:123,head_sha:sourceCommit,head_branch:branch,repository,head_repository:repository,
+    run_attempt:runAttempt,path:'.github/workflows/astral-online-foundation.yml',status:'completed',conclusion:'success'});
+   if(p.includes('/contents/'))return Response.json({encoding:'base64',content:workflow.toString('base64')});
+   assert.ok(p.endsWith('/attempts/'+runAttempt+'/jobs'));
+   return Response.json({total_count:5,jobs:goodJobs.map((name,i)=>({name,head_sha:sourceCommit,status:'completed',
+    conclusion:complete||i?'success':'failure'}))});
+  }},
+  authorityPublicKey,
+  loadCandidate:async()=>({input,ciRunId:123,expectedCandidateSha256:unbound.expectedCandidateSha256,bindings:unbound.bindings}),
+  reviews:{
+   insert:async({record,document:reviewed})=>{assert.deepEqual(reviewed,document);records.set(record.reviewId,record)},
+   get:async id=>records.get(id),
+   confirmExact:async({record,document:confirmed})=>{
+    assert.deepEqual(confirmed,document);successes++;return {authorizationId:record.reviewId,status:'AUTHORIZED_NOT_ACTIVATED'}
+   },
+  },
+  clock:()=>now,
+ });
+ await assert.rejects(service.review({accessToken:token(sessionId,'aal1'),requestId}),/TOTP MFA required/);
+ authority='admin';
+ await assert.rejects(service.review({accessToken:token(),requestId}),/Owner required/);
+ authority='owner';
+ const view=await service.review({accessToken:token(),requestId});
+ const confirmation={accessToken:token(),reviewId:view.reviewId,reviewSha256:view.reviewSha256};
+ assert.equal(view.activationReady,false);assert.equal(view.ciAttempt,1);assert.equal(records.size,1);
+ assert.deepEqual(view.roles,[{characterId:felicia.characterId,revision:1}]);
+ await assert.rejects(service.confirm({...confirmation,accessToken:token(otherSession)}),/BATCH_REVIEW_INVALID/);
+ await assert.rejects(service.confirm({...confirmation,reviewSha256:'f'.repeat(64)}),/BATCH_REVIEW_INVALID/);
+ live=false;
+ await assert.rejects(service.confirm(confirmation),/live operator MFA session required/);
+ live=true;
+ complete=false;
+ await assert.rejects(service.confirm(confirmation),/CI jobs incomplete/);
+ complete=true;
+ runAttempt=2;
+ await assert.rejects(service.confirm(confirmation),/BATCH_REVIEW_CHANGED/);
+ assert.equal(successes,0);
+ runAttempt=1;
+ assert.equal((await service.confirm(confirmation)).status,'AUTHORIZED_NOT_ACTIVATED');
+ now=view.expiresAt;
+ await assert.rejects(service.confirm(confirmation),/BATCH_REVIEW_INVALID/);
+ assert.equal(successes,1);
  if(process.env.ACD_ACTIVATION_FIXTURE) await writeFile(process.env.ACD_ACTIVATION_FIXTURE,Buffer.from(JSON.stringify(document)).toString('base64'));
 
 });
