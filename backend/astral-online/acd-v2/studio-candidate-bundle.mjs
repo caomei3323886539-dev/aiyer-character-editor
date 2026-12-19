@@ -28,7 +28,7 @@ export async function stageVerifiedStudioCandidate({root,input,verification,ciRu
    throw Error('STUDIO_BUNDLE_BINDING_MISMATCH');
   manifestSignature=b.resourceSignature;
   for(const a of readApprovedResourcePackage(entry.packageBytes).assets){
-   if(!assets.has(a.path))assets.set(a.path,{sha256:a.sha256,root:b.repoRoot});
+   if(!assets.has(a.path))assets.set(a.path,{sha256:a.sha256,bytes:a.bytes,root:b.repoRoot});
    else if(assets.get(a.path).sha256!==a.sha256)throw Error('STUDIO_BUNDLE_ASSET_MISMATCH');
   }
   const verified=results.find(v=>v.characterId===row.characterId);
@@ -43,7 +43,11 @@ export async function stageVerifiedStudioCandidate({root,input,verification,ciRu
  const folder=join(await realpath(root),requestId);
  // Existing requests are immutable, including after successful retries.
  await mkdir(folder,{mode:0o700});
- const put=(path,bytes)=>writeFile(join(folder,path),bytes,{flag:'wx',mode:0o600});
+ const objectInventory=[];
+ const put=async(path,bytes)=>{
+  await writeFile(join(folder,path),bytes,{flag:'wx',mode:0o600});
+  objectInventory.push({path,bytes:bytes.length,sha256:hash(bytes)});
+ };
  try{
   await put('manifest.json',input.resourceManifestBytes);
   await put('manifest.sig',manifestSignature);
@@ -60,6 +64,7 @@ export async function stageVerifiedStudioCandidate({root,input,verification,ciRu
    if(await realpath(from)!==from)throw Error('STUDIO_BUNDLE_ASSET_PATH');
    await mkdir(dirname(to),{recursive:true,mode:0o700});
    await copyFile(from,to,constants.COPYFILE_EXCL);
+   objectInventory.push({path:'resources/'+path,bytes:a.bytes,sha256:a.sha256});
   }
   await put('candidate.json',descriptorBytes);
   // Verify the actual destination bytes using the exact hosted loader, then
@@ -69,7 +74,7 @@ export async function stageVerifiedStudioCandidate({root,input,verification,ciRu
   const staged=await read(requestId);
   await verifyReleaseCandidate({...staged.input,pools:input.pools},
    {expectedCandidateSha256:candidateSha256,bindings:staged.bindings,authorityPublicKey});
-  return {requestId,descriptorSha256,candidateSha256,ciRunId,
+  return {requestId,descriptorSha256,candidateSha256,ciRunId,objectInventory,
    status:'STAGED_FILES_VERIFIED_OFFLINE',ownerApprovalRequired:true,productionMutation:false};
  }catch(error){
   await rm(folder,{force:true,recursive:true});
