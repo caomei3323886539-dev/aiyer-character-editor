@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {constants} from 'node:fs';
 import {open,realpath} from 'node:fs/promises';
 import {isAbsolute,join} from 'node:path';
+import {makeStagingCandidateMaterializer} from './studio-private-objects.mjs';
 import {makeAcceptanceStudioHandler} from './studio-http.mjs';
 
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -119,7 +120,21 @@ export function makeAcceptanceStudioStore(query){
 export function makeStoredAcceptanceStudio({origin,projectRef,query,candidates,auth,ci,recruitment,authorityPublicKey,clock}){
  if(projectRef!=='ertlbibrsblzyhlijmir')fail('STUDIO_ACCEPTANCE_PROJECT_REQUIRED');
  const db=makeAcceptanceStudioStore(query);
- const loadCandidate=makeAcceptanceCandidateLoader({...candidates,db});
+ const remote=candidates?.approvedObjects!==undefined;
+ if(remote&&(candidates.root!==undefined||candidates.approvedDescriptors!==undefined))
+  fail('INVALID_STAGED_CANDIDATE_CONFIG');
+ const materialize=remote?makeStagingCandidateMaterializer(candidates):null;
+ const loadCandidate=remote?async id=>{
+  const staged=await materialize(id);
+  if(!staged)return null;
+  try{
+   const read=makeAcceptanceCandidateLoader({root:staged.root,
+    approvedDescriptors:new Map([[id,staged.descriptorSha256]]),db,
+    engineCapabilities:candidates.engineCapabilities});
+   const result=await read(id);
+   return {...result,cleanup:staged.cleanup};
+  }catch(err){await staged.cleanup();throw err}
+ }:makeAcceptanceCandidateLoader({...candidates,db});
  return makeAcceptanceStudioHandler({origin,confirmation:{auth,ci,recruitment,authorityPublicKey,
   loadCandidate,reviews:db,clock}});
 }

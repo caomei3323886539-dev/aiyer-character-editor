@@ -1,4 +1,4 @@
-import {ACCEPTANCE_STUDIO_ORIGIN,makeAcceptanceEdgeFetch,makeAcceptanceEdgeIngress} from './studio-edge.mjs';
+import {ACCEPTANCE_EDGE_ORIGIN,ACCEPTANCE_STUDIO_ORIGIN,makeAcceptanceEdgeFetch,makeAcceptanceEdgeIngress} from './studio-edge.mjs';
 import {stageVerifiedStudioCandidate} from './studio-candidate-bundle.mjs';
 import {listenAcceptanceStudio} from './studio-server.mjs';
 import {makeAcceptanceStudioHandler} from './studio-http.mjs';
@@ -308,7 +308,18 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
   failStore=true;
   await assert.rejects(client.review(requestId),/STUDIO_STORAGE_UNAVAILABLE/);
   failStore=false;
-  const edgeHandle=makeAcceptanceEdgeIngress({handle:makeStoredAcceptanceStudio({...deps,
+  const prefix=ACCEPTANCE_EDGE_ORIGIN+'/storage/v1/object/sign/acd-v2-private-review/'+requestId+'/';
+  const files=staged.objectInventory.map(file=>({...file,
+   signedUrl:prefix+file.path+'?token=fixture-storage-read-token'}));
+  let storageCalls=0;
+  const objects={approvedObjects:new Map([[requestId,files]]),engineCapabilities:input.engineCapabilities,
+   fetcher:async(url,init)=>{
+    const file=files.find(x=>x.signedUrl===url);
+    assert.ok(file);assert.equal(init.redirect,'error');assert.equal(init.credentials,'omit');
+    storageCalls++;
+    return new Response(await readFile(join(dir,file.path)));
+   }};
+  const edgeHandle=makeAcceptanceEdgeIngress({handle:makeStoredAcceptanceStudio({...deps,candidates:objects,
    origin:ACCEPTANCE_STUDIO_ORIGIN,projectRef:'ertlbibrsblzyhlijmir'})});
   const edgeClient=makeAcceptanceStudioClient({getAccessToken:async()=>token(),
    fetcher:makeAcceptanceEdgeFetch({fetcher:(url,init)=>edgeHandle(new Request(url,{
@@ -317,6 +328,7 @@ test('hand off actual Felicia resource signature to unchanged V1 verifier withou
   assert.equal((await edgeClient.review(requestId)).canConfirm,true);
   assert.equal((await edgeClient.confirm()).status,'AUTHORIZED_NOT_ACTIVATED');
   assert.equal(confirms,2);
+  assert.equal(storageCalls,2*files.length);
   const loader=makeAcceptanceCandidateLoader({...candidates,db:{snapshot:async()=>input.snapshot}});
   approvedDescriptors.clear();
   assert.equal((await loader(requestId)).ciRunId,123);

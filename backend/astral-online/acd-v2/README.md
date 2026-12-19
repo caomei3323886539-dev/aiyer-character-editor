@@ -248,3 +248,23 @@ bounded reviewer and Owner/TOTP checks in the host.
 The test runs the staged Felicia fixture through both the loopback and Edge
 transport contracts. This is a local transport test, not proof of a deployed
 Edge gateway, live Owner approval, or a real issuance.
+
+### Stage a private candidate for the Edge runtime
+
+The offline bundler returns a non-secret `objectInventory` of relative paths,
+sizes and hashes. On the isolated Supabase project only, stage the files in a
+private bucket named `acd-v2-private-review`, with the request UUID as prefix.
+Give the server short-lived, per-object signed GET URLs for that inventory as
+`candidates.approvedObjects`; do not put them in Git, browser assets, log
+messages or client responses. No bucket list/write credentials or Supabase
+service-role key are needed by this loader. When using private objects do not
+supply a local root or local descriptor pins.
+
+The transport first authenticates the Owner. The materializer streams each
+operator-pinned object into an invocation-local temporary directory; it
+enforces fixed URL paths, sizes, hashes and expiry/failure through Storage.
+Then the existing loader and reviewer check the exact descriptor, signatures,
+CI, current reservation and Owner session. After each review or confirmation
+attempt the directory is removed. On unavailable or changed storage, it fails
+closed. The local tests use signed fixture bytes with a simulated Storage
+response; they do not create a cloud bucket or issue a real approval.
