@@ -217,3 +217,19 @@ attestation, deployment, or permission to activate the role. Keep the root
 private and writable only by trusted staging tooling, and mount it read-only
 for the hosted reviewer. Real review still reads the current reservation and
 CI evidence and checks the Owner's active MFA session.
+
+### CI evidence for a non-production candidate
+
+Push the exact candidate commit to a staging candidate branch named
+`release/acd-v2-acceptance-<candidate>` in this repository. The foundation
+workflow runs the five existing checks on that commit, while the ACD V2
+workflow independently runs the offline and database regressions. Collect
+both run IDs for the acceptance record; the two-job regression is not the
+five-job foundation evidence consumed by the Owner review service. The
+staging operator must independently approve the exact revised foundation
+workflow file digest and candidate branch before pointing the Studio to it.
+Do not reuse the workflow digest from the original Felicia R1 commit.
+
+These are read-only test workflows. They do not use a production environment,
+sign releases, publish artifacts, or substitute for a real hosted Owner
+session, approved candidate signatures, and device acceptance.

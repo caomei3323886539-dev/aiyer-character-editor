@@ -31,8 +31,16 @@ test('world catalog name search and filters do not use ownership or archive data
 });
 test('new version assets can load from the pinned Android release origin',()=>{
  const p='assets/character/official/CHR-900001/r2/portrait.png';
- assert.equal(assetLocation(p,{hostname:'appassets.androidplatform.net'}),'https://caomei3323886539-dev.github.io/aiyer-character-editor/'+p);
- assert.equal(assetLocation(p,{hostname:'127.0.0.1'}),p);
+ const manifest=require('../resource-updates/295/manifest.json');
+ assert.equal(manifest.clientVersionCode,295);
+ assert.equal(manifest.resourceVersion,2);
+ const portrait=manifest.files.find(f=>f.path===p);
+ assert.equal(portrait?.size,2254395);
+ assert.equal(portrait.sha256,"a6e8400eafa9c01a56d5c7c0b53935d83dad99dbe89f81fd3463952caa0f7864");
+ assert.equal(assetLocation(p,{hostname:'appassets.androidplatform.net'}),'https://caomei3323886539-dev.github.io/aiyer-character-editor/resource-updates/295/2/'+p);
+ assert.equal(assetLocation(p,{hostname:'127.0.0.1'}),assetLocation(p,{hostname:'appassets.androidplatform.net'}));
+ const legacy=p.replace('/r2/','/r1/');
+ assert.equal(assetLocation(legacy,{hostname:'127.0.0.1'}),legacy);
  assert.throws(()=>assetLocation('https://example.org/a.png',{hostname:'appassets.androidplatform.net'}));
 });
 test('world API never uses the authenticated account token or the legacy route',async()=>{
