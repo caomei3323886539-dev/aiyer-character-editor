@@ -6,11 +6,21 @@ import pathlib
 import subprocess
 import tempfile
 import zipfile
-from resource_manifest import inventory
+from resource_manifest import inventory, official_art_source
 from resource_policy import supported, MIN_ENGINE_CODE
 from resource_groups import validate_groups
 from resource_modules import index, validate
 from resource_history import read_previous, predecessor, difference
+
+def read_apk_resource(archive, path):
+    packaged = "assets/" + path
+    names = set(archive.namelist())
+    if packaged in names:
+        return archive.read(packaged)
+    source = official_art_source(path)
+    if source != path:
+        return archive.read("assets/" + source)
+    raise FileNotFoundError(path)
 
 def main():
     p = argparse.ArgumentParser()
@@ -49,7 +59,7 @@ def main():
         validate_groups(j["files"],a.client_code,lambda p:(root/p).read_bytes())
     else:
         with zipfile.ZipFile(a.apk) as z:
-            validate_groups(j["files"],a.client_code,lambda p:z.read("assets/"+p))
+            validate_groups(j["files"], a.client_code, lambda p: read_apk_resource(z, p))
     j["resourceVersion"] = a.resource_version
     if a.client_code >= MIN_ENGINE_CODE:
         history = a.previous or pathlib.Path("resource-updates") / str(a.client_code) / "manifest.json"
@@ -88,7 +98,7 @@ def main():
         else:
             with zipfile.ZipFile(a.apk) as z:
                 for f in j["files"]:
-                    write_resource(f, z.read("assets/" + f["path"]))
+                    write_resource(f, read_apk_resource(z, f["path"]))
         (dest / "manifest.json").write_bytes(raw)
         (dest / "manifest.sig").write_bytes(s.read_bytes())
     print("Signed staging directory:", dest)

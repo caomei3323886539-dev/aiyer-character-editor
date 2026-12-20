@@ -23,9 +23,25 @@ def verify(name, data):
 for name in names:
     verify(name, (folder / name).read_bytes())
 if len(sys.argv) > 1:
+    from PIL import Image
+    import io
     with zipfile.ZipFile(sys.argv[1]) as apk:
         prefix = "assets/assets/world-v1/"
+        packed = set(apk.namelist())
         assert json.loads(apk.read(prefix + "manifest.json")) == manifest
+        css = apk.read("assets/android-world.css")
         for name in names:
-            verify(name, apk.read(prefix + name))
+            png_name = prefix + name
+            webp_name = prefix + name[:-4] + ".webp"
+            if name == "world-library-bg.png" and webp_name in packed and png_name not in packed:
+                data = apk.read(webp_name)
+                assert data[:4] == b"RIFF" and data[8:12] == b"WEBP", name
+                with Image.open(io.BytesIO((folder / name).read_bytes())) as source, Image.open(io.BytesIO(data)) as converted:
+                    assert converted.size == source.size, name
+                    converted.load()
+                assert b"assets/world-v1/world-library-bg.webp" in css
+                assert b"world-library-bg.png" not in css
+                print(f"{name}: staged WebP {len(data)} bytes, source PNG still approved")
+                continue
+            verify(name, apk.read(png_name))
 print("All 24 approved world PNGs verified")

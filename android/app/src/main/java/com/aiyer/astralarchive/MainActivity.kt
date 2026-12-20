@@ -484,15 +484,17 @@ class MainActivity : ComponentActivity() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val uri=request.url
                 if(uri.scheme=="https"&&uri.host==host&&request.method=="GET"){
-                    val p=uri.path?.removePrefix("/assets/")
-                    if(uri.query=="bundled=1" && (p=="assets/audio/Everblue.mp3"||p=="assets/audio/Little_by_Little.mp3"))
+                    val requested=uri.path?.removePrefix("/assets/")
+                    val p=OfficialArtAlias.packagedPath(requested)
+                    val packagedUri=if(p!=null&&p!=requested)uri.buildUpon().path("/assets/$p").build() else uri
+                    if(uri.query=="bundled=1" && (requested=="assets/audio/Everblue.mp3"||requested=="assets/audio/Little_by_Little.mp3"))
                         return loader.shouldInterceptRequest(uri.buildUpon().clearQuery().build())
-                    val f=mediaSnapshot[p]?.takeIf { it.isFile } ?: musicPack.musicFile(p)
-                    if(f==null) recruitPack.serve(p)?.let { return it }
-                    if(f==null) memorialPack.serve(p)?.let { return it }
-                    if(f==null) portraitPack.serve(p)?.let { return it }
-                    if(f==null) titlePack.serve(p)?.let { return it }
-                    val mime=when(p?.substringAfterLast('.')?.lowercase()){ "json"->if(p==ResourceGroups.CONFIG||p==ResourcePolicy.DATA_PATH)"application/json" else null;"png"->"image/png";"jpg","jpeg"->"image/jpeg";"webp"->"image/webp";"mp3"->"audio/mpeg";"ogg"->"audio/ogg";"wav"->"audio/wav";"m4a"->"audio/mp4";else->null }
+                    val f=mediaSnapshot[requested]?.takeIf { it.isFile } ?: mediaSnapshot[p]?.takeIf { it.isFile } ?: musicPack.musicFile(requested)
+                    if(f==null) recruitPack.serve(requested)?.let { return it }
+                    if(f==null) memorialPack.serve(requested)?.let { return it }
+                    if(f==null) portraitPack.serve(requested)?.let { return it }
+                    if(f==null) titlePack.serve(requested)?.let { return it }
+                    val mime=when(requested?.substringAfterLast('.')?.lowercase()){ "json"->if(requested==ResourceGroups.CONFIG||requested==ResourcePolicy.DATA_PATH)"application/json" else null;"png"->"image/png";"jpg","jpeg"->"image/jpeg";"webp"->"image/webp";"mp3"->"audio/mpeg";"ogg"->"audio/ogg";"wav"->"audio/wav";"m4a"->"audio/mp4";else->null }
                     if(f!=null&&mime!=null)try{
                         if(mime.startsWith("audio/")) {
                             val range=request.requestHeaders.entries.firstOrNull{it.key.equals("Range",ignoreCase=true)}?.value
@@ -500,6 +502,7 @@ class MainActivity : ComponentActivity() {
                         }
                         return WebResourceResponse(mime,null,f.inputStream())
                     }catch(_:Exception){}
+                    return loader.shouldInterceptRequest(packagedUri)
                 }
                 return loader.shouldInterceptRequest(uri)
             }

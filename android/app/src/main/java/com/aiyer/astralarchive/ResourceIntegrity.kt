@@ -164,7 +164,7 @@ class ResourceIntegrity private constructor(private val context:Context,private 
                 val dest=File(dir,e.sha256)
                 if(!dest.exists())materialize(source,dest,e,staged[e.sha256]==null)
             }
-            ResourceGroups.validatePayload(manifest,code){p->if(p in changed)File(dir,manifest.getValue(p).sha256).inputStream() else context.assets.open(p)}
+            ResourceGroups.validatePayload(manifest,code){p->if(p in changed)File(dir,manifest.getValue(p).sha256).inputStream() else context.assets.open(OfficialArtAlias.packagedPath(p)?:p)}
             java.io.FileOutputStream(File(dir,"manifest.json")).use{it.write(raw);it.fd.sync()}
             java.io.FileOutputStream(File(dir,"manifest.sig")).use{it.write(sig);it.fd.sync()}
             writePointer(JSONObject().put("active",version).put("previous",old?.optLong("active",0)?:0).put("highest",version))
@@ -222,7 +222,7 @@ class ResourceIntegrity private constructor(private val context:Context,private 
         val out=linkedMapOf<String,File>()
         val manifest=entries(j)
         for((p,e) in manifest)if(local[p]!=e){val f=File(dir,e.sha256);require(matches(f,e));out[p]=f}
-        ResourceGroups.validatePayload(manifest,code){p->out[p]?.inputStream()?:context.assets.open(p)}
+        ResourceGroups.validatePayload(manifest,code){p->out[p]?.inputStream()?:context.assets.open(OfficialArtAlias.packagedPath(p)?:p)}
         return out
     }
     @Synchronized fun snapshot():Map<String,File>{
