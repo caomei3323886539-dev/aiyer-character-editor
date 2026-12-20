@@ -74,8 +74,19 @@ jobs:
                   key.write_bytes(der)
                   subprocess.check_call(["python3","android/tools/deploy_resources.py","resource-updates",str(Path(tmp)/"check"),"292","1",str(key)])
           for prefix in cfg["protectedPrefixes"]:
-              diff = set(subprocess.check_output(["git","diff","--name-only",cfg["baseline"],"HEAD","--",prefix], text=True).splitlines())
-              assert not (diff - changes), sorted(diff - changes)
+              # Signed resource packs already landed on the PR base must stay intact.
+              # Compare against the PR base when available so historical official
+              # updates such as resource-updates/295 do not fail unrelated asset PRs.
+              base_ref = __import__("os").environ.get("GITHUB_BASE_REF")
+              if base_ref:
+                  subprocess.check_call(["git","fetch","origin",base_ref])
+                  compare = "origin/" + base_ref
+                  allowed = felicia_paths
+              else:
+                  compare = cfg["baseline"]
+                  allowed = changes
+              diff = set(subprocess.check_output(["git","diff","--name-only",compare,"HEAD","--",prefix], text=True).splitlines())
+              assert not (diff - allowed), sorted(diff - allowed)
           print("PNG files:", report["pngCount"], "bytes:", report["pngBytes"])
           for row in report["candidates"]:
               print(row["path"], "references:", len(row.get("possibleReferences", [])), "aliases:", len(row.get("aliases", [])), row["status"])
