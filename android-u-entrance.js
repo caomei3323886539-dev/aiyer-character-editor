@@ -104,7 +104,7 @@ function play(change){
  stage.className='astral-u-entrance';
  stage.setAttribute('aria-hidden','true');
  // Remain a pointer shield while the real cards finish, even after the plate has faded.
- stage.style.cssText='position:fixed;inset:0;width:100%;height:100%;display:block;z-index:2147483646;pointer-events:auto;touch-action:none;';
+ stage.style.cssText='position:fixed;inset:0;width:100%;height:100%;display:block;z-index:var(--z-hexa);pointer-events:auto;touch-action:none;';
  let raf=null,timer=null,origin=null,rollout=null,lastFrame=null,swapped=false,done=false,held=false,menu=null,menuInert=false,buttons=[];
  let w=0,h=0,dpr=0,justResized=false;
  let resolve,reject;

@@ -25,7 +25,7 @@
 .astral-fx.leaf,.astral-fx.petal{border-radius:75% 15% 75% 15%;width:calc(var(--size)*1.5)}
 @keyframes astral-drift{0%{transform:translate3d(0,30px,0) rotate(0deg);opacity:0}20%{opacity:.42}75%{opacity:.32}100%{transform:translate3d(var(--drift),-65px,0) rotate(140deg);opacity:0}}
 @keyframes astral-light{from{transform:translate3d(-3%,0,0);opacity:.04}to{transform:translate3d(5%,3%,0);opacity:.13}}
-.astral-atmosphere.paused *,.astral-atmosphere.paused::before{animation-play-state:paused!important}
+.astral-atmosphere.paused *,.astral-atmosphere.paused::before{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){#launchTitle .astral-atmosphere{display:none}}
 
 /* Astral Prelude v0.8.0 */
@@ -58,7 +58,7 @@
 #astralUpdate progress::-webkit-progress-bar{background:var(--astral-progress-track);border-radius:999px}
 #astralUpdate progress::-webkit-progress-value{background:var(--astral-progress-fill);border-radius:999px;transition:width 160ms linear}
 #astralUpdate progress::-moz-progress-bar{background:var(--astral-progress-fill);border-radius:999px}
-@media(prefers-reduced-motion:reduce){#astralUpdate progress::-webkit-progress-value{transition:none}#astralLoading.ota-loading .indeterminate .astral-load-fill{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#astralUpdate progress::-webkit-progress-value{transition:none}#astralLoading.ota-loading .indeterminate .astral-load-fill{animation:none}}
 
 /* Astral Crystal Progress: original raster artwork, shared by every Android progress surface. */
 :root{--astral-progress-height:8px;--astral-progress-track-art:url("assets/progress/progress-track.png");--astral-progress-fill-art:url("assets/progress/progress-fill.png");--astral-progress-star-art:url("assets/progress/progress-star.png")}
@@ -70,7 +70,7 @@
 #astralUpdate .astral-load-track[hidden]{display:none!important}
 
 /* Never expose legacy title controls during lobby transition. */
-#launchEnter[hidden],#launchTitle[data-phase=entering] #launchEnter,#launchTitle[data-phase=entering] #astralTitleTools{display:none!important;animation:none!important}
+#launchEnter[hidden],#launchTitle[data-phase=entering] #launchEnter,#launchTitle[data-phase=entering] #astralTitleTools{display:none!important;animation:none}
 #astralLoading.ota-loading .astral-load-row[hidden]{display:none!important}
 
 /* v0.11.3: align corner branding with title tools; preserve raster aspect ratio. */
@@ -79,9 +79,9 @@
 #launchVersion{font-family:'Nunito','Arial Rounded MT Bold','Quicksand','Roboto',sans-serif;font-weight:800;font-size:clamp(11px,2.9dvh,16px);letter-spacing:.025em;font-variant-numeric:tabular-nums}
 
 /* v0.11.4: clean raster progress endpoint and unobstructed loading overlay. */
-.astral-load-fill::after{content:none!important;display:none!important}
+.astral-load-fill::after{content:none;display:none}
 .astral-load-fill{border-radius:999px;overflow:hidden}
-#astralLoading.ota-loading{background:none!important;box-shadow:none;border-radius:0;padding:0}
+#astralLoading.ota-loading{background:none;box-shadow:none;border-radius:0;padding:0}
 #astralLoading.ota-loading strong,#astralLoading.ota-loading small,#astralLoading.ota-loading .astral-load-row span{text-shadow:0 1px 3px #102e49,0 0 6px #102e49}
 
 #launchVersion{top:max(9%,calc(env(safe-area-inset-top,0px) + 18px));transform:translateY(-50%)}
@@ -101,8 +101,7 @@
   border-block: 1px solid;
   border-image: linear-gradient(90deg, transparent, var(--gold) 18%, white, var(--gold) 82%, transparent) 1;
   text-shadow: 0 2px 4px #10285e;
-  animation: none;
-}
+  animation: none;}
 #launchEnter::before, #launchEnter::after {
   content: "";
   position: absolute;
@@ -112,23 +111,20 @@
   height: 1.2em;
   transform: translate(-50%, -50%);
   background: linear-gradient(135deg, #ffcf70, white 50%, #ffcf70);
-  clip-path: polygon(50% 0,58% 38%,80% 20%,62% 42%,100% 50%,62% 58%,80% 80%,58% 62%,50% 100%,42% 62%,20% 80%,38% 58%,0 50%,38% 42%,20% 20%,42% 38%);
-}
-#launchEnter::after { left: 89% }
-#launchTitle[data-phase=ready] #launchEnter:is(:hover,:focus-visible) { filter: brightness(1.2) }
-#launchTitle[data-phase=ready] #launchEnter:active { filter: brightness(.85) }
+  clip-path: polygon(50% 0,58% 38%,80% 20%,62% 42%,100% 50%,62% 58%,80% 80%,58% 62%,50% 100%,42% 62%,20% 80%,38% 58%,0 50%,38% 42%,20% 20%,42% 38%);}
+#launchEnter::after { left: 89%}
+#launchTitle[data-phase=ready] #launchEnter:is(:hover,:focus-visible) { filter: brightness(1.2)}
+#launchTitle[data-phase=ready] #launchEnter:active { filter: brightness(.85)}
 #launchTitle[data-phase=ready] #launchVersion {
   padding: .42em 1em;
   border: 1px solid #ffffff99;
   border-radius: 2em;
   background: #19376db8;
   font-size: clamp(10px, 2dvh, 15px);
-  letter-spacing: .09em;
-}
+  letter-spacing: .09em;}
 #launchTitle[data-phase=ready] #launchRegion {
   padding: .4em .55em .4em 1.6em;
   background: linear-gradient(90deg, transparent, #163266ba);
   border-right: 2px solid #ffe3a3;
-  font-size: clamp(12px, 2.65dvh, 21px);
-}
-#launchRegion::before { content: "✧"; color: #ffe3a3; margin-right: .45em }
+  font-size: clamp(12px, 2.65dvh, 21px);}
+#launchRegion::before { content: "✧"; color: #ffe3a3; margin-right: .45em}

@@ -1,7 +1,7 @@
 #work.awr-work:not([hidden]),.work.awr-work:not([hidden]){display:block;background:#d4e8ff}
 .work.awr-work>header{display:none}
 #workspace.awr-workspace,.work>.awr-workspace{display:block;position:relative;width:100%;height:100dvh;padding:0;overflow:hidden}
-.awr-stage{--ink:#172f54;--gap:clamp(5px,1.1dvh,12px);display:grid;grid-template-rows:auto minmax(0,1fr);gap:1.1dvh;position:absolute;inset:0;padding:max(2dvh,env(safe-area-inset-top)) max(1.5vw,env(safe-area-inset-right)) max(2.8dvh,env(safe-area-inset-bottom)) max(1.5vw,env(safe-area-inset-left));box-sizing:border-box;background:#d9ecff url('assets/suntrack-systems/gallery.png') center/cover no-repeat;color:var(--ink);font-size:clamp(11px,2.6dvh,23px);line-height:1.25}
+.awr-stage{--gap:clamp(5px,1.1dvh,12px);display:grid;grid-template-rows:auto minmax(0,1fr);gap:1.1dvh;position:absolute;inset:0;padding:max(2dvh,env(safe-area-inset-top)) max(1.5vw,env(safe-area-inset-right)) max(2.8dvh,env(safe-area-inset-bottom)) max(1.5vw,env(safe-area-inset-left));box-sizing:border-box;background:#d9ecff url('assets/suntrack-systems/gallery.png') center/cover no-repeat;color:var(--ink);font-size:clamp(11px,2.6dvh,23px);line-height:1.25}
 .awr-stage *{box-sizing:border-box}
 .awr-stage :is(h1,h2,h3,p,dl,dd){margin:0}
 .awr-stage button{min-height:0;border:0;box-shadow:none;margin:0;padding:0;border-radius:0;color:inherit;background:transparent center/100% 100% no-repeat;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -47,13 +47,13 @@
 /* Landscape archive: keep all six categories visible and scroll only the lists. */
 .work .awr-stage .awr-controls .asu-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:.65vh 1vw;gap:1vw}
 .work .awr-stage .awr-controls .asu-tabs button,.work .awr-stage .awr-abilities button{
- min-width:0!important;padding:0!important;font-size:min(1.6vw,3.6vh)!important;transform:skew(-12deg);
- background:#f7fbff!important;border-radius:.5vw!important;color:#183862!important;height:8vh;box-shadow:0 2px 4px #19447838}
-.work .awr-stage .awr-controls .asu-tabs button[aria-pressed=true],.work .awr-stage .awr-abilities button[aria-pressed=true]{background:linear-gradient(112deg,#00e8ff,#0ad4f3 76%,#4deaff 76%)!important}
+ min-width:0;padding:0;font-size:min(1.6vw,3.6vh);transform:skew(-12deg);
+ background:#f7fbff;border-radius:.5vw;color:#183862;height:8vh;box-shadow:0 2px 4px #19447838}
+.work .awr-stage .awr-controls .asu-tabs button[aria-pressed=true],.work .awr-stage .awr-abilities button[aria-pressed=true]{background:linear-gradient(112deg,var(--accent-ice),var(--accent-ice) 76%,var(--ice-sky) 76%)}
 .work .awr-stage .awr-split:not(.awr-is-empty){grid-template-columns:57% minmax(0,1fr)}
 .work .awr-stage .awr-split .awr-panel{background:#f8fcfff7;border:2px solid white;border-radius:1vw}
 .work .awr-stage .awr-split .awr-grid{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:calc((100% - 1.6vw)/3);gap:.8vw}
-.work .awr-stage .awr-grid .awr-card{display:flex;align-items:center;text-align:left;padding:0;background:linear-gradient(124deg,#d0e9ff,#eff7ff 57%,white 57%)!important;border-radius:.8vw}
+.work .awr-stage .awr-grid .awr-card{display:flex;align-items:center;text-align:left;padding:0;background:linear-gradient(124deg,#d0e9ff,#eff7ff 57%,white 57%);border-radius:.8vw}
 .work .awr-stage .awr-card .awr-frame{position:relative;inset:auto;width:48%;height:100%;background:none}
 .work .awr-stage .awr-card .awr-meta{width:50%;font-size:min(1.3vw,3vh)}
 .work .awr-stage .awr-meta .awr-card-name{position:static;height:auto;font:inherit;background:none;color:#173862;text-align:left;padding:0}
@@ -69,5 +69,31 @@
 .work .awr-stage .awr-info :is(dl,p,dd){margin:0}
 .work .awr-stage .awr-info .awr-stat{padding:.4vh .8vw}
 .awr-abilities{display:flex;gap:.5vw}
-.work .awr-stage .awr-abilities button{flex:1;height:5.5vh;font-size:1.38vw!important}
+.work .awr-stage .awr-abilities button{flex:1;height:5.5vh;font-size:1.38vw}
 .awr-description p{white-space:pre-wrap;color:#385775}
+
+/* Compact landscape / small screens: keep cards and labels from clipping. */
+@media (max-height:420px) and (orientation:landscape){
+  .awr-stage{padding:max(1dvh,var(--safe-top)) max(1.2vw,var(--safe-right)) max(1.4dvh,var(--safe-bottom)) max(1.2vw,var(--safe-left));gap:.6dvh;font-size:clamp(10px,2.4dvh,16px)}
+  .awr-stage .awr-head{min-height:clamp(32px,10dvh,48px);gap:.4vw}
+  .awr-title{font-size:clamp(14px,5dvh,24px);padding-inline:.35em}
+  .work .awr-stage .awr-controls .asu-tabs{padding:.3vh .6vw;gap:.4vw}
+  .work .awr-stage .awr-controls .asu-tabs button,.work .awr-stage .awr-abilities button{height:7.2vh;font-size:min(1.5vw,4.2vh);transform:none}
+  .work .awr-stage .awr-split:not(.awr-is-empty){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .work .awr-stage .awr-split .awr-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(56px,18dvh);gap:.5vw}
+  .work .awr-stage .awr-card .awr-meta,.work .awr-stage .awr-hero-info .awr-info{font-size:min(1.4vw,3.4vh)}
+  .work .awr-stage .awr-hero-info .awr-hero{height:18vh}
+  .work .awr-stage .awr-info h2{font-size:min(2.1vw,5vh)}
+  .awr-card-name,.awr-stage .awr-card-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-width:760px){
+  .awr-stage .awr-head,.awr-toolbar,.awr-controls{flex-wrap:wrap;min-width:0}
+  .awr-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(72px,22dvh)}
+  .awr-detail,.awr-stage .awr-split{grid-template-columns:minmax(0,1fr)}
+  .awr-info h2,.awr-title{overflow-wrap:anywhere}
+  .awr-stage :is(.awr-pill,.awr-chip){white-space:normal;min-height:28px}
+}
+@media (max-width:520px){
+  .awr-grid,.work .awr-stage .awr-split .awr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .work .awr-stage .awr-controls .asu-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

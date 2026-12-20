@@ -32,6 +32,9 @@ class MainActivity : ComponentActivity() {
     private val rendererCrashes = mutableListOf<Long>()
     private var pageReady = false
     private var appForeground=false
+    private val iceBlue = Color.parseColor("#D7EAF8")
+    private var pendingNativeConfirm: (() -> Unit)? = null
+    private var nativeConfirmSeq = 0
     private val updater by lazy { AstralUpdate(this) { data -> if (::web.isInitialized) web.evaluateJavascript("window.AstralUpdateUI?.receive("+data.toString()+")", null) } }
     private val resourcePreviewBusy=java.util.concurrent.atomic.AtomicBoolean(false)
     private val resourceUpdater by lazy { ResourceUpdate(applicationContext){data->runOnUiThread{if(!isFinishing&&!isDestroyed&&::web.isInitialized)web.evaluateJavascript("window.AstralUpdateUI?.resourceEvent("+data.toString()+")",null)}} }
@@ -60,15 +63,10 @@ class MainActivity : ComponentActivity() {
                 action()
                 return
             }
-            val dialog=android.app.AlertDialog.Builder(this)
             if(kind=="offline"){
-                dialog.setTitle("网络不可用").setMessage("无法下载"+packLabel+"，请检查网络或使用本地导入。")
-                    .setPositiveButton("知道了",null).show()
+                confirmInGame("网络不可用","无法下载"+packLabel+"，请检查网络或使用本地导入。","知道了",notice=true){}
             }else{
-                dialog.setTitle(if(kind=="meteredWifi")"计费 Wi-Fi 使用提醒" else "移动数据使用提醒")
-                    .setMessage("继续下载"+packLabel+"可能产生流量费用。")
-                    .setNegativeButton("取消",null)
-                    .setPositiveButton("继续下载"){_,_->action()}.show()
+                confirmInGame(if(kind=="meteredWifi")"计费 Wi-Fi 使用提醒" else "移动数据使用提醒","继续下载"+packLabel+"可能产生流量费用。","继续下载"){action()}
             }
             return
         }
@@ -92,9 +90,13 @@ class MainActivity : ComponentActivity() {
             },129)}catch(_:Exception){android.widget.Toast.makeText(this@MainActivity,"无法打开文件选择器",0).show()}
         }}
         @JavascriptInterface fun portraitPackClear(){runOnUiThread{
-            android.app.AlertDialog.Builder(this@MainActivity).setTitle("清理斯蕾缇娅高清立绘？")
-                .setMessage("保留内置看板、个人立绘和角色档案。").setNegativeButton("取消",null)
-                .setPositiveButton("清理"){_,_->portraitPack.start(clear=true)}.show()
+            confirmInGame("清理斯蕾缇娅高清立绘？","保留内置看板、个人立绘和角色档案。","清理"){portraitPack.start(clear=true)}
+        }}
+        @JavascriptInterface fun nativeConfirmResult(id:Int, approved:Boolean){runOnUiThread{
+            if(id!=nativeConfirmSeq)return@runOnUiThread
+            val action=pendingNativeConfirm
+            pendingNativeConfirm=null
+            if(approved)action?.invoke()
         }}
 
         @JavascriptInterface fun memorialPackStatus():String = memorialPack.status
@@ -105,9 +107,7 @@ class MainActivity : ComponentActivity() {
             },134)}catch(_:Exception){android.widget.Toast.makeText(this@MainActivity,"无法打开文件选择器",0).show()}
         }}
         @JavascriptInterface fun memorialPackClear(){runOnUiThread{
-            android.app.AlertDialog.Builder(this@MainActivity).setTitle("清理斯蕾缇娅记忆大厅？")
-                .setMessage("仅删除静态插画，保留角色档案。").setNegativeButton("取消",null)
-                .setPositiveButton("清理"){_,_->memorialPack.start(clear=true)}.show()
+            confirmInGame("清理斯蕾缇娅记忆大厅？","仅删除静态插画，保留角色档案。","清理"){memorialPack.start(clear=true)}
         }}
 
         @JavascriptInterface fun recruitPackStatus():String = recruitPack.status
@@ -118,9 +118,7 @@ class MainActivity : ComponentActivity() {
             },135)}catch(_:Exception){android.widget.Toast.makeText(this@MainActivity,"无法打开文件选择器",0).show()}
         }}
         @JavascriptInterface fun recruitPackClear(){runOnUiThread{
-            android.app.AlertDialog.Builder(this@MainActivity).setTitle("清理招募高清资源？")
-                .setMessage("恢复内置预览图，不影响角色档案。").setNegativeButton("取消",null)
-                .setPositiveButton("清理"){_,_->recruitPack.start(clear=true)}.show()
+            confirmInGame("清理招募高清资源？","恢复内置预览图，不影响角色档案。","清理"){recruitPack.start(clear=true)}
         }}
 
         @JavascriptInterface fun musicPackStatus():String = musicPack.status + if(mediaSnapshot.keys.any{it=="assets/audio/Everblue.mp3"||it=="assets/audio/Little_by_Little.mp3"}) " · 已有签名更新优先" else ""
@@ -131,9 +129,7 @@ class MainActivity : ComponentActivity() {
             },128)}catch(_:Exception){android.widget.Toast.makeText(this@MainActivity,"无法打开文件选择器",0).show()}
         }}
         @JavascriptInterface fun musicPackClear(){runOnUiThread{
-            android.app.AlertDialog.Builder(this@MainActivity).setTitle("清理音乐原曲包？")
-                .setMessage("保留内置音乐、签名更新和角色档案。").setNegativeButton("取消",null)
-                .setPositiveButton("清理"){_,_->musicPack.start(clear=true)}.show()
+            confirmInGame("清理音乐原曲包？","保留内置音乐、签名更新和角色档案。","清理"){musicPack.start(clear=true)}
         }}
 
         @JavascriptInterface fun titlePackStatus():String = titlePack.status
@@ -144,20 +140,14 @@ class MainActivity : ComponentActivity() {
             },127)}catch(_:Exception){android.widget.Toast.makeText(this@MainActivity,"无法打开文件选择器",0).show()}
         }}
         @JavascriptInterface fun titlePackClear(){runOnUiThread{
-            android.app.AlertDialog.Builder(this@MainActivity).setTitle("清理高清标题原画？")
-                .setMessage("保留内置轮播和角色档案。").setNegativeButton("取消",null)
-                .setPositiveButton("清理"){_,_->titlePack.start(clear=true)}.show()
+            confirmInGame("清理高清标题原画？","保留内置轮播和角色档案。","清理"){titlePack.start(clear=true)}
         }}
         @JavascriptInterface fun clearUpdatePreviewCache(){
             runOnUiThread{
-                if(!isFinishing&&!isDestroyed)android.app.AlertDialog.Builder(this@MainActivity)
-                    .setTitle("清理网页临时缓存")
-                    .setMessage("仅清理 WebView 内存缓存。人物档案、公告、资源版本及断点下载文件均保留。")
-                    .setNegativeButton("取消",null)
-                    .setPositiveButton("清理"){_,_->
-                        if(::web.isInitialized)web.clearCache(false)
-                        android.widget.Toast.makeText(this@MainActivity,"已请求清理内存缓存",android.widget.Toast.LENGTH_SHORT).show()
-                    }.show()
+                if(!isFinishing&&!isDestroyed)confirmInGame("清理网页临时缓存","仅清理 WebView 内存缓存。人物档案、公告、资源版本及断点下载文件均保留。","清理"){
+                    if(::web.isInitialized)web.clearCache(false)
+                    android.widget.Toast.makeText(this@MainActivity,"已请求清理内存缓存",android.widget.Toast.LENGTH_SHORT).show()
+                }
             }
         }
         @JavascriptInterface fun updateStorage(){
@@ -318,7 +308,9 @@ class MainActivity : ComponentActivity() {
         } catch (e: Exception) { Log.e("AstralArchive", "Cutout", e) }
         try {
         accountSessionVault = AccountSessionVault(applicationContext, host)
+        window.decorView.setBackgroundColor(iceBlue)
         root = FrameLayout(this)
+        root.setBackgroundColor(iceBlue)
         setContentView(root)
         initWebView()
         metricsThread.start()
@@ -359,6 +351,33 @@ class MainActivity : ComponentActivity() {
         if (requestCode == 127) { if(resultCode==RESULT_OK) data?.data?.let { titlePack.start(it) };return }
         if (requestCode == 102 && resultCode == RESULT_OK) { data?.data?.let{updater.importApk(it)}; return }
         if (requestCode == 101) { chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data)); chooser = null }
+    }
+    private fun showNativeAlert(title:String, message:String, positive:String, negative:String?, onPositive:(()->Unit)?) {
+        if(isFinishing || isDestroyed) return
+        val dialog=android.app.AlertDialog.Builder(this).setTitle(title).setMessage(message)
+        if(negative!=null) dialog.setNegativeButton(negative,null)
+        dialog.setPositiveButton(positive){_,_->onPositive?.invoke()}.show()
+    }
+    private fun confirmInGame(title:String, message:String, positive:String, negative:String?="取消", notice:Boolean=false, onPositive:()->Unit) {
+        if(isFinishing || isDestroyed) return
+        if(pageReady && ::web.isInitialized) {
+            val id=++nativeConfirmSeq
+            pendingNativeConfirm=onPositive
+            val payload=JSONObject()
+                .put("id",id)
+                .put("title",title)
+                .put("message",message)
+                .put("ok",positive)
+                .put("notice",notice || negative==null)
+            web.evaluateJavascript("window.AstralNativeConfirm&&window.AstralNativeConfirm.show("+JSONObject.quote(payload.toString())+")"){ result ->
+                if(result!="true"){
+                    pendingNativeConfirm=null
+                    showNativeAlert(title,message,positive,if(notice) null else negative,onPositive)
+                }
+            }
+            return
+        }
+        showNativeAlert(title,message,positive,if(notice) null else negative,onPositive)
     }
     private fun mainPage() = "https://"+host+"/assets/android-landscape.html"
     private fun destroyWebView() {
@@ -443,6 +462,7 @@ class MainActivity : ComponentActivity() {
     private fun initWebView() {
         hideRetryOverlay()
         web = WebView(this)
+        web.setBackgroundColor(iceBlue)
         accountSessionVault.install(web)
         if (::root.isInitialized) {
             root.removeAllViews()

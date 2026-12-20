@@ -1,4 +1,4 @@
-dialog.ahi-dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) 15%;background:none;border:0;font:inherit}
+dialog.ahi-dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) 15%;background:none;border:0;font:inherit;padding:max(2dvh,var(--safe-top)) max(2.7vw,var(--safe-right)) max(2dvh,var(--safe-bottom)) max(2.7vw,var(--safe-left));box-sizing:border-box}
 .ahi-body{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw;min-height:0}
 .ahi-body>section{display:block;padding:0;overflow:auto;min-width:0;scrollbar-width:thin}
 .ahi-cover{height:47%;position:relative;overflow:hidden;color:white}
@@ -9,7 +9,7 @@ dialog.ahi-dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) 15%;backgr
 .ahi-cover-badges{top:7%;bottom:auto;display:flex;gap:.6em;color:#173862}
 .ahi-group,.ahi-resist,.ahi-actions,.ahi-unit,.ahi-target-head,.ahi-objective{display:flex;gap:.55em;align-items:center}
 .ahi-pill,.ahs-kind,.ahi-dialog .ahi-unit button{display:inline-flex;align-items:center;gap:.3em;font-size:.86em;padding:.3em .55em;border-radius:.35em;background:#e1f2ff;white-space:nowrap}
-.ahi-unit button[aria-pressed=true]{background:#24e2ff}
+.ahi-unit button[aria-pressed=true]{background:var(--accent-ice)}
 .ahi-element,.aht-element{width:1.4em;height:1.4em;object-fit:contain}
 .ahi-section-title,.ahi-target-head,.ahi-objective,.ahi-note,.ahi-unit,.ahi-resist,.ahi-data-note{padding:.55em 4%}
 .ahi-section-title,.ahi-target-head h3,.ahi-unit strong{font-size:1.25em;font-style:italic}
@@ -18,7 +18,7 @@ dialog.ahi-dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) 15%;backgr
 .ahi-note,.ahi-data-note,.ahi-footer p{font-size:.86em;color:#45648a}
 .ahi-projection{position:relative;display:block;height:35%;background:radial-gradient(ellipse,white,#d8edff)}
 .ahi-projection img{position:absolute;inset:0;width:100%;height:100%;max-height:100%;object-fit:contain}
-.ahi-resist strong{margin-right:auto!important}
+.ahi-resist strong{margin-right:auto}
 .ahi-weak{background:#ffe4eb;color:#aa344c}
 .ahi-attributes{display:flex;justify-content:space-around;background:#e6f3ff;padding:.45em 0;text-align:center;font-size:.88em}
 .ahi-attributes strong{display:block;font:bold 1.3em Arial}

@@ -1,6 +1,6 @@
 /* Confirmed square chibi loading art, then a live portrait battle. */
 .ahl-screen{position:fixed;inset:0;z-index:110;background:radial-gradient(ellipse at 50% 53%,#172a476b,#05070c00 63%),#05070c;color:#f5faff;display:grid;place-items:center;isolation:isolate;font-size:clamp(12px,3dvh,27px);}
-.ahl-back{position:absolute!important;top:max(10px,env(safe-area-inset-top));left:max(13px,env(safe-area-inset-left));z-index:2}
+.ahl-back{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(13px,env(safe-area-inset-left));z-index:2}
 .ahl-middle{height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.18em;min-width:0;padding:3dvh 0}
 .ahl-series{color:#a9d9fa;font-size:.63em;font-weight:800;letter-spacing:.13em}.ahl-middle h2{margin:0 0 .12em;color:#e9f6ff;font-size:1.42em;letter-spacing:.065em}
 .ahl-comic{width:min(78dvh,62vw);height:min(78dvh,62vw);display:block;object-fit:contain;background:#f6f8fc;border:2px solid #e5f5ff;border-radius:.36em;box-shadow:0 5px 21px #071a389a}
@@ -18,7 +18,7 @@
 .apb-timeline .apb-order{position:relative;display:flex;justify-content:center;align-items:center;gap:.27em;flex:0 0 auto;padding:.12em .35em;min-width:0;height:auto;min-height:1.83em;font-size:.9em;white-space:nowrap}
 .apb-timeline .apb-order img{width:1.27em;height:1.27em;object-fit:contain;flex:none}.apb-timeline .apb-order small{position:static;padding:.1em .3em;border-radius:.25em;background:#1c70b5;color:white;font-size:.66em}
 .apb-cardtitle>small{font-size:.8em}.apb-visual>small{position:absolute;top:7%;left:9%;padding:.16em .45em;background:#f5fbffe9;color:#2a648d;border:1px solid #c3d9ed;border-radius:99px;z-index:2;font-weight:750;white-space:nowrap;font-size:.73em}
-#workspace.apb-workspace:has(.apb-hunt){padding:clamp(4px,1dvh,11px) max(2vw,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(2vw,env(safe-area-inset-left))!important;background:linear-gradient(180deg,#d8eeff8c,#e5f3ffdb),url('assets/character/hunt/skybridge-cover.png') center/cover}
+#workspace.apb-workspace:has(.apb-hunt){padding:clamp(4px,1dvh,11px) max(2vw,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(2vw,env(safe-area-inset-left));background:linear-gradient(180deg,#d8eeff8c,#e5f3ffdb),url('assets/character/hunt/skybridge-cover.png') center/cover}
 .apb-panel.apb-hunt{min-height:240px;background:transparent;padding:0;gap:clamp(5px,1.65dvh,15px);font-size:clamp(11px,2.86dvh,23px)}
 .apb-hunt .apb-top{position:relative;z-index:6;padding:.36em .74em;gap:.4em;background:#f6fbffef;border:1px solid #fff;border-radius:.86em;box-shadow:0 2px #91bbdf74}
 .apb-hunt .apb-stage small{font-size:.65em;letter-spacing:.075em;font-weight:750}.apb-hunt .apb-stage strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.11em}
@@ -58,11 +58,11 @@
 .apb-enemy-strip{grid-row:4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;min-width:0}.apb-hunt .apb-card.enemy:has(.apb-enemy-strip:not([hidden])){grid-template-rows:minmax(0,1fr) auto auto auto}.apb-enemy-strip button{min-width:0;min-height:28px;font-size:.68em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-color:#deb0c4;background:#fff2f7;color:#7e405e}.apb-enemy-strip button[aria-pressed=true]{border-color:#c0638e;background:#f5dce7}.apb-hunt-result{width:100%;text-align:center;font-size:.82em;background:#f5fbff;border:1px solid #9cc9e8;border-radius:.6em;padding:4px;box-sizing:border-box}.apb-hunt-result p{margin:0 0 4px;overflow-wrap:anywhere}.apb-hunt-result button{min-height:30px;margin:2px;padding:3px 7px;font-size:.85em}
 
 /* RC1 result states; reuse existing blue-white UI, no new art. */
-.apb-hunt-result{max-width:100%;padding:.55em;background:#f7fbff;color:#254e73}.apb-result-title{display:block;color:#246d9f;font-size:1.2em;margin-bottom:.3em}.apb-hunt-result[data-outcome=lose] .apb-result-title{color:#a44c66}.apb-hunt-result[data-outcome=draw] .apb-result-title{color:#64728b}.apb-result-stats{font-size:.8em;color:#496986;margin:.25em 0}.apb-hunt-result button{min-height:44px}.ahs-save-warning{color:#9a4751!important;font-weight:650;overflow-wrap:anywhere}
+.apb-hunt-result{max-width:100%;padding:.55em;background:#f7fbff;color:#254e73}.apb-result-title{display:block;color:#246d9f;font-size:1.2em;margin-bottom:.3em}.apb-hunt-result[data-outcome=lose] .apb-result-title{color:#a44c66}.apb-hunt-result[data-outcome=draw] .apb-result-title{color:#64728b}.apb-result-stats{font-size:.8em;color:#496986;margin:.25em 0}.apb-hunt-result button{min-height:44px}.ahs-save-warning{color:#9a4751;font-weight:650;overflow-wrap:anywhere}
 
 /* Landscape hunt: preserve the live combat board, targets and VFX layers. */
 @media(orientation:landscape){
- #workspace.apb-workspace:has(.apb-hunt){background:linear-gradient(#b6dcff42,#eef7ff66),url('assets/character/hunt/skybridge-cover.png') center/cover;padding:1.6dvh max(2.7vw,env(safe-area-inset-right)) 2dvh max(2.7vw,env(safe-area-inset-left))!important}
+ #workspace.apb-workspace:has(.apb-hunt){background:linear-gradient(#b6dcff42,#eef7ff66),url('assets/character/hunt/skybridge-cover.png') center/cover;padding:1.6dvh max(2.7vw,env(safe-area-inset-right)) 2dvh max(2.7vw,env(safe-area-inset-left))}
  .apb-panel.apb-hunt{gap:1.2dvh;grid-template-rows:auto minmax(0,1fr) 15dvh}
  .apb-panel.apb-hunt .apb-board{padding:0;grid-template-columns:minmax(0,1fr) minmax(126px,.56fr) minmax(0,1fr)}
  .apb-panel.apb-hunt .apb-card{border:0;background:none;box-shadow:none;gap:0;padding:0}
@@ -86,22 +86,19 @@
  .apb-panel.apb-hunt .apb-actions button strong{font-size:min(1.6vw,3.6dvh)}
  .apb-panel.apb-hunt .apb-actions button small{font-size:min(1.22vw,2.8dvh);color:#265788}
  .apb-panel.apb-hunt .apb-actions .apb-skill-art{width:min(4.55vw,10dvh);height:min(4.55vw,10dvh)}
- .apb-hunt .apb-commands .apb-pass{font-size:1em;padding:.6em 1em;min-height:38px;background:white;box-shadow:0 2px 5px #133c7440;transform:skew(-10deg)}
-}
+ .apb-hunt .apb-commands .apb-pass{font-size:1em;padding:.6em 1em;min-height:38px;background:white;box-shadow:0 2px 5px #133c7440;transform:skew(-10deg)}}
 
 /* Independent settlement dialog over the completed battlefield. */
 .apb-panel dialog.apb-hunt-result {
  --result-accent:#00c8eb;
  width:min(820px,92vw); max-width:none; max-height:94dvh;
  padding:0; border:2px solid white; border-radius:clamp(10px,3dvh,18px);
- box-shadow:0 20px 70px #06193495; background:#f8fcff; color:#17385e;
-}
+ box-shadow:0 20px 70px #06193495; background:#f8fcff; color:#17385e;}
 .apb-panel dialog.apb-hunt-result::backdrop {background:#112647a8;backdrop-filter:blur(2px)}
 .apb-panel dialog.apb-hunt-result[data-outcome=lose] {--result-accent:#ca718e}
 .apb-result-hero {
  padding:3.5dvh 5vw;color:white;border-bottom:4px solid var(--result-accent);
- background:linear-gradient(90deg,#103e68,#12466fa0 50%,transparent),url(assets/character/hunt/skybridge-cover.png) center 46%/cover;
-}
+ background:linear-gradient(90deg,#103e68,#12466fa0 50%,transparent),url(assets/character/hunt/skybridge-cover.png) center 46%/cover;}
 [data-outcome=lose] .apb-result-hero {background-image:linear-gradient(90deg,#36324e,#62394cad 50%,transparent),url(assets/character/hunt/skybridge-cover.png)}
 .apb-hunt-result .apb-result-title {font-size:clamp(25px,7.8dvh,46px);font-style:italic;color:white;margin-bottom:1dvh}
 .apb-result-body {padding:3dvh 4vw}
