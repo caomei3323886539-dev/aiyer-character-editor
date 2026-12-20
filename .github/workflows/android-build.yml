@@ -84,6 +84,8 @@ jobs:
         run: node --test tests/lobby-bond-298.test.cjs tests/account-persistent-session.test.cjs tests/network-reliability-297.test.cjs tests/slaytia-catalog-frame.test.mjs
       - name: Verify approved settings artwork source
         run: python3 android/tools/verify_settings_art.py
+      - name: Verify game UI consistency
+        run: python3 android/tools/verify_ui_consistency.py
       - name: Verify staged Hexa transition artwork
         run: python3 android/tools/verify_hexa_art.py
       - name: Verify approved Loading artwork source
