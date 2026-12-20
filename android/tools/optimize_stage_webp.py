@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
+from collections import Counter
 from io import BytesIO
 from pathlib import Path
 
@@ -40,10 +42,36 @@ SKIP_FILES = {
 }
 TEXT_SUFFIXES = {".html", ".js", ".css", ".json", ".webmanifest", ".svg"}
 LOCKED_MANIFESTS = {"assets/world-v1/manifest.json", "assets/transition-v6/manifest.json"}
+# Post-APK verifiers require these staged files to stay byte-identical to Git sources.
+LOCKED_TEXT = {
+    "android-hexa-v6.js",
+    "android-hexa-v6.css",
+    "android-loading.js",
+    "android-loading.css",
+}
+TOKEN_EDGE = r"A-Za-z0-9._-"
 
 
 def skipped(rel: str) -> bool:
     return rel in SKIP_FILES or any(rel.startswith(prefix) for prefix in SKIP_PREFIXES)
+
+
+def locked_text(rel: str) -> bool:
+    return rel in LOCKED_MANIFESTS or rel in LOCKED_TEXT or rel.startswith("android-account-profile.")
+
+
+def token_pattern(name: str) -> re.Pattern[str]:
+    return re.compile(r"(?<![" + TOKEN_EDGE + r"])" + re.escape(name) + r"(?![" + TOKEN_EDGE + r"])")
+
+
+def replace_asset_token(text: str, old: str, new: str) -> str:
+    if old not in text:
+        return text
+    return token_pattern(old).sub(new, text)
+
+
+def contains_asset_token(text: str, name: str) -> bool:
+    return token_pattern(name).search(text) is not None
 
 
 def mean_error(original: Image.Image, converted: Image.Image) -> float:
@@ -104,13 +132,12 @@ def rewrite_references(root: Path, replacements: dict[str, str]) -> None:
         if not file.is_file() or file.suffix.lower() not in TEXT_SUFFIXES:
             continue
         rel = file.relative_to(root).as_posix()
-        if rel in LOCKED_MANIFESTS or rel.startswith("android-account-profile."):
+        if locked_text(rel):
             continue
         text = file.read_text(encoding="utf-8")
         updated = text
-        for old, new in replacements.items():
-            if old in updated:
-                updated = updated.replace(old, new)
+        for old, new in sorted(replacements.items(), key=lambda item: len(item[0]), reverse=True):
+            updated = replace_asset_token(updated, old, new)
         if updated != text:
             file.write_text(updated, encoding="utf-8")
 
@@ -201,17 +228,22 @@ def optimize(root: Path) -> list[dict]:
         converted_paths[rel] = dest
         report.append({"path": rel, "output": new_rel, "before": before, "after": after, "saved": before - after})
         print(f"{rel} -> {new_rel}: {before} -> {after} ({before - after} saved)")
+    remaining_names = Counter(
+        path.name
+        for path in root.rglob("*")
+        if path.is_file() and path.suffix.lower() in {".png", ".webp", ".jpg", ".jpeg"}
+    )
     basenames = {}
     for old, new in replacements.items():
         basenames.setdefault(Path(old).name, set()).add(Path(new).name)
     for old_name, new_names in basenames.items():
-        if len(new_names) == 1 and old_name != next(iter(new_names)):
+        if len(new_names) == 1 and old_name != next(iter(new_names)) and remaining_names[old_name] == 0:
             replacements[old_name] = next(iter(new_names))
     rewrite_references(root, replacements)
     refresh_json_hashes(root, converted_paths)
     leftover = []
     for old, new in replacements.items():
-        if "/" not in old or old == new:
+        if old == new:
             continue
         for file in root.rglob("*"):
             if file.suffix.lower() not in TEXT_SUFFIXES or not file.is_file():
@@ -219,14 +251,18 @@ def optimize(root: Path) -> list[dict]:
             rel = file.relative_to(root).as_posix()
             if rel in LOCKED_MANIFESTS or rel.startswith("android-account-profile."):
                 continue
-            if old in file.read_text(encoding="utf-8"):
+            if rel in LOCKED_TEXT:
+                if contains_asset_token(file.read_text(encoding="utf-8"), old):
+                    leftover.append(f"{rel} is byte-locked and still references {old}")
+                continue
+            if contains_asset_token(file.read_text(encoding="utf-8"), old):
                 leftover.append(f"{rel} still references {old}")
     converted_dirs = {str(Path(old).parent) for old, new in replacements.items() if "/" in old and old != new}
     for file in root.rglob("*"):
         if file.suffix.lower() not in {".js", ".css", ".html"} or not file.is_file():
             continue
         rel = file.relative_to(root).as_posix()
-        if rel.startswith("android-account-profile."):
+        if locked_text(rel):
             continue
         text = file.read_text(encoding="utf-8")
         for folder in converted_dirs:

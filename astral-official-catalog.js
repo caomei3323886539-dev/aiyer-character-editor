@@ -324,7 +324,7 @@ function feliciaR1(r,assets){
    e('span',isolated?(subtitles.trial||'隔离展示，不授予持有资格。'):owned.levels.has(c.id)?'Lv.'+owned.levels.get(c.id):flag(c.id),foot);
    if(sl&&!isolated&&owned.levels.has(c.id)&&win.parent!==win){
     btn('记忆大厅',async()=>{const host=win.parent.AstralCatalogHost;
-      if(!host?.openSlaytia||!await host.openSlaytia())win.alert('请检查持有状态，并确认已下载《夜航灯下》纯插画包。')},foot,'asu-action')
+      if(!host?.openSlaytia||!await host.openSlaytia()){const ui=win.AstralMessage||win.parent?.AstralMessage;if(ui)void ui.notice('请检查持有状态，并确认已下载《夜航灯下》纯插画包。')}},foot,'asu-action')
    }
    if(!owned.levels.has(c.id)){
     const source=e('p','暂无公开获取途径。',foot);source.hidden=true;source.setAttribute('role','status');

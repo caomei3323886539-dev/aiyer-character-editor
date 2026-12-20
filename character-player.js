@@ -189,7 +189,10 @@ function show(box,c,page,i,select,saved){
    const cell=el(parent,'div',null,'cp-resource');image(cell,art);
    el(cell,'span',name+(cost==null?'　'+number(amount):'　'+number(amount)+' / '+number(cost)));
   };
-  const confirm=(label,run)=>{if(window.confirm(label))void run()};
+  const confirm=async(label,run)=>{
+   const ui=window.AstralMessage||(window.parent!==window?window.parent.AstralMessage:null);
+   if(ui&&await ui.confirm(label))void run();
+  };
   if(page==='skill'){
    const skills=c.skills||[];
    skills.forEach((s,j)=>pick(j,(s.slot||['普攻','主力','衍生','绝招'][j])+'\n'+(g?'Lv.'+s.level:'Lv.—'),'assets/character-roster-v1/icon-skill.png'));

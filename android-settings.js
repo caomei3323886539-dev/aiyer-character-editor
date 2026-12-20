@@ -139,7 +139,7 @@ if(api?.memorialPackStatus&&anchor){
  status.setAttribute('role','status')
  add('下载静态场景',()=>{
  status.textContent='正在检查网络…'
- try{api.memorialPackDownload()}catch(e){alert('下载服务不可用，请重新打开应用或导入 AML。')}
+ try{api.memorialPackDownload()}catch(e){void window.AstralMessage.notice('下载服务不可用，请重新打开应用或导入 AML。')}
  })
  add('导入 AML',()=>api.memorialPackImport())
  window.openSlaytiaMemory=async verify=>{
@@ -149,7 +149,7 @@ if(api?.memorialPackStatus&&anchor){
  add('进入大厅',async()=>{try{
  await showNight(true)
  if(!window.nightDialog)throw Error()
- }catch(e){alert('请先下载或导入《夜航灯下》纯插画包 V3。')}})
+ }catch(e){void window.AstralMessage.notice('请先下载或导入《夜航灯下》纯插画包 V3。')}})
  add('清理',()=>api.memorialPackClear())
  const refresh=()=>{if(panel.getClientRects().length)status.textContent=api.memorialPackStatus()}
  refresh();setInterval(refresh,900)
