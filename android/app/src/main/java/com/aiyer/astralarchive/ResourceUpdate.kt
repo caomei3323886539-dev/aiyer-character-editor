@@ -2,8 +2,6 @@ package com.aiyer.astralarchive
 
 import android.content.Context
 import org.json.JSONObject
-import java.net.URL
-import javax.net.ssl.HttpsURLConnection
 
 class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->Unit){
     private val integrity=ResourceIntegrity(context)
@@ -32,15 +30,25 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
         return result
     }
     private fun read(base:String,name:String,limit:Int):ByteArray{
-        val c=URL("$base/$code/$name").openConnection() as HttpsURLConnection
-        c.connectTimeout=10000;c.readTimeout=15000;c.instanceFollowRedirects=false;c.useCaches=false
+        val c=ResourceSources.openHttps("$base/$code/$name",null)
         try{
-            if(c.responseCode==404)throw java.io.FileNotFoundException("暂无资源更新清单")
+            if(c.responseCode==404)throw ManifestNotFoundException()
             require(c.responseCode==200){"资源服务 HTTP "+c.responseCode}
             val out=java.io.ByteArrayOutputStream()
             c.inputStream.use{input->val b=ByteArray(8192);while(true){val n=input.read(b);if(n<0)break;require(out.size()+n<=limit);out.write(b,0,n)}}
             return out.toByteArray()
         }finally{c.disconnect()}
+    }
+    private fun rootCause(error:Throwable):Throwable{
+        var current=error
+        while(current.cause!=null && current.cause!==current && (current is java.util.concurrent.ExecutionException || current is java.lang.reflect.InvocationTargetException || current is RuntimeException && current.cause!=null)){
+            current=current.cause!!
+        }
+        return current
+    }
+    private fun isNotFound(error:Throwable):Boolean{
+        val cause=rootCause(error)
+        return cause is ManifestNotFoundException || cause is java.io.FileNotFoundException || (cause.message?.contains("HTTP 404")==true)
     }
     private var passiveChecking=false
     @Volatile private var queuedManualCheck=false
@@ -63,6 +71,8 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
                 context.assets.open("resource-signing-public.b64").close()
                 var best:Offer?=null
                 var last:Exception?=null
+                var notFoundCount=0
+                var networkErrors=0
                 val pool=java.util.concurrent.Executors.newFixedThreadPool(ResourceSources.bases.size)
                 val completion=java.util.concurrent.ExecutorCompletionService<Offer>(pool)
                 val futures=ResourceSources.bases.map{base->
@@ -82,10 +92,22 @@ class ResourceUpdate(private val context:Context,private val emit:(JSONObject)->
                             if(done!=null)try{
                                 val candidate=done.get()
                                 if(candidate.version>(best?.version?:-1L))best=candidate
-                            }catch(e:Exception){last=e.cause as? Exception?:e}
-                        }
+                            }catch(e:Exception){
+                                val cause=rootCause(e) as? Exception ?: e
+                                last=cause
+                                if(isNotFound(cause))notFoundCount++ else networkErrors++
+                            }
+                        }else networkErrors++
                     }
                 }finally{futures.forEach{it.cancel(true)};pool.shutdownNow()}
+                when(resolveCheckOutcome(best,notFoundCount,networkErrors)){
+                    ResourceCheckDecision.NO_MANIFEST -> {
+                        if(!passive)send("resourceCurrent","noManifest" to true)
+                        return@Thread
+                    }
+                    ResourceCheckDecision.NETWORK_ERROR -> throw (last?:IllegalStateException("无可用资源线路"))
+                    ResourceCheckDecision.USE_MANIFEST -> {}
+                }
                 val selected=best?:throw (last?:IllegalStateException("无可用资源线路"))
                 val (raw,sig,v,entries)=selected
                 val modules=integrity.signedModules(raw,sig)

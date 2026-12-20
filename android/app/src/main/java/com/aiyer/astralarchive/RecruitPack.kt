@@ -5,16 +5,14 @@ import android.net.Uri
 import android.webkit.WebResourceResponse
 import java.io.File
 import java.io.InputStream
-import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.zip.ZipInputStream
-import javax.net.ssl.HttpsURLConnection
 
 internal class RecruitPack(private val context:Context){
     private val base=File(context.noBackupFilesDir,"recruitment")
     private val dir=File(base,"v1")
-    private val origin="https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/cb9c477b12b7f029f097e5b89907bdf2a65da4e0/"
+    private val originRef="cb9c477b12b7f029f097e5b89907bdf2a65da4e0"
     private val specs=mapOf(
         "assets/recruitment/felicia.webp" to Pair(429546L,"841a1224cfb570987d54ef0d9ee2deffbba3d687b1a03689ed216203fcc5664f"),
         "assets/lobby-recruit-carousel/limited-felicia.png" to Pair(1202607L,"485d6c4ee708d19d1923d8e15a6b4855bfbda5873fa6201c051edbade744b9f5"),
@@ -85,15 +83,10 @@ internal class RecruitPack(private val context:Context){
                 }else{
                     for((name,path) in byName){
                         status="下载招募插画 "+(seen.size+1)+"/6"
-                        val conn=URL(origin+path).openConnection() as HttpsURLConnection
-                        try{
-                            conn.connectTimeout=12000
-                            conn.readTimeout=30000
-                            conn.instanceFollowRedirects=false
-                            check(conn.responseCode==200)
-                            conn.inputStream.use{transfer(path,it,File(stage,name))}
-                            seen.add(path)
-                        }finally{conn.disconnect()}
+                        ResourceSources.downloadFirst(ResourceSources.rawMirrors(originRef,path),readMs=30000){input->
+                            input.use{transfer(path,it,File(stage,name))}
+                        }
+                        seen.add(path)
                     }
                 }
                 check(seen==specs.keys)

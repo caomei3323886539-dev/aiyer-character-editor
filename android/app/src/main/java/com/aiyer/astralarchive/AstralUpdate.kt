@@ -23,7 +23,10 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
     private val base = "https://github.com/caomei3323886539-dev/aiyer-character-editor/releases/latest/download/update.json"
     private val repo = "https://api.github.com/repos/caomei3323886539-dev/aiyer-character-editor"
     private fun readJson(url:String,network:Network?=null):JSONObject {
-        val c=connection(url,network).apply { connectTimeout=15000; readTimeout=20000; useCaches=false; setRequestProperty("User-Agent","AstralArchive-OTA"); setRequestProperty("Accept","application/json") }
+        val c=ResourceSources.openHttps(url,network,connectMs=6000,readMs=15000){conn->
+            conn.setRequestProperty("User-Agent","AstralArchive-OTA")
+            conn.setRequestProperty("Accept","application/json")
+        }
         return try { if(c.responseCode!=200)throw java.io.IOException("HTTP "+c.responseCode); JSONObject(c.inputStream.bufferedReader().use{it.readText()}) } finally { c.disconnect() }
     }
     private fun validate(j:JSONObject):JSONObject {
@@ -37,7 +40,8 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
         val vpn=cm.activeNetwork?.let{cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}==true
         if(vpn && mode!="system")throw java.io.IOException("VPN已开启，请使用系统网络检测")
         val mobile=if(mode=="mobile" || mode=="dual")requestMobile() else null
-        val pool=Executors.newFixedThreadPool(4)
+        val metadataMirrors=ResourceSources.releaseMirrors(base)
+        val pool=Executors.newFixedThreadPool(maxOf(8, metadataMirrors.size*2+2))
         val completion=java.util.concurrent.ExecutorCompletionService<JSONObject>(pool)
         val errors=java.util.concurrent.ConcurrentLinkedQueue<String>()
         val futures=mutableListOf<java.util.concurrent.Future<JSONObject>>()
@@ -53,12 +57,14 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                 available
             }
             if(routes.isEmpty())throw java.io.IOException("没有可用的所选网络")
-            for(n in routes)for(api in listOf(false,true)){
+            for(n in routes){
+                val probes=metadataMirrors.mapIndexed{index,url-> Triple(url,false,"Mirror$index") } + listOf(Triple(base,true,"API"))
+                for((probeUrl,api,kind) in probes){
                 futures.add(completion.submit(java.util.concurrent.Callable<JSONObject>{
                     val route=if(n==null)"系统网络" else label(n)
                     try{
                         if(n!=null && cm.activeNetwork?.let{cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}==true)throw java.io.IOException("VPN状态变化")
-                        val j=if(!api)readJson(base,n) else {
+                        val j=if(!api)readJson(probeUrl,n) else {
                             val release=readJson("$repo/releases/latest",n)
                             val tag=release.getString("tag_name")
                             require(tag.matches(Regex("android-v[0-9]+\\.[0-9]+\\.[0-9]+")))
@@ -73,10 +79,11 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                             is java.net.ConnectException->"无法连接服务器"
                             else->e.message ?: e.javaClass.simpleName
                         }
-                        errors.add(route+"/"+(if(api)"API" else "Release")+"："+reason)
+                        errors.add(route+"/"+kind+"："+reason)
                         throw e
                     }
                 }))
+                }
             }
             val deadline=SystemClock.elapsedRealtime()+45000
             repeat(futures.size){
@@ -115,17 +122,20 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
     fun discardPassiveOffer() { if(offerPassive && offer!=null){offer=null;busy=false} }
     fun accept(mode:String) { if(mode !in listOf("wifi","mobile","smart","dual","system"))return; val j=offer ?: return; offer=null; download(j.getString("url"),j.getString("sha256"),j.getLong("size"),j.getLong("versionCode"),mode) }
     private val cm get() = activity.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-    private fun candidates(mode:String):List<Network> = (if(mode=="system") listOfNotNull(cm.activeNetwork) else cm.allNetworks.toList()).filter { n ->
-        val c=cm.getNetworkCapabilities(n) ?: return@filter false
-        c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-        c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) &&
-        when(mode){
-            "system" -> true
-            "wifi" -> c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
-            "mobile" -> c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
-            else -> c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+    private fun candidates(mode:String):List<Network> {
+        val matched=(if(mode=="system") listOfNotNull(cm.activeNetwork) else cm.allNetworks.toList()).filter { n ->
+            val c=cm.getNetworkCapabilities(n) ?: return@filter false
+            c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            when(mode){
+                "system" -> true
+                "wifi" -> c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+                "mobile" -> c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+                else -> c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+            }
         }
-    }.sortedBy { if(cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)==true) 0 else 1 }
+        val validated=matched.filter { cm.getNetworkCapabilities(it)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)==true }
+        return (if(validated.isNotEmpty()) validated else matched).sortedBy { if(cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)==true) 0 else 1 }
+    }
     private fun label(n:Network):String = if(cm.getNetworkCapabilities(n)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)==true) "Wi-Fi" else "移动数据"
     private fun requestMobile():ConnectivityManager.NetworkCallback? {
         val cb=object:ConnectivityManager.NetworkCallback(){}
@@ -133,10 +143,14 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
     }
     private fun ui(block: () -> Unit) = activity.runOnUiThread { if (!activity.isFinishing && !activity.isDestroyed) block() }
     private fun toast(s: String) = ui { Toast.makeText(activity,s,Toast.LENGTH_LONG).show() }
-    private fun connection(url: String, network:Network?=null): java.net.HttpURLConnection {
+    private fun connection(url: String, network:Network?=null, range:String?=null): java.net.HttpURLConnection {
         require(url.startsWith("https://"))
-        return ((network?.openConnection(URL(url)) ?: URL(url).openConnection()) as java.net.HttpURLConnection).apply { connectTimeout=10000; readTimeout=15000; instanceFollowRedirects=true }
+        return ResourceSources.openHttps(url, network, connectMs=6000, readMs=15000, followRedirects=true) { conn ->
+            conn.setRequestProperty("Accept-Encoding","identity")
+            if(range!=null) conn.setRequestProperty("Range", range)
+        }
     }
+    private fun downloadMirrors(officialUrl:String)=ResourceSources.releaseMirrors(officialUrl)
     fun check(manual: Boolean = false, mode:String="system", passive:Boolean=false) {
         if(mode !in listOf("system","wifi","mobile","dual"))return
         if(pending!=null)return
@@ -237,10 +251,24 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                     val offset=f.length()
                     val from=i*chunk+offset
                     val to=i*chunk+length(i)-1
-                    val c=connection(url,n);conn=c;parallelConnections.add(c)
-                    c.setRequestProperty("Accept-Encoding","identity")
-                    c.setRequestProperty("Range","bytes=$from-$to")
-                    if(c.responseCode!=206 || c.getHeaderField("Content-Range")!="bytes $from-$to/$size")throw java.io.IOException("Range unsupported")
+                    val mirrors=downloadMirrors(url)
+                    var rangeError:Exception?=null
+                    var ranged=false
+                    for(mirror in mirrors){
+                        try{
+                            val c=connection(mirror,n,"bytes=$from-$to");conn=c;parallelConnections.add(c)
+                            if(c.responseCode!=206 || c.getHeaderField("Content-Range")!="bytes $from-$to/$size")throw java.io.IOException("Range unsupported")
+                            ranged=true
+                            rangeError=null
+                            break
+                        }catch(e:Exception){
+                            rangeError=e
+                            conn?.let{parallelConnections.remove(it);it.disconnect()}
+                            conn=null
+                        }
+                    }
+                    if(!ranged)throw (rangeError?:java.io.IOException("Range unsupported"))
+                    val c=conn ?: throw java.io.IOException("Range unsupported")
                     var last=0L
                     c.inputStream.use{input->java.io.FileOutputStream(f,true).use{out->
                         val buf=ByteArray(65536)
@@ -298,6 +326,9 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                 require(dir.usableSpace >= size-part.length()+1048576L){"存储空间不足，请清理缓存后重试"}
                 if(mode=="dual" && !dualDownload(url,part,size) && !cancelled) ui{event("retrying",JSONObject().put("attempt",1).put("bytes",part.length()).put("size",size))}
                 var attempt=0
+                val mirrors=downloadMirrors(url)
+                var mirrorIndex=0
+                val maxAttempts=maxOf(4, mirrors.size*2)
                 while(part.length()<size) {
                     if(cancelled) throw java.io.InterruptedIOException("cancelled")
                     attempt++
@@ -308,7 +339,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                         repeat(100){if(cancelled)throw java.io.InterruptedIOException("cancelled");if(networks.isEmpty()){Thread.sleep(200);networks=candidates(mode)}}
                     }
                     val network=networks.firstOrNull{it!=previous} ?: networks.firstOrNull()
-                    if(network==null){if(attempt>=4)throw java.io.IOException("没有可用网络");continue}
+                    if(network==null){if(attempt>=maxAttempts)throw java.io.IOException("没有可用网络");continue}
                     previous=network
                     val route=if(cm.activeNetwork?.let{cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}==true) "VPN / 系统网络" else label(network)
                     ui { event("connecting",JSONObject().put("size",size).put("bytes",offset).put("attempt",attempt).put("network",route)) }
@@ -316,10 +347,9 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                     try {
                         val vpn=cm.activeNetwork?.let{cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}==true
                         if(vpn && mode!="smart" && mode!="dual" && mode!="system") throw java.io.IOException("VPN开启时请使用智能模式，或关闭VPN后选择指定网络")
-                        val c=connection(url,if(vpn || mode=="system") null else network)
+                        val target=mirrors[mirrorIndex % mirrors.size]
+                        val c=connection(target,if(vpn || mode=="system") null else network, if(offset>0) "bytes=$offset-" else null)
                         conn=c;active=c
-                        c.setRequestProperty("Accept-Encoding","identity")
-                        if(offset>0) c.setRequestProperty("Range","bytes=$offset-")
                         val response=c.responseCode
                         if(cancelled) throw java.io.InterruptedIOException("cancelled")
                         val append=response==206 && offset>0
@@ -332,17 +362,20 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                         val started=SystemClock.elapsedRealtime()
                         var lastUi=0L
                         var lastNetworkCheck=0L
+                        var lastByteAt=started
                         c.inputStream.use { input -> java.io.FileOutputStream(part,append).use { out ->
                             val buffer=ByteArray(65536)
                             while(true) {
                                 if(cancelled) throw java.io.InterruptedIOException("cancelled")
                                 val tick=SystemClock.elapsedRealtime()
                                 if(tick-lastNetworkCheck>=1000){lastNetworkCheck=tick;if(!vpn && network !in candidates(mode))throw java.io.IOException("网络已切换或不再符合流量策略")}
+                                if(tick-lastByteAt>=15000) throw java.io.IOException("下载停滞")
                                 val n=input.read(buffer)
                                 if(n<0)break
                                 if(count+n>size)throw java.io.IOException("APK exceeds expected size")
                                 out.write(buffer,0,n);count+=n
-                                val now=SystemClock.elapsedRealtime()
+                                lastByteAt=SystemClock.elapsedRealtime()
+                                val now=lastByteAt
                                 if(now-lastUi>=250 || count==size){
                                     lastUi=now
                                     val bytes=count
@@ -355,10 +388,10 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                     } catch(e:Exception) {
                         if(cancelled)throw e
                         if(part.length()==size)break
-                        if(attempt>=4 || e !is java.io.IOException) throw e
+                        if(attempt>=maxAttempts || e !is java.io.IOException) throw e
                         conn?.disconnect();active=null
+                        mirrorIndex=(mirrorIndex+1)%mirrors.size
                         ui { event("retrying",JSONObject().put("attempt",attempt+1).put("bytes",part.length()).put("size",size)) }
-                        repeat(minOf(80,10 shl (attempt-1))){if(cancelled)throw java.io.InterruptedIOException("cancelled");Thread.sleep(100)}
                     } finally { active=null;conn?.disconnect() }
                 }
                 if(cancelled)throw java.io.InterruptedIOException("cancelled")

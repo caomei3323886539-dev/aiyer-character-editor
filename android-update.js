@@ -476,11 +476,11 @@ const settingsUpdates=document.getElementById('astralSettingsUpdates');if(settin
  settingsUpdates.hidden=false;
  const manualDownload=document.createElement('button');
  manualDownload.type='button';
- manualDownload.textContent='夸克网盘下载 · 289';
+ manualDownload.textContent='夸克网盘备用下载';
  manualDownload.onclick=openQuarkDownload;
  settingsUpdates.append(manualDownload);
  const hint=document.createElement('p');
- hint.textContent='当前分享为 0.17.50（289）。打开夸克后登录下载，适用于手动安装。';
+ hint.textContent='打开夸克网盘备用下载后登录获取安装包，适用于手动安装。';
  settingsUpdates.append(hint);
 document.getElementById('astralSettingsUpdateUnavailable').hidden=true;for(const [id,action] of [['astralCheckUpdate','manual'],['astralCheckResources','manualResource']]){document.getElementById(id).onclick=()=>{if(window.AstralUpdateUI[action]())document.getElementById('dialog')?.close();else window.AstralMessage?.notify('已有更新任务正在进行')}}}
 })();

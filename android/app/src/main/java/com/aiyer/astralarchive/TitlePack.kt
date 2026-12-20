@@ -4,11 +4,9 @@ import android.content.Context
 import android.net.Uri
 import android.webkit.WebResourceResponse
 import java.io.*
-import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.zip.ZipInputStream
-import javax.net.ssl.HttpsURLConnection
 
 internal class TitlePack(private val ctx: Context, private val music:Boolean=false) {
     private val dir = File(ctx.noBackupFilesDir, if(music) "music-original-v1" else "title-hd-v1")
@@ -25,7 +23,8 @@ internal class TitlePack(private val ctx: Context, private val music:Boolean=fal
         "title-sadel.png" to Pair(2488396L,"2fa48dc82b70ff7cbbc496f1c8614711abc2af6f4e537fc81bb1dec69b361959"),
         "title-troll.png" to Pair(2404732L,"7fc985bbdd416a0611554a9e860e2bb411a3eeea96b590d227895e8ba35fb0ac")
     )
-    private val base = if(music) "https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/f66fb7be6321440494bc923cf42da30063940292/assets/audio/" else "https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/7b660adfee9e59044050910824152874fa1c1fa1/assets/landscape/"
+    private val sourceRef = if(music) "f66fb7be6321440494bc923cf42da30063940292" else "7b660adfee9e59044050910824152874fa1c1fa1"
+    private val sourceDir = if(music) "assets/audio/" else "assets/landscape/"
     @Volatile private var ready = false
     @Volatile var status = "检查本地资源中…"
         private set
@@ -91,14 +90,9 @@ internal class TitlePack(private val ctx: Context, private val music:Boolean=fal
         }finally{part.delete()}
     }
     private fun fetch(name:String){
-        val conn=URL(base+name).openConnection() as HttpsURLConnection
-        try {
-            conn.connectTimeout=12000
-            conn.readTimeout=20000
-            conn.instanceFollowRedirects=false
-            check(conn.responseCode==200)
-            conn.inputStream.use { write(name,it) }
-        } finally {conn.disconnect()}
+        ResourceSources.downloadFirst(ResourceSources.rawMirrors(sourceRef,sourceDir+name),readMs=20000){input->
+            input.use { write(name,it) }
+        }
     }
     fun start(uri:Uri?=null,clear:Boolean=false){
         if(!busy.compareAndSet(false,true))return

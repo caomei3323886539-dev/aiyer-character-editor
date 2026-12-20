@@ -5,18 +5,16 @@ import android.net.Uri
 import android.webkit.WebResourceResponse
 import java.io.File
 import java.io.InputStream
-import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
-
-import javax.net.ssl.HttpsURLConnection
 
 internal class MemorialPack(private val context:Context) {
     private val dir=File(context.noBackupFilesDir,"memorial/CHR-900001/v3")
     private val v2=File(context.noBackupFilesDir,"memorial/CHR-900001/v2/NightLamp.aml")
     private val legacy=File(context.noBackupFilesDir,"memorial/CHR-900001/v1/NightLamp.aml")
     private val file=File(dir,"NightLamp.aml")
-    private val source="https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/16e62ed3356ff97c83d33ae6fbc21357668a7525/resource-updates/memorial/CHR-900001/v3/NightLamp.aml"
+    private val sourceRef="16e62ed3356ff97c83d33ae6fbc21357668a7525"
+    private val sourcePath="resource-updates/memorial/CHR-900001/v3/NightLamp.aml"
     private val spec=Pair(202118L,"84c79df5847bd324473f701fb7a32d0b4a1571f0e94c8dadd6604b1bef6f9840")
     companion object {private val locked=AtomicBoolean()}
     @Volatile private var active=false
@@ -79,14 +77,9 @@ internal class MemorialPack(private val context:Context) {
                     requireNotNull(context.contentResolver.openInputStream(uri)).use{transfer(it,stage)}
                 }else{
                     status="下载夜航灯下…"
-                    val conn=URL(source).openConnection() as HttpsURLConnection
-                    try{
-                        conn.connectTimeout=12000
-                        conn.readTimeout=30000
-                        conn.instanceFollowRedirects=false
-                        check(conn.responseCode==200)
-                        conn.inputStream.use{transfer(it,stage)}
-                    }finally{conn.disconnect()}
+                    ResourceSources.downloadFirst(ResourceSources.rawMirrors(sourceRef,sourcePath),readMs=30000){input->
+                        input.use{transfer(it,stage)}
+                    }
                 }
                 check(stage.renameTo(file))
                 active=true
