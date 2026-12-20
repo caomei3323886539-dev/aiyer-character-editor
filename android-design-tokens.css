@@ -31,6 +31,14 @@
   --four-cyan:#5aa8c4;
   --accent-ice:#6eb4cc;
 
+  /* 战斗威胁：克制绯红 / 琥珀金，仅用于敌方、弱点与警告 */
+  --threat:#9a455c;
+  --threat-ink:#7a3148;
+  --threat-wash:#f6e8ec;
+  --threat-line:#d7b0ba;
+  --amber:#c4a15d;
+  --amber-soft:#e8d7a8;
+
   /* 统一此前冲突的布局变量 */
   --four-head:clamp(48px,9.4dvh,68px);
   --four-hit:44px;
