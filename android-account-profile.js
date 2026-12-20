@@ -5,17 +5,7 @@
   const profile = document.createElement('dialog');
   profile.className = 'at-profile';
   profile.setAttribute('aria-label', '个人档案');
-  const icons = {
-    user: 'M12 11a5 5 0 1 0 0-10 5 5 0 0 0 0 10M2 22a10 9 0 0 1 20 0Z',
-    friends: 'M12 11a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9M4 22v-2a8 8 0 0 1 16 0v2ZM6 4a6 6 0 0 0 0 7 3.6 3.6 0 1 1 0-7M0 21v-2q0-6 7-6-5 2-4.5 8ZM18 4a6 6 0 0 1 0 7 3.6 3.6 0 1 0 0-7M24 21v-2q0-6-7-6 5 2 4.5 8Z',
-    add: 'M9 11a5 5 0 1 0 0-10 5 5 0 0 0 0 10M0 22q0-10 9-10l4 1q-4 4-1 9ZM19 23a6 6 0 1 0 0-12 6 6 0 0 0 0 12m-1-10h2v3h3v2h-3v3h-2v-3h-3v-2h3Z',
-    edit: 'm3 15 11-11 5 5L8 20l-6 1Zm13-13q2-2 4 0l1 1q2 2 0 4l-1 1-5-5ZM10 21h12v2H9Z',
-    copy: 'M7 6V3Q7 1 9 1H21Q23 1 23 3V15Q23 17 21 17H18V15H21V3H9V6ZM1 9Q1 7 3 7H15Q17 7 17 9V21Q17 23 15 23H3Q1 23 1 21ZM3 9V21H15V9Z',
-    camera: 'M8 5l2-3h5l2 3h4q2 0 2 2v12q0 2-2 2H3q-2 0-2-2V7q0-2 2-2ZM12 19a6 6 0 1 0 0-12 6 6 0 1 0 0 12M12 17a4 4 0 1 0 0-8 4 4 0 1 0 0 8',
-    eye: 'M0 12Q12-5 24 12 12 29 0 12M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12M12 15a3 3 0 1 0 0-6 3 3 0 1 0 0 6',
-    swap: 'M2 5h14V1l7 6-7 6V9H2Zm20 14H8v4l-7-6 7-6v4h14Z'
-  };
-  const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="${icons[name]}"/></svg>`;
+  const icon = name => `<img class="ap-icon" src="assets/suntrack-profile/icon-${name}.png" alt="" aria-hidden="true">`;
   // Only static UI markup is interpolated here. Player content always uses textContent/value.
   profile.innerHTML = `
     <img class="at-profile-art" hidden alt="">

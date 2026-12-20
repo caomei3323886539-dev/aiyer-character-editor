@@ -2,7 +2,7 @@
 dialog.at-profile {
   --ink: #172f66;
   --blue: #294f9e;
-  --ice: #2ae4fa;
+  --ice: #7eb8cc;
   --left: max(1.35vw,env(safe-area-inset-left));
   --right: max(1.35vw,env(safe-area-inset-right));
   --top: calc(max(48px,8.65dvh) + env(safe-area-inset-top));
@@ -38,7 +38,7 @@ dialog.at-profile {
 }
 .at-profile button:active:not(:disabled) {filter: brightness(.92)}
 .at-profile button:focus-visible {outline: 2px solid #078ddb; outline-offset: -2px}
-.at-profile svg {width: 1em; height: 1em; flex: none}
+.at-profile .ap-icon {width: 1.15em; height: 1.15em; flex: none; object-fit: contain; pointer-events: none}
 .at-profile :is(h2,h3,p) {margin: 0; font: inherit}
 .at-profile-art {
   position: absolute; bottom: 0; left: 36.8%; transform: translateX(-50%);
@@ -54,7 +54,7 @@ dialog.at-profile {
   display: flex; align-items: center;
   height: var(--top);
   padding: env(safe-area-inset-top) var(--right) 0 var(--left); gap: 1.45vw;
-  background: linear-gradient(110deg,#fffffff0,#edf6ffcc 36%,#fafdffca);
+  background: url('assets/shared-ui/dialog-header.png') center/100% 100% no-repeat;
   font-size: clamp(20px,min(2.45vw,5.3dvh),54px);
   box-shadow: inset 0 -1px #ffffffc9,0 2px 7px #447cb634;
 }
@@ -75,7 +75,7 @@ dialog.at-profile {
   font-size: clamp(14px,min(1.83vw,4dvh),42px);
   font-weight: 800; letter-spacing: .03em; white-space: nowrap;
 }
-.ap-nav svg {width: 1.13em; height: 1.13em}
+.ap-nav .ap-icon {width: 1.35em; height: 1.35em}
 .ap-nav button::before {
   content: ''; position: absolute; inset: 5% 4%; z-index: -1;
   background: linear-gradient(120deg,#fff,#f0f7ffed);
@@ -118,7 +118,7 @@ dialog.at-profile {
   border: clamp(1.5px,.38dvh,4px) solid white;
   border-radius: var(--round);
   background:
-    linear-gradient(135deg,#39e6fa 0 49%,transparent 50%) no-repeat top left/4.9dvh 4.9dvh,
+    linear-gradient(135deg,#8ec4d4 0 49%,transparent 50%) no-repeat top left/4.9dvh 4.9dvh,
     repeating-linear-gradient(45deg,#fff2 0 3.4dvh,transparent 3.4dvh 6.8dvh),
     repeating-linear-gradient(-45deg,#fff2 0 3.4dvh,transparent 3.4dvh 6.8dvh),
     linear-gradient(110deg,#f9fcfff7,#e0eefff2);
@@ -129,7 +129,7 @@ dialog.at-profile {
   display: flex; justify-content: space-between; align-items: center;
   height: max(23px,5.2dvh); padding: 0 var(--gutter) 0 calc(var(--gutter) * 1.23);
   color: #fff;
-  background: linear-gradient(135deg,#25e2ff 0 49%,transparent 50%) no-repeat left top/3.8dvh 3.8dvh,
+  background: linear-gradient(135deg,#7eb8cc 0 49%,transparent 50%) no-repeat left top/3.8dvh 3.8dvh,
     linear-gradient(#4068ad,#15336c);
 }
 .ap-strip h3 {font-size: .91em}
@@ -152,7 +152,7 @@ dialog.at-profile {
   min-height: 0; overflow: hidden; color: #81a9d8;
   background: linear-gradient(140deg,#b7d7ff,#f6f9ff 52%,#cbc2fe);
 }
-.ap-face svg {width: 50%; height: 50%}
+.ap-face .ap-icon {width: 58%; height: 58%}
 .ap-face img {position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: center 12%}
 .ap-face .ap-slaytia {height: 283%; width: auto; max-width: none; top: -37%; left: 50%; transform: translateX(-50.7%)}
 .ap-face .ap-felicia {height: 198%; width: 198%; bottom: -30%; object-position: center}
@@ -165,7 +165,7 @@ dialog.at-profile {
   position: absolute; bottom: -2%; right: -2%; height: 30%; aspect-ratio: 1;
   border-radius: 50%; box-shadow: 0 1px 3px #304e8855;
 }
-.ap-avatar i svg {width: 65%;height: 65%}
+.ap-avatar i .ap-icon {width: 72%;height: 72%}
 .ap-identity .ap-name {
   font-size: clamp(16px,min(2.28vw,5.15dvh),54px); justify-content: start;
   gap: .55em; line-height: 1.2;
@@ -185,7 +185,7 @@ dialog.at-profile {
   border-radius: 1em; overflow: hidden; border: 1px solid #95b3dd;
 }
 .ap-level progress::-webkit-progress-bar {background: linear-gradient(#c2d6ee,#e0e9fc)}
-.ap-level progress::-webkit-progress-value {background: linear-gradient(105deg,#2bf6fc,#13cfe7); border-radius: 1em}
+.ap-level progress::-webkit-progress-value {background: linear-gradient(105deg,#8ec4d4,#6eb4cc); border-radius: 1em}
 .ap-identity .ap-badges {
   position: relative; display: grid; grid-template-columns: 60% 18% 18%;
   align-items: stretch; gap: 2%;
@@ -193,12 +193,12 @@ dialog.at-profile {
 }
 .ap-badges span {
   display: grid; place-items: center;
-  background: url('assets/suntrack-profile/traveler.svg') center/100% 100% no-repeat;
+  background: url('assets/suntrack-profile/traveler.png') center/100% 100% no-repeat;
   color: white; font-size: .93em; letter-spacing: .04em; text-shadow: 0 1px 3px #28167f;
   padding-top: .09em;
 }
-.ap-badges i:first-of-type {background: url('assets/suntrack-profile/compass.svg') center/contain no-repeat}
-.ap-badges i:last-of-type {background: url('assets/suntrack-profile/book.svg') center/contain no-repeat}
+.ap-badges i:first-of-type {background: url('assets/suntrack-profile/compass.png') center/contain no-repeat}
+.ap-badges i:last-of-type {background: url('assets/suntrack-profile/book.png') center/contain no-repeat}
 .ap-badges.ap-claimable::after {
   content: ''; position: absolute; right: 0; top: 0; width: .46em; height: .46em;
   background: #ff4770; border: 1px solid white; border-radius: 50%;
@@ -207,7 +207,7 @@ dialog.at-profile {
 .ap-sign button {padding-left: calc(1.4 * var(--gutter))}
 .ap-sign b {display: flex; padding: .18em .55em; gap: .25em; flex: none; font-size: .85em}
 .ap-showcase {display: grid; grid-template-rows: 7.4dvh minmax(0,1fr)}
-.ap-show-head svg {font-size: .73em; box-sizing: content-box; padding: .2em; border-radius: .35em; border: 1px solid #afc3df; background: #fff}
+.ap-show-head .ap-icon {width: 1.35em; height: 1.35em; box-sizing: content-box; padding: .12em; border-radius: .35em; border: 1px solid var(--gold-line,#d4c08a); background: #fff}
 .at-profile-slots {
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
   padding: 0 var(--gutter) 2.2dvh; gap: .85vw;
@@ -251,10 +251,19 @@ dialog.at-profile {
   border-radius: 15px; box-shadow: 0 12px 44px #1533564d;
 }
 .ap-sheet::backdrop {background: #051e4d77}
+.ap-panel,.ap-sheet{
+  border: clamp(12px,2dvh,22px) solid transparent;
+  border-image: url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-radius: 0; background: transparent;}
+.ap-head,.ap-strip,.ap-sheet header{
+  background: url('assets/shared-ui/dialog-header.png') center/100% 100% no-repeat;
+  color: var(--ink);}
+.ap-strip {color: var(--ink)}
+.ap-strip h3 {color: var(--ink)}
 .ap-sheet header {
   display: flex; position: sticky; top: 0; z-index: 1;
   align-items: center; justify-content: space-between; padding: 0 .55em 0 1em;
-  background: linear-gradient(110deg,#142f6c,#3d6bc1); color: white;
+  background: url('assets/shared-ui/dialog-header.png') center/100% 100% no-repeat; color: var(--ink);
 }
 .ap-sheet .ap-dismiss {font-size: 1.6em; width: 44px; height: 44px}
 .at-profile input {

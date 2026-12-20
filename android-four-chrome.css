@@ -15,7 +15,7 @@
 
 /* Shared white surfaces and cyan inlay for lobby and system controls. */
 :root{
- --astral-hud-plate:linear-gradient(135deg,#00bad8 0 6px,transparent 6.5px) top left/17px 13px no-repeat,
+ --astral-hud-plate:linear-gradient(135deg,var(--gold-line,#d4c08a) 0 6px,transparent 6.5px) top left/17px 13px no-repeat,
                    linear-gradient(180deg,#fff,#f1f7ff);
  --astral-hud-hit:44px;
  --astral-hud-face:clamp(28px,7.2dvh,46px);

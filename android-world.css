@@ -180,7 +180,7 @@
 .aw-world .aw-sidebar h2{line-height:1.4;min-height:1.4em;padding-block:1px;overflow:visible}
 .aw-world .aw-item-record{padding:1.6vw;color:#173e70;line-height:1.6;overflow-wrap:anywhere}
 .aw-world .aw-item-record img{float:right;width:min(18vw,33dvh);margin:0 1vw 1em;background:radial-gradient(ellipse,#fff,#dcefff);border-radius:1vw}
-.aw-world .aw-item-record h3{border-left:.32em solid #00cce8;padding-left:.6em;margin:1em 0 .25em}
+.aw-world .aw-item-record h3{border-left:.32em solid #6eb4cc;padding-left:.6em;margin:1em 0 .25em}
 .aw-world .aw-item-record p{margin:.2em 0}
 
 /* Three independent panes keep the catalog and long articles scrollable. */
@@ -204,11 +204,11 @@
 #workspace .aw-filter button[aria-current=true],#workspace .aw-searchbar .aw-new{background:linear-gradient(115deg,var(--accent-ice),var(--accent-ice) 78%,var(--ice-sky) 78%);box-shadow:0 .18vw #0089c7;color:#173862}
 .aw-directory{grid-column:2;grid-row:2;padding:0 1vw;display:grid;grid-template-rows:9dvh minmax(0,1fr)}
 #workspace .aw-list-heading,.aw-item-record h3,.adm-title h2{display:flex;align-items:center;gap:.65vw;font-size:1.62vw;font-style:italic;color:#173862;margin:0}
-.aw-list-heading:before,.aw-item-record h3:before,.adm-title h2:before{content:'';height:1em;width:.42vw;transform:skew(-15deg);background:#00cef0}
+.aw-list-heading:before,.aw-item-record h3:before,.adm-title h2:before{content:'';height:1em;width:.42vw;transform:skew(-15deg);background:var(--gold-line,#d4c08a)}
 .aw-list-heading small{margin-left:auto;font-size:1.22vw;font-style:normal;color:#456386}
 #workspace .aw-list{display:flex;flex-direction:column;gap:1.1dvh;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
 #workspace .aw-list button{display:flex;align-items:center;gap:1vw;flex:none;min-height:11.4dvh;background:white;color:#173862;border:1px solid #cadff5;box-shadow:0 2px 4px #1c446617;padding:.45vw .85vw;font-size:1.42vw}
-#workspace .aw-list button[aria-current=true]{background:linear-gradient(115deg,#c6f5ff,#effaff 75%,#dbf6ff 75%);border:2px solid #00c9f1}
+#workspace .aw-list button[aria-current=true]{background:linear-gradient(115deg,#c6f5ff,#effaff 75%,#dbf6ff 75%);border:2px solid #6eb4cc}
 .aw-list button[aria-current=true]:after{content:'›';font-size:2vw;color:#008bbd;margin-left:auto}
 #workspace .aw-list img{flex:none;width:4vw;height:4vw;object-fit:contain}
 .aw-list button span{min-width:0}

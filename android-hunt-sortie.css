@@ -72,15 +72,15 @@
  .apb-panel.apb-hunt .apb-orbit,.apb-hunt .apb-brand,.apb-party-strip:has(>:only-child){display:none}
  .apb-panel.apb-hunt .apb-portrait{filter:drop-shadow(0 0 3px white) drop-shadow(0 .3vw .45vw #2837704d);padding:0 0 2%}
  .apb-panel.apb-hunt .enemy .apb-portrait{padding:2% 0 5%}
- .apb-panel.apb-hunt .apb-cardtitle,.apb-panel.apb-hunt .apb-stats{background:#fbfdfff7;padding:.25em .8em;border-left:.3vw solid #00cef2}
+ .apb-panel.apb-hunt .apb-cardtitle,.apb-panel.apb-hunt .apb-stats{background:#fbfdfff7;padding:.25em .8em;border-left:.3vw solid #6eb4cc}
  .apb-panel.apb-hunt .apb-cardtitle{border-radius:.6em .6em 0 0}
  .apb-panel.apb-hunt .enemy :is(.apb-cardtitle,.apb-stats){border-color:#f68ea9}
  .apb-hunt .apb-party-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
- .apb-hunt .apb-center .apb-dial{aspect-ratio:auto;width:100%;border:0;border-bottom:.22vw solid #10d8f7;border-radius:.55em;box-shadow:none;background:#fbfdfff5;padding:.58em}
+ .apb-hunt .apb-center .apb-dial{aspect-ratio:auto;width:100%;border:0;border-bottom:.22vw solid #6eb4cc;border-radius:.55em;box-shadow:none;background:#fbfdfff5;padding:.58em}
  .apb-hunt .apb-dial .apb-active{font-size:1.45em}
  .apb-hunt .apb-commands{display:flex;align-items:center;gap:1vw;padding:1.35dvh 1.25vw}
  .apb-hunt .apb-actions{flex:1;min-width:0;height:100%;gap:.8vw}
- .apb-panel.apb-hunt .apb-actions button{height:100%;padding:.4vw .75vw;gap:.75vw;border-radius:.65vw;border:1px solid #96caf4;border-bottom:.32vw solid #0bcfef;background:linear-gradient(118deg,#f7feff,#def3ff)}
+ .apb-panel.apb-hunt .apb-actions button{height:100%;padding:.4vw .75vw;gap:.75vw;border-radius:.65vw;border:1px solid #96caf4;border-bottom:.32vw solid #6eb4cc;background:linear-gradient(118deg,#f7feff,#def3ff)}
  .apb-panel.apb-hunt .apb-actions button:disabled{opacity:1;background:#e6eefa;color:#617293;border-color:#aebfda}
  .apb-hunt .apb-actions button:disabled img{filter:grayscale(.9);opacity:.68}
  .apb-panel.apb-hunt .apb-actions button strong{font-size:min(1.6vw,3.6dvh)}
@@ -90,7 +90,7 @@
 
 /* Independent settlement dialog over the completed battlefield. */
 .apb-panel dialog.apb-hunt-result {
- --result-accent:#00c8eb;
+ --result-accent:#6eb4cc;
  width:min(820px,92vw); max-width:none; max-height:94dvh;
  padding:0; border:2px solid white; border-radius:clamp(10px,3dvh,18px);
  box-shadow:0 20px 70px #06193495; background:#f8fcff; color:#17385e;}
@@ -110,4 +110,4 @@
 .apb-result-body .apb-result-actions {display:flex;justify-content:flex-end;gap:1.5vw;margin:0}
 .apb-result-actions button {padding:1.15dvh 2vw;min-height:36px;color:#17385e;transform:skew(-10deg);background:#edf6ff;border:1px solid #c5dbef;border-radius:6px}
 .apb-hunt-result[data-outcome=win] .apb-result-actions button:last-child,
-.apb-hunt-result[data-outcome=lose] .apb-result-actions button:nth-child(2) {background:linear-gradient(115deg,#1be6ff,#12c9ef 76%,#64e9fa 76%);border-color:#82f4ff;box-shadow:0 3px #008ec6}
+.apb-hunt-result[data-outcome=lose] .apb-result-actions button:nth-child(2) {background:linear-gradient(115deg,#6eb4cc,#6eb4cc 76%,#64e9fa 76%);border-color:#82f4ff;box-shadow:0 3px #008ec6}

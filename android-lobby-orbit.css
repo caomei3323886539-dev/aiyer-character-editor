@@ -27,7 +27,7 @@
 .four-lobby .at-name{grid-column:2/4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(12px,1.55vw,21px)}
 .four-lobby .at-xp{display:flex;align-items:center;gap:4px;min-width:0;font:bold italic clamp(8px,.95vw,12px) Arial;color:#007ca8}
 .four-lobby .at-xp::before{content:'EXP'}
-.four-lobby .at-xp i{display:block;flex:1;height:max(4px,.6vw);transform:skewX(-17deg);border-radius:2px;background:linear-gradient(90deg,#1689ef,#00dce9) left/var(--progress,0%) 100% no-repeat #d9e7f5}
+.four-lobby .at-xp i{display:block;flex:1;height:max(4px,.6vw);transform:skewX(-17deg);border-radius:2px;background:linear-gradient(90deg,#2f6fad,#7eb8cc) left/var(--progress,0%) 100% no-repeat #d9e7f5}
 .four-lobby .at-xp-text{white-space:nowrap;font:bold clamp(9px,.95vw,12px) Arial,sans-serif;font-variant-numeric:tabular-nums}
 #lobby.four-lobby .at-actions{display:flex;align-items:center;gap:clamp(3px,.2vw,4px)}
 #lobby.four-lobby .top.astral-topbar .at-actions button{flex:none;width:var(--action)}
@@ -66,7 +66,7 @@
 .four-recruit-carousel img.is-leaving{animation:four-recruit-out 420ms cubic-bezier(.25,.7,.3,1) both}
 @keyframes four-recruit-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
 @keyframes four-recruit-out{from{transform:translateX(0)}to{transform:translateX(-100%)}}
-.four-recruit-carousel:focus-visible{outline:2px solid #82dbff;outline-offset:2px}
+.four-recruit-carousel:focus-visible{outline:2px solid #9ec4e4;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){
  .four-recruit-carousel img:is(.is-entering,.is-leaving){animation:none}
  .four-recruit-carousel img.is-leaving{visibility:hidden}}
@@ -90,18 +90,18 @@
   font:800 clamp(12px,2.45dvh,18px)/1 sans-serif; letter-spacing:.03em; white-space:nowrap;}
 #astralLobbyMemorial::before {
   content:''; position:absolute; z-index:-1; inset:max(3px,.49dvh) 0;
-  background:linear-gradient(135deg,#2ce3f5 0 48%,transparent 50%) top left/13px 13px no-repeat,
+  background:linear-gradient(135deg,#8ec4d4 0 48%,transparent 50%) top left/13px 13px no-repeat,
     linear-gradient(#fff,#eaf4ff);
   border:1px solid #a3bce4; border-radius:9px; box-shadow:0 2px 6px #17386b55;}
 #lobby.four-lobby .top.astral-topbar #astralLobbyMemorial[aria-pressed="true"] {color:#fff}
 #astralLobbyMemorial[aria-pressed="true"]::before {
-  background:linear-gradient(135deg,#5bf2ff 0 48%,transparent 50%) top left/13px 13px no-repeat,
+  background:linear-gradient(135deg,#b7d7ee 0 48%,transparent 50%) top left/13px 13px no-repeat,
     linear-gradient(#355d9f,#182e5d);
   border-color:#b6dbff;}
 #astralLobbyMemorial span {padding-left:clamp(8px,1vw,14px)}
 #astralLobbyMemorial i {width:var(--action); display:grid; place-items:center}
-#astralLobbyMemorial svg {width:clamp(23px,5dvh,34px); height:auto}
-#astralLobbyMemorial:focus-visible {outline:2px solid #00c7ee; outline-offset:2px}
+#astralLobbyMemorial img.memorial-icon {width:clamp(23px,5dvh,34px); height:clamp(23px,5dvh,34px); object-fit:contain}
+#astralLobbyMemorial:focus-visible {outline:2px solid #6eb4cc; outline-offset:2px}
 #lobby.four-lobby.astral-lobby-memory #portrait {visibility:hidden}
 #lobby .astral-lobby-memory-art {
   position:absolute; inset:0; width:100%; height:100%; z-index:2;

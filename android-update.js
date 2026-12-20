@@ -124,7 +124,7 @@ function renderEntry(title,version,detail) {
  d.dataset.entry = check ? 'check' : 'offer';
  q('h2').textContent = check ? '检查游戏资料' : '游戏更新';
  const image = document.createElement('img');
- image.src = 'assets/title-menu-v1/'+(check?'file-check':'download-box')+'.svg';
+ image.src = 'assets/title-menu-v1/'+(check?'file-check':'download-box')+'.png';
  image.alt = '';
  const rows = document.createElement('div');
  summary.replaceChildren(image,rows);

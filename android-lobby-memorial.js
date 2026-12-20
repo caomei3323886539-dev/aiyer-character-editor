@@ -7,12 +7,7 @@
   button.type = 'button';
   button.id = 'astralLobbyMemorial';
   button.setAttribute('aria-pressed', 'false');
-  button.innerHTML = `<span>记忆大厅</span><i aria-hidden="true"><svg viewBox="0 0 32 32" fill="none">
-    <path d="M7 26h16M10 25V13A5.5 5.5 0 0 1 21 13v5" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/>
-    <path d="M12 12.8c0-2.2 1.6-3.4 3.6-3.4 1.4 0 2.5.7 3 1.4L14 15v10h-2z" fill="#66c7ec"/>
-    <path d="M24 2.5c0 3.1-1.7 4.8-4.8 4.8 3.1 0 4.8 1.7 4.8 4.8 0-3.1 1.7-4.8 4.8-4.8-3.1 0-4.8-1.7-4.8-4.8Z" fill="#49d5f4"/>
-    <path d="M18 22h11m-3-3 3 3-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg></i>`;
+  button.innerHTML = `<span>记忆大厅</span><i aria-hidden="true"><img class="memorial-icon" src="assets/suntrack-profile/icon-memorial.png" alt=""></i>`;
   const label = button.querySelector('span');
   let character = null;
   let request = null;

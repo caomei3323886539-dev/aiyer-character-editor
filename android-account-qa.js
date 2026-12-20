@@ -52,11 +52,11 @@ function renderTitleLogin(){
   dialog.innerHTML = `
     <header><h2 id="accountHeading"></h2><small></small><button aria-label="关闭">×</button></header>
     <form>
-      <label><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="5"/><path d="M2 22v-2a10 8 0 0 1 20 0v2z"/></svg>
+      <label><img class="aa-icon" src="assets/shared-ui/icon-user.png" alt="" aria-hidden="true">
         <input type="email" name="email" autocomplete="username" placeholder="请输入账号（邮箱）" aria-label="邮箱账号" required></label>
-      <label><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M6 10V7a6 6 0 1 1 12 0v3"/></svg>
+      <label><img class="aa-icon" src="assets/shared-ui/icon-lock.png" alt="" aria-hidden="true">
         <input type="password" name="password" placeholder="请输入密码" aria-label="密码" required>
-        <button type="button" aria-label="显示密码" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="4"/><path class="slash" d="M2 2L22 22"/></svg></button></label>
+        <button type="button" aria-label="显示密码" aria-pressed="false"><img class="aa-icon aa-eye" src="assets/shared-ui/icon-eye-off.png" alt="" aria-hidden="true"></button></label>
       <div class="account-options"><label><input type="checkbox" name="remember">在此设备自动登录</label>
         <button type="button" data-mode="recover">忘记密码？</button></div>
       <output class="aa-status" role="status"></output>
@@ -92,6 +92,8 @@ function renderTitleLogin(){
     password.type = show?'text':'password';
     eye.setAttribute('aria-pressed',String(show));
     eye.setAttribute('aria-label',show?'隐藏密码':'显示密码');
+    const eyeIcon=eye.querySelector('.aa-eye');
+    if(eyeIcon)eyeIcon.src=show?'assets/shared-ui/icon-eye.png':'assets/shared-ui/icon-eye-off.png';
   };
   dialog.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
     tab=b.dataset.mode;notice='';render();

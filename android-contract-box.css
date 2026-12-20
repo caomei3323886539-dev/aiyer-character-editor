@@ -29,12 +29,12 @@
  border:1px solid #fff;border-radius:.42em;background:linear-gradient(135deg,#fffffffa,#e7efffe6);
  box-shadow:0 2px 4px #3e5c8e45;pointer-events:none}
 .acb-stage.acb-confirmed .acb-box-title{color:#fff;background:none}
-.acb-stage.acb-confirmed .acb-box-title::before{background:linear-gradient(125deg,#2c4771,#3b5e94);border-bottom:3px solid #23d4fa}
+.acb-stage.acb-confirmed .acb-box-title::before{background:linear-gradient(125deg,#2c4771,#3b5e94);border-bottom:3px solid #7eb8cc}
 .acb-confirmed .acb-box-title h2{font-size:1.02em;overflow:hidden;text-overflow:ellipsis}
 .acb-confirmed .acb-page{font-variant-numeric:tabular-nums;color:inherit}
 .acb-confirmed .acb-arrow{font-size:.95em;font-style:normal;color:#31456e}
 .acb-confirmed .acb-filter span{overflow:hidden;text-overflow:ellipsis}
-.acb-confirmed .acb-filter[aria-expanded=true]::before{border-bottom:3px solid #23d4fa}
+.acb-confirmed .acb-filter[aria-expanded=true]::before{border-bottom:3px solid #7eb8cc}
 .acb-mini{display:block;flex:none;width:1.18em;height:1.18em;object-fit:contain;pointer-events:none}
 .acb-confirmed .acb-filters{
  position:absolute;z-index:6;inset:calc(clamp(44px,6.4dvh,64px) + 1.9dvh) clamp(4px,1.35vw,23px) auto;
@@ -52,7 +52,7 @@
 .acb-stage.acb-confirmed .acb-grid .acb-slot-empty{display:grid;place-items:center;background:#e8effc8a;box-shadow:inset 0 0 0 2px #f8fbffb8,0 2px 4px #365b8e26}
 .acb-stage.acb-confirmed .acb-grid .acb-slot-empty::before{content:'';position:absolute;inset:3px;border:1px dashed #9eb9e7;border-radius:inherit;pointer-events:none}
 .acb-stage.acb-confirmed .acb-grid .acb-slot-empty::after{content:'+';color:#a1b4db;font-size:clamp(14px,5.2dvh,45px);font-style:italic;font-weight:400;line-height:1}
-.acb-stage.acb-confirmed .acb-grid .acb-slot[aria-pressed=true]{border-color:#32caf1;outline:2px solid #2ec6ee;outline-offset:-2px;filter:none;box-shadow:0 1px 4px #50bbec63}
+.acb-stage.acb-confirmed .acb-grid .acb-slot[aria-pressed=true]{border-color:#6eb4cc;outline:2px solid #6eb4cc;outline-offset:-2px;filter:none;box-shadow:0 1px 4px #7eb8cc63}
 .acb-stage.acb-confirmed .acb-grid .acb-slot[aria-pressed=true]::after{
  content:'';position:absolute;inset:3px 3px auto auto;width:26%;height:24%;min-width:0;
  background:#ffe351;clip-path:polygon(0 0,100% 0,100% 100%);pointer-events:none}
@@ -118,18 +118,18 @@
 .work .acb-stage.acb-confirmed .acb-info{background:white;font-size:min(1.38vw,3.1dvh);padding:1dvh 1.3vw;gap:1dvh}
 .work .acb-stage .acb-fields{grid-template-columns:1fr 1fr;margin:0}
 .acb-six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8dvh .5vw}
-.acb-six div{display:flex;justify-content:space-between;background:#e4f4ff;border-left:.24vw solid #0bd5f5;padding:.6dvh .7vw;border-radius:.25vw}
+.acb-six div{display:flex;justify-content:space-between;background:#e4f4ff;border-left:.24vw solid #6eb4cc;padding:.6dvh .7vw;border-radius:.25vw}
 .acb-six strong{overflow-wrap:anywhere}
 .acb-state{margin-left:auto;white-space:nowrap}
 .acb-usage{display:flex;align-items:center;gap:1vw}
-.acb-usage progress{width:12vw;accent-color:#08c7ee;height:1em}
+.acb-usage progress{width:12vw;accent-color:#6eb4cc;height:1em}
 .work .awr-stage .awr-split .awr-split-detail:has(.loadout-actions){display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
 .work .awr-stage .awr-split-detail:has(.loadout-actions) .awr-hero{height:20dvh}
 .loadout-actions{display:flex;gap:1vw;padding:1.15dvh 1.55vw 1.6dvh;background:white;border-top:1px solid #d9ecff}
 .work .loadout-actions button,.work .acb-usage .acb-archive,.loadout-dialog button{
  flex:1;min-width:0;height:clamp(32px,7.4dvh,66px);background:#e4f1ff;color:#173863;
  font:bold min(1.6vw,3.6dvh) "Astral Rounded",sans-serif;transform:skew(-11deg);border:0;border-radius:.55vw;box-shadow:0 2px 3px #23588742;cursor:pointer}
-.work .loadout-actions button:nth-child(2):enabled,.work .loadout-actions button:nth-child(3):enabled,.work .acb-usage .acb-archive,.loadout-dialog button:last-child{background:linear-gradient(112deg,#13e6ff,#10d4f4 76%,#56eafa 76%)}
+.work .loadout-actions button:nth-child(2):enabled,.work .loadout-actions button:nth-child(3):enabled,.work .acb-usage .acb-archive,.loadout-dialog button:last-child{background:url('assets/shared-ui/button-primary.png') center/100% 100% no-repeat;color:#fff}
 .work .loadout-actions button:disabled{opacity:.52;cursor:default}
 .work .acb-usage .acb-archive{flex:none;margin-left:auto;padding-inline:1.5vw}
 .loadout-dialog{width:min(480px,75vw);max-height:90dvh;overflow:auto;background:#f9fcff;color:#173863;border:2px solid white;border-radius:14px;font:clamp(14px,3.4dvh,22px) "Astral Rounded",sans-serif;padding:2vw}
@@ -137,3 +137,39 @@
 .loadout-dialog p{margin:1em 0;white-space:pre-line;line-height:1.45}
 .loadout-dialog button{padding:0 1.4em;margin:.3em;font-size:1em}
 .loadout-dialog .archive-entry{display:block;width:96%;height:auto;padding:.6em;overflow-wrap:anywhere}
+
+/* Phase 2: contract box raster skins. */
+.acb-stage.acb-confirmed .acb-list,
+.work .acb-stage.acb-confirmed .acb-list{
+  border:clamp(12px,2dvh,22px) solid transparent;
+  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-radius:0;background:transparent;box-shadow:none;}
+.acb-stage.acb-confirmed :is(.acb-flip,.acb-filter,.acb-library,.acb-box-title)::before{
+  transform:none;border:0;border-radius:0;box-shadow:none;
+  background:url('assets/shared-ui/tab-idle.png') center/100% 100% no-repeat;}
+.acb-stage.acb-confirmed .acb-box-title::before{
+  background:url('assets/shared-ui/tab-active.png') center/100% 100% no-repeat;}
+.acb-stage.acb-confirmed .acb-filters{
+  border:clamp(12px,2dvh,20px) solid transparent;
+  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-radius:0;background:transparent;}
+.acb-stage.acb-confirmed .acb-chip{
+  border:0;background:url('assets/shared-ui/tab-idle.png') center/100% 100% no-repeat;}
+.acb-stage.acb-confirmed .acb-chip[aria-pressed=true]{
+  background:url('assets/shared-ui/tab-active.png') center/100% 100% no-repeat;color:#fff;}
+.acb-stage.acb-confirmed .acb-grid :is(.acb-slot,.acb-slot-empty){
+  border:0;background:url('assets/shared-ui/card-normal.png') center/100% 100% no-repeat;}
+.acb-stage.acb-confirmed .acb-grid .acb-slot[aria-pressed=true]{
+  border:0;outline:none;background:url('assets/shared-ui/card-selected.png') center/100% 100% no-repeat;}
+.acb-stage.acb-confirmed .acb-info,
+.work .acb-stage.acb-confirmed .acb-detail:not(.acb-detail-empty){
+  border:clamp(12px,2dvh,20px) solid transparent;
+  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-radius:0;background:transparent;}
+.acb-six div{border-left-color:var(--gold-line,#d4c08a)}
+.work .loadout-actions button:nth-child(2):enabled,.work .loadout-actions button:nth-child(3):enabled,.work .acb-usage .acb-archive,.loadout-dialog button:last-child{
+  background:url('assets/shared-ui/button-primary.png') center/100% 100% no-repeat;color:#fff;transform:none;}
+.loadout-dialog{
+  border:clamp(14px,2.2dvh,24px) solid transparent;
+  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-radius:0;background:transparent;}
