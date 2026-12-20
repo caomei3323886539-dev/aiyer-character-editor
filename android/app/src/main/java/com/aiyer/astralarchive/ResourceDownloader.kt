@@ -4,7 +4,6 @@ import android.content.Context
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
-import java.net.URL
 import java.security.MessageDigest
 import javax.net.ssl.HttpsURLConnection
 
@@ -60,6 +59,7 @@ class ResourceDownloader(context:Context) {
             // The downloader never serves staging files; activation revalidates every digest.
             require(dir.listFiles()?.all{it.isFile&&it.name.matches(Regex("[0-9a-f]{64}(\\.part)?"))}!=false)
             var done=0L
+            var preferredBaseIndex=0
             val result=mutableListOf<File>()
             for(e in entries){
                 checkCancel()
@@ -71,17 +71,21 @@ class ResourceDownloader(context:Context) {
                 if(final.exists())require(final.delete())
                 if(part.length()>e.size)require(part.delete())
                 require(dir.usableSpace>=e.size-part.length()+8_000_000){"存储空间不足"}
-                val urls=ResourceSources.bases.map{URL("$it/$clientCode/$resourceVersion/${e.path.split('/').joinToString("/"){android.net.Uri.encode(it)}}")}
+                val encoded=e.path.split('/').joinToString("/"){android.net.Uri.encode(it)}
+                val urls=ResourceSources.bases.map{"$it/$clientCode/$resourceVersion/$encoded"}
                 var failure:IOException?=null
-                for(attempt in 1..3){
+                val attempts=maxOf(3,urls.size)
+                for(attempt in 1..attempts){
                     checkCancel()
+                    val index=(preferredBaseIndex+attempt-1)%urls.size
                     try {
-                        if(part.length()!=e.size){awaitNetwork(onlyUnmetered);transfer(urls[(attempt-1)%urls.size],part,e.size,onlyUnmetered){progress(done+it,total,e.path)}}
+                        if(part.length()!=e.size){awaitNetwork(onlyUnmetered);transfer(urls[index],part,e.size,onlyUnmetered){progress(done+it,total,e.path)}}
                         if(part.length()!=e.size||hash(part)!=e.sha256){part.delete();throw IOException("资源完整性校验失败")}
                         checkCancel()
                         if(!part.renameTo(final))throw IOException("资源缓存写入失败")
+                        preferredBaseIndex=index
                         failure=null;break
-                    }catch(ex:IOException){checkCancel();failure=ex;if(attempt<3)Thread.sleep(500L*attempt)}
+                    }catch(ex:IOException){checkCancel();failure=ex;if(attempt<attempts)Thread.sleep(250L*attempt)}
                 }
                 failure?.let{throw it}
                 done+=e.size;result.add(final);progress(done,total,e.path)
@@ -89,14 +93,15 @@ class ResourceDownloader(context:Context) {
             return result
         }finally{active=null;busy.set(false)}
     }
-    private fun transfer(url:URL,part:File,size:Long,onlyUnmetered:Boolean,progress:(Long)->Unit){
+    private fun transfer(url:String,part:File,size:Long,onlyUnmetered:Boolean,progress:(Long)->Unit){
         var offset=part.length()
-        val c=url.openConnection() as HttpsURLConnection
+        val startOffset=offset
+        val c=ResourceSources.openHttps(url,null,followRedirects=true){conn->
+            conn.setRequestProperty("Accept-Encoding","identity")
+            if(startOffset>0)conn.setRequestProperty("Range","bytes=$startOffset-")
+        }
         active=c
         try{
-            c.connectTimeout=10000;c.readTimeout=15000;c.instanceFollowRedirects=false;c.useCaches=false
-            c.setRequestProperty("Accept-Encoding","identity")
-            if(offset>0)c.setRequestProperty("Range","bytes=$offset-")
             checkCancel()
             when(c.responseCode){
                 206 -> if(c.getHeaderField("Content-Range")!="bytes $offset-${size-1}/$size")throw IOException("无效的续传范围")

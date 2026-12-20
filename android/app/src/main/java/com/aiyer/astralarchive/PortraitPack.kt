@@ -5,11 +5,9 @@ import android.net.Uri
 import android.webkit.WebResourceResponse
 import java.io.File
 import java.io.InputStream
-import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.zip.ZipInputStream
-import javax.net.ssl.HttpsURLConnection
 
 internal class PortraitPack(private val context:Context) {
     private val dir=File(context.noBackupFilesDir,"official-portraits/slaytia-v1")
@@ -20,8 +18,8 @@ internal class PortraitPack(private val context:Context) {
         full to Pair(2254582L,"913421b7f6854193502189125a90e5625e82dec369e764dc8a94806e9379111a")
     )
     private val sources=mapOf(
-        board to "https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/8b40ff40f17d90d629acdd023bf43e657cfa6289/assets/lobby-suntrack/slaytia.png",
-        full to "https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/0b575c6b8bd8cadca7cbeabdc208fc4ed1792018/resource-updates/portraits/slaytia/v1/portrait.png"
+        board to Pair("8b40ff40f17d90d629acdd023bf43e657cfa6289","assets/lobby-suntrack/slaytia.png"),
+        full to Pair("0b575c6b8bd8cadca7cbeabdc208fc4ed1792018","resource-updates/portraits/slaytia/v1/portrait.png")
     )
     companion object {private val locked=AtomicBoolean()}
     @Volatile private var active=emptySet<String>()
@@ -94,17 +92,12 @@ internal class PortraitPack(private val context:Context) {
                     }
                     check(names==specs.keys)
                 }else{
-                    for((name,url) in sources){
+                    for((name,source) in sources){
                         status="下载高清立绘 ${names.size+1}/2"
-                        val connection=URL(url).openConnection() as HttpsURLConnection
-                        try{
-                            connection.connectTimeout=12000
-                            connection.readTimeout=20000
-                            connection.instanceFollowRedirects=false
-                            check(connection.responseCode==200)
-                            connection.inputStream.use { transfer(name,it,File(stage,name)) }
-                            names.add(name)
-                        } finally {connection.disconnect()}
+                        ResourceSources.downloadFirst(ResourceSources.rawMirrors(source.first,source.second),readMs=20000){input->
+                            input.use { transfer(name,it,File(stage,name)) }
+                        }
+                        names.add(name)
                     }
                 }
                 for(name in names)check(File(stage,name).renameTo(File(dir,name)))

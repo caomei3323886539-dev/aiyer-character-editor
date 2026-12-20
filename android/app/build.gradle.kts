@@ -82,6 +82,6 @@ val syncWeb by tasks.registering(Sync::class) {
     }
 }
 tasks.named("preBuild") { dependsOn(syncWeb) }
-dependencies { androidTestImplementation("androidx.test:runner:1.6.2"); androidTestImplementation("androidx.test.ext:junit:1.2.1"); implementation("androidx.webkit:webkit:1.12.1"); implementation("androidx.core:core:1.13.1") }
+dependencies { androidTestImplementation("androidx.test:runner:1.6.2"); androidTestImplementation("androidx.test.ext:junit:1.2.1"); implementation("androidx.webkit:webkit:1.12.1"); implementation("androidx.core:core:1.13.1"); implementation("androidx.activity:activity:1.9.3"); testImplementation("junit:junit:4.13.2"); testImplementation("org.json:json:20240303") }
 
 

@@ -1,23 +1,36 @@
 package com.aiyer.astralarchive
 
-import android.app.Activity
 import android.os.Bundle
 import android.os.Build
+import android.os.SystemClock
+import android.view.Gravity
 import android.view.Window
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.util.Log
 import android.webkit.*
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
+    private lateinit var root: FrameLayout
+    private var retryOverlay: View? = null
+    private val rendererCrashes = mutableListOf<Long>()
+    private var pageReady = false
     private var appForeground=false
     private val updater by lazy { AstralUpdate(this) { data -> if (::web.isInitialized) web.evaluateJavascript("window.AstralUpdateUI?.receive("+data.toString()+")", null) } }
     private val resourcePreviewBusy=java.util.concurrent.atomic.AtomicBoolean(false)
@@ -211,7 +224,7 @@ class MainActivity : Activity() {
             if(appForeground && !isFinishing && !isDestroyed)resourceUpdater.check(passive=true)
         } }
         @JavascriptInterface fun cancel() { runOnUiThread { updater.cancel() } }
-        @JavascriptInterface fun accept(mode:String) { runOnUiThread { confirmDownload{updater.accept("system")} } }
+        @JavascriptInterface fun accept(mode:String) { runOnUiThread { confirmDownload{updater.accept(if(mode=="dual")"dual" else "system")} } }
         @JavascriptInterface fun dismiss() { runOnUiThread { updater.dismiss() } }
         @JavascriptInterface fun authorize() { runOnUiThread { updater.authorize() } }
     }
@@ -274,6 +287,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         
         if (::accountSessionVault.isInitialized) accountSessionVault.close()
+        destroyWebView()
         if (metricsThread.isAlive) window.removeOnFrameMetricsAvailableListener(metricsListener)
         metricsThread.quitSafely()
         super.onDestroy()
@@ -303,16 +317,140 @@ class MainActivity : Activity() {
         }
         } catch (e: Exception) { Log.e("AstralArchive", "Cutout", e) }
         try {
-        web = WebView(this)
         accountSessionVault = AccountSessionVault(applicationContext, host)
-        accountSessionVault.install(web)
-        setContentView(web)
-        web.addJavascriptInterface(DisplayBridge(), "AstralDisplay")
-        web.addJavascriptInterface(DeviceBridge(), "AstralDevice")
-        web.addJavascriptInterface(UpdateBridge(), "AstralUpdater")
+        root = FrameLayout(this)
+        setContentView(root)
+        initWebView()
         metricsThread.start()
         window.addOnFrameMetricsAvailableListener(metricsListener, android.os.Handler(metricsThread.looper))
         web.post { applyRefresh() }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (!::web.isInitialized) { finish(); return }
+                web.evaluateJavascript("(window.nightDialog ? (window.nightDialog.close(),true) : false) || (window.AstralUpdateUI?.hasUpdateDialog() === true && window.AstralUpdateUI.back() === true) || window.AstralRecruit?.back() === true || window.AstralCatalogHost?.back() === true || window.AstralStamina?.back() === true || window.AstralWallet?.back() === true || window.AstralAccountUI?.back() === true || window.AstralMessage?.back() === true || window.AstralSelect?.back() === true || window.AstralUpdateUI?.back() === true || window.AstralTransition?.back() === true || window.AstralSettingsReturn?.back() === true || window.AstralTerminal?.back() === true || window.AstralWorld?.back() === true || window.AstralWeaponRoster?.back() === true || window.AstralContractBox?.back() === true") { handled -> if (handled != "true") { if (web.canGoBack()) web.goBack() else finish() } }
+            }
+        })
+        Thread {
+            portraitPack.scan()
+            memorialPack.scan()
+            recruitPack.scan()
+            musicPack.scan()
+            titlePack.scan()
+            mediaSnapshot=ResourceIntegrity(applicationContext).snapshot()
+            runOnUiThread { if(!isFinishing&&!isDestroyed && ::web.isInitialized && (state == null || web.restoreState(state) == null)) web.loadUrl("https://"+host+"/assets/android-landscape.html") }
+        }.start()
+        web.post { immersive() }
+        } catch (e: Exception) {
+            Log.e("AstralArchive", "Startup failed", e)
+            setContentView(TextView(this).apply { text = "星界档案启动失败\n" + e.javaClass.name + "\n" + e.message; textSize = 18f; setPadding(32,32,32,32) })
+        }
+    }
+    override fun onPause() { appForeground=false; if (::web.isInitialized) { web.evaluateJavascript("window.AstralUpdateUI?.appForeground(false); window.AstralTitleMusic?.pause()", null); web.onPause() }; super.onPause() }
+    override fun onResume() { super.onResume(); appForeground=true; UpdateBadge.opened(this); updater.resume(); if (::web.isInitialized) { web.onResume(); web.post { immersive(); applyRefresh(); web.evaluateJavascript("window.AstralUpdateUI?.appForeground(true); if(!window.nightDialog)window.AstralTitleMusic?.resume()", null) } } }
+    override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); if (hasFocus && ::web.isInitialized) web.post { immersive() } }
+    override fun onSaveInstanceState(outState: Bundle) { if (::web.isInitialized) web.saveState(outState); super.onSaveInstanceState(outState) }
+    @Deprecated("Legacy file chooser callback")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 135) { if(resultCode==RESULT_OK) data?.data?.let { recruitPack.start(it) };return }
+        if (requestCode == 134) { if(resultCode==RESULT_OK) data?.data?.let { memorialPack.start(it) };return }
+        if (requestCode == 129) { if(resultCode==RESULT_OK) data?.data?.let { portraitPack.start(it) };return }
+        if (requestCode == 128) { if(resultCode==RESULT_OK) data?.data?.let { musicPack.start(it) };return }
+        if (requestCode == 127) { if(resultCode==RESULT_OK) data?.data?.let { titlePack.start(it) };return }
+        if (requestCode == 102 && resultCode == RESULT_OK) { data?.data?.let{updater.importApk(it)}; return }
+        if (requestCode == 101) { chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data)); chooser = null }
+    }
+    private fun mainPage() = "https://"+host+"/assets/android-landscape.html"
+    private fun destroyWebView() {
+        if (!::web.isInitialized) return
+        try {
+            (web.parent as? ViewGroup)?.removeView(web)
+            web.stopLoading()
+            web.webViewClient = WebViewClient()
+            web.webChromeClient = null
+            web.destroy()
+        } catch (e: Exception) { Log.e("AstralArchive", "Destroy WebView", e) }
+    }
+    private fun hideRetryOverlay() {
+        retryOverlay?.let { overlay -> (overlay.parent as? ViewGroup)?.removeView(overlay) }
+        retryOverlay = null
+    }
+    private fun showRetryOverlay(reason: String) {
+        if (isFinishing || isDestroyed) return
+        hideRetryOverlay()
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(48, 48, 48, 48)
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#F4FBFF"))
+                cornerRadius = 28f
+                setStroke(2, Color.parseColor("#9AC4E5"))
+            }
+        }
+        val title = TextView(this).apply {
+            text = "星界档案暂时无法打开"
+            setTextColor(Color.parseColor("#1E4E78"))
+            textSize = 22f
+            gravity = Gravity.CENTER
+        }
+        val detail = TextView(this).apply {
+            text = reason.take(180)
+            setTextColor(Color.parseColor("#3D6F96"))
+            textSize = 16f
+            gravity = Gravity.CENTER
+            setPadding(0, 18, 0, 28)
+        }
+        val reload = Button(this).apply {
+            text = "重新加载"
+            setTextColor(Color.parseColor("#1E4E78"))
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#D7EEFC"))
+                cornerRadius = 18f
+                setStroke(2, Color.parseColor("#7EB6DC"))
+            }
+            setOnClickListener { reloadMainPage() }
+        }
+        panel.addView(title)
+        panel.addView(detail)
+        panel.addView(reload)
+        val overlay = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#EAF6FF"))
+            addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        }
+        retryOverlay = overlay
+        if (::root.isInitialized) root.addView(overlay, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    }
+    private fun reloadMainPage() {
+        hideRetryOverlay()
+        pageReady = false
+        if (!::web.isInitialized || web.parent == null) initWebView()
+        if (::web.isInitialized) web.loadUrl(mainPage())
+    }
+    private fun recoverRenderer() {
+        destroyWebView()
+        val now = SystemClock.elapsedRealtime()
+        rendererCrashes.removeAll { now - it > 15_000L }
+        rendererCrashes.add(now)
+        if (rendererCrashes.size >= 2) {
+            initWebView()
+            showRetryOverlay("页面进程多次异常，请重新加载")
+            return
+        }
+        initWebView()
+        web.loadUrl(mainPage())
+    }
+    private fun initWebView() {
+        hideRetryOverlay()
+        web = WebView(this)
+        accountSessionVault.install(web)
+        if (::root.isInitialized) {
+            root.removeAllViews()
+            root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        } else setContentView(web)
+        web.addJavascriptInterface(DisplayBridge(), "AstralDisplay")
+        web.addJavascriptInterface(DeviceBridge(), "AstralDevice")
+        web.addJavascriptInterface(UpdateBridge(), "AstralUpdater")
         val loader = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web.settings.apply {
             javaScriptEnabled = true
@@ -346,6 +484,23 @@ class MainActivity : Activity() {
                 return loader.shouldInterceptRequest(uri)
             }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = request.url.host != host
+            override fun onPageFinished(view: WebView, url: String) {
+                if (url.startsWith(mainPage())) { pageReady = true; hideRetryOverlay() }
+            }
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (!request.isForMainFrame) return
+                val reason = error.description?.toString()?.ifBlank { null } ?: "页面加载失败"
+                runOnUiThread { showRetryOverlay(reason) }
+            }
+            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
+                if (!request.isForMainFrame) return
+                runOnUiThread { showRetryOverlay("页面请求失败（HTTP ${errorResponse.statusCode}）") }
+            }
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                Log.e("AstralArchive", "WebView renderer gone crash=${detail.didCrash()}")
+                runOnUiThread { if (!isFinishing && !isDestroyed) recoverRenderer() }
+                return true
+            }
         }
         web.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
@@ -354,36 +509,6 @@ class MainActivity : Activity() {
                 return try { startActivityForResult(params.createIntent(), 101); true } catch (e: Exception) { chooser?.onReceiveValue(null); chooser = null; true }
             }
         }
-        Thread {
-            portraitPack.scan()
-            memorialPack.scan()
-            recruitPack.scan()
-            musicPack.scan()
-            titlePack.scan()
-            mediaSnapshot=ResourceIntegrity(applicationContext).snapshot()
-            runOnUiThread { if(!isFinishing&&!isDestroyed && (state == null || web.restoreState(state) == null)) web.loadUrl("https://"+host+"/assets/android-landscape.html") }
-        }.start()
-        web.post { immersive() }
-        } catch (e: Exception) {
-            Log.e("AstralArchive", "Startup failed", e)
-            setContentView(TextView(this).apply { text = "星界档案启动失败\n" + e.javaClass.name + "\n" + e.message; textSize = 18f; setPadding(32,32,32,32) })
-        }
+        web.post { immersive(); applyRefresh() }
     }
-    override fun onPause() { appForeground=false; if (::web.isInitialized) { web.evaluateJavascript("window.AstralUpdateUI?.appForeground(false); window.AstralTitleMusic?.pause()", null); web.onPause() }; super.onPause() }
-    override fun onResume() { super.onResume(); appForeground=true; UpdateBadge.opened(this); updater.resume(); if (::web.isInitialized) { web.onResume(); web.post { immersive(); applyRefresh(); web.evaluateJavascript("window.AstralUpdateUI?.appForeground(true); if(!window.nightDialog)window.AstralTitleMusic?.resume()", null) } } }
-    override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); if (hasFocus && ::web.isInitialized) web.post { immersive() } }
-    override fun onSaveInstanceState(outState: Bundle) { if (::web.isInitialized) web.saveState(outState); super.onSaveInstanceState(outState) }
-    @Deprecated("Legacy file chooser callback")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 135) { if(resultCode==RESULT_OK) data?.data?.let { recruitPack.start(it) };return }
-        if (requestCode == 134) { if(resultCode==RESULT_OK) data?.data?.let { memorialPack.start(it) };return }
-        if (requestCode == 129) { if(resultCode==RESULT_OK) data?.data?.let { portraitPack.start(it) };return }
-        if (requestCode == 128) { if(resultCode==RESULT_OK) data?.data?.let { musicPack.start(it) };return }
-        if (requestCode == 127) { if(resultCode==RESULT_OK) data?.data?.let { titlePack.start(it) };return }
-        if (requestCode == 102 && resultCode == RESULT_OK) { data?.data?.let{updater.importApk(it)}; return }
-        if (requestCode == 101) { chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data)); chooser = null }
-    }
-    @Deprecated("Legacy back navigation")
-    override fun onBackPressed() { if (!::web.isInitialized) { super.onBackPressed(); return }; web.evaluateJavascript("(window.nightDialog ? (window.nightDialog.close(),true) : false) || (window.AstralUpdateUI?.hasUpdateDialog() === true && window.AstralUpdateUI.back() === true) || window.AstralRecruit?.back() === true || window.AstralCatalogHost?.back() === true || window.AstralStamina?.back() === true || window.AstralWallet?.back() === true || window.AstralAccountUI?.back() === true || window.AstralMessage?.back() === true || window.AstralSelect?.back() === true || window.AstralUpdateUI?.back() === true || window.AstralTransition?.back() === true || window.AstralSettingsReturn?.back() === true || window.AstralTerminal?.back() === true || window.AstralWorld?.back() === true || window.AstralWeaponRoster?.back() === true || window.AstralContractBox?.back() === true") { handled -> if (handled != "true") { if (web.canGoBack()) web.goBack() else finish() } } }
 }
