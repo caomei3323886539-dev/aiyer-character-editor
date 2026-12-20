@@ -44,7 +44,12 @@ val syncWeb by tasks.registering(Sync::class) {
             "assets/landscape/astral-nav-v021-redrawn.png",
             "assets/audio/sfx/Astral_V7_Comparison.wav",
             "assets/interaction/data-flow-v3/**",
-            "assets/interaction/data-flow-v4/**") }
+            "assets/interaction/data-flow-v4/**",
+            // Unreferenced legacy editor SVGs stay in Git for the web authoring client.
+            "assets/interface/*.svg",
+            "assets/editor/*.svg",
+            "assets/weapon/*.svg",
+            "assets/navigation/*.svg") }
     // Exclude legacy art only when no tracked source mentions its filename.
     val legacyArt = "a_highly_detailed_anime_style_fantasy_celestial_b.png"
     val sourceRoot = rootProject.projectDir.parentFile
