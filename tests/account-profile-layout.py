@@ -68,9 +68,14 @@ with sync_playwright() as pw:
             && panel.scrollWidth<=panel.clientWidth+3&&cards.length===3
             && (innerWidth<innerHeight||nav.getBoundingClientRect().right<panel.getBoundingClientRect().left);
         }"""), (w,h)
-        friends=dlg.get_by_role('button',name='好友列表',exact=True)
-        friends.click()
-        assert friends.get_attribute('aria-pressed')=='true' and dlg.locator('.ap-social').is_visible()
+        bounds=dlg.locator('.ap-panels').bounding_box()
+        for tab in ['好友列表','添加好友','好友列表']:
+            control=dlg.locator('.ap-nav').get_by_role('button',name=tab,exact=True)
+            control.click()
+            assert control.get_attribute('aria-pressed')=='true'
+            assert dlg.locator('.ap-social').bounding_box()==bounds,(w,h,tab)
+            assert dlg.locator('.ap-social-body').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+
         dlg.get_by_role('button',name='返回',exact=True).click()
         assert dlg.locator('.ap-panels').is_visible()
         dlg.get_by_role('button',name='返回',exact=True).click()

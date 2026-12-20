@@ -191,7 +191,9 @@ with sync_playwright() as pw:
     aal.get_by_role('button',name='保存',exact=True).click()
     assert aal.locator('.ap-name strong').inner_text()=='星之旅人'
     assert '测试档案' in identity.inner_text()
+    panel_bounds=aal.locator('.ap-panels').bounding_box()
     aal.get_by_role('button',name='添加好友').click()
+    assert aal.locator('.ap-social').bounding_box()==panel_bounds
     aal.get_by_role('textbox',name='好友 UID').fill('10000001')
     aal.get_by_role('button',name='保存到好友列表').click()
     aal.get_by_text('不能添加自己的 UID。').wait_for()

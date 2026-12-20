@@ -112,8 +112,9 @@ dialog.at-profile {
   display: grid; grid-template-rows: minmax(0,32.7fr) minmax(0,10fr) minmax(0,37.8fr);
   gap: var(--gap);
 }
+.ap-panels > .ap-panel {position: relative}
 .ap-panel {
-  position: relative; min-width: 0;
+  min-width: 0;
   border: clamp(1.5px,.38dvh,4px) solid white;
   border-radius: var(--round);
   background:
