@@ -1,9 +1,11 @@
 # Astral Build & Release System
 
-Production baseline: 0.14.6 (build 92). Target: 0.15.0 (build 94); build 93 is not separately released.
+Migration baseline: public Android `0.17.62` (build `301`, tag `android-v0.17.62`). First `0.18.0` candidate: build `302`. The candidate is not an OTA release.
 
 ## Release lanes
-- Client: signed APK, three-part versionName and monotonically increasing versionCode; title shows four parts. Candidate: Android APK workflow. Publish only after explicit approval and successful candidate checks. Never replace an existing release.
+- Client: signed APK. Keep `versionName` numeric `X.Y.Z`: feature milestone increments `Y`; a hotfix increments `Z`; reserve `1.0.0` for the separately approved first formal release. The title menu shows `vX.Y.Z`; **版本与存储** shows both version and build. Candidate labels such as RC belong in notes or filenames, not `versionName` or the OTA tag `android-vX.Y.Z`.
+- Allocate `versionCode` centrally and monotonically across all distributed Android candidates and public APKs, independently of `versionName`. A changed APK sent for testing needs a new code; promoting a tested APK keeps the identical binary, code, and checksum. Record name, code, SHA, CI artifact, and acceptance status before distribution. Never reuse a distributed build code or replace a published release. Existing owner approval and same-commit gates still apply.
+- Before distributing a newly numbered candidate, verify the Android application ID and signing certificate against the previous public APK, prepare and verify resources for the exact new client code without removing older manifests, then test an in-place upgrade with existing data preserved. Production publication requires separate explicit approval.
 - Resources: signed complete media manifest per installed clientCode; monotonically increasing resourceVersion (R0001 etc.). Images and supported audio are independent of APK updates. Source build and source publish workflows are separate; validate signatures, paths, hashes and compatibility. Preserve immutable version directories.
 - Config: signed data-only announcements (C0001 etc.), independent of client and resource versions. Use config-publish workflow with explicit approval; reject stale versions and unknown fields. No remote executable code.
 - Schema: track archive compatibility separately (S0001 etc.); do not change existing storage or migrate without tested migration.

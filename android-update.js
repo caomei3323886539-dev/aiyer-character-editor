@@ -416,7 +416,8 @@ function mountCenteredTitleMenu(){
   cache:()=>bridge.clearUpdatePreviewCache?.(),badge:()=>bridge.badgeDiagnostics()
  };
  const menu=window.AstralTitleMenu.mount(panel,{
-  version:[window.AstralBuildVersion,window.AstralBuildCode].filter(v=>v!=null).join('.')||'—',
+  version:window.AstralBuildVersion,
+  buildCode:window.AstralBuildCode,
   details,
   run(key){
    if(key==='cancel'){if(resourceRunning&&lastResourceEvent?.state==='resourceDownload')bridge.resourceCancel?.();return}

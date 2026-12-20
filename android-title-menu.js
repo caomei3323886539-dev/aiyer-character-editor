@@ -17,7 +17,9 @@
     im.src=ART+icon+'.png';im.alt='';im.draggable=false;
     return im;
   }
-  function mount(panel,{version,run,details}){
+  function mount(panel,{version,buildCode,run,details}){
+    const label=typeof version==='string'&&/^\d+\.\d+\.\d+$/.test(version)?'v'+version:'—';
+    const build=Number.isSafeInteger(buildCode)&&buildCode>0?' · 构建 '+buildCode:'';
     const head=node(panel,'header','atm-head');
     const group=node(head,'div');
     node(group,'div','atm-overline','ASTRAL ARCHIVE / MENU');
@@ -55,7 +57,8 @@
     action(main,'atm-primary','all','检查更新','客户端、资源与公告','scan');
     const footer=node(main,'footer','atm-footer');
     button(footer,'','版本与存储　›',e=>show('about',e.currentTarget));
-    node(main,'small','atm-build','客户端 '+version);
+    node(main,'small','atm-build','客户端 '+label);
+    node(about,'p','atm-detail-build','客户端 '+label+build);
     about.append(details);
     const maintenance=node(about,'details','atm-maintenance');
     node(maintenance,'summary',null,'维护工具');
