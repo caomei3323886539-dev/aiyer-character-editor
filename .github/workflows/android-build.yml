@@ -305,11 +305,15 @@ jobs:
               assert len(retired)==len(set(retired))==19
               original=json.loads(pathlib.Path('assets/suntrack-systems/manifest.json').read_text())
               sun=json.loads(z.read('assets/assets/suntrack-systems/manifest.json'))
-              assert sun['files']==[item for item in original['files'] if 'assets/suntrack-systems/'+item['name'] not in retired]
+              expected_sun=[item for item in original['files'] if 'assets/suntrack-systems/'+item['name'] not in retired]
+              assert [pathlib.Path(item['name']).stem for item in sun['files']]==[pathlib.Path(item['name']).stem for item in expected_sun]
+              assert [(item['width'], item['height'], item['alpha']) for item in sun['files']]==[(item['width'], item['height'], item['alpha']) for item in expected_sun]
               assert set(sun['retired'])==set(original['retired'])|set(retired)
-              assert len([p for p in z.namelist() if p.startswith('assets/assets/roster-glass/') and p.endswith('.png')])==22
+              roster=[p for p in z.namelist() if p.startswith('assets/assets/roster-glass/') and p.endswith(('.png','.webp'))]
+              assert len(roster)==22
               for item in ['toolbar/search','toolbar/atlas-emblem','background/sky-orbits']:
-                  assert 'assets/assets/character-atlas/'+item+'.png' in z.namelist()
+                  packed='assets/assets/character-atlas/'+item
+                  assert packed+'.png' in z.namelist() or packed+'.webp' in z.namelist()
               assert b'assets/character-atlas/card/' not in z.read('assets/astral-character-atlas.css')
               for entry in sun['files']:
                   src='assets/assets/suntrack-systems/'+entry['name']

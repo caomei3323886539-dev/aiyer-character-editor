@@ -30,10 +30,7 @@ val syncWeb by tasks.registering(Sync::class) {
         include("avatar.png", "portrait.png", "battle-portrait.png")
         into("assets/character/official/CHR-900001/r1")
     }
-    from(rootProject.projectDir.parentFile.resolve("resource-updates/295/2/assets/character/official/CHR-900001/r2")) {
-        include("avatar.png", "portrait.png", "battle-portrait.png")
-        into("assets/character/official/CHR-900001/r2")
-    }
+    // r2 art is byte-identical to r1; the WebView interceptor aliases r2 URLs to r1.
     from(rootProject.projectDir.parentFile) { exclude("assets/lobby-recruit-carousel/limited-slaytia.png","assets/lobby-recruit-carousel/limited-felicia.png","assets/lobby-recruit-carousel/regular-stars.png","assets/recruitment/slaytia.webp","assets/recruitment/felicia.webp","assets/recruitment/regular-stars-showcase.webp"); include("*.html", "*.js", "*.css", "*.webmanifest", "assets/**"); exclude("service-worker.js", "assets/icons/icon-1024-truecolor.png")
         // Android-only exclusions: keep originals in Git and web deployment.
         exclude("assets/landscape/file_000000001c6082118d4984880eaf2623.png",
@@ -60,6 +57,8 @@ val syncWeb by tasks.registering(Sync::class) {
     inputs.file(optimizer)
     val slimUi = rootProject.file("tools/slim_ui.py")
     inputs.file(slimUi)
+    val webpOptimizer = rootProject.file("tools/optimize_stage_webp.py")
+    inputs.file(webpOptimizer)
     exclude { details ->
         details.path == "assets/landscape/$legacyArt" &&
             referenceFiles.none { it.readText().contains(legacyArt) }
@@ -82,6 +81,7 @@ val syncWeb by tasks.registering(Sync::class) {
             project.exec { commandLine("python3", optimizer.absolutePath, destinationDir.absolutePath) }
         }
         project.exec { commandLine("python3", slimUi.absolutePath, destinationDir.absolutePath) }
+        project.exec { commandLine("python3", webpOptimizer.absolutePath, destinationDir.absolutePath) }
         destinationDir.resolve("android-build-version.js").writeText("window.AstralBuildVersion = \"$astralVersion\";\nwindow.AstralBuildCode = $astralBuildCode;\n")
     }
 }

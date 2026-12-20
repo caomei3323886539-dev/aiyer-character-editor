@@ -28,6 +28,7 @@ class ResourceDiscovery(private val context: Context) {
         val out=linkedMapOf<String,Entry>()
         for(dir in ResourcePolicy.roots(policyCode))walk("assets/$dir",out)
         if(policyCode>=ResourcePolicy.MIN_ENGINE_CODE)for(name in context.assets.list("assets")?:emptyArray<String>()){val path="assets/$name";if(valid(path))out[path]=digest(path)}
+        out.putAll(OfficialArtAlias.aliasesFor(out))
         return out
     }
     fun fetchPreview():JSONObject {
@@ -36,6 +37,7 @@ class ResourceDiscovery(private val context: Context) {
         for(base in ResourceSources.bases){
             val connection=try{ResourceSources.openHttps("$base/$code/manifest.json",null)}catch(e:Exception){last=e;continue}
             try {
+                if(connection.responseCode==404){last=IllegalStateException("暂无可用资源清单");continue}
                 if(connection.responseCode!=200){last=IllegalStateException("资源清单暂不可用 (HTTP "+connection.responseCode+")");continue}
                 val out=java.io.ByteArrayOutputStream()
                 connection.inputStream.use { input ->
@@ -46,7 +48,7 @@ class ResourceDiscovery(private val context: Context) {
             } catch(e:Exception){last=e}
             finally { connection.disconnect() }
         }
-        throw (last?:IllegalStateException("资源清单暂不可用"))
+        throw (last?:IllegalStateException("暂无可用资源清单"))
     }
     // Preview only: remote manifests are not trusted for installation.
     fun compare(raw:String):JSONObject {
