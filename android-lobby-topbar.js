@@ -12,136 +12,10 @@ const xp=el('span',identity,'at-xp');
 const bar=el('i',xp);
 const xpText=el('span',identity,'at-xp-text');
 xp.setAttribute('aria-hidden','true');
-const dialog=el('dialog',document.body,'at-aal at-profile at-profile-v2');
-const header=el('header',dialog,'at-profile-head');
-const back=el('button',header,'at-profile-back');back.type='button';back.setAttribute('aria-label','返回');
-back.onclick=()=>dialog.close();
-const title=el('h2',header,'','个人档案');
-title.id='astralAccountLevelTitle';
-dialog.setAttribute('aria-labelledby',title.id);
-const close=el('button',header,'at-profile-home');close.type='button';close.setAttribute('aria-label','返回主页');
-close.onclick=()=>dialog.close();
-const art=el('img',dialog,'at-profile-art');art.alt='';
-const sections=el('nav',dialog,'at-profile-sections');
-sections.setAttribute('aria-label','档案分区');
-const panels=el('div',dialog,'at-profile-panels');
-panels.tabIndex=0;
-panels.setAttribute('aria-label','个人档案内容');
-panels.setAttribute('role','region');
-const info=el('section',panels,'at-profile-panel at-profile-info');
-el('h3',info,'','账号信息');
-const avatar=el('img',info,'at-profile-avatar');avatar.alt='';avatar.hidden=true;
-const profileName=el('strong',info,'at-profile-name');
-const uidRow=el('div',info,'at-profile-line');
-const uidText=el('span',uidRow,'');
-const copy=el('button',uidRow,'','复制');copy.type='button';
-const profileXP=el('progress',info,'at-profile-xp');profileXP.max=100;
-profileXP.setAttribute('aria-label','账号等级经验');
-const profileRank=el('p',info,'at-profile-rank');
-const profileStatus=el('p',info,'at-profile-status');profileStatus.setAttribute('role','status');
-copy.onclick=async()=>{
- try{await navigator.clipboard.writeText(copy.dataset.uid);profileStatus.textContent='UID 已复制。'}
- catch{profileStatus.textContent='无法复制，请长按选中 UID。'}
-};
-const signature=el('section',panels,'at-profile-panel at-profile-signature-panel');
-el('h3',signature,'','个人签名');
-const signatureInput=el('input',signature,'at-profile-signature');signatureInput.maxLength=60;
-signatureInput.setAttribute('aria-label','个人签名');signatureInput.placeholder='填写个人签名';
-const saveSignature=el('button',signature,'','保存');saveSignature.type='button';
-const showcase=el('section',panels,'at-profile-panel at-profile-showcase');
-el('h3',showcase,'','展示角色');
-const slots=el('div',showcase,'at-profile-slots');
-const jump=el('button',showcase,'at-profile-choose','更换角色');jump.type='button';
-jump.disabled=true;
-jump.onclick=()=>{
- const select=slots.querySelector('select:not(:disabled)');
- if(!select)return;
- select.focus();
- try{select.showPicker?.()}catch {/* Slot remains focused on WebViews that disallow opening it programmatically. */}
-};
-const sectionButtons=[['账号信息',info],['个人签名',signature],['展示角色',showcase]].map(([label,target],index)=>{
- const button=el('button',sections,'at-profile-section',label);button.type='button';
- target.id='astralProfileSection'+index;
- button.setAttribute('aria-controls',target.id);
- const activate=()=>sectionButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
- button.onclick=()=>{
-  activate();
-  const offset=target.getBoundingClientRect().top-panels.getBoundingClientRect().top+panels.scrollTop;
-  panels.scrollTo({top:offset,behavior:'instant'});
-  const field=target.querySelector('input:not(:disabled),select:not(:disabled)');
-  field?.focus({preventScroll:true});
- };
- return button;
-});
-const rewards=el('details',panels,'at-profile-panel');
-el('summary',rewards,'','权限等级与阶段奖励');
+const dialog=window.AstralProfile.dialog;
+const rewards=window.AstralProfile.rewards;
 const summary=el('p',rewards,'');
 summary.setAttribute('role','status');
-let roster=[],profileOwner=null;
-const account=()=>window.AstralAccountUI?.state()?.account;
-const profileKey=()=>profileOwner?'astral-profile-v1:'+profileOwner:null;
-function readProfile(){
- try{return JSON.parse(localStorage.getItem(profileKey()))||{}}catch{return {}}
-}
-function saveProfile(data){
- if(!profileKey()||account()?.user_id!==profileOwner)return;
- try{localStorage.setItem(profileKey(),JSON.stringify(data));profileStatus.textContent='已保存到此设备。'}
- catch{profileStatus.textContent='无法保存，请检查存储空间。'}
-}
-saveSignature.onclick=()=>saveProfile({...readProfile(),signature:signatureInput.value.trim()});
-function renderShowcase(){
- slots.replaceChildren();
- jump.disabled=!roster.length;
- const saved=readProfile();
- for(let index=0;index<3;index++){
-  const id=saved.slots?.[index], selected=roster.find(character=>character.id===id);
-  const card=el('label',slots,'at-profile-slot'+(selected?' at-profile-slot-selected':''));
-  if(selected?.portrait){const img=el('img',card,'');img.src=selected.portrait;img.alt='';}
-  else {el('span',card,'at-profile-plus','＋');el('span',card,'at-profile-empty','未设置');}
-  const select=el('select',card,'');select.disabled=!roster.length;
-  select.setAttribute('aria-label','展示角色 '+(index+1));
-  el('option',select,'','空位').value='';
-  for(const character of roster){
-   if(character.id===id||!saved.slots?.includes(character.id))
-    el('option',select,'',character.name).value=character.id;
-  }
-  select.value=selected?.id||'';
-  select.onchange=()=>{
-   const latest=readProfile();
-   const next=Array.from({length:3},(_,j)=>j===index?select.value:(latest.slots?.[j]||''));
-   if(select.value&&next.filter(value=>value===select.value).length>1){renderShowcase();return;}
-   saveProfile({...latest,slots:next});renderShowcase();
-  };
- }
-}
-async function openProfile(){
- profileOwner=account()?.user_id||null;
- const owner=profileOwner;
- roster=[];
- signatureInput.value=readProfile().signature?.slice?.(0,60)||'';
- signatureInput.disabled=saveSignature.disabled=!owner;
- profileStatus.textContent=owner?'':'登录后可编辑个人档案。';
- const portrait=document.getElementById('portrait');
- const src=portrait&&!portrait.hidden?portrait.getAttribute('src'):null;
- art.hidden=avatar.hidden=!src;
- if(src){art.src=avatar.src=src;}else{art.removeAttribute('src');avatar.removeAttribute('src');}
- const background=document.getElementById('bg')?.getAttribute('src');
- dialog.style.setProperty('--at-profile-scene',background?'url('+JSON.stringify(background)+')':'');
- renderShowcase();
- dialog.showModal();
- panels.scrollTop=0;
- rewards.open=false;
- sectionButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===0)));
- try{
-  const result=await window.AstralPlayerRoster?.load();
-  if(dialog.open&&profileOwner===owner&&account()?.user_id===owner&&result?.state==='ready'){
-   roster=result.roster;renderShowcase();
-  }
- }catch{}
-}
-window.addEventListener('astral-account-change',()=>{
- if(dialog.open&&account()?.user_id!==profileOwner){dialog.close();profileOwner=null;roster=[]}
-});
 const claim=el('button',rewards,'at-aal-action','领取累计升级货币');
 claim.type='button';
 claim.hidden=true;
@@ -169,13 +43,10 @@ function paintAccount(){
  xpText.textContent=max?'已满级':limit?valueText(current)+' / '+valueText(limit):'— / —';
  xp.classList.toggle('at-xp-filled',percent>0);
  identity.setAttribute('aria-label',nickname.textContent+'，权限等级 '+rank+'，打开个人档案');
- profileName.textContent=nickname.textContent;
- const uid=String(a?.uid??'');copy.dataset.uid=uid;copy.disabled=!uid;
- uidText.textContent='UID '+(uid||'—');
+ const uid=String(a?.uid??'');
  if(uid)dialog.dataset.profileUid='UID '+uid;else delete dialog.dataset.profileUid;
- profileRank.textContent='Lv. '+rank+'　EXP '+xpText.textContent;
- profileXP.value=percent;
  claim.hidden=!progress||!Array.isArray(progress.rewardClaims)||progress.rewardClaims.length>=progress.level-1;
+ window.AstralProfile?.updateLevel(rank,xpText.textContent,percent,!claim.hidden);
  const stage=rules?.levels[rank-1]?.stage;
  summary.textContent=progress?'Lv. '+rank+(stage?' · '+stage:'')+'　累计 '+valueText(progress.xp)+' EXP'+
    (max?' · 已满级':' · 距升级 '+valueText(limit-current)+' EXP'):status;
@@ -203,7 +74,7 @@ function syncAccountLevel({force=true}={}){
 }
 
 identity.onclick=async()=>{
- void openProfile();
+ void window.AstralProfile.open();
  void syncAccountLevel();
  if(rules)return;
  try{

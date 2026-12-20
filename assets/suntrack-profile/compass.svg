@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+ <defs>
+  <radialGradient id="sea"><stop stop-color="#132561"/><stop offset="1" stop-color="#358af6"/></radialGradient>
+  <g id="arm"><path d="M40 40 32 32 40 1 48 32Z" fill="#fff9cb" stroke="#a77330" stroke-width="1.4"/><path d="M40 38V4L47 32Z" fill="#e8a539"/><path d="M40 34 36 30 40 13 44 30Z" fill="#3456b3"/></g>
+ </defs>
+ <path d="M40 26 11 11 26 40 11 69 40 54 69 69 54 40 69 11Z" fill="#7ba7ff" stroke="#233a83" stroke-width="2"/>
+ <circle cx="40" cy="40" r="31" fill="url(#sea)" stroke="#72552f" stroke-width="5"/>
+ <circle cx="40" cy="40" r="31" fill="none" stroke="#ffda87" stroke-width="3"/>
+ <circle cx="40" cy="40" r="24" fill="none" stroke="#f9ecba" stroke-dasharray="2 4" stroke-width="2"/>
+ <use href="#arm"/><use href="#arm" transform="rotate(90 40 40)"/><use href="#arm" transform="rotate(180 40 40)"/><use href="#arm" transform="rotate(270 40 40)"/>
+ <circle cx="40" cy="40" r="9" fill="#fff5b3" stroke="#b07d35" stroke-width="2"/><path d="M40 32 46 40 40 48 34 40Z" fill="#3761ca"/>
+</svg>

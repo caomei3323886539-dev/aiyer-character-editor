@@ -9,7 +9,10 @@ art = Path(os.getenv('ASTRAL_PROFILE_ASSETS', root))
 host = 'https://appassets.androidplatform.net'
 markup = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <style>html,body{margin:0;font:16px system-ui}*,*::before,*::after{box-sizing:border-box}</style>
+<link rel="stylesheet" href="android-back-button.css">
+<link rel="stylesheet" href="android-four-chrome.css">
 <link rel="stylesheet" href="android-lobby-orbit.css">
+<link rel="stylesheet" href="android-account-profile.css">
 <div id="lobby"><div class="top"><button id="settings" type="button">设置</button></div></div>
 <img id="bg" hidden src="assets/lobby-orbit/terrace-day.webp">
 <img id="portrait" alt="" src="assets/recruitment/startrack/avatar-slaytia.png">
@@ -19,10 +22,10 @@ window.AstralAccountUI={
  state:()=>({account:owner ? {user_id:owner,uid:10000001,nickname:'弥亚mia'}:null}),
  accountLevel:async(action)=>{if(action==='claim')claims++;return {level:14,xp:500,levelStartXp:0,nextLevelXp:1000,rewardClaims:[]}}
 };
-window.AstralPlayerRoster={load:async()=>({state:'ready',roster:[
- {id:'CHR-900001',name:'斯蕾缇娅',portrait:'assets/recruitment/startrack/avatar-slaytia.png'},
- {id:'CHR-900002',name:'菲莉娅',portrait:'assets/recruitment/startrack/avatar-slaytia.png'}]})};
-</script><script src="android-lobby-topbar.js"></script></html>"""
+window.AstralPlayerRoster={load:async()=>({state:'ready',roster:owner==='account-a'?[
+ {id:'CHR-900001',revision:2,name:'斯蕾缇娅',portrait:'assets/recruitment/startrack/avatar-slaytia.png'},
+ {id:'CHR-900002',revision:1,name:'菲莉娅',portrait:'assets/character/official/CHR-900002/r1/portrait.png'}]:[]})};
+</script><script src="android-account-profile.js"></script><script src="android-lobby-topbar.js"></script></html>"""
 
 def route(r):
     u = urlsplit(r.request.url)
@@ -52,8 +55,8 @@ with sync_playwright() as pw:
         identity.click()
         dlg.get_by_text('UID 10000001',exact=True).wait_for()
         assert dlg.evaluate("""async d=>{
-          const b=[...d.querySelectorAll('.at-profile-head button')],nav=d.querySelector('nav'),
-          panel=d.querySelector('.at-profile-panels'), cards=[...d.querySelectorAll('.at-profile-slot')];
+          const b=[...d.querySelectorAll('.ap-head button')],nav=d.querySelector('nav'),
+          panel=d.querySelector('.ap-panels'), cards=[...d.querySelectorAll('.at-profile-slot')];
           const rects=[...b,nav,panel,...cards].map(e=>e.getBoundingClientRect());
           const urls=b.map(x=>getComputedStyle(x).backgroundImage.match(/url\\(["']?(.*?)["']?\\)/)?.[1]);
           const bytes=await Promise.all(urls.map(async (s)=>{const r=await fetch(s);return r.ok&&(await r.arrayBuffer()).byteLength>1000}));
@@ -65,42 +68,63 @@ with sync_playwright() as pw:
             && panel.scrollWidth<=panel.clientWidth+3&&cards.length===3
             && (innerWidth<innerHeight||nav.getBoundingClientRect().right<panel.getBoundingClientRect().left);
         }"""), (w,h)
-        dlg.get_by_role('button',name='展示角色').click()
-        assert dlg.get_by_role('button',name='展示角色').get_attribute('aria-pressed')=='true'
+        friends=dlg.get_by_role('button',name='好友列表',exact=True)
+        friends.click()
+        assert friends.get_attribute('aria-pressed')=='true' and dlg.locator('.ap-social').is_visible()
+        dlg.get_by_role('button',name='返回',exact=True).click()
+        assert dlg.locator('.ap-panels').is_visible()
         dlg.get_by_role('button',name='返回',exact=True).click()
         assert not dlg.is_visible()
     p.set_viewport_size({'width':1280,'height':720})
     identity.click()
-    dlg.get_by_role('button',name='复制',exact=True).click()
+    dlg.get_by_role('button',name='复制 UID',exact=True).click()
     assert p.evaluate('navigator.clipboard.readText()')=='10000001'
+    dlg.get_by_role('button',name='编辑个人签名').click()
     field=dlg.get_by_role('textbox',name='个人签名')
     field.fill('星光')
     dlg.get_by_role('button',name='保存',exact=True).click()
-    slots=dlg.get_by_role('combobox')
-    slots.nth(0).select_option('CHR-900001')
+    slots=dlg.locator('.at-profile-slot')
+    choices=dlg.locator('.ap-choices')
+    expect(slots.locator('b')).to_have_text(['斯蕾缇娅','菲莉娅'])
+    slots.first.click()
+    dlg.get_by_role('button',name='清空此位置').click()
+    assert slots.first.locator('.ap-plus').is_visible()
+    slots.first.click()
+    choices.get_by_text('斯蕾缇娅').click()
     assert dlg.locator('.at-profile-slots').evaluate(r'''async box=>{
       const cards=[...box.querySelectorAll('.at-profile-slot')];
       const urls=cards.map(c=>getComputedStyle(c,'::after').backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]);
       return urls[0].endsWith('assets/roster-glass/card/selected.png')
-        && urls[1].endsWith('assets/roster-glass/card/frame.png')
+        && urls[2].endsWith('assets/roster-glass/card/frame.png')
         && (await Promise.all(urls.map(async u=>(await fetch(u)).ok))).every(Boolean);
     }''')
-    assert not slots.nth(1).locator('option[value="CHR-900001"]').count()
+    slots.nth(1).click()
+    choices.get_by_text('斯蕾缇娅').click()
+    expect(slots.locator('b')).to_have_text(['菲莉娅','斯蕾缇娅'])
+    dlg.get_by_role('button',name='更换头像').click()
+    choices.get_by_text('菲莉娅').click()
+    dlg.get_by_role('button',name='切换档案立绘').click()
+    choices.get_by_text('菲莉娅').click()
     dlg.get_by_role('button',name='返回主页',exact=True).click()
     identity.click()
-    expect(field).to_have_value('星光')
-    expect(slots.nth(0)).to_have_value('CHR-900001')
-    dlg.get_by_text('权限等级与阶段奖励',exact=True).click()
+    expect(dlg.locator('.ap-sign span')).to_have_text('星光')
+    expect(slots.locator('b')).to_have_text(['菲莉娅','斯蕾缇娅'])
+    for selector,filename in [('.ap-avatar img','avatar.png'),('.at-profile-art','portrait.png')]:
+        picture=dlg.locator(selector)
+        expect(picture).to_have_attribute('src','assets/character/official/CHR-900002/r1/'+filename)
+        assert picture.evaluate('img=>img.decode().then(()=>img.naturalWidth>0)')
+    dlg.get_by_role('button',name='权限等级与阶段奖励').click()
     dlg.get_by_role('button',name='领取累计升级货币').click()
     assert p.evaluate('claims')==1
     p.evaluate("owner='account-b';dispatchEvent(new Event('astral-account-change'))")
     assert not dlg.is_visible()
     identity.click()
-    expect(field).to_have_value('')
-    expect(slots.nth(0)).to_have_value('')
+    expect(dlg.locator('.ap-sign span')).to_have_text('愿群星照亮前路。')
+    expect(slots.locator('.ap-plus')).to_have_count(3)
+    assert not dlg.locator('.at-profile-art').is_visible()
     p.evaluate("owner=null;dispatchEvent(new Event('astral-account-change'))")
     identity.click()
-    assert field.is_disabled() and dlg.get_by_role('button',name='复制',exact=True).is_disabled()
+    assert dlg.get_by_role('button',name='编辑个人签名').is_disabled() and dlg.get_by_role('button',name='复制 UID',exact=True).is_disabled()
     assert not errors,errors
     browser.close()
 print('PASS: original PNG controls, 6 viewport sizes, navigation, UID copy, signature, 3 slots, rewards and account isolation')

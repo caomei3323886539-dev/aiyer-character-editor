@@ -144,14 +144,69 @@ with sync_playwright() as pw:
     identity.click()
     aal=p.get_by_role('dialog',name='个人档案')
     aal.get_by_text('UID 10000001',exact=True).wait_for()
-    aal.get_by_text('权限等级与阶段奖励',exact=True).click()
+    aal.get_by_role('button',name='权限等级与阶段奖励').click()
     aal.get_by_text('累计 2,900 EXP',exact=False).wait_for()
+    aal.get_by_role('button',name='关闭',exact=True).click()
+    aal.get_by_role('button',name='编辑个人签名').click()
     aal.get_by_role('textbox',name='个人签名').fill('星光')
     aal.get_by_role('button',name='保存',exact=True).click()
     aal.get_by_role('button',name='返回',exact=True).click()
     identity.click()
-    assert aal.get_by_role('textbox',name='个人签名').input_value()=='星光'
+    assert aal.get_by_role('button',name='编辑个人签名').inner_text().startswith('星光')
+    assert not aal.locator('.at-profile-art').is_visible()
+    assert aal.locator('.at-profile-slot .ap-plus').count()==3
     aal.get_by_role('button',name='返回主页',exact=True).click()
+    p.evaluate("fixtureOwned=true;dispatchEvent(new Event('astral-account-change'))")
+    identity.click()
+    aal.locator('.at-profile-art').wait_for()
+    aal.locator('.at-profile-slot b').get_by_text('斯蕾缇娅').wait_for()
+    # No scrolling through the main panels or overlapping layers on compact or wide screens.
+    for w,h in [(480,360),(640,400),(640,360),(853,394),(915,412),(980,420),(1280,591),(1280,720),(1600,720)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        assert aal.evaluate("""root=>{
+          const box=s=>root.querySelector(s).getBoundingClientRect();
+          const head=box('.ap-head'),nav=box('.ap-nav'),info=box('.ap-details'),sign=box('.ap-sign'),show=box('.ap-showcase');
+          const art=box('.at-profile-art'),faceX=art.left+art.width*.50;
+          return root.scrollTop===0 && head.bottom<info.top && info.bottom<sign.top &&
+            sign.bottom<show.top && show.bottom<innerHeight && nav.right<faceX && faceX<info.left &&
+            [...root.querySelectorAll('button')].filter(b=>b.offsetWidth).every(b=>{
+              const r=b.getBoundingClientRect();
+              return r.left>=0 && r.top>=0 && r.right<=innerWidth+1 && r.bottom<=innerHeight+1 &&
+                b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+            })
+        }"""), (w,h)
+    p.set_viewport_size(dict(width=640,height=400))
+    aal.get_by_role('button',name='隐藏界面').click()
+    assert aal.locator('.ap-head').is_hidden()
+    assert p.evaluate('AstralSettingsReturn.back()') and aal.locator('.ap-head').is_visible()
+    aal.get_by_role('button',name='编辑展示角色').click()
+    aal.get_by_role('button',name='位置 2',exact=False).click()
+    aal.locator('.ap-choices button').first.click()
+    assert aal.locator('.at-profile-slot').nth(1).inner_text()=='斯蕾缇娅'
+    assert aal.locator('.at-profile-slot b').count()==1
+    aal.get_by_role('button',name='更换头像').click()
+    aal.locator('.ap-choices button').first.click()
+    aal.get_by_role('button',name='编辑档案昵称').click()
+    aal.get_by_role('textbox',name='档案昵称').fill('星之旅人')
+    aal.get_by_role('button',name='保存',exact=True).click()
+    assert aal.locator('.ap-name strong').inner_text()=='星之旅人'
+    assert '测试档案' in identity.inner_text()
+    aal.get_by_role('button',name='添加好友').click()
+    aal.get_by_role('textbox',name='好友 UID').fill('10000001')
+    aal.get_by_role('button',name='保存到好友列表').click()
+    aal.get_by_text('不能添加自己的 UID。').wait_for()
+    aal.get_by_role('textbox',name='好友 UID').fill('10000002')
+    aal.get_by_role('button',name='保存到好友列表').click()
+    aal.get_by_text('UID 10000002',exact=True).wait_for()
+    assert p.evaluate('AstralSettingsReturn.back()') and aal.locator('.ap-panels').is_visible()
+    aal.get_by_role('button',name='编辑个人签名').click()
+    p.evaluate("fixtureMode='guest';fixtureOwned=false;dispatchEvent(new Event('astral-account-change'))")
+    assert aal.is_hidden()
+    identity.click()
+    assert '星之旅人' not in aal.inner_text() and '星光' not in aal.inner_text()
+    assert not aal.locator('.at-profile-art').is_visible()
+    aal.get_by_role('button',name='返回主页',exact=True).click()
+    p.set_viewport_size(dict(width=1280,height=720))
     p.evaluate("fixtureMode='guest';dispatchEvent(new Event('astral-account-change'))")
     identity.get_by_text('Lv. —',exact=True).wait_for()
     p.evaluate("fixtureMode='ready';dispatchEvent(new Event('astral-account-change'))")

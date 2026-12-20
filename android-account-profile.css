@@ -1,0 +1,321 @@
+/* The portrait is anchored by the face, independently of the two control columns. */
+dialog.at-profile {
+  --ink: #172f66;
+  --blue: #294f9e;
+  --ice: #2ae4fa;
+  --left: max(1.35vw,env(safe-area-inset-left));
+  --right: max(1.35vw,env(safe-area-inset-right));
+  --top: calc(max(48px,8.65dvh) + env(safe-area-inset-top));
+  --bottom: max(4.55dvh,env(safe-area-inset-bottom));
+  --panel: clamp(34.4vw,74dvh,42vw);
+  --gap: 1.65dvh;
+  --gutter: 1.33vw;
+  --round: clamp(8px,2.35dvh,28px);
+  --shadow: 0 .38dvh 1dvh #163c844d,0 .14dvh .17dvh #2259a421;
+  --label: clamp(13px,min(1.68vw,3.65dvh),38px);
+  --small: clamp(11px,min(1.36vw,2.95dvh),30px);
+  position: fixed;
+  inset: 0;
+  width: 100%; height: 100%;
+  max-width: none; max-height: none;
+  margin: 0; padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: #c8ecff url('assets/lobby-orbit/terrace-day.webp') center/cover no-repeat;
+  border: 0; border-radius: 0;
+  line-height: 1.2;
+  font-weight: 700;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.at-profile [hidden] {display: none!important}
+.at-profile button {
+  display: flex; align-items: center; justify-content: center;
+  min-width: 0; min-height: 0; padding: 0;
+  border: none; box-shadow: none; border-radius: 0;
+  background: none; color: inherit; font: inherit;
+  touch-action: manipulation;
+}
+.at-profile button:active:not(:disabled) {filter: brightness(.92)}
+.at-profile button:focus-visible {outline: 2px solid #078ddb; outline-offset: -2px}
+.at-profile svg {width: 1em; height: 1em; flex: none}
+.at-profile :is(h2,h3,p) {margin: 0; font: inherit}
+.at-profile-art {
+  position: absolute; bottom: 0; left: 36.8%; transform: translateX(-50%);
+  height: 91%; width: 63%; object-fit: contain; object-position: bottom;
+  pointer-events: none;
+}
+.at-profile-art.ap-book {
+  width: auto; height: min(101%,57vw); bottom: -7%; max-width: none;
+  object-fit: fill;
+}
+.ap-head {
+  position: absolute; inset: 0 0 auto;
+  display: flex; align-items: center;
+  height: var(--top);
+  padding: env(safe-area-inset-top) var(--right) 0 var(--left); gap: 1.45vw;
+  background: linear-gradient(110deg,#fffffff0,#edf6ffcc 36%,#fafdffca);
+  font-size: clamp(20px,min(2.45vw,5.3dvh),54px);
+  box-shadow: inset 0 -1px #ffffffc9,0 2px 7px #447cb634;
+}
+.at-profile .ap-head h2 {flex: 1; font-weight: 900; letter-spacing: .025em}
+.ap-head button:is(.astral-home-button,.astral-back-button) {
+  width: max(54px,10.7dvh)!important;
+  height: max(48px,7dvh)!important;
+  background-size: 100% auto!important;
+}
+.ap-nav {
+  position: absolute; left: var(--left); top: max(19.3%,calc(var(--top) + 3dvh));
+  display: grid; gap: max(3px,1.3dvh);
+  width: max(15.95vw,111px);
+}
+.ap-nav button {
+  position: relative; isolation: isolate;
+  height: max(41px,8.8dvh); gap: .55em;
+  font-size: clamp(14px,min(1.83vw,4dvh),42px);
+  font-weight: 800; letter-spacing: .03em; white-space: nowrap;
+}
+.ap-nav svg {width: 1.13em; height: 1.13em}
+.ap-nav button::before {
+  content: ''; position: absolute; inset: 5% 4%; z-index: -1;
+  background: linear-gradient(120deg,#fff,#f0f7ffed);
+  transform: skewX(-20deg);
+  border-radius: .3em; border: max(1px,.2dvh) solid #fff;
+  box-shadow: var(--shadow);
+}
+.ap-nav button[aria-pressed=true] {color: #fff}
+.ap-nav button[aria-pressed=true]::before {
+  background: linear-gradient(100deg,#143572,#284fa3);
+  box-shadow: inset .35em 0 var(--ice),var(--shadow);
+}
+.ap-tools {
+  display: flex; gap: max(5px,1.1vw);
+  position: absolute; bottom: max(3.8dvh,env(safe-area-inset-bottom)); left: var(--left);
+}
+.ap-tools button {
+  width: max(44px,8.7dvh); aspect-ratio: 1; position: relative;
+  font-size: max(19px,4.1dvh); isolation: isolate;
+}
+.ap-tools button::before {
+  content: ''; position: absolute; inset: 6%; z-index: -1;
+  background: linear-gradient(#fff,#eef6ff);
+  border: 1px solid #94aed8; border-radius: 50%; box-shadow: var(--shadow);
+}
+.ap-clean :is(.ap-head,.ap-nav,.ap-panels,.ap-social,.ap-switch,.ap-toast) {display:none}
+.ap-clean .ap-view {opacity: .56}
+.ap-panels,.ap-social {
+  position: absolute;
+  inset: calc(var(--top) + 2.45dvh) var(--right) var(--bottom) auto;
+  width: var(--panel);
+}
+.ap-panels {
+  display: grid; grid-template-rows: minmax(0,32.7fr) minmax(0,10fr) minmax(0,37.8fr);
+  gap: var(--gap);
+}
+.ap-panel {
+  position: relative; min-width: 0;
+  border: clamp(1.5px,.38dvh,4px) solid white;
+  border-radius: var(--round);
+  background:
+    linear-gradient(135deg,#39e6fa 0 49%,transparent 50%) no-repeat top left/4.9dvh 4.9dvh,
+    repeating-linear-gradient(45deg,#fff2 0 3.4dvh,transparent 3.4dvh 6.8dvh),
+    repeating-linear-gradient(-45deg,#fff2 0 3.4dvh,transparent 3.4dvh 6.8dvh),
+    linear-gradient(110deg,#f9fcfff7,#e0eefff2);
+  box-shadow: var(--shadow); overflow: hidden;
+  font-size: var(--label);
+}
+.ap-strip {
+  display: flex; justify-content: space-between; align-items: center;
+  height: max(23px,5.2dvh); padding: 0 var(--gutter) 0 calc(var(--gutter) * 1.23);
+  color: #fff;
+  background: linear-gradient(135deg,#25e2ff 0 49%,transparent 50%) no-repeat left top/3.8dvh 3.8dvh,
+    linear-gradient(#4068ad,#15336c);
+}
+.ap-strip h3 {font-size: .91em}
+.ap-strip .ap-copy {font-size: var(--small); gap: .5em; line-height: 1; height: 100%}
+.ap-identity {
+  display: grid;
+  grid-template-columns: 26% minmax(0,1fr);
+  grid-template-rows: 27fr 28fr 36fr; gap: 1.12dvh 1.2vw;
+  padding: 1.9dvh var(--gutter);
+  height: calc(100% - max(23px,5.2dvh));
+}
+.ap-identity .ap-avatar {
+  grid-row: 1/4; align-self: start; justify-self: center;
+  position: relative; height: min(18dvh,8.4vw); aspect-ratio: 1;
+  padding: .22dvh; background: white;
+  border: 1px solid #92ade7; border-radius: calc(var(--round)*.78); box-shadow: 0 2px 3px #2154a428;
+}
+.ap-face {
+  display: grid; place-items: center; position: relative; width: 100%; height: 100%;
+  min-height: 0; overflow: hidden; color: #81a9d8;
+  background: linear-gradient(140deg,#b7d7ff,#f6f9ff 52%,#cbc2fe);
+}
+.ap-face svg {width: 50%; height: 50%}
+.ap-face img {position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: center 12%}
+.ap-face .ap-slaytia {height: 283%; width: auto; max-width: none; top: -37%; left: 50%; transform: translateX(-50.7%)}
+.ap-face .ap-felicia {height: 198%; width: 198%; bottom: -30%; object-position: center}
+.ap-avatar .ap-face {border-radius: inherit}
+.ap-avatar i,.ap-name i,.ap-sign b {
+  display: grid; place-items: center; background: #f9fcff;
+  border: 1px solid #97b3d9; border-radius: .32em; color: var(--ink);
+}
+.ap-avatar i {
+  position: absolute; bottom: -2%; right: -2%; height: 30%; aspect-ratio: 1;
+  border-radius: 50%; box-shadow: 0 1px 3px #304e8855;
+}
+.ap-avatar i svg {width: 65%;height: 65%}
+.ap-identity .ap-name {
+  font-size: clamp(16px,min(2.28vw,5.15dvh),54px); justify-content: start;
+  gap: .55em; line-height: 1.2;
+}
+.ap-name strong,.at-profile-slot b,.ap-sign span {
+  min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.ap-name i {font-size: .55em; width: 1.75em; aspect-ratio: 1; flex: none}
+.ap-identity .ap-level {
+  font-size: var(--small); display: grid;
+  grid-template-columns: max-content minmax(0,1fr); gap: .2dvh 1em; line-height: 1.05;
+}
+.ap-level b {grid-row: span 2; align-self: center; white-space: nowrap}
+.ap-level span {text-align: right; font-size: max(10px,.79em); white-space: nowrap}
+.ap-level progress {
+  appearance: none; height: max(5px,1.75dvh); width: 100%;
+  border-radius: 1em; overflow: hidden; border: 1px solid #95b3dd;
+}
+.ap-level progress::-webkit-progress-bar {background: linear-gradient(#c2d6ee,#e0e9fc)}
+.ap-level progress::-webkit-progress-value {background: linear-gradient(105deg,#2bf6fc,#13cfe7); border-radius: 1em}
+.ap-identity .ap-badges {
+  position: relative; display: grid; grid-template-columns: 60% 18% 18%;
+  align-items: stretch; gap: 2%;
+  filter: drop-shadow(0 .25dvh .19dvh #38609e47);
+}
+.ap-badges span {
+  display: grid; place-items: center;
+  background: url('assets/suntrack-profile/traveler.svg') center/100% 100% no-repeat;
+  color: white; font-size: .93em; letter-spacing: .04em; text-shadow: 0 1px 3px #28167f;
+  padding-top: .09em;
+}
+.ap-badges i:first-of-type {background: url('assets/suntrack-profile/compass.svg') center/contain no-repeat}
+.ap-badges i:last-of-type {background: url('assets/suntrack-profile/book.svg') center/contain no-repeat}
+.ap-badges.ap-claimable::after {
+  content: ''; position: absolute; right: 0; top: 0; width: .46em; height: .46em;
+  background: #ff4770; border: 1px solid white; border-radius: 50%;
+}
+.ap-sign button,.ap-showcase .ap-show-head {width: 100%; height: 100%; justify-content: space-between; padding: 0 var(--gutter); gap: .5em}
+.ap-sign button {padding-left: calc(1.4 * var(--gutter))}
+.ap-sign b {display: flex; padding: .18em .55em; gap: .25em; flex: none; font-size: .85em}
+.ap-showcase {display: grid; grid-template-rows: 7.4dvh minmax(0,1fr)}
+.ap-show-head svg {font-size: .73em; box-sizing: content-box; padding: .2em; border-radius: .35em; border: 1px solid #afc3df; background: #fff}
+.at-profile-slots {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+  padding: 0 var(--gutter) 2.2dvh; gap: .85vw;
+}
+.at-profile-slots .at-profile-slot {
+  position: relative;
+  background: #fff; min-width: 0; overflow: hidden;
+  border: 1px solid #94b5ee; border-radius: calc(var(--round)*.75);
+  box-shadow: 0 .2dvh .55dvh #18419326; padding: .22dvh;
+  display: grid; grid-template-columns: 100%; grid-template-rows: minmax(0,1fr) 20%;
+}
+.at-profile-slot::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: url('assets/roster-glass/card/frame.png') center/100% 100% no-repeat;
+  opacity: .16;
+}
+.at-profile-slot-selected::after {background-image: url('assets/roster-glass/card/selected.png')}
+.at-profile-slot:focus-visible::after {opacity: .6}
+.at-profile-slot b {font-size: .84em}
+.at-profile-slot .ap-face {border-radius: calc(var(--round)*.65) calc(var(--round)*.65) 0 0}
+.at-profile-slot .ap-plus {
+  grid-row: span 2; height: 100%; display: grid; place-items: center;
+  border: max(1px,.3dvh) dashed #93bcff; border-radius: inherit;
+  background: linear-gradient(120deg,#deedff99,#f5fbff); font-size: 2.6em; font-weight: 800; color: #6ba7fc;
+}
+
+/* Secondary views stay inside the profile. Only their lists need to scroll. */
+.ap-social {display: flex; flex-direction: column}
+.ap-social .ap-strip {flex: none}
+.ap-social-body,.ap-sheet {font-size: clamp(14px,2.8dvh,23px); line-height: 1.45}
+.ap-social-body,.ap-sheet :is(.ap-rewards,.ap-body:not(:empty)) {padding: 1em}
+.ap-social-body {overflow: auto}
+.ap-social-body p,.ap-body p {font-size: .9em; color: #41628c; margin-bottom: .6em}
+.ap-friends > div {display: flex; align-items: center; gap: .5em; border-bottom: 1px solid #c0d8ef; padding: .5em 0}
+.ap-friends strong {flex: 1; min-width: 0; overflow-wrap: anywhere}
+.ap-friends small {display: block; color: #436197}
+.at-profile .ap-sheet {
+  padding: 0; width: min(490px,87vw); max-height: 88dvh;
+  overflow: auto; overscroll-behavior: contain; color: var(--ink);
+  background: linear-gradient(130deg,#fff,#e8f4ff); border: 2px solid #fff;
+  border-radius: 15px; box-shadow: 0 12px 44px #1533564d;
+}
+.ap-sheet::backdrop {background: #051e4d77}
+.ap-sheet header {
+  display: flex; position: sticky; top: 0; z-index: 1;
+  align-items: center; justify-content: space-between; padding: 0 .55em 0 1em;
+  background: linear-gradient(110deg,#142f6c,#3d6bc1); color: white;
+}
+.ap-sheet .ap-dismiss {font-size: 1.6em; width: 44px; height: 44px}
+.at-profile input {
+  font: inherit; font-weight: 500; color: var(--ink); padding: .55em;
+  background: #fff; border: 1px solid #8eaed4; border-radius: 8px;
+  width: 100%; user-select: text; margin-bottom: .5em;
+}
+.at-profile :is(.ap-social-body,.ap-body,.ap-rewards) button {
+  min-height: 42px; margin: .3em 0; width: 100%; padding: .3em .65em;
+  border-radius: 8px; border: 1px solid #adc9ef; background: white;
+}
+.at-profile .ap-friends > div button {width: auto}
+.at-profile :is(.ap-social-body,.ap-body,.ap-rewards) :is(button.ap-primary,.at-aal-action,button[aria-pressed=true]) {
+  background: linear-gradient(115deg,#3068c4,#194295); color: #fff;
+}
+.ap-choices {display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .6em}
+.ap-choices button {flex-direction: column; gap: .3em}
+.ap-choices b {font-size: .9em; overflow-wrap: anywhere}
+.ap-choices .ap-face {height: auto; aspect-ratio: 1; border-radius: .45em}
+.at-aal-milestones {list-style: none; padding: 0; margin: .6em 0 0}
+.at-aal-milestones li {display: flex; align-items: baseline; gap: .75em; padding: .5em 0; border-bottom: 1px solid #cde2fa}
+.at-aal-milestones strong {white-space: nowrap}
+.at-aal-milestones span {overflow-wrap: anywhere}
+.ap-toast {
+  position: absolute; left: 50%; bottom: 6dvh; transform: translateX(-50%); z-index: 1;
+  color: white; background: #142f6ce6; box-shadow: var(--shadow); border-radius: 2em;
+  font-size: max(13px,2.6dvh); padding: .6em 1.2em; pointer-events: none;
+}
+.ap-sheet .ap-error {padding: .3em 1em .8em; color: #a62d4e}
+.at-profile :is(.ap-toast,.ap-error):empty {display: none}
+
+@media (max-aspect-ratio: 19/10) {
+  .at-profile-art {left: 34.5%}
+  .ap-face .ap-slaytia {height: 255%; top: -30%}
+  .ap-identity .ap-avatar {height: auto; width: 100%}
+  .ap-identity .ap-badges {font-size: min(1.9vw,3.5dvh)}
+}
+@media (max-aspect-ratio: 3/2), (max-width: 580px) {
+  dialog.at-profile {--panel: 46vw; --gutter: 1.5vw; --gap: 1.25dvh; --bottom: max(2dvh,env(safe-area-inset-bottom))}
+  .at-profile-art {left: 32%}
+  .ap-identity {padding-block: 1.1dvh; gap: .8dvh 1.1vw}
+  .ap-identity .ap-name {font-size: max(14px,2.6vw)}
+  .ap-identity .ap-badges {font-size: max(11px,2vw)}
+  .ap-avatar i {min-height: 17px}
+  .ap-face .ap-felicia {height: 169%; width: auto; bottom: -13%}
+  .ap-identity .ap-level {gap: .2dvh .4em}
+  .ap-nav {width: max(20vw,92px)}
+  .ap-nav button {font-size: max(12px,2.5vw); gap: .35em}
+  .ap-strip {padding-left: 2.4vw}
+  .ap-strip h3 {white-space: nowrap}
+  .ap-strip .ap-copy {font-size: 10px; gap: .2em}
+  .ap-social-body {font-size: 12px}
+}
+@media (orientation: portrait) {
+  dialog.at-profile {--panel: calc(100% - var(--right) - var(--left)); --gutter: 3vw; --label: 4vw; --small: 3.4vw}
+  .at-profile-art.ap-book,.at-profile-art {left: 58%; top: var(--top); height: 40%; width: auto}
+  .ap-nav {top: calc(var(--top) + 2dvh); width: 30vw; gap: .8dvh}
+  .ap-nav button {font-size: 3.6vw; height: 5.5dvh}
+  .ap-tools {bottom: 59dvh}
+  .ap-panels,.ap-social {top: 42%}
+  .ap-identity .ap-avatar {width: min(100%,12dvh)}
+  .ap-identity .ap-badges {font-size: 3.4vw}
+  .ap-identity .ap-name {font-size: 4.4vw}
+  .ap-showcase {grid-template-rows: 5dvh 1fr}
+}
