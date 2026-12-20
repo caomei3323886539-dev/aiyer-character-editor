@@ -187,29 +187,26 @@
 /* Phase 2: backpack raster skins. */
 .work .abp-confirmed :is(.abp-panel.abp-left,.abp-panel.abp-detail),.abp-confirmed :is(.abp-panel.abp-left,.abp-panel.abp-detail),
 .work .abp-stage.abp-confirmed .abp-panel.abp-left,.work .abp-stage.abp-confirmed .abp-panel.abp-detail{
-  border:clamp(12px,2dvh,22px) solid transparent;
-  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
-  border-radius:0;background:transparent;box-shadow:none;}
+  border:1px solid var(--gold-line,#d4c08a);border-radius:clamp(8px,2dvh,18px);
+  background:url('assets/shared-ui/dialog-panel.png') center/100% 100% no-repeat;box-shadow:none;}
 .abp-confirmed :is(.abp-tab,.abp-sort,.abp-filter-toggle,.abp-obtain,.abp-clear)::before{
   transform:none;border:0;border-radius:0;box-shadow:none;
   background:url('assets/shared-ui/tab-idle.png') center/100% 100% no-repeat;}
 .abp-confirmed .abp-tabs .abp-tab[aria-pressed=true]::before,
 .abp-stage.abp-confirmed .abp-tabs .abp-tab[aria-pressed=true]::before{
-  background:url('assets/shared-ui/tab-active.png') center/100% 100% no-repeat;border:0;}
+  background:url('assets/shared-ui/tab-active.png') center/100% 100% no-repeat;border-bottom:3px solid var(--gold-line,#d4c08a);}
 .abp-confirmed .abp-tabs .abp-tab[aria-pressed=true],
 .abp-stage.abp-confirmed .abp-tabs .abp-tab[aria-pressed=true]{color:#fff}
 .abp-confirmed .abp-filter-panel{
-  border:clamp(12px,2dvh,20px) solid transparent;
-  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
-  border-radius:0;background:transparent;}
+  border:1px solid var(--gold-line,#d4c08a);border-radius:12px;
+  background:url('assets/shared-ui/dialog-panel.png') center/100% 100% no-repeat;}
 .work .abp-confirmed .abp-grid .abp-cell,.abp-confirmed .abp-grid .abp-cell{
   border:0;background:url('assets/shared-ui/card-normal.png') center/100% 100% no-repeat;}
 .work .abp-confirmed .abp-grid .abp-cell[aria-pressed=true]{
   border:0;outline:none;background:url('assets/shared-ui/card-selected.png') center/100% 100% no-repeat;}
 .abp-stage .ami-panel{
-  border:clamp(14px,2.2dvh,24px) solid transparent;
-  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
-  border-radius:0;background:transparent;}
+  border:1px solid var(--gold-line,#d4c08a);border-radius:16px;
+  background:url('assets/shared-ui/dialog-panel.png') center/100% 100% no-repeat;}
 .work .abp-stage .bag-footer .bag-train{
   background:url('assets/shared-ui/button-primary.png') center/100% 100% no-repeat;
   color:#fff;transform:none;border-radius:0;}
