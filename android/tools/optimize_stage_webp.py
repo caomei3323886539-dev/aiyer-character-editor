@@ -160,7 +160,10 @@ def refresh_json_hashes(root: Path, converted: dict[str, Path]) -> None:
                 if isinstance(name, str):
                     candidate = None
                     for old, new in converted.items():
-                        if name == Path(old).name or name == old or name.endswith("/" + Path(old).name):
+                        old_name = Path(old).name
+                        new_name = new.name
+                        new_rel = new.relative_to(root).as_posix()
+                        if name in {old, old_name, new_rel, new_name} or name.endswith("/" + old_name) or name.endswith("/" + new_name):
                             candidate = new
                             break
                     if candidate is not None:
@@ -239,8 +242,8 @@ def optimize(root: Path) -> list[dict]:
     for old_name, new_names in basenames.items():
         if len(new_names) == 1 and old_name != next(iter(new_names)) and remaining_names[old_name] == 0:
             replacements[old_name] = next(iter(new_names))
-    rewrite_references(root, replacements)
     refresh_json_hashes(root, converted_paths)
+    rewrite_references(root, replacements)
     leftover = []
     for old, new in replacements.items():
         if old == new:

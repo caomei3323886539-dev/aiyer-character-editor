@@ -1,4 +1,6 @@
 """Android staged WebP optimizer keeps official portraits and rewrites references."""
+import hashlib
+import json
 import os
 import tempfile
 import unittest
@@ -52,6 +54,10 @@ class OptimizeStageWebpTest(unittest.TestCase):
                 encoding="utf-8",
             )
             (root / "other.js").write_text("const art='hex-panel.png'; const panel='panel.png';", encoding="utf-8")
+            (glass / "manifest.json").write_text(
+                json.dumps({"files": [{"name": "panel.png", "sha256": "0" * 64}]}),
+                encoding="utf-8",
+            )
             report = optimize(root)
             self.assertTrue(any(row["path"].endswith("detail-glass/panel.png") for row in report))
             self.assertTrue((glass / "panel.webp").is_file())
@@ -63,6 +69,12 @@ class OptimizeStageWebpTest(unittest.TestCase):
             self.assertIn("hex-panel.png", other)
             self.assertIn("panel.webp", other)
             self.assertEqual((root / "android-loading.js").read_text(encoding="utf-8"), "locked-loading")
+            manifest = json.loads((glass / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["files"][0]["name"], "panel.webp")
+            self.assertEqual(
+                manifest["files"][0]["sha256"],
+                hashlib.sha256((glass / "panel.webp").read_bytes()).hexdigest(),
+            )
 
     def test_refuses_to_edit_repository_source_tree(self):
         with self.assertRaises(ValueError):
