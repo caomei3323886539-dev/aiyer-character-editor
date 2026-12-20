@@ -344,16 +344,18 @@ with sync_playwright() as pw:
             assert catalog.locator('.detail-tabs').evaluate(
               "x=>x.getBoundingClientRect().top>document.querySelector('.detail-panel').getBoundingClientRect().top")
     p.set_viewport_size(dict(width=1280,height=720))
-    def accept_purchase(d):
-        assert '10 个重构沙漏' in d.message
-        d.accept()
-    p.on('dialog',accept_purchase)
+    def accept_astral_confirm(frame, expected):
+        dlg=frame.get_by_role('dialog', name='星界档案')
+        dlg.wait_for()
+        assert expected in dlg.locator('.am-body').inner_text()
+        dlg.get_by_role('button', name='确定', exact=True).click()
+        dlg.wait_for(state='hidden')
     catalog.get_by_role('tabpanel').get_by_role('button',name='构筑魔装',exact=True).click()
+    accept_astral_confirm(catalog, '10 个重构沙漏')
     catalog.get_by_role('tabpanel').get_by_text('生命 +41',exact=True).wait_for()
     catalog.get_by_role('tab',name='天赋',exact=True).click()
-    p.remove_listener('dialog',accept_purchase)
-    p.on('dialog',lambda d:d.accept())
     catalog.get_by_role('tabpanel').get_by_role('button',name='激活天赋',exact=True).click()
+    accept_astral_confirm(catalog, '确认激活')
     assert catalog.get_by_role('tabpanel').get_by_role('button',name='已激活',exact=True).is_disabled()
     assert catalog.get_by_role('tabpanel').locator('[data-active=true]').count()==1
     p.evaluate("fixtureMode='guest';fixtureOwned=false;dispatchEvent(new Event('astral-account-change'))")
