@@ -139,6 +139,7 @@ switchBoard.onclick=()=>window.AstralLobbyBoard?.open();
 setArt(switchBoard,'switch');
 actions.prepend(switchBoard);
 actions.append(settings);setArt(settings,'settings');
+window.AstralLobbyMemorial?.mount(top);
 for(const b of [mail,switchBoard,settings])b.classList.add('four-button');
 for(const b of [mail,switchBoard,settings]){let pressed=false;const clear=()=>{pressed=false;b.classList.remove('at-bounce')};b.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;clear();pressed=true});b.addEventListener('pointerup',()=>{if(!pressed)return;pressed=false;b.classList.add('at-bounce')});for(const ev of ['pointercancel','pointerleave','lostpointercapture','blur'])b.addEventListener(ev,clear);b.addEventListener('animationend',e=>{if(e.animationName==='astralTopBounce')b.classList.remove('at-bounce')})}
 function warm(force=false){

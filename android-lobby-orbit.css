@@ -89,3 +89,32 @@
   box-shadow: none;
   cursor: pointer;
 }
+
+/* Align with Settings while keeping the switch outside the HUD grid. */
+#lobby.four-lobby .top.astral-topbar #astralLobbyMemorial {
+  position:absolute; top:calc(100% + max(3px,.9dvh)); right:.65vw;
+  width:max-content; min-height:44px; isolation:isolate; display:flex; align-items:center; gap:0;
+  border:0; border-radius:9px; background:transparent; box-shadow:none; color:#1c3b73;
+  font:800 clamp(12px,2.45dvh,18px)/1 sans-serif; letter-spacing:.03em; white-space:nowrap;
+}
+#astralLobbyMemorial::before {
+  content:''; position:absolute; z-index:-1; inset:max(3px,.49dvh) 0;
+  background:linear-gradient(135deg,#2ce3f5 0 48%,transparent 50%) top left/13px 13px no-repeat,
+    linear-gradient(#fff,#eaf4ff);
+  border:1px solid #a3bce4; border-radius:9px; box-shadow:0 2px 6px #17386b55;
+}
+#lobby.four-lobby .top.astral-topbar #astralLobbyMemorial[aria-pressed="true"] {color:#fff}
+#astralLobbyMemorial[aria-pressed="true"]::before {
+  background:linear-gradient(135deg,#5bf2ff 0 48%,transparent 50%) top left/13px 13px no-repeat,
+    linear-gradient(#355d9f,#182e5d);
+  border-color:#b6dbff;
+}
+#astralLobbyMemorial span {padding-left:clamp(8px,1vw,14px)}
+#astralLobbyMemorial i {width:var(--action); display:grid; place-items:center}
+#astralLobbyMemorial svg {width:clamp(23px,5dvh,34px); height:auto}
+#astralLobbyMemorial:focus-visible {outline:2px solid #00c7ee; outline-offset:2px}
+#lobby.four-lobby.astral-lobby-memory #portrait {visibility:hidden}
+#lobby .astral-lobby-memory-art {
+  position:absolute; inset:0; width:100%; height:100%; z-index:2;
+  pointer-events:none; object-fit:cover; object-position:50% 49%;
+}

@@ -20,6 +20,7 @@ row=dict(schema_version=1,display_name='斯蕾缇娅',role='输出',character_id
          profile=dict(race='天翼族',rarity=5),asset_manifest=manifest,battle_config={'skills':[dict(name=n) for n in ['空之镰·裁断','空域魔枪','虚空置换','神羽天击']]})
 removed={'index.html','landscape.html','development.html','android-character-editor.js','archive-store.js','android-character-roster.js',
          'android-data-management.js','android-loadout.js','android-world-images.js','astral-character-deployer.js'}
+memorial={'installed':False}
 def route(r):
     u=urlsplit(r.request.url)
     if u.path.endswith('/v1/world-catalog'):
@@ -27,6 +28,10 @@ def route(r):
     if u.netloc!='appassets.androidplatform.net' or not u.path.startswith('/assets/'):
         return r.abort()
     name=unquote(u.path[len('/assets/'):])
+    if name=='assets/memorial/CHR-900001/v3/NightLamp.aml':
+        if not memorial['installed']:
+            return r.fulfill(status=404,body='')
+        return r.fulfill(path=root/'resource-updates/memorial/CHR-900001/v3/NightLamp.aml')
     file=(fixtures if name.startswith(art) else root)/name
     if name in removed or '..' in Path(name).parts or not file.is_file():return r.fulfill(status=404,body='')
     if name=='android-account-qa.js':
@@ -251,9 +256,41 @@ with sync_playwright() as pw:
     board.get_by_role('button',name='确定',exact=True).click()
     portrait.wait_for()
     assert portrait.get_attribute('src').startswith('data:image/')
+    switch=p.locator('#astralLobbyMemorial')
+    scene=p.locator('.astral-lobby-memory-art')
+    p.evaluate("window.AstralUpdater={...window.AstralUpdater,memorialPackDownload:()=>window.fixtureMemorialDownload=true}")
+    switch.click()
+    p.wait_for_function('window.fixtureMemorialDownload===true')
+    assert scene.count()==0 and switch.inner_text()=='记忆大厅'
+    memorial['installed']=True
+    for width,height in [(640,400),(1280,591)]:
+        p.set_viewport_size({'width':width,'height':height})
+        assert switch.evaluate('''button=>{
+            const b=button.getBoundingClientRect(), s=document.querySelector('#lobby #settings').getBoundingClientRect();
+            return Math.abs(b.right-s.right)<.5 && b.top>s.bottom && b.height>=44 && b.left>=0;
+        }''')
+        switch.click()
+        scene.wait_for()
+        assert scene.evaluate("i=>i.naturalWidth===1536 && i.naturalHeight===864")
+        assert switch.inner_text()=='返回大厅' and portrait.is_hidden()
+        if os.getenv('ASTRAL_MEMORIAL_SHOTS'):
+            p.screenshot(path=Path(os.environ['ASTRAL_MEMORIAL_SHOTS'])/f'memory-{width}x{height}.png')
+        if width==640:
+            switch.click()
+        else:
+            assert p.evaluate('AstralSettingsReturn.back()')
+        assert scene.count()==0 and portrait.is_visible()
+        if os.getenv('ASTRAL_MEMORIAL_SHOTS'):
+            p.screenshot(path=Path(os.environ['ASTRAL_MEMORIAL_SHOTS'])/f'lobby-{width}x{height}.png')
+    switch.click()
+    scene.wait_for()
     p.evaluate("fixtureMode='guest';fixtureOwned=false;dispatchEvent(new Event('astral-account-change'))")
     portrait.wait_for(state='hidden')
-    assert portrait.get_attribute('src') is None
+    assert portrait.get_attribute('src') is None and scene.count()==0
+    switch.click()
+    unavailable=p.get_by_role('dialog',name='记忆大厅')
+    unavailable.get_by_text('请先选择已持有的看板角色。').wait_for()
+    unavailable.get_by_role('button',name='确定',exact=True).click()
     roles=p.locator('#nav button[data-section="角色"]')
     roles.click()
     catalog=p.frame_locator('#androidOfficialCatalog iframe')

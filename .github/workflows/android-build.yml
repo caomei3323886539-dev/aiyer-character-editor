@@ -248,7 +248,7 @@ jobs:
           import zipfile,json,pathlib,hashlib,io
           from PIL import Image
           with zipfile.ZipFile('android/app/build/outputs/apk/release/app-release.apk') as z:
-              for f in ('astral-materials.js','android-backpack.js','android-account-qa.js','astral-account-client.js','android-luminous.js','android-character-selector.js','android-lobby-topbar.js','android-official-catalog-entry.js','assets/materials/materials.json'):
+              for f in ('astral-materials.js','android-backpack.js','android-account-qa.js','astral-account-client.js','android-luminous.js','android-character-selector.js','android-lobby-topbar.js','android-lobby-memorial.js','android-settings.js','android-official-catalog-entry.js','assets/materials/materials.json'):
                   assert z.read('assets/'+f)==pathlib.Path(f).read_bytes(),f
               # Android release staging can rewrite asset URLs in landscape HTML.
               lobby=z.read('assets/android-landscape.html')

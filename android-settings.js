@@ -61,15 +61,23 @@ window.AstralSettings=Object.freeze({sync,rangePercent});sync();
  setInterval(render,1000);
 })();
 ;(()=>{
-async function showNight(pack,host,verify){
- if(pack.id!=='CHR-900001'||pack.version!==3)throw Error('请更新静态场景')
- const D=document
+async function readSlaytiaMemory(signal){
+ const response=await fetch('assets/memorial/CHR-900001/v3/NightLamp.aml',{cache:'no-store',signal})
+ if(!response.ok)return null
+ const pack=await response.json()
+ if(pack.id!=='CHR-900001'||pack.version!==3||typeof pack.bg!=='string'||!pack.bg.startsWith('data:image/webp;base64,'))throw Error('请更新静态场景')
  const art=new Image()
  art.alt='斯蕾缇娅 · 夜航灯下'
  art.src=pack.bg
  await art.decode()
- if(verify&&!await verify())return
  if(art.naturalWidth!==1536||art.naturalHeight!==864)throw Error('场景尺寸不匹配')
+ return art
+}
+window.AstralMemorialPack=Object.freeze({readSlaytia:readSlaytiaMemory})
+async function showNight(host,verify){
+ const D=document
+ const art=await readSlaytiaMemory()
+ if(!art||verify&&!await verify())return
  const root=D.createElement('dialog')
  root.style.cssText='margin:auto;padding:0;border:none;max-width:none;max-height:none;width:100vw;height:100vh;background:#080e21;color:white;overflow:hidden;animation:none;transition:none'
  const stage=D.createElement('div')
@@ -135,16 +143,12 @@ if(api?.memorialPackStatus&&anchor){
  })
  add('导入 AML',()=>api.memorialPackImport())
  window.openSlaytiaMemory=async verify=>{
- const response=await fetch('assets/memorial/CHR-900001/v3/NightLamp.aml',{cache:'no-store'})
- if(!response.ok)return false
- const pack=await response.json()
- await showNight(pack,true,verify)
+ await showNight(true,verify)
  return !!window.nightDialog
  }
  add('进入大厅',async()=>{try{
- const res=await fetch('assets/memorial/CHR-900001/v3/NightLamp.aml',{cache:'no-store'})
- if(!res.ok)throw Error()
- await showNight(await res.json(),true)
+ await showNight(true)
+ if(!window.nightDialog)throw Error()
  }catch(e){alert('请先下载或导入《夜航灯下》纯插画包 V3。')}})
  add('清理',()=>api.memorialPackClear())
  const refresh=()=>{if(panel.getClientRects().length)status.textContent=api.memorialPackStatus()}
