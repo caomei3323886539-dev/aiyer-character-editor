@@ -37,19 +37,7 @@
   },
   actor:()=>parentHost()?window.parent.AstralAccountUI?.state()?.account?.user_id:null,
   onGrowth:()=>void api?.refresh(),
-  loadArt:async asset=>{
-   const android=location.hostname==='appassets.androidplatform.net';
-   const pinned=/^assets\/character\/official\/CHR-900001\/r1\/(avatar|portrait)\.png$/.test(asset?.path);
-   if(android&&pinned){
-    try{return await catalog.verifiedPortrait(asset)}catch{/* always verify before using the public fallback */}
-   }
-   try{return await catalog.verifiedPortrait(asset,{fetcher:(path,init)=>fetch(catalog.assetLocation(path,location),init)})}
-   catch(error){
-    if(!pinned)throw error;
-    const base='https://raw.githubusercontent.com/caomei3323886539-dev/aiyer-character-editor/fa3a1e98f0d8bf091ed6ba37c021c75e612c65f0/resource-updates/231/2/';
-    return catalog.verifiedPortrait(asset,{fetcher:(path,init)=>fetch(new URL(path,base),init)});
-   }
-  },
+  loadArt:async asset=>catalog.verifiedPortrait(asset,{location}),
   onScreen:screen=>{document.body.dataset.screen=screen;document.getElementById('catalog-title').lastChild.textContent=screen==='detail'?'角色详情':'角色';backButton.setAttribute('aria-label',screen==='detail'?'返回图鉴':'返回角色列表')}
  });
  backButton.onclick=()=>{

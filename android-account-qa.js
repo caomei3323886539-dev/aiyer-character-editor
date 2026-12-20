@@ -126,7 +126,12 @@ function render(){
    await navigator.clipboard.writeText(String(s.account.uid));
    return 'UID 已复制。';
   }));
-  button(body,'退出登录',()=>run(async()=>{const x=await api.logout();return x.savedCleared===false?'已退出当前会话；设备的自动登录凭证未能清除，请重试。':x.revoked?'已退出登录。':'已清除设备登录凭证；服务器会话撤销未确认。'}));
+  button(body,'退出登录',()=>run(async()=>{
+   const actor=api.state().account?.user_id;
+   const x=await api.logout();
+   try{if(actor)window.AstralAccountClient?.clearOwnedRosterSnapshot?.(actor)}catch{}
+   return x.savedCleared===false?'已退出当前会话；设备的自动登录凭证未能清除，请重试。':x.revoked?'已退出登录。':'已清除设备登录凭证；服务器会话撤销未确认。';
+  }));
  }else if(s.mode==='provision'){
   node('h2',body,'建立星界身份');node('p',body,'认证成功，请设定昵称，服务器将分配唯一 UID。');
   const form=node('form',body),nick=input(form,'昵称','text','nickname');nick.maxLength=40;const submit=node('button',form,'建立账号','aa-button aa-primary');submit.type='submit';form.onsubmit=e=>{e.preventDefault();run(()=>api.provision(nick.value),'账号已建立。')};
@@ -213,11 +218,23 @@ async function readCatalogOwnership(){
  const before=api.state();
  if(before.mode==='guest')return {state:'guest'};
  if(!before.account)return {state:'unavailable'};
+ const actor=before.account.user_id;
  try{
   const rows=await api.collection(),after=api.state();
-  if(before.account.user_id!==after.account?.user_id)return {state:'unavailable'};
-  return {state:'ready',rows:rows.map(r=>({character_id:r?.character_id,level:r?.level}))};
- }catch{return {state:'unavailable'}}
+  if(actor!==after.account?.user_id)return {state:'unavailable'};
+  const owned=rows.map(r=>({character_id:r?.character_id,level:r?.level}));
+  try{
+   const cached=window.AstralAccountClient?.loadOwnedRosterSnapshot?.(actor);
+   if(cached)window.AstralAccountClient?.saveOwnedRosterSnapshot?.(actor,{...cached,collection:owned,updatedAt:Date.now()});
+  }catch{}
+  return {state:'ready',rows:owned};
+ }catch{
+  try{
+   const cached=window.AstralAccountClient?.loadOwnedRosterSnapshot?.(actor);
+   if(Array.isArray(cached?.collection))return {state:'ready',rows:cached.collection};
+  }catch{}
+  return {state:'unavailable'};
+ }
 }
 async function readWallet(){
  const s=api.state();if(!s.account)return {state:'guest'};
