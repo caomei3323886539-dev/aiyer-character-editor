@@ -33,7 +33,7 @@
 .aht-bar{padding-top:1em}.aht-pool{overflow:auto;flex:1}
 .aht-bench .aht-bar button{flex:none;background:#e6f3ff;border-radius:.55em;padding:.4em}
 .aht-bench .aht-bar .aht-pick{width:10vw;min-width:78px;display:grid;gap:.24em;font-size:.92em}
-.aht-bench .aht-bar button[aria-pressed=true]{background:var(--ice-sky);box-shadow:inset 0 0 0 2px #06bced}
+.aht-bench .aht-bar button[aria-pressed=true]{background:var(--ice-sky);box-shadow:inset 0 0 0 2px #6eb4cc}
 .aht-avatar{position:relative;display:grid;place-items:center;height:13dvh;font-size:2em}
 .aht-bar .aht-nav{width:4vw;font-size:1.7em}
 .aht-layout [hidden]{display:none!important}

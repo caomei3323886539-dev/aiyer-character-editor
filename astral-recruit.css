@@ -86,7 +86,7 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 #poolPane{border:2px solid white;border-radius:1vw;background:linear-gradient(90deg,#0e2155de,transparent 59%)}
 .recruit-art{object-position:50% 36%}
 .headline{background:radial-gradient(ellipse at top left,#122958aa,transparent 74%);inset:0 auto auto 0;padding:3dvh 2vw 9dvh}
-#kind{display:inline-block;background:#19e2fa;color:#173863;padding:.3em 1em;transform:skew(-12deg);text-shadow:none}
+#kind{display:inline-block;background:#6eb4cc;color:#173863;padding:.3em 1em;transform:skew(-12deg);text-shadow:none}
 #poolName{font:italic 900 min(3.5vw,7dvh)/1.2 "Astral Rounded",sans-serif;width:6em;color:#fff;text-shadow:0 2px 8px #162a5d;margin:1dvh 0;padding:0;background:none}
 .featured{inset:auto 0 0 auto;text-align:right;padding:5dvh 2vw 2.5dvh 9vw;background:radial-gradient(ellipse at 85% 85%,#0c1951dc,transparent 72%)}
 #stars{justify-content:flex-end;--star-size:min(2.7vw,6dvh)}
@@ -97,7 +97,7 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 .recruit-footer .recruit-rail{--marker:clamp(19px,5.2dvh,54px);margin-top:0}
 .recruit-footer .recruit-count{text-align:left}
 .recruit-footer .recruit-pull{border-radius:.6vw;background:#e6f1ff;color:#173863;text-shadow:none;transform:skew(-10deg);box-shadow:0 2px 4px #22437240}
-.recruit-footer .recruit-pull-many{background:linear-gradient(112deg,#0be4ff,#14d8f7 74%,#56eafa 74%)}
+.recruit-footer .recruit-pull-many{background:linear-gradient(112deg,#6eb4cc,#6eb4cc 74%,#56eafa 74%)}
 
 #recruitRates table{width:100%;border-collapse:collapse;text-align:left}#recruitRates td{border-bottom:1px solid #c6dff4;padding:.35em}.recruit-details-panel{overflow:auto}#recruitDetails{max-height:86dvh;overflow:auto}
 

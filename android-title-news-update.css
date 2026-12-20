@@ -13,12 +13,12 @@ dialog#astralTitlePanel[data-kind="news"]>header,dialog#astralUpdate>.au-head{
  position:relative;display:flex;align-items:center;justify-content:space-between;padding:2.42dvh 1.85vw 1.7dvh;
  border:0;border-bottom:1px solid #d8ecfb;background:linear-gradient(104deg,#edf8ff,#f5fbff 66%,#e6f4fe);}
 dialog#astralTitlePanel[data-kind="news"]>header::before,dialog#astralUpdate>.au-head::before{
- content:'';position:absolute;inset:0 0 auto;height:clamp(3px,.55dvh,5px);background:linear-gradient(90deg,#6fe3ff 0 32%,#359de9 32% 56%,#d8efff 56%);pointer-events:none;}
+ content:'';position:absolute;inset:0 0 auto;height:clamp(3px,.55dvh,5px);background:linear-gradient(90deg,#8ec4d4 0 32%,#359de9 32% 56%,#d8efff 56%);pointer-events:none;}
 dialog#astralTitlePanel[data-kind="news"] .title-panel-heading{display:block}
 dialog#astralTitlePanel[data-kind="news"] .title-panel-heading small,dialog#astralUpdate .au-head small{
  display:block;font:800 .66em Arial,sans-serif;letter-spacing:.2em;color:#4b7fac;}
 dialog#astralTitlePanel[data-kind="news"] .title-panel-heading small::before,dialog#astralUpdate .au-head small::before{
- content:'';display:inline-block;width:.73em;height:.73em;background:#50b9eb;transform:rotate(45deg);margin-right:.78em;}
+ content:'';display:inline-block;width:.73em;height:.73em;background:#6eb4cc;transform:rotate(45deg);margin-right:.78em;}
 dialog#astralTitlePanel[data-kind="news"] .title-panel-heading b,dialog#astralUpdate .au-head h2{
  display:block;margin:.2em 0 0;color:#153b68;font-size:2.03em;font-style:normal;font-weight:900;line-height:1.12;letter-spacing:.04em;}
 dialog#astralTitlePanel[data-kind="news"]>header button{
@@ -79,3 +79,35 @@ dialog#astralUpdate>footer button[data-art=danger]{color:#96324a;background:#fff
 @media(orientation:portrait){dialog#astralUpdate,dialog#astralTitlePanel[data-kind=news]{width:92vw}}
 .au-lead>div{min-width:0}
 dialog#astralUpdate .au-lead h3{font-size:1.32em;margin:0 0 .26em;color:#153b68;line-height:1.15}
+
+/* Phase 2: independent raster dialog skin. */
+dialog#astralTitlePanel[data-kind="news"],dialog#astralUpdate{
+  border:clamp(16px,2.4dvh,28px) solid transparent;
+  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-radius:0;background:transparent;
+  box-shadow:0 18px 48px #1a3f8638;}
+dialog#astralTitlePanel[data-kind="news"]>header,dialog#astralUpdate>.au-head{
+  background:url('assets/shared-ui/dialog-header.png') center/100% 100% no-repeat;
+  border-bottom:1px solid var(--gold-line,#d4c08a);}
+dialog#astralTitlePanel[data-kind="news"]>header::before,dialog#astralUpdate>.au-head::before{
+  background:linear-gradient(90deg,var(--accent-ice,#6eb4cc) 0 32%,#2f6fad 32% 56%,#d8efff 56%);}
+dialog#astralTitlePanel[data-kind="news"] .title-panel-heading small::before,dialog#astralUpdate .au-head small::before{
+  background:var(--gold,#cbb57a);}
+dialog#astralTitlePanel[data-kind="news"]>header button{
+  background:transparent url('assets/mailbox-v1/close-icon.png') center/contain no-repeat;
+  border:0;color:transparent;font-size:0;}
+dialog#astralTitlePanel[data-kind="news"] .title-news-tabs button{
+  border:0;background:url('assets/shared-ui/tab-idle.png') center/100% 100% no-repeat;}
+dialog#astralTitlePanel[data-kind="news"] .title-news-tabs button[aria-pressed=true]{
+  background:url('assets/shared-ui/tab-active.png') center/100% 100% no-repeat;color:#fff;box-shadow:none;}
+dialog#astralTitlePanel[data-kind="news"] .title-news-card{
+  border:0;background:url('assets/shared-ui/card-normal.png') center/100% 100% no-repeat;}
+dialog#astralTitlePanel[data-kind="news"] .title-news-card[aria-pressed=true]{
+  background:url('assets/shared-ui/card-selected.png') center/100% 100% no-repeat;box-shadow:none;}
+dialog#astralTitlePanel[data-kind="news"] .title-news-detail{
+  border:0;background:url('assets/shared-ui/card-normal.png') center/100% 100% no-repeat;}
+dialog#astralUpdate>footer button:not(.astral-back-button){
+  border:0;background:url('assets/shared-ui/button-secondary.png') center/100% 100% no-repeat;}
+dialog#astralUpdate>footer button.primary{
+  background:url('assets/shared-ui/button-primary.png') center/100% 100% no-repeat;color:#fff;}
+.au-lead img{border-color:var(--gold-line,#d4c08a);background:#eaf4ff}

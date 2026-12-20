@@ -5,7 +5,7 @@
 .ahs-workspace button:disabled{cursor:default}
 .ahs-layout{position:relative;min-height:265px;height:100%;background:linear-gradient(#2b79df10,#95d8ff12 60%,#e2f3ffb8),url(assets/character/hunt/skybridge-cover.png) center/cover}
 .ahs-workspace:has(dialog[open]) .ahs-layout{display:none}
-.ahs-area{position:absolute;top:4%;padding:.7em 4em .7em 3vw;background:linear-gradient(113deg,#122e60ed,#245694ed 85%,#05e5ff 85%);clip-path:polygon(0 0,100% 0,84% 100%,0 100%);color:white}
+.ahs-area{position:absolute;top:4%;padding:.7em 4em .7em 3vw;background:linear-gradient(113deg,#122e60ed,#245694ed 85%,#6eb4cc 85%);clip-path:polygon(0 0,100% 0,84% 100%,0 100%);color:white}
 .ahs-area small{color:#adf8ff;letter-spacing:.1em}.ahs-area h2{font-size:2em;font-style:italic}
 .ahs-progress{position:absolute;top:4%;right:3vw;background:#fffffff5;max-width:52%;padding:.5em 1em;border-radius:.55em;font-size:.9em}
 .ahs-route{position:absolute;inset:0 0 18%}
@@ -16,9 +16,9 @@
 .ahs-code b{transform:rotate(-45deg);font:italic bold 1.17em Arial}
 .ahs-node strong,.ahs-node small{border-radius:.3em;transform:skew(-10deg);background:#193765eb;padding:.22em .85em}
 .ahs-node strong{margin-top:.65em;font-size:1.17em}
-.ahs-node:enabled .ahs-code{background:linear-gradient(130deg,#05eaff,#0675d8)}
-.ahs-node[aria-current=true] .ahs-code{box-shadow:0 0 0 3px #00dfff,0 0 0 .8em #dbffff80,0 0 2em #16cdff}
-.ahs-node:enabled strong{background:white;color:#173862;border-bottom:.2em solid #02dbfa}
+.ahs-node:enabled .ahs-code{background:linear-gradient(130deg,#6eb4cc,#0675d8)}
+.ahs-node[aria-current=true] .ahs-code{box-shadow:0 0 0 3px #7eb8cc,0 0 0 .8em #dbffff80,0 0 2em #6eb4cc}
+.ahs-node:enabled strong{background:white;color:#173862;border-bottom:.2em solid #6eb4cc}
 .ahs-strip,.ahi-footer,.aht-top,.aht-bottom,.ahi-body>section{background:#f9fcfff5;border:2px solid white;border-radius:1vw;box-shadow:0 .32vw .85vw #17457338;display:flex;align-items:center;gap:1.6vw;padding:1.2dvh 1.6vw}
 .ahs-strip{position:absolute;bottom:2dvh;left:2.7vw;right:2.7vw;height:15%}
 .ahs-strip strong{font-size:1.3em;font-style:italic}

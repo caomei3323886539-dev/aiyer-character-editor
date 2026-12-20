@@ -100,7 +100,7 @@ body.terminal-active #terminalOpen{visibility:hidden}
  min-height:44px;position:relative;display:grid;align-content:center;padding:6px 28px 6px 24px;
  color:#102957;font-weight:850;font-size:1.15em;line-height:1.15;}
 .u-story-caption::before,.u-story-details h3::before{
- content:'';position:absolute;width:5px;height:.95em;left:11px;top:50%;background:#00c7e7;transform:translateY(-50%) skewX(-17deg)}
+ content:'';position:absolute;width:5px;height:.95em;left:11px;top:50%;background:#6eb4cc;transform:translateY(-50%) skewX(-17deg)}
 .u-story-caption small{color:#557391;font-size:.72em;margin-top:3px}
 .u-story-caption .u-story-chevron{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
 .u-story-chevron{font-size:1.3em;font-weight:900}
@@ -109,7 +109,7 @@ body.terminal-active #terminalOpen{visibility:hidden}
  display:flex;gap:clamp(8px,1.1vw,20px);min-height:0;padding:4px;
  overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .u-story-track .u-story-cover{flex:0 0 76%;scroll-snap-align:start}
-.u-story-track .is-current{outline:2px solid #0bcee8;outline-offset:-2px}
+.u-story-track .is-current{outline:2px solid #6eb4cc;outline-offset:-2px}
 .u-story-locked-cover img{opacity:.57}
 .u-story-controls{display:flex;align-items:center;justify-content:center;gap:12px;font-variant-numeric:tabular-nums}
 .u-story-controls button,.u-story-row{
@@ -122,7 +122,7 @@ body.terminal-active #terminalOpen{visibility:hidden}
 .u-story-row{
  display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
  text-align:left;padding:clamp(6px,1vw,15px);margin-top:8px;}
-.u-story-row:not(:disabled){border-color:#81dcee;background:#e2faff}
+.u-story-row:not(:disabled){border-color:#9ec4e4;background:#eaf4ff}
 .u-story-row:disabled,.u-story-controls button:disabled{opacity:.67;cursor:default}
 .u-story-row-status{margin-left:auto;font-size:.78em;text-align:right}
 .u-story-status{font-size:.85em}
@@ -147,7 +147,7 @@ body.terminal-active #terminalOpen{visibility:hidden}
 .u-commission-header h3{font-size:1.45em;color:#143358}
 .u-commission-header h3::before{
  content:'';display:inline-block;width:.26em;height:.92em;margin-inline-end:.45em;
- background:#00bcd5;transform:skewX(-17deg);vertical-align:-.06em}
+ background:#5aa8c4;transform:skewX(-17deg);vertical-align:-.06em}
 .u-commission-header p{font-size:.83em;color:#42627c;margin-top:.2em}
 .u-commission-score{margin-inline-start:auto;white-space:nowrap;color:#007caa;font-size:1.3em}
 .u-commission-list{list-style:none;padding:0;display:grid;gap:clamp(3px,.8dvh,8px)}
@@ -158,7 +158,7 @@ body.terminal-active #terminalOpen{visibility:hidden}
 .u-commission-row>span,.u-commission-stage>span{
  white-space:nowrap;text-align:center;background:#e0eaf8;padding:.24em .5em;border-radius:.5em;font-size:.85em}
 .u-commission-row>span.u-commission-done,.u-commission-stage>span.u-commission-done{background:#dcf4ee;color:#126e59}
-.u-commission-stage>span.u-commission-ready{background:#c8f4fa;color:#005f75}
+.u-commission-stage>span.u-commission-ready{background:#eaf4ff;color:#005f75}
 .u-commission-exp{font-size:.84em;color:#214f83;padding-top:.35em}
 .u-commission-track{display:grid;gap:.12em}
 .u-commission-track progress{width:100%;height:.65em;accent-color:#008cad}
@@ -198,7 +198,7 @@ body.terminal-active #terminalOpen{visibility:hidden}
  min-height:44px;padding:4px 7px;border:1px solid #bed2e6;border-radius:8px;
  color:#102957;font-weight:800;background:#f8fbff;box-shadow:none}
 #terminal .u-story-screen[data-page="bounty"] button:disabled{color:#52647f;background:#e7eef8}
-#terminal .u-story-screen[data-page="bounty"] button[aria-pressed=true]{color:#102957;background:#9bf2ff;border-color:#00aac7}
+#terminal .u-story-screen[data-page="bounty"] button[aria-pressed=true]{color:#102957;background:#d7eaf8;border-color:#5aa8c4}
 .u-bounty-info,.u-bounty-status{margin:0;padding:.45em .65em;border-radius:8px;background:#eef5fc}
 .u-bounty-status{font-size:.84em;color:#456483}
 @media(orientation:portrait){

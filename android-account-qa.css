@@ -28,7 +28,7 @@
   width:max-content;
   max-width:calc(100vw - 32px);
   padding:.75em 1.15em;
-  border:1px solid #9fe4f8;
+  border:1px solid #b7d7ee;
   border-radius:14px;
   background:#f4fbff;
   color:#132e68;
@@ -42,7 +42,7 @@
   width:1.45em;
   height:1.45em;
   border-radius:50%;
-  background:#b9f2ff;}
+  background:#d7eaf8;}
 .aa-login-banner-visible {animation:aa-login-banner-in-out 3.6s ease both}
 @keyframes aa-login-banner-in-out {
   0% {opacity:0;transform:translateY(-12px)}
@@ -65,3 +65,23 @@ body:not(.terminal-active):not(:has(#androidOfficialCatalog[open],#work:not([hid
 @media(max-width:355px){
  body:not(.terminal-active):not(:has(#androidOfficialCatalog[open],#work:not([hidden]))):has(#lobby.four-lobby:not([hidden]):not(.four-clean) #nav:not([hidden])) #astralPlayerUid{
   bottom:calc(var(--aaui-hit,48px)*2 + max(2.4dvh,env(safe-area-inset-bottom,0px)) + 6px);}}
+
+/* Phase 2: account panel raster skin. */
+.astral-account-dialog{
+  border:clamp(16px,2.4dvh,28px) solid transparent;
+  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-radius:0;background:transparent;}
+.astral-account-dialog .aa-header{
+  background:url('assets/shared-ui/dialog-header.png') center/100% 100% no-repeat;
+  border-bottom:1px solid var(--gold-line,#d4c08a);}
+.astral-account-dialog input{
+  border:0;border-radius:0;background:url('assets/shared-ui/input-field.png') center/100% 100% no-repeat;}
+.astral-account-dialog .aa-button{
+  border:0;border-radius:0;background:url('assets/shared-ui/button-secondary.png') center/100% 100% no-repeat;}
+.astral-account-dialog .aa-primary,.astral-account-dialog [aria-pressed=true]{
+  background:url('assets/shared-ui/button-primary.png') center/100% 100% no-repeat;color:#fff;border:0;}
+.aa-login-banner{
+  border:clamp(12px,2dvh,20px) solid transparent;
+  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-radius:0;background:transparent;}
+.aa-login-check{background:#eaf4ff;border:1px solid var(--gold-line,#d4c08a)}

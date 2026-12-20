@@ -11,9 +11,9 @@ dialog#astralTitlePanel[data-kind="menu"] *{box-sizing:border-box}
 dialog#astralTitlePanel[data-kind="menu"] .atm-head{
   position:relative;display:flex;align-items:center;justify-content:space-between;padding:2.65dvh 1.85vw 1.85dvh;
   border:0;border-bottom:1px solid #d8ecfb;background:linear-gradient(104deg,#edf8ff,#f5fbff 66%,#e6f4fe);}
-.atm-head:before{content:'';position:absolute;inset:0 0 auto;height:clamp(3px,.55dvh,5px);background:linear-gradient(90deg,#6fe3ff 0 32%,#359de9 32% 56%,#d8efff 56%);pointer-events:none}
+.atm-head:before{content:'';position:absolute;inset:0 0 auto;height:clamp(3px,.55dvh,5px);background:linear-gradient(90deg,#8ec4d4 0 32%,#359de9 32% 56%,#d8efff 56%);pointer-events:none}
 .atm-overline{font:800 .66em Arial,sans-serif;letter-spacing:.20em;color:#4b7fac}
-.atm-overline:before{content:'';display:inline-block;width:.73em;height:.73em;background:#50b9eb;transform:rotate(45deg);margin-right:.78em}
+.atm-overline:before{content:'';display:inline-block;width:.73em;height:.73em;background:#6eb4cc;transform:rotate(45deg);margin-right:.78em}
 .atm-heading{margin:.2em 0 0;color:#153b68;font-size:2.03em;font-weight:900;line-height:1.12;letter-spacing:.04em}
 dialog#astralTitlePanel[data-kind="menu"] .atm-close{
   display:grid;place-items:center;width:5.9dvh;height:5.9dvh;min-width:34px;min-height:34px;padding:0;
@@ -28,9 +28,9 @@ dialog#astralTitlePanel[data-kind="menu"] .atm-action{
 dialog#astralTitlePanel[data-kind="menu"] .atm-primary{
   position:relative;isolation:isolate;overflow:hidden;min-height:10.4dvh;gap:.72em;padding:.66em .84em;color:white;
   background:linear-gradient(113deg,#227ad1,#238bdc 68%,#319de8);border-color:#1c78cb;border-radius:12px;box-shadow:0 5px 13px #3e98de3e;}
-.atm-primary:after{content:'';position:absolute;z-index:-1;right:7%;top:-128%;height:322%;width:23%;transform:rotate(34deg);border-left:1px solid #caf2ff36;background:#c6f1ff15;pointer-events:none}
+.atm-primary:after{content:'';position:absolute;z-index:-1;right:7%;top:-128%;height:322%;width:23%;transform:rotate(34deg);border-left:1px solid #d7eaf836;background:#d7eaf815;pointer-events:none}
 .atm-icon{display:block;flex:none;width:2.4em;height:2.4em;padding:.10em;object-fit:contain;border:1px solid #d3eafb;border-radius:9px;background:#edf8ff}
-.atm-primary .atm-icon{width:3.17em;height:3.17em;background:#5eb5f1;border-color:#9cddff78}
+.atm-primary .atm-icon{width:3.17em;height:3.17em;background:#5aa8c4;border-color:#b7d7ee78}
 .atm-copy{display:grid;gap:.27em;min-width:0;flex:1}
 .atm-copy strong{line-height:1.15;font-size:1em;white-space:nowrap}
 .atm-copy small{color:#507795;font-size:.69em}
@@ -38,7 +38,7 @@ dialog#astralTitlePanel[data-kind="menu"] .atm-primary{
 .atm-primary .atm-copy small{color:#e0f6ff;font-size:.75em}
 .atm-arrow{margin-left:auto;flex:none;font:500 1.45em/1 Arial,sans-serif;opacity:.72}
 .atm-section-label{display:flex;align-items:center;gap:.6em;margin:1.86dvh 0 1dvh;font-size:.79em;font-weight:850;color:#436f96}
-.atm-section-label:before{content:'';width:3px;height:1em;border-radius:3px;background:#4eb6e9}
+.atm-section-label:before{content:'';width:3px;height:1em;border-radius:3px;background:#6eb4cc}
 .atm-section-label:after{content:'';flex:1;height:1px;background:#deedf9}
 .atm-twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.66em}
 dialog#astralTitlePanel[data-kind="menu"] .atm-tile{min-height:8.42dvh}
@@ -65,3 +65,28 @@ dialog#astralTitlePanel[data-kind="menu"] .atm-stop{flex:none;min-height:34px;ma
 @media(max-width:850px){dialog#astralTitlePanel[data-kind="menu"]{width:min(58vw,570px)}.atm-tile .atm-copy small{white-space:nowrap}.atm-strip small{font-size:.75em}}
 @media(max-width:630px){dialog#astralTitlePanel[data-kind="menu"]{width:74vw}.atm-tile .atm-copy small{display:none}.atm-summary{gap:.4em}.atm-strip small{display:none}}
 @media(orientation:portrait){dialog#astralTitlePanel[data-kind="menu"]{width:90vw}.atm-head,.atm-content{padding-inline:4vw}}
+
+/* Phase 2: independent raster dialog skin. */
+dialog#astralTitlePanel[data-kind="menu"]{
+  border:clamp(16px,2.4dvh,28px) solid transparent;
+  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-radius:0;background:transparent;
+  box-shadow:0 18px 48px #1a3f8638;}
+dialog#astralTitlePanel[data-kind="menu"] .atm-head{
+  background:url('assets/shared-ui/dialog-header.png') center/100% 100% no-repeat;
+  border-bottom:1px solid var(--gold-line,#d4c08a);}
+.atm-head:before{background:linear-gradient(90deg,var(--accent-ice,#6eb4cc) 0 32%,#2f6fad 32% 56%,#d8efff 56%)}
+.atm-overline:before{background:var(--gold,#cbb57a)}
+dialog#astralTitlePanel[data-kind="menu"] .atm-close{
+  background:transparent url('assets/mailbox-v1/close-icon.png') center/contain no-repeat;
+  border:0;color:transparent;font-size:0;}
+dialog#astralTitlePanel[data-kind="menu"] .atm-action{
+  border:0;border-radius:0;background:url('assets/shared-ui/tab-idle.png') center/100% 100% no-repeat;}
+dialog#astralTitlePanel[data-kind="menu"] .atm-primary{
+  color:#fff;background:url('assets/shared-ui/button-primary.png') center/100% 100% no-repeat;
+  border:0;box-shadow:none;}
+.atm-primary .atm-icon{background:transparent;border-color:transparent}
+.atm-icon{border-color:var(--gold-line,#d4c08a);background:#f4f9ff}
+.atm-version{border-color:var(--gold-line,#d4c08a);background:#f7fbff}
+.atm-section-label:before{background:var(--gold,#cbb57a)}
+.atm-storage,.atm-tasks>div{border-color:var(--ice-line,#9ec4e4);background:url('assets/shared-ui/card-normal.png') center/100% 100% no-repeat}
