@@ -31,8 +31,8 @@ test('world catalog name search and filters do not use ownership or archive data
 });
 test('new version assets can load from the pinned Android release origin',()=>{
  const p='assets/character/official/CHR-900001/r2/portrait.png';
- assert.equal(assetLocation(p,{hostname:'appassets.androidplatform.net'}),'https://caomei3323886539-dev.github.io/aiyer-character-editor/'+p);
- assert.equal(assetLocation(p,{hostname:'127.0.0.1'}),p);
+ assert.equal(assetLocation(p,{hostname:'appassets.androidplatform.net'}),'https://caomei3323886539-dev.github.io/aiyer-character-editor/resource-updates/295/2/'+p);
+ assert.equal(assetLocation(p,{hostname:'127.0.0.1'}),'https://caomei3323886539-dev.github.io/aiyer-character-editor/resource-updates/295/2/'+p);
  assert.throws(()=>assetLocation('https://example.org/a.png',{hostname:'appassets.androidplatform.net'}));
 });
 test('world API never uses the authenticated account token or the legacy route',async()=>{

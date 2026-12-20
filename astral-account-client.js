@@ -4,12 +4,58 @@
 const URL_BASE='https://pzpqkcaqqkkglvbatosc.supabase.co',PUBLIC_KEY='sb_publishable_XsYhfKarMl3cM2W6SvuMbw_WSDR8R98';
 const publicCatalogs=new Map();
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CATALOG_CACHE_PREFIX='astral-world-catalog-v1:';
+const ROSTER_CACHE_PREFIX='astral-owned-roster-v1:';
+function defaultStorage(){try{return globalThis.localStorage||null}catch{return null}}
+function readStore(storage,key){try{const raw=storage?.getItem?.(key);return raw?JSON.parse(raw):null}catch{return null}}
+function writeStore(storage,key,value){try{storage?.setItem?.(key,JSON.stringify(value));return true}catch{return false}}
+function removeStore(storage,key){try{storage?.removeItem?.(key);return true}catch{return false}}
+function normalizeOrigin(value){
+ if(typeof value!=='string')return '';
+ const trimmed=value.trim().replace(/\/+$/,'');
+ return /^https?:\/\/[^/?#]+(?:\/[^?#]*)?$/i.test(trimmed)?trimmed:'';
+}
+function resolveUrlBases(configured){
+ const bases=[];
+ const add=value=>{const origin=normalizeOrigin(value);if(origin&&!bases.includes(origin))bases.push(origin)};
+ if(Array.isArray(configured))configured.forEach(add);else add(configured);
+ const extra=globalThis.__ASTRAL_SUPABASE_PROXY_URLS__;
+ if(Array.isArray(extra))extra.forEach(add);else add(extra);
+ add(URL_BASE);
+ return bases;
+}
+function saveOwnedRosterSnapshot(accountId,snapshot,storage=defaultStorage()){
+ if(!UUID.test(accountId)||!snapshot||typeof snapshot!=='object')return false;
+ return writeStore(storage,ROSTER_CACHE_PREFIX+accountId,{
+  worldCatalog:Array.isArray(snapshot.worldCatalog)?snapshot.worldCatalog:[],
+  collection:Array.isArray(snapshot.collection)?snapshot.collection:[],
+  bond:snapshot.bond&&typeof snapshot.bond==='object'&&!Array.isArray(snapshot.bond)?snapshot.bond:{},
+  growth:snapshot.growth&&typeof snapshot.growth==='object'&&!Array.isArray(snapshot.growth)?snapshot.growth:{},
+  updatedAt:Number.isFinite(snapshot.updatedAt)?snapshot.updatedAt:Date.now()
+ });
+}
+function loadOwnedRosterSnapshot(accountId,storage=defaultStorage()){
+ if(!UUID.test(accountId))return null;
+ const snap=readStore(storage,ROSTER_CACHE_PREFIX+accountId);
+ if(!snap||!Array.isArray(snap.collection)||!Array.isArray(snap.worldCatalog))return null;
+ return snap;
+}
+function clearOwnedRosterSnapshot(accountId,storage=defaultStorage()){
+ if(!UUID.test(accountId))return false;
+ return removeStore(storage,ROSTER_CACHE_PREFIX+accountId);
+}
 class AccountError extends Error{constructor(code,status=0){super(code);this.code=code;this.status=status}}
 const fail=(code,status)=>{throw new AccountError(code,status)};
 const known=new Set(['AUTH_REQUIRED','INVALID_SESSION','VERIFIED_ACCOUNT_REQUIRED','ACCOUNT_NOT_PROVISIONED','ACCOUNT_INACTIVE','INVALID_NICKNAME','RATE_LIMITED','UPSTREAM_UNAVAILABLE','ORIGIN_DENIED','BOND_NOT_OWNED','BOND_REWARD_UNAVAILABLE','BOUNTY_ROSTER_REQUIRED','BOUNTY_ROSTER_UNAVAILABLE','BOUNTY_ACCOUNT_UNAVAILABLE','BOUNTY_UPSTREAM','GROWTH_NOT_OWNED','BOUNTY_DISABLED','BOUNTY_SWEEP_LOCKED','BOUNTY_TIER_LOCKED','BOUNTY_REQUEST_CONFLICT','STA_INSUFFICIENT','GROWTH_LEVEL_CAP','GROWTH_ASCENSION_LOCKED','GROWTH_STALE','AMI_INSUFFICIENT_MATERIALS','WALLET_INSUFFICIENT_BALANCE','DIM_STALE','DIM_RULE_NOT_OPEN','DIM_INSUFFICIENT_STONES','DIM_SKILL_CAP','DIM_ALREADY_ACTIVATED','DIM_GEAR_EXISTS','DIM_GEAR_MISSING','DIM_MAX_LOCKS','DIM_INVALID','DIM_REQUEST_CONFLICT']);
-function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.crypto,vault=null,buildCode}={}){
+function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.crypto,vault=null,buildCode,urlBases,storage}={}){
  const catalogs=fetcher===globalThis.fetch?publicCatalogs:new Map();
+ const store=storage??defaultStorage();
  const supportR2=()=>{const code=buildCode??globalThis.AstralBuildCode;return Number.isSafeInteger(code)&&code>=296};
+ let preferredOrigin=null;
+ const orderedOrigins=()=>{
+  const bases=resolveUrlBases(urlBases);
+  return preferredOrigin&&bases.includes(preferredOrigin)?[preferredOrigin,...bases.filter(base=>base!==preferredOrigin)]:bases;
+ };
  let rememberLogin=true;
  let session=null,account=null,working=false,epoch=0,restoring=false,rememberedUser=null;
  const state=()=>({mode:account?'account':session?'provision':'guest',account:account?{...account}:null,busy:working});
@@ -30,7 +76,26 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
  function nicknameValue(v){v=String(v||'').trim();if([...v].length<1||[...v].length>40||/[\u0000-\u001f\u007f]/.test(v))fail('INVALID_NICKNAME');return v}
  async function request(path,{method='GET',data,access,timeout}={}){
   const headers={apikey:PUBLIC_KEY,Accept:'application/json'};if(data!==undefined)headers['Content-Type']='application/json';if(access)headers.Authorization='Bearer '+access;
-  let res;try{res=await fetcher(URL_BASE+path,{method,headers,body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(timeout??(restoring?6000:15000))})}catch{fail('NETWORK_ERROR')}
+  const timeoutMs=timeout??(restoring?12000:15000);
+  const origins=orderedOrigins();
+  let res=null;
+  for(let i=0;i<origins.length;i++){
+   const base=origins[i];
+   try{
+    res=await fetcher(base+path,{method,headers,body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(timeoutMs)});
+   }catch{
+    res=null;
+    if(preferredOrigin===base)preferredOrigin=null;
+    continue;
+   }
+   if(res.status>=500&&i<origins.length-1){
+    if(preferredOrigin===base)preferredOrigin=null;
+    continue;
+   }
+   preferredOrigin=base;
+   break;
+  }
+  if(!res)fail('NETWORK_ERROR');
   if(!res.ok){let j={};try{j=await res.json()}catch{}const code=['P0001','42501','22023'].includes(j?.code)&&known.has(j?.message)?j.message:j?.error_code||j?.code||j?.error;const map={refresh_token_not_found:'CREDENTIAL_REVOKED',refresh_token_already_used:'CREDENTIAL_REVOKED',session_not_found:'CREDENTIAL_REVOKED',session_expired:'CREDENTIAL_REVOKED',user_banned:'CREDENTIAL_REVOKED',invalid_credentials:'INVALID_CREDENTIALS',email_not_confirmed:'EMAIL_NOT_CONFIRMED',over_email_send_rate_limit:'RATE_LIMITED',over_request_rate_limit:'RATE_LIMITED',email_address_not_authorized:'EMAIL_DELIVERY_RESTRICTED',weak_password:'INVALID_PASSWORD',signup_disabled:'SIGNUP_DISABLED'};
    fail(map[code]||(known.has(code)?code:res.status===429?'RATE_LIMITED':res.status===401?'INVALID_SESSION':'REQUEST_FAILED'),res.status)}
   if(res.status===204)return null;const raw=await res.text();if(!raw)return null;try{return JSON.parse(raw)}catch{fail('INVALID_RESPONSE')}
@@ -99,8 +164,15 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   const entry={};catalogs.set(route,entry);
   entry.pending=readWithRetry(timeout=>api(route,{timeout})).then(x=>{
    if(x?.schema!==1||!Array.isArray(x.characters)||x.characters.length>1000)fail('INVALID_RESPONSE');
-   entry.rows=x.characters;entry.until=now()+15000;return entry.rows;
-  }).catch(e=>{catalogs.delete(route);throw e}).finally(()=>{entry.pending=null});
+   entry.rows=x.characters;entry.until=now()+15000;
+   writeStore(store,CATALOG_CACHE_PREFIX+route,x.characters);
+   return entry.rows;
+  }).catch(e=>{
+   catalogs.delete(route);
+   const cached=readStore(store,CATALOG_CACHE_PREFIX+route);
+   if(Array.isArray(cached)&&cached.length<=1000)return cached;
+   throw e;
+  }).finally(()=>{entry.pending=null});
   return entry.pending.then(x=>structuredClone(x));
  }
  async function mfaRequest(path,method='GET',data){
@@ -421,9 +493,9 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
   materialInventory:()=>materialCall('inventory'),
   materialActions:()=>materialCall('actions'),
   materialExecute:id=>materialCall('execute',id),
-  logout:()=>exclusive(async()=>{const access=session?.access;clear();const savedCleared=await forget();if(!access)return {revoked:true,savedCleared};try{await request('/auth/v1/logout?scope=local',{method:'POST',access});return {revoked:true,savedCleared}}catch{return {revoked:false,savedCleared}}})
+  logout:()=>exclusive(async()=>{const access=session?.access,uid=account?.user_id;if(uid)clearOwnedRosterSnapshot(uid,store);clear();const savedCleared=await forget();if(!access)return {revoked:true,savedCleared};try{await request('/auth/v1/logout?scope=local',{method:'POST',access});return {revoked:true,savedCleared}}catch{return {revoked:false,savedCleared}}})
  })
 }
-return Object.freeze({create,projectUrl:URL_BASE});
+return Object.freeze({create,projectUrl:URL_BASE,saveOwnedRosterSnapshot,loadOwnedRosterSnapshot,clearOwnedRosterSnapshot});
 });
 

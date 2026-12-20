@@ -50,7 +50,13 @@ function feliciaR1(r,assets){
 }
  const slots=['普攻','主力','衍生','绝招'];
  const artBase='https://caomei3323886539-dev.github.io/aiyer-character-editor/';
+ const artRepo='caomei3323886539-dev/aiyer-character-editor@main/';
+ const artCacheName='astral-official-art-v1';
  const artPath=/^assets\/character\/official\/CHR-[0-9]{6}\/r[1-9][0-9]*\/(?:avatar|portrait|battle-portrait)\.png$/;
+ function artRepoPath(path){
+  // The signed R2 art is distributed under 295 V2, not copied to root assets.
+  return path.startsWith('assets/character/official/CHR-900001/r2/')?'resource-updates/295/2/'+path:path;
+ }
  function assetLocation(path,location){
   if(!artPath.test(path))throw Error('无效的官方资源位置');
   // APKs never need an update for a newly published asset. Web uses its own
@@ -59,6 +65,17 @@ function feliciaR1(r,assets){
   // The renderer still verifies each hash against the official catalog.
   if(path.startsWith('assets/character/official/CHR-900001/r2/'))return new URL('resource-updates/295/2/'+path,artBase).href;
   return location?.hostname==='appassets.androidplatform.net'?new URL(path,artBase).href:path;
+ }
+ function assetLocations(path,location){
+  if(!artPath.test(path))throw Error('无效的官方资源位置');
+  const repoPath=artRepoPath(path),urls=[];
+  if(location?.hostname==='appassets.androidplatform.net')urls.push(path);
+  urls.push(
+   'https://fastly.jsdelivr.net/gh/'+artRepo+repoPath,
+   'https://cdn.jsdelivr.net/gh/'+artRepo+repoPath,
+   'https://caomei3323886539-dev.github.io/aiyer-character-editor/'+repoPath
+  );
+  return urls;
  }
  function filterRows(rows,{query='',element='',role=''}={}){
   const q=String(query).normalize('NFKC').trim().toLowerCase();
@@ -97,11 +114,8 @@ function feliciaR1(r,assets){
    return {id:r.character_id,name:text(r.display_name,100),revision:r.revision,element:r.element,role:r.role,race:text(r.profile?.race,60),description:text(r.profile?.description,4000),region:text(r.profile?.region,60),rarity:Number.isInteger(r.profile?.rarity)&&r.profile.rarity>=1&&r.profile.rarity<=5?r.profile.rarity:(r.character_id===SlaytiaR1.id&&(r.revision===1||slaytiaRelease({id:r.character_id,revision:r.revision,name:r.display_name,element:r.element,role:r.role,race:r.profile?.race,skills,assets}))?5:null),skills:felicia?.skills??skills,assets,felicia};
   });
  }
- async function verifiedPortrait(asset,{fetcher=globalThis.fetch,cryptoApi=globalThis.crypto}={}){
-  if(!asset)return null;
-  if(!artPath.test(asset.path)||!Number.isSafeInteger(asset.bytes)||asset.bytes<57||asset.bytes>20*1024*1024)throw Error('立绘清单无效');
-  const response=await fetcher(asset.path,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(12000)});
-  if(!response.ok||!response.body)throw Error('立绘未同步');
+ async function readPortraitBytes(response,asset){
+  if(!response?.ok||!response.body)throw Error('立绘未同步');
   const bytes=new Uint8Array(asset.bytes),reader=response.body.getReader();
   let offset=0;
   try{
@@ -112,11 +126,67 @@ function feliciaR1(r,assets){
    }
   }finally{reader.releaseLock()}
   if(offset!==asset.bytes)throw Error('立绘大小不一致');
+  return bytes;
+ }
+ async function verifyPortraitBytes(bytes,asset,cryptoApi){
+  if(!(bytes instanceof Uint8Array)||bytes.byteLength!==asset.bytes)throw Error('立绘大小不一致');
   const signature=bytes.subarray(0,8);
   if(signature.join()!=='137,80,78,71,13,10,26,10')throw Error('立绘不是 PNG');
   const hash=Array.from(new Uint8Array(await cryptoApi.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
   if(hash!==asset.sha256)throw Error('立绘校验失败');
   return new Blob([bytes],{type:'image/png'});
+ }
+ function artCacheRequest(asset){
+  return 'https://astral-official-art.local/'+asset.path+'?sha256='+asset.sha256+'&bytes='+asset.bytes;
+ }
+ async function openArtCache(cachesApi){
+  try{
+   if(!cachesApi||typeof cachesApi.open!=='function')return null;
+   return await cachesApi.open(artCacheName);
+  }catch{return null}
+ }
+ async function readCachedPortrait(asset,cryptoApi,cachesApi){
+  const cache=await openArtCache(cachesApi);if(!cache)return null;
+  try{
+   const hit=await cache.match(artCacheRequest(asset));
+   if(!hit)return null;
+   const bytes=await readPortraitBytes(hit,asset);
+   return await verifyPortraitBytes(bytes,asset,cryptoApi);
+  }catch{
+   try{await cache.delete(artCacheRequest(asset))}catch{}
+   return null;
+  }
+ }
+ async function writeCachedPortrait(asset,blob,cachesApi){
+  const cache=await openArtCache(cachesApi);if(!cache||!blob)return;
+  try{await cache.put(artCacheRequest(asset),new Response(blob,{headers:{'Content-Type':'image/png'}}))}catch{}
+ }
+ async function fetchVerifiedPortrait(url,asset,fetcher,cryptoApi,timeout){
+  const response=await fetcher(url,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(timeout)});
+  return verifyPortraitBytes(await readPortraitBytes(response,asset),asset,cryptoApi);
+ }
+ async function verifiedPortrait(asset,{fetcher,cryptoApi=globalThis.crypto,location=globalThis.location,caches:cachesApi=globalThis.caches,timeout}={}){
+  if(!asset)return null;
+  if(!artPath.test(asset.path)||!Number.isSafeInteger(asset.bytes)||asset.bytes<57||asset.bytes>20*1024*1024)throw Error('立绘清单无效');
+  const cached=await readCachedPortrait(asset,cryptoApi,cachesApi);
+  if(cached)return cached;
+  // Existing tests and live acceptance pass a fetcher that still receives the
+  // catalog path. Production callers omit fetcher and walk every mirror.
+  if(typeof fetcher==='function'){
+   const blob=await fetchVerifiedPortrait(asset.path,asset,fetcher,cryptoApi,timeout??12000);
+   await writeCachedPortrait(asset,blob,cachesApi);
+   return blob;
+  }
+  const load=globalThis.fetch;
+  let last=Error('立绘未同步');
+  for(const url of assetLocations(asset.path,location)){
+   try{
+    const blob=await fetchVerifiedPortrait(url,asset,load,cryptoApi,timeout??18000);
+    await writeCachedPortrait(asset,blob,cachesApi);
+    return blob;
+   }catch(error){last=error}
+  }
+  throw last;
  }
  function ownership(input){
   const levels=new Map();
@@ -630,6 +700,6 @@ function feliciaR1(r,assets){
   return [['空置换','空传送','空魔枪','空天击'],SlaytiaR1.skills.map(k=>k.name)]
    .some(names=>names.every((name,i)=>key(saved?.[i]?.name??saved?.[i])===key(name)));
  }
- return Object.freeze({matchesSlaytiaArchive,validateSlaytiaRelease:c=>!!slaytiaRelease(c),slaytiaR2Skills:SlaytiaR2.skills,slaytiaR2Art,slaytiaStats:SlaytiaR1.stats,slaytiaTalents:Object.freeze(SlaytiaR1.talents.map(t=>Object.freeze({...t}))),slaytiaSkills:Object.freeze(SlaytiaR1.skills.map(skill=>Object.freeze({...skill}))),readRows,filterRows,assetLocation,verifiedPortrait,ownership,mount});
+ return Object.freeze({matchesSlaytiaArchive,validateSlaytiaRelease:c=>!!slaytiaRelease(c),slaytiaR2Skills:SlaytiaR2.skills,slaytiaR2Art,slaytiaStats:SlaytiaR1.stats,slaytiaTalents:Object.freeze(SlaytiaR1.talents.map(t=>Object.freeze({...t}))),slaytiaSkills:Object.freeze(SlaytiaR1.skills.map(skill=>Object.freeze({...skill}))),readRows,filterRows,assetLocation,assetLocations,verifiedPortrait,ownership,mount});
 });
 
