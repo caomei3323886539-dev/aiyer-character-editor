@@ -48,16 +48,65 @@ LOCKED_TEXT = {
     "android-hexa-v6.css",
     "android-loading.js",
     "android-loading.css",
+    "astral-materials.js",
+    "android-backpack.js",
+    "android-account-qa.js",
+    "astral-account-client.js",
+    "android-luminous.js",
+    "android-character-selector.js",
+    "android-lobby-topbar.js",
+    "android-lobby-memorial.js",
+    "android-settings.js",
+    "android-official-catalog-entry.js",
+    "assets/materials/materials.json",
+    "android-lobby-orbit.css",
+    "android-lobby-orbit.js",
+    "android-recruit-entry.js",
+    "android-four-chrome.js",
+    "android-four-chrome.css",
+}
+# Byte-checked APK images must keep their Git path and bytes after staging.
+LOCKED_BINARY = {
+    "assets/lobby-suntrack/mail.png",
+    "assets/lobby-suntrack/settings.png",
+    "assets/lobby-suntrack/switch.png",
+    "assets/suntrack-profile/home.png",
+    "assets/contract-confirmed/meeting.png",
+    "assets/contract-confirmed/paw.png",
+    "assets/terminal-atlas/hunt.png",
+    "assets/terminal-atlas/story.png",
+    "assets/terminal-atlas/world.png",
+    "assets/navigation/character.png",
+    "assets/navigation/backpack.png",
+    "assets/navigation/weapon.png",
+    "assets/navigation/contract.png",
 }
 TOKEN_EDGE = r"A-Za-z0-9._-"
 
 
 def skipped(rel: str) -> bool:
-    return rel in SKIP_FILES or any(rel.startswith(prefix) for prefix in SKIP_PREFIXES)
+    if rel in SKIP_FILES or rel in LOCKED_BINARY or any(rel.startswith(prefix) for prefix in SKIP_PREFIXES):
+        return True
+    # World verifier keeps every approved PNG except the library background, which may stage as WebP.
+    return rel.startswith("assets/world-v1/") and rel != "assets/world-v1/world-library-bg.png"
 
 
 def locked_text(rel: str) -> bool:
     return rel in LOCKED_MANIFESTS or rel in LOCKED_TEXT or rel.startswith("android-account-profile.")
+
+
+def locked_runtime_texts(root: Path) -> list[str]:
+    texts = []
+    for rel in sorted(LOCKED_TEXT):
+        path = root / rel
+        if path.is_file():
+            texts.append(path.read_text(encoding="utf-8"))
+    return texts
+
+
+def referenced_by_locked_text(rel: str, texts: list[str]) -> bool:
+    name = Path(rel).name
+    return any(contains_asset_token(text, rel) or contains_asset_token(text, name) for text in texts)
 
 
 def token_pattern(name: str) -> re.Pattern[str]:
@@ -145,7 +194,7 @@ def rewrite_references(root: Path, replacements: dict[str, str]) -> None:
 def refresh_json_hashes(root: Path, converted: dict[str, Path]) -> None:
     for manifest in root.rglob("*.json"):
         rel = manifest.relative_to(root).as_posix()
-        if rel in LOCKED_MANIFESTS:
+        if locked_text(rel):
             continue
         try:
             data = json.loads(manifest.read_text(encoding="utf-8"))
@@ -160,10 +209,9 @@ def refresh_json_hashes(root: Path, converted: dict[str, Path]) -> None:
                 if isinstance(name, str):
                     candidate = None
                     for old, new in converted.items():
-                        old_name = Path(old).name
-                        new_name = new.name
                         new_rel = new.relative_to(root).as_posix()
-                        if name in {old, old_name, new_rel, new_name} or name.endswith("/" + old_name) or name.endswith("/" + new_name):
+                        aliases = {Path(old).name, new.name, old, new_rel}
+                        if name in aliases or name.endswith("/" + Path(old).name) or name.endswith("/" + new.name):
                             candidate = new
                             break
                     if candidate is not None:
@@ -213,6 +261,7 @@ def optimize(root: Path) -> list[dict]:
     report = []
     replacements = {}
     converted_paths = {}
+    locked_texts = locked_runtime_texts(root)
     images = [
         path
         for path in sorted(root.rglob("*"))
@@ -220,7 +269,7 @@ def optimize(root: Path) -> list[dict]:
     ]
     for path in images:
         rel = path.relative_to(root).as_posix()
-        if skipped(rel) or path.stat().st_size <= LIMIT:
+        if skipped(rel) or referenced_by_locked_text(rel, locked_texts) or path.stat().st_size <= LIMIT:
             continue
         result = convert_image(path)
         if not result:
@@ -242,8 +291,8 @@ def optimize(root: Path) -> list[dict]:
     for old_name, new_names in basenames.items():
         if len(new_names) == 1 and old_name != next(iter(new_names)) and remaining_names[old_name] == 0:
             replacements[old_name] = next(iter(new_names))
-    refresh_json_hashes(root, converted_paths)
     rewrite_references(root, replacements)
+    refresh_json_hashes(root, converted_paths)
     leftover = []
     for old, new in replacements.items():
         if old == new:
