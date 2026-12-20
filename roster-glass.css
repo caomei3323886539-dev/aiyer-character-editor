@@ -1,10 +1,10 @@
-body.asu-catalog[data-screen=list]:has(.rg) main,body.asu-catalog[data-screen=list]:has(.rg) #catalog{margin:0!important;padding:0!important;position:fixed!important;inset:0!important;width:auto!important;height:auto!important;max-width:none!important;overflow:hidden!important}
-body.asu-catalog[data-screen=list]:has(.rg) main>header{position:fixed!important;inset:max(2dvh,env(safe-area-inset-top)) auto auto max(1.5vw,env(safe-area-inset-left))!important;display:flex!important;gap:.5vw!important;z-index:50!important;background:none!important;width:auto!important;height:auto!important;padding:0!important;border:none!important;box-shadow:none!important;transform:none!important}
-body.asu-catalog[data-screen=list]:has(.rg) :is(#catalog-top-controls,header h1,.astral-hud-currency){display:none!important}
-:is(.acr-profile .acr-head,body.asu-catalog[data-screen=list]:has(.rg) header) .astral-hud-actions{position:static!important;display:flex!important;margin:0!important;padding:0!important}
+body.asu-catalog[data-screen=list]:has(.rg) main,body.asu-catalog[data-screen=list]:has(.rg) #catalog{margin:0;padding:0;position:fixed;inset:0;width:auto;height:auto;max-width:none;overflow:hidden}
+body.asu-catalog[data-screen=list]:has(.rg) main>header{position:fixed;inset:max(2dvh,env(safe-area-inset-top)) auto auto max(1.5vw,env(safe-area-inset-left));display:flex;gap:.5vw;z-index:50;background:none;width:auto;height:auto;padding:0;border:none;box-shadow:none;transform:none}
+body.asu-catalog[data-screen=list]:has(.rg) :is(#catalog-top-controls,header h1,.astral-hud-currency){display:none}
+:is(.acr-profile .acr-head,body.asu-catalog[data-screen=list]:has(.rg) header) .astral-hud-actions{position:static;display:flex;margin:0;padding:0}
 body.asu-catalog[data-screen=list]:has(.rg) main::after{display:none}
-body.asu-catalog[data-screen=list]:has(.rg) .catalog-toolbar{position:fixed!important;inset:13dvh auto auto 1vw!important;width:auto!important;z-index:51!important;background:none!important}
-body.asu-catalog[data-screen=list] #catalog:has(.rg){display:block!important;background:none!important;border:0!important;box-shadow:none!important}
+body.asu-catalog[data-screen=list]:has(.rg) .catalog-toolbar{position:fixed;inset:13dvh auto auto 1vw;width:auto;z-index:51;background:none}
+body.asu-catalog[data-screen=list] #catalog:has(.rg){display:block;background:none;border:0;box-shadow:none}
 #catalog .rg{position:absolute;inset:2.6dvh max(1.5vw,env(safe-area-inset-right)) 2.6dvh max(1.5vw,env(safe-area-inset-left));display:grid;grid-template-columns:34% 66%;font-size:min(3.1dvh,1.65vw);color:#193568;font-weight:700}
 #catalog .rg *{box-sizing:border-box;min-width:0;margin:0;padding:0;border:0;box-shadow:none;color:inherit;font:inherit;background-color:transparent;background-size:100% 100%;background-repeat:no-repeat}
 #catalog .rg button{display:block;cursor:pointer;min-height:0;border-radius:0;transform:none}
@@ -49,8 +49,7 @@ body.asu-catalog[data-screen=list] #catalog:has(.rg){display:block!important;bac
  #catalog .rg .rg-hero img{object-fit:contain}
  #catalog .rg .rg-plate{inset:65% 47% 15% 0}
  #catalog .rg .rg-details{right:58%}
- #catalog .rg .rg-caption{line-height:3.1dvh}
-}
+ #catalog .rg .rg-caption{line-height:3.1dvh}}
 #catalog .rg .rg-fav{background-image:url(assets/roster-glass/tools/favorite.png)}
 #catalog .rg .rg-fav[aria-pressed=true]{background-image:url(assets/roster-glass/tools/favorite-active.png)}
 #catalog .rg .rg-filter{background-image:url(assets/roster-glass/tools/filter.png)}
@@ -61,7 +60,7 @@ body.asu-catalog[data-screen=list] #catalog:has(.rg){display:block!important;bac
 #catalog .rg .rg-prev:disabled{background-image:url(assets/roster-glass/tools/prev-disabled.png)}
 #catalog .rg .rg-next{background-image:url(assets/roster-glass/tools/next.png)}
 #catalog .rg .rg-next:disabled{background-image:url(assets/roster-glass/tools/next-disabled.png)}
-body.asu-catalog[data-screen=list]:has(.rg) main{display:block!important}
+body.asu-catalog[data-screen=list]:has(.rg) main{display:block}
 #catalog .rg .rg-panel{grid-column:2}
 @media(orientation:portrait){#catalog .rg .rg-panel{grid-column:1}}
 #catalog .rg .astral-star-rating>img+img{margin-inline-start:calc(-.389 * var(--star-size,24px))}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AstralArchive" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/astral_ice</item>
+        <item name="android:statusBarColor">@color/astral_ice</item>
+        <item name="android:navigationBarColor">@color/astral_ice</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:colorBackground">@color/astral_ice</item>
+    </style>
+</resources>

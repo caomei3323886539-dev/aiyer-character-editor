@@ -1,0 +1,10 @@
+#lobby .portrait{scale:var(--portrait-zoom,1.35);translate:var(--portrait-x,0vw) var(--portrait-y,15dvh);transform-origin:50% 20%}#portraitAdjust label{display:grid;grid-template-columns:minmax(4em,auto) minmax(0,1fr) 3.5em;align-items:center;gap:8px}#portraitAdjust input{width:100%;min-width:0}#portraitAdjust output{text-align:right;font-variant-numeric:tabular-nums}
+.ac-form{flex:1;min-height:0;overflow:auto;display:grid;gap:10px;align-content:start}.ac-form label{display:grid;gap:4px;min-width:0}.ac-rich{min-height:80px;padding:8px;background:white;border:1px solid #b9d4e9;border-radius:6px;overflow-wrap:anywhere}.ac-status{font-size:12px}
+#nav[hidden]{display:none!important}
+#lobby .portrait:not([hidden]){pointer-events:auto;cursor:pointer}#lobby .quote{pointer-events:none;opacity:0;transition:opacity .22s ease}#lobby .quote[hidden]{display:none!important}#lobby .quote.visible{opacity:1}
+/* astral-element-icon-palette */
+/* Approved Wind, Void, Thunder and Ice recolors. Other shared artwork is unchanged. */
+img:is([src$="assets/elements/%E9%A3%8E.webp" i],[src$="assets/elements/风.webp"]){filter:hue-rotate(42deg) saturate(.94)}
+img:is([src$="assets/elements/%E7%A9%BA%E6%95%B0.webp" i],[src$="assets/elements/空数.webp"]){mix-blend-mode:multiply;filter:hue-rotate(-34deg) saturate(.70) brightness(.88) contrast(1.40)}
+img:is([src$="assets/elements/%E9%9B%B7.webp" i],[src$="assets/elements/雷.webp"]){mix-blend-mode:multiply;filter:hue-rotate(207deg) saturate(1.35) brightness(.92) contrast(1.31)}
+img:is([src$="assets/elements/%E5%86%B0.webp" i],[src$="assets/elements/冰.webp"]){mix-blend-mode:multiply;filter:hue-rotate(-16deg) saturate(.61) brightness(1.23)}

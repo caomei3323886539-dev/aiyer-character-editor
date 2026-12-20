@@ -1,5 +1,5 @@
 .astral-wallet{box-sizing:border-box;width:min(620px,92vw);max-height:90dvh;padding:0;border:1px solid #a8cbee;border-radius:15px;color:#214e84;background:#f3f9ff;box-shadow:0 14px 45px #203f744f}
-.astral-wallet:not([open]){display:none!important}
+.astral-wallet:not([open]){display:none}
 .astral-wallet[open]{display:flex;flex-direction:column}
 .astral-wallet::backdrop{background:#25497066}
 .astral-wallet header,.astral-wallet footer{flex:none;padding:9px 16px;background:#e7f3ff}

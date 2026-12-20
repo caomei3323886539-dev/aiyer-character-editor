@@ -4,43 +4,34 @@
  --aaui-pane-max:1600px;
  --aaui-nav-max:1440px;
  --four-head:max(52px,clamp(48px,9.4dvh,68px));
- --astral-hud-hit:var(--aaui-hit);
-}
+ --astral-hud-hit:var(--aaui-hit);}
 #terminal.terminal-v3{
- --four-head:calc(max(52px,clamp(48px,9.4dvh,68px)) + env(safe-area-inset-top))
-}
+ --four-head:calc(max(52px,clamp(48px,9.4dvh,68px)) + env(safe-area-inset-top))}
 .astral-system-bar :is(.astral-back-button,.astral-home-button,.astral-hud-currency,#recruitSettings),
 #lobby.four-lobby :is(.at-identity,.astral-hud-currency,.at-actions button,#nav button),
 #terminal .u-card-grid button,
 .apb-panel .apb-actions button,
 .recruit :is(.recruit-tabs button,.recruit-detail,.recruit-pull),
 #terminal .u-commission-claim{
- min-width:var(--aaui-hit)!important;min-height:var(--aaui-hit)!important
-}
+ min-width:var(--aaui-hit);min-height:var(--aaui-hit)}
 #lobby.four-lobby #nav{
- max-width:var(--aaui-nav-max);margin-inline:auto;min-height:var(--aaui-hit)
-}
+ max-width:var(--aaui-nav-max);margin-inline:auto;min-height:var(--aaui-hit)}
 #terminal .u-story-screen{max-width:var(--aaui-pane-max);margin-inline:auto}
 #dialog .settings-layout{min-height:0}
 #dialog #generalSettings{min-height:0;overflow:auto;overscroll-behavior:contain}
 .apb-portrait{object-fit:contain}
 .apb-panel .apb-actions button strong{
- white-space:normal;overflow-wrap:anywhere
-}
+ white-space:normal;overflow-wrap:anywhere}
 .work .abp-stage.abp-confirmed .abp-body .abp-grid{
- grid-template-columns:repeat(auto-fit,minmax(min(100%,max(var(--aaui-hit),18%)),1fr))
-}
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,max(var(--aaui-hit),18%)),1fr))}
 .work .awr-stage .awr-split .awr-grid{
- grid-template-columns:repeat(auto-fit,minmax(min(100%,max(85px,30%)),1fr))
-}
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,max(85px,30%)),1fr))}
 .work .acb-stage.acb-confirmed .acb-grid{
- grid-template-columns:repeat(auto-fit,minmax(min(100%,max(var(--aaui-hit),15%)),1fr))
-}
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,max(var(--aaui-hit),15%)),1fr))}
 @media(max-aspect-ratio:4/3),(max-width:570px){
  #lobby.four-lobby .top.astral-topbar{
   grid-template-columns:repeat(3,minmax(var(--aaui-hit),1fr)) repeat(3,var(--aaui-hit));
-  column-gap:4px;row-gap:2px
- }
+  column-gap:4px;row-gap:2px}
  #lobby.four-lobby .at-actions{display:contents}
  #lobby.four-lobby .at-identity{grid-column:1/-1;max-width:100%}
  #terminal.terminal-v3 .u-menu{left:max(28%,env(safe-area-inset-left));overflow:auto}
@@ -52,37 +43,28 @@
  .recruit .directory{padding:0;grid-template-rows:auto auto}
  .recruit .recruit-tabs{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto}
  .recruit #poolPane{min-height:320px}
- .sun-recruit .recruit{grid-template-rows:auto auto minmax(320px,1fr) auto}
-}
+ .sun-recruit .recruit{grid-template-rows:auto auto minmax(320px,1fr) auto}}
 @media(max-width:460px){
  .astral-system-bar{gap:3px}
  .astral-system-bar button.astral-hud-currency{--aa-width:clamp(48px,15vw,72px)}
- .astral-system-bar #recruitSettings.astral-hud-settings{width:var(--aaui-hit)!important}
- .astral-system-bar :is(button.astral-back-button,button.astral-home-button){width:var(--aaui-hit)!important}
- #terminal.terminal-v3 .u-menu{left:max(5vw,env(safe-area-inset-left));margin-top:4px}
-}
+ .astral-system-bar #recruitSettings.astral-hud-settings{width:var(--aaui-hit)}
+ .astral-system-bar :is(button.astral-back-button,button.astral-home-button){width:var(--aaui-hit)}
+ #terminal.terminal-v3 .u-menu{left:max(5vw,env(safe-area-inset-left));margin-top:4px}}
 
 body:is(.asu-catalog,[data-screen],body) :is(.cp-wide.character-detail,.acr-stage.acr-profile .acr-profile-body){
- grid-template-rows:minmax(var(--aaui-hit),10dvh) minmax(0,1fr)!important;
- top:max(58px,12dvh)!important
-}
+ grid-template-rows:minmax(var(--aaui-hit),10dvh) minmax(0,1fr);
+ top:max(58px,12dvh)}
 body :is(.cp-wide,.acr-profile-body) :is(.detail-tabs,.acr-tabs) button{
- min-height:var(--aaui-hit)
-}
+ min-height:var(--aaui-hit)}
 body.asu-catalog[data-screen=detail]:has(.cp-wide) main>header,
 body .acr-stage.acr-profile .acr-head{
- height:var(--four-head)!important
-}
+ height:var(--four-head)}
 @media(max-aspect-ratio:4/3),(max-width:570px){
  body :is(.cp-wide,.acr-profile-body) :is(.detail-tabs,.acr-tabs){
-  grid-template-columns:none!important;grid-auto-flow:column;
-  grid-auto-columns:minmax(var(--aaui-hit),1fr);overflow:auto;overscroll-behavior-inline:contain
- }
+  grid-template-columns:none;grid-auto-flow:column;
+  grid-auto-columns:minmax(var(--aaui-hit),1fr);overflow:auto;overscroll-behavior-inline:contain}
  .work .awr-stage .awr-split:not(.awr-is-empty){
-  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(125px,1fr) minmax(125px,1fr);overflow:auto
- }
-}
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(125px,1fr) minmax(125px,1fr);overflow:auto}}
 @media(max-width:355px){
  #lobby.four-lobby .top.astral-topbar{grid-template-columns:repeat(3,minmax(var(--aaui-hit),1fr))}
- #lobby.four-lobby #nav{grid-template-columns:repeat(3,minmax(0,1fr));height:auto}
-}
+ #lobby.four-lobby #nav{grid-template-columns:repeat(3,minmax(0,1fr));height:auto}}

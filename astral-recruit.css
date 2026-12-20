@@ -1,5 +1,5 @@
 /* Startrack recruitment. Existing system rail and official pool artwork stay shared. */
-:root{color-scheme:light;--ink:#153c72;--gap:clamp(7px,1.4vw,24px);--inset:clamp(12px,2vw,36px);--hero-foot:clamp(63px,14dvh,132px);font-family:"Astral Rounded",system-ui,sans-serif}
+:root{color-scheme:light;--gap:clamp(7px,1.4vw,24px);--inset:clamp(12px,2vw,36px);--hero-foot:clamp(63px,14dvh,132px);font-family:"Astral Rounded",system-ui,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;color:white;background:#203d75}
@@ -69,12 +69,10 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
    container-type:size;--pool-base-gap:clamp(3px,1dvh,8px);--pool-gap:clamp(1px,.35dvh,3px);
    --pool-top:clamp(3px,1.5dvh,14px);--nav-gap:clamp(4px,1.5dvh,14px);gap:var(--nav-gap);
    --pool-art:max(44px,min(23dvh,42.45cqw,calc((100cqh - 44px - var(--nav-gap) - var(--pool-top) - 2 * var(--pool-base-gap)) / 3)));
-   --pool-row:max(44px,calc(var(--pool-art) - min(8px,var(--pool-art) * .065)));
- }
+   --pool-row:max(44px,calc(var(--pool-art) - min(8px,var(--pool-art) * .065)));}
  .recruit-tabs{grid-template-rows:repeat(3,var(--pool-row));align-content:start;gap:var(--pool-gap);padding-top:calc(var(--pool-top) + (var(--pool-art) - var(--pool-row)) / 2)}
  .recruit-tabs button:not(.missing-banner) img{position:absolute;top:50%;height:var(--pool-art);transform:translateY(-50%)}
- .directory::before{top:var(--pool-top);bottom:auto;height:calc(var(--pool-art) + 2 * var(--pool-row) + 2 * var(--pool-gap))}
-}
+ .directory::before{top:var(--pool-top);bottom:auto;height:calc(var(--pool-art) + 2 * var(--pool-row) + 2 * var(--pool-gap))}}
 
 /* Independent full-width action rail and bottom-right featured identity. */
 .recruit{background:linear-gradient(#b0dbfc6e,#badaff9c),url(assets/character-atlas/background/sky-orbits.png) center/cover}
@@ -84,8 +82,7 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
  .directory::before,#poolPane::after{content:none}
  .directory .recruit-tabs{grid-template-rows:repeat(3,minmax(0,1fr));gap:1dvh;padding:.6vh .4vw}
  .directory .recruit-tabs button:not(.missing-banner) img{height:100%;width:100%;object-fit:contain}
- .directory nav button{background:#fff;color:#173863;border-radius:.5vw;transform:skew(-10deg)}
-}
+ .directory nav button{background:#fff;color:#173863;border-radius:.5vw;transform:skew(-10deg)}}
 #poolPane{border:2px solid white;border-radius:1vw;background:linear-gradient(90deg,#0e2155de,transparent 59%)}
 .recruit-art{object-position:50% 36%}
 .headline{background:radial-gradient(ellipse at top left,#122958aa,transparent 74%);inset:0 auto auto 0;padding:3dvh 2vw 9dvh}
@@ -104,4 +101,4 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 
 #recruitRates table{width:100%;border-collapse:collapse;text-align:left}#recruitRates td{border-bottom:1px solid #c6dff4;padding:.35em}.recruit-details-panel{overflow:auto}#recruitDetails{max-height:86dvh;overflow:auto}
 
-.recruit-ticket-icon { display: block; width: 72px; height: 54px; object-fit: contain; margin: 0 0 6px; }
+.recruit-ticket-icon { display: block; width: 72px; height: 54px; object-fit: contain; margin: 0 0 6px;}

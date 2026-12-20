@@ -1,0 +1,66 @@
+/* 星界档案 · 统一视觉底座：冰蓝 / 银白 / 浅金 */
+:root{
+  color-scheme:light;
+
+  /* 冰蓝背景阶梯 */
+  --ice-bg:#d7eaf8;
+  --ice-bg-deep:#b7d4ee;
+  --ice-sky:#c5e2f6;
+  --ice-mist:#eaf4ff;
+  --ice-wash:#f3f9ff;
+
+  /* 深蓝正文阶梯 */
+  --ink:#173e70;
+  --ink-deep:#10284c;
+  --ink-mid:#2a527c;
+  --ink-soft:#4a6f94;
+  --blue:#2f6fad;
+  --blue-strong:#215a9b;
+
+  /* 银白卡片 */
+  --silver:#f4f8fc;
+  --silver-card:#f7fbff;
+  --silver-panel:#fbfdff;
+
+  /* 冰蓝描边与浅金点缀 */
+  --ice-line:#9ec4e4;
+  --ice-stroke:#b7d7ee;
+  --gold:#cbb57a;
+  --gold-line:#d4c08a;
+  --gold-soft:#e8d7a8;
+  --four-cyan:#5aa8c4;
+  --accent-ice:#6eb4cc;
+
+  /* 统一此前冲突的布局变量 */
+  --four-head:clamp(48px,9.4dvh,68px);
+  --four-hit:44px;
+  --four-ink:var(--ink);
+  --astral-back-size:clamp(44px,8.3dvh,77px);
+  --star-size:24px;
+  --gap:clamp(7px,1.4vw,24px);
+
+  /* 圆角 */
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:18px;
+  --radius-pill:999px;
+
+  /* 安全区 */
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);
+
+  /* z-index 阶梯：base / hud / drawer / modal / toast / cinematic / hexa / loading */
+  --z-base:10;
+  --z-hud:20;
+  --z-drawer:100;
+  --z-modal:240;
+  --z-toast:500;
+  --z-cinematic:700;
+  --z-hexa:820;
+  --z-luminous:840;
+  --z-loading:900;
+}
+
+html,body{background:var(--ice-bg);color:var(--ink)}

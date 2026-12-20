@@ -1,5 +1,5 @@
 .astral-loading[hidden]{display:none!important}
-.astral-loading{position:fixed;inset:0;background:#000;z-index:2147483647;overflow:hidden;pointer-events:auto;touch-action:none;isolation:isolate}
+.astral-loading{position:fixed;inset:0;background:#000;z-index:var(--z-loading);overflow:hidden;pointer-events:auto;touch-action:none;isolation:isolate}
 .astral-loading-group{position:absolute;right:max(5.4vw,env(safe-area-inset-right));bottom:max(5.64dvh,env(safe-area-inset-bottom));width:min(23.70vw,51.34dvh);aspect-ratio:364/107;pointer-events:none}
 .astral-loading-group img{position:absolute;display:block;object-fit:fill;user-select:none;-webkit-user-drag:none}
 .astral-loading-u-avatar{left:64.56%;top:0;width:35.44%;height:100%}
