@@ -38,7 +38,7 @@ dialog.at-profile {
 }
 .at-profile button:active:not(:disabled) {filter: brightness(.92)}
 .at-profile button:focus-visible {outline: 2px solid #078ddb; outline-offset: -2px}
-.at-profile .ap-icon {width: 1.15em; height: 1.15em; flex: none; object-fit: contain; pointer-events: none}
+.at-profile .ap-icon {display: inline-block; width: 1.15em; height: 1.15em; flex: none; background: center/contain no-repeat; pointer-events: none}
 .at-profile :is(h2,h3,p) {margin: 0; font: inherit}
 .at-profile-art {
   position: absolute; bottom: 0; left: 36.8%; transform: translateX(-50%);

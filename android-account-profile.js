@@ -5,7 +5,7 @@
   const profile = document.createElement('dialog');
   profile.className = 'at-profile';
   profile.setAttribute('aria-label', '个人档案');
-  const icon = name => `<img class="ap-icon" src="assets/suntrack-profile/icon-${name}.png" alt="" aria-hidden="true">`;
+  const icon = name => `<i class="ap-icon" style="background-image:url('assets/suntrack-profile/icon-${name}.png')" aria-hidden="true"></i>`;
   // Only static UI markup is interpolated here. Player content always uses textContent/value.
   profile.innerHTML = `
     <img class="at-profile-art" hidden alt="">
