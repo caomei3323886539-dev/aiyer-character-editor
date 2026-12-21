@@ -1218,7 +1218,7 @@ class AutoPublishTest(unittest.TestCase):
             "android/release-notes.json",
             check=True,
         )
-        self.assertEqual(json.loads(notes.stdout), expected)
+        self.assertEqual(notes.stdout, expected["notes"].strip() + "\n")
 
 
 if __name__ == "__main__":
