@@ -467,7 +467,18 @@ window.AstralUpdateUI.openNews=()=>{
  return panel.open&&panel.dataset.kind==='news';
 };
 panel.addEventListener('cancel',e=>{e.preventDefault();back()});
-tools.querySelectorAll('button').forEach(el=>el.onclick=()=>openPanel(el.dataset.panel));b.style.display='none';badge.style.display='none';resource.style.display='none';
+tools.querySelectorAll('button').forEach(el=>{
+ el.setAttribute('aria-label',el.textContent);
+ el.onclick=()=>openPanel(el.dataset.panel);
+});
+const center=document.createElement('button');
+center.type='button';center.id='astralResourceEntry';center.textContent='资源中心';
+center.onclick=()=>{
+ openPanel('menu');
+ if(panel.open&&panel.dataset.kind==='menu')activeTitleMenu?.resources();
+};
+title?.append(center);
+b.style.display='none';badge.style.display='none';resource.style.display='none';
 lastForegroundProbe=Date.now();bridge.refreshAnnouncements?.();allCheck=true;auto=true;lock(true);bridge.autoCheck();syncForeground();},manual(){if(resourceRunning||checking||d.open)return false;allCheck=true;clientOnly=false;auto=false;bridge.check();return true},manualResource(){if(resourceRunning||checking||d.open)return false;allCheck=false;resourceAuto=false;bridge.resourceCheck();return true}};
 const quarkShare='https://pan.quark.cn/s/efa0b629955e#/list/share';
 function openQuarkDownload(){

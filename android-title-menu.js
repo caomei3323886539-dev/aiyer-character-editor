@@ -70,6 +70,7 @@
     const cancel=button(status,'atm-stop','停止资源下载',()=>run('cancel'));
     show('main');
     return {
+      resources(){show('about')},
       back(){if(current==='main')return false;show('main');return true;},
       running(active,canCancel,label){
         for(const a of actions)a.disabled=active;

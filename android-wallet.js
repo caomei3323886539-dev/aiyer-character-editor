@@ -37,13 +37,26 @@ function render(){
  const note=create(root,'p',({guest:'登录后查看自己的余额与明细。',loading:'正在同步余额…',unavailable:snapshot?'暂未刷新，显示上次同步的余额。':'余额暂未同步。请检查网络后重试。',ready:'余额以服务器记录为准。'})[phase],'aw-note');
  note.setAttribute('role','status');
  if(snapshot){
-  create(root,'h3','最近明细');const entries=create(root,'ul',null,'aw-entries');
+  const heading=create(root,'div',null,'aw-ledger');
+  create(heading,'h3','收支明细');
+  const entries=create(root,'ul',null,'aw-entries');
+  const showCurrency=key=>{
+   scene.dataset.currency=key;
+   for(const button of heading.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.currency===key));
+   for(const row of entries.children)row.hidden=!!key&&row.dataset.currency!==key;
+   empty.hidden=Array.from(entries.children).some(row=>!row.hidden);
+  };
+  for(const [key,label] of [['','全部'],...Object.entries(C)]){
+   const button=create(heading,'button',label);
+   button.type='button';button.dataset.currency=key;button.onclick=()=>showCurrency(key);
+  }
   for(const e of snapshot.entries){
-   const row=create(entries,'li');create(row,'span',C[e.currency]+' · '+R[e.reason]);
+   const row=create(entries,'li');row.dataset.currency=e.currency;create(row,'span',C[e.currency]+' · '+R[e.reason]);
    const time=create(row,'time',new Date(e.createdAt).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}));time.dateTime=e.createdAt;
    create(row,'strong',(e.delta[0]==='-'?'':'+')+fmt(e.delta));
   }
-  if(!snapshot.entries.length)create(root,'p','暂无收支记录。','aw-empty');
+  const empty=create(root,'p','暂无收支记录。','aw-empty');
+  showCurrency(scene.dataset.currency||'');
  }
  const b=create(buttons,'button',uid?'刷新':'登录','aw-secondary');b.type='button';b.disabled=pending;b.onclick=uid?refresh:()=>{back();window.AstralAccountUI?.open()};
  const x=create(buttons,'button','关闭');x.type='button';x.onclick=back;

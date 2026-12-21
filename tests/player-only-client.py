@@ -252,10 +252,21 @@ with sync_playwright() as pw:
     card.wait_for()
     assert board.get_by_role('button',name='恢复默认看板').count()==0
     assert card.get_attribute('aria-pressed')=='false'
+    assert card.evaluate('''el=>{
+      const name=el.querySelector('.asc-name').getBoundingClientRect(),box=el.getBoundingClientRect()
+      return name.height>0 && name.top>=box.top && name.bottom<=box.bottom+1
+    }''')
     card.click()
     board.get_by_role('button',name='确定',exact=True).click()
     portrait.wait_for()
     assert portrait.get_attribute('src')=='assets/lobby-suntrack/slaytia.png'
+    for width,height in [(640,400),(1280,591)]:
+        p.set_viewport_size(dict(width=width,height=height))
+        assert portrait.evaluate('''el=>{
+          const box=el.getBoundingClientRect()
+          return Math.abs((box.left+box.right)/2-innerWidth*.47)<2 &&
+                 Math.abs(box.height-innerHeight*750/740)<2
+        }''')
     switch=p.locator('#astralLobbyMemorial')
     scene=p.locator('.astral-lobby-memory-art')
     p.evaluate("window.AstralUpdater={...window.AstralUpdater,memorialPackDownload:()=>window.fixtureMemorialDownload=true}")

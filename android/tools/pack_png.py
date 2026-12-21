@@ -67,7 +67,8 @@ def pack(root):
         with Image.open(out) as decoded:
             if decoded.size!=im.size or decoded.convert('RGB').tobytes()!=im.tobytes():
                 raise ValueError(p)
-        if p in titles:
+        # Retain the full-resolution approved opening scene.
+        if p in titles and p.name != "title-god-valley.png":
             preview=im.copy()
             preview.thumbnail((1280,720), Image.Resampling.LANCZOS)
             preview.save(out,'WEBP',quality=90,method=6)
@@ -195,9 +196,8 @@ if __name__=='__main__':
     pack_music(Path(sys.argv[1]))
 
 if __name__=='__main__':
-    # Only shrink the Android fallback. Keep source and independently verified originals intact.
+    # The lobby now shows this PNG at full size on both the board and the profile.
     board=Path(sys.argv[1])/'assets/lobby-suntrack/slaytia.png'
     with Image.open(board) as im:
         assert im.size==(1280,640) and im.mode=='RGBA'
-        preview=im.resize((960,480),Image.Resampling.LANCZOS)
-    preview.save(board,format='PNG',optimize=True)
+        im.verify()
