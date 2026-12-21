@@ -10,8 +10,22 @@ on:
     branches: [main, feature/astral-resource-engine-v1, integration/astral-resource-engine-v1-rc1]
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
-      - '.github/workflows/android-build.yml'
       - 'android/**'
+      - 'tests/audio-controls.py'
+      - 'tests/player-only-client.py'
+      - 'tests/currency-mail-ui.cjs'
+      - 'tests/dimensions-account-client.test.cjs'
+      - 'backend/astral-online/currency-mail.sql'
+      - 'backend/astral-online/character-dimensions.sql'
+      - 'backend/astral-online/magic-gear-launch.sql'
+      - 'backend/astral-online/tests/character-dimensions.test.cjs'
+      - '.github/workflows/android-build.yml'
+      - '.github/workflows/unified-release-preflight.yml'
+      - '.github/workflows/automatic-production-publish.yml'
+      - '*.html'
+      - '*.js'
+      - '*.css'
+      - 'assets/**'
       - '.github/workflows/resource-continuity-android.yml'
 permissions:
   contents: read

@@ -57,6 +57,119 @@ def load_workflow(text: str) -> dict:
     return data
 
 
+BOT_PUBLICATION_FILES = (
+    "resource-updates/303/1/manifest.json",
+    "resource-updates/303/1/assets/1.webp",
+    "ota/update.json",
+)
+PREFLIGHT_REQUIRED_RE = re.compile(r"required=\{([^}]+)\}")
+
+
+def github_glob_regex(pattern: str) -> re.Pattern:
+    parts = ["^"]
+    i = 0
+    while i < len(pattern):
+        char = pattern[i]
+        if char == "*":
+            if i + 1 < len(pattern) and pattern[i + 1] == "*":
+                if i + 2 < len(pattern) and pattern[i + 2] == "/":
+                    parts.append("(?:.*/)?")
+                    i += 3
+                    continue
+                parts.append(".*")
+                i += 2
+                continue
+            parts.append("[^/]*")
+            i += 1
+            continue
+        if char == "?":
+            parts.append("[^/]")
+            i += 1
+            continue
+        if char == "[":
+            end = pattern.find("]", i + 1)
+            if end == -1:
+                parts.append(re.escape(char))
+                i += 1
+                continue
+            parts.append(pattern[i : end + 1])
+            i = end + 1
+            continue
+        parts.append(re.escape(char))
+        i += 1
+    parts.append("$")
+    return re.compile("".join(parts))
+
+
+def github_glob_match(pattern: str, value: str) -> bool:
+    return github_glob_regex(pattern).match(value) is not None
+
+
+def as_list(value) -> list:
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return value
+    return [value]
+
+
+def workflow_push_triggers(workflow: dict, branch: str, changed_files: list[str]) -> bool:
+    trigger = (workflow.get("on") or {}).get("push")
+    if trigger is None:
+        return False
+    if trigger is True:
+        return True
+    branches = as_list(trigger.get("branches"))
+    branches_ignore = as_list(trigger.get("branches-ignore"))
+    if branches and not any(github_glob_match(pattern, branch) for pattern in branches):
+        return False
+    if branches_ignore and any(github_glob_match(pattern, branch) for pattern in branches_ignore):
+        return False
+    paths = as_list(trigger.get("paths"))
+    paths_ignore = as_list(trigger.get("paths-ignore"))
+    if paths:
+        return any(any(github_glob_match(pattern, path) for pattern in paths) for path in changed_files)
+    if paths_ignore:
+        return any(not any(github_glob_match(pattern, path) for pattern in paths_ignore) for path in changed_files)
+    return True
+
+
+def repo_files() -> list[str]:
+    files = []
+    for path in ROOT.rglob("*"):
+        if path.is_file() and ".git" not in path.parts:
+            files.append(path.relative_to(ROOT).as_posix())
+    return files
+
+
+def samples_for_push_path(pattern: str, files: list[str]) -> list[str]:
+    matched = [path for path in files if github_glob_match(pattern, path)]
+    if matched:
+        return matched
+    synthetic = (
+        pattern.replace("**/", "sample/")
+        .replace("**", "sample/file")
+        .replace("*", "sample")
+        .replace("?", "x")
+    )
+    return [synthetic]
+
+
+def required_preflight_checks(preflight_text: str) -> set[str]:
+    match = PREFLIGHT_REQUIRED_RE.search(preflight_text)
+    if not match:
+        raise AssertionError("Unified release preflight is missing the required check set")
+    return set(re.findall(r'"([^"]+)"', match.group(1)))
+
+
+def workflows_by_name() -> dict[str, tuple[Path, dict]]:
+    mapping = {}
+    for path in sorted(WORKFLOWS.glob("*.yml")):
+        data = load_workflow(path.read_text(encoding="utf-8"))
+        mapping[data["name"]] = (path, data)
+    return mapping
+
+
 def workflow_run_scripts(text: str) -> list[str]:
     data = load_workflow(text)
     scripts = []
@@ -584,6 +697,69 @@ class AutoPublishTest(unittest.TestCase):
         self.assertNotIn("pull_request", android["on"])
         self.assertNotIn("pull_request", preflight["on"])
         self.assertIn("android/tools/auto_publish.py", (WORKFLOWS / "unified-release-preflight.yml").read_text(encoding="utf-8"))
+
+    def test_preflight_push_paths_trigger_every_required_workflow(self):
+        preflight_text = (WORKFLOWS / "unified-release-preflight.yml").read_text(encoding="utf-8")
+        preflight = load_workflow(preflight_text)
+        required = required_preflight_checks(preflight_text)
+        self.assertEqual(len(required), 9)
+        named = workflows_by_name()
+        files = repo_files()
+        preflight_push = preflight["on"]["push"]
+        self.assertIn("main", as_list(preflight_push.get("branches")))
+        publishing = load_workflow((WORKFLOWS / "resource-publishing-test.yml").read_text(encoding="utf-8"))
+        self.assertIn("pull_request", publishing["on"])
+        self.assertEqual(
+            publishing["on"]["pull_request"]["paths"],
+            [
+                "android/tools/**",
+                "android/release-notes.json",
+                "android/app/build.gradle.kts",
+                ".github/workflows/android-build.yml",
+                ".github/workflows/unified-release-preflight.yml",
+                ".github/workflows/resource-publishing-test.yml",
+                ".github/workflows/automatic-production-publish.yml",
+            ],
+        )
+        archive = load_workflow((WORKFLOWS / "archive-regression.yml").read_text(encoding="utf-8"))
+        self.assertIn("pull_request", archive["on"])
+
+        for pattern in preflight_push["paths"]:
+            samples = samples_for_push_path(pattern, files)
+            self.assertTrue(samples, pattern)
+            for sample in samples:
+                self.assertTrue(
+                    workflow_push_triggers(preflight, "main", [sample]),
+                    f"preflight path {pattern} sample {sample} must trigger preflight",
+                )
+                for name in sorted(required):
+                    self.assertIn(name, named, name)
+                    workflow = named[name][1]
+                    self.assertTrue(
+                        workflow_push_triggers(workflow, "main", [sample]),
+                        f"{name} must run on main when preflight path {pattern} changes ({sample})",
+                    )
+
+        for bot_file in BOT_PUBLICATION_FILES:
+            self.assertFalse(
+                workflow_push_triggers(preflight, "main", [bot_file]),
+                f"preflight must ignore bot publication path {bot_file}",
+            )
+            for name in sorted(required):
+                workflow = named[name][1]
+                self.assertFalse(
+                    workflow_push_triggers(workflow, "main", [bot_file]),
+                    f"{name} must ignore bot publication path {bot_file}",
+                )
+                push = (workflow.get("on") or {}).get("push") or {}
+                watched = as_list(push.get("paths"))
+                self.assertNotIn("resource-updates/**", watched)
+                self.assertNotIn("ota/**", watched)
+                for pattern in watched:
+                    self.assertFalse(
+                        pattern.startswith("resource-updates/") or pattern.startswith("ota/"),
+                        f"{name} must not watch bot publication path {pattern}",
+                    )
 
     def test_workflow_shell_and_remaining_python_are_executable(self):
         py_compile.compile(str(AUTO_PUBLISH), doraise=True)

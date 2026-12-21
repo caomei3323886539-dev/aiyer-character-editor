@@ -4,6 +4,9 @@ on:
     branches:
       - main
       - integration/astral-resource-engine-v1-rc1
+    paths-ignore:
+      - 'resource-updates/**'
+      - 'ota/**'
   workflow_dispatch:
 permissions:
   contents: read
