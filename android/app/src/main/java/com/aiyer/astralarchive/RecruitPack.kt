@@ -13,10 +13,12 @@ internal class RecruitPack(private val context:Context){
     private val base=File(context.noBackupFilesDir,"recruitment")
     private val dir=File(base,"v1")
     private val originRef="cb9c477b12b7f029f097e5b89907bdf2a65da4e0"
+    private val slaytiaBanner="assets/lobby-recruit-carousel/limited-slaytia.png"
+    private val slaytiaBannerRef="b4ecc3d5d28f9b1a376046b240fea9d170c67deb"
     private val specs=mapOf(
         "assets/recruitment/felicia.webp" to Pair(429546L,"841a1224cfb570987d54ef0d9ee2deffbba3d687b1a03689ed216203fcc5664f"),
         "assets/lobby-recruit-carousel/limited-felicia.png" to Pair(1202607L,"485d6c4ee708d19d1923d8e15a6b4855bfbda5873fa6201c051edbade744b9f5"),
-        "assets/lobby-recruit-carousel/limited-slaytia.png" to Pair(778828L,"0cc27675b1a57019dde2314867ccd872a2463eb3f797034b954c7b7186988585"),
+        slaytiaBanner to Pair(2405920L,"f853c775fff82c437b31996e14c0d482fd5093369a8b16bba12695b7ca5eb540"),
         "assets/recruitment/regular-stars-showcase.webp" to Pair(1643022L,"18d6b46fc94e4f2ca19f07a4df072569752790707f57f6caa5b1d6abafce7ab8"),
         "assets/lobby-recruit-carousel/regular-stars.png" to Pair(581202L,"43c6c905bb0769a6182403f8b0a8d6b95f1b3bf8963d23001c812941eb5e362d"),
         "assets/recruitment/slaytia.webp" to Pair(193474L,"33863483a7e13a2f0ff776b8bb37172037cd26617f41a58f0ce3b573590dd223")
@@ -83,7 +85,7 @@ internal class RecruitPack(private val context:Context){
                 }else{
                     for((name,path) in byName){
                         status="下载招募插画 "+(seen.size+1)+"/6"
-                        ResourceSources.downloadFirst(ResourceSources.rawMirrors(originRef,path),readMs=30000){input->
+                        ResourceSources.downloadFirst(ResourceSources.rawMirrors(if(path==slaytiaBanner) slaytiaBannerRef else originRef,path),readMs=30000){input->
                             input.use{transfer(path,it,File(stage,name))}
                         }
                         seen.add(path)
