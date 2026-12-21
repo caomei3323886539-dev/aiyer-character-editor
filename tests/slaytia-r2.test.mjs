@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 import C from '../astral-portrait-combat.js';
 import T from '../astral-portrait-team.js';
 import S from '../astral-portrait-skills.js';
@@ -89,18 +91,24 @@ test('server replay pins old and new configs, mark state and source identity sep
   assert.deepEqual(replay.enemy.slaytiaRifts?.ally0,rev===2?{stacks:3,remaining:3}:undefined);
  }
 });
-test('official bounty initializes R2 using account talents, then resumes the pinned snapshot',async()=>{
+test('bounty and hunt use the same R2 account stats, and bounty resume keeps its original snapshot',async()=>{
  const uid='00000000-0000-4000-8000-000000000001';
- let saved, growthReads=0, commands=[];
+ let saved, growthReads=0, bondReads=0, challenges=0, commands=[], denyBond=false;
+ const growth={characterId:id,user_id:uid,level:21,talents:[1,3]};
+ const bond={character_id:id,user_id:uid,level:3,hp:240,attack:72};
  const rpcName=u=>u.split('/').at(-1);
  const fetcher=async(u,init)=>{
   const args=init.body?JSON.parse(init.body):{};
   const name=rpcName(u);
   if(name==='user')return Response.json({id:uid});
-  if(name==='astral_bounty')return Response.json({enabled:true});
+  if(name==='astral_bounty'){if(args.p_action==='challenge')challenges++;return Response.json({enabled:true});}
   if(name==='world-catalog')return Response.json({characters:catalogForBattleProtocol([row],u.includes('/v2/')?R2_PROTOCOL:null)});
   if(name==='astral_collection')return Response.json([{character_id:id,level:20}]);
-  if(name==='astral_character_growth'){growthReads++;return Response.json({characterId:id,talents:[1,3]});}
+  if(name==='astral_character_growth'){growthReads++;return Response.json(growth);}
+  if(name==='astral_bond'){
+   bondReads++;
+   return denyBond?Response.json({message:'BOND_NOT_OWNED'},{status:403}):Response.json(bond);
+  }
   if(name==='astral_bounty_battle_state'){
    if(args.p_action==='init')saved=args.p_snapshot;
    if(args.p_action==='advance'&&args.p_command)commands=[...commands,args.p_command];
@@ -110,18 +118,42 @@ test('official bounty initializes R2 using account talents, then resumes the pin
  };
  const handler=createBountyHandler({url:'https://test.invalid',anonKey:'anon',serviceKey:'test-server',fetcher,
   random:{getRandomValues:()=>[1]}});
- const req=async(action,opts={})=>{
+ const req=async(action,opts={},expectedStatus=200)=>{
   const r=await handler(new Request('https://test.invalid',{method:'POST',headers:{authorization:'Bearer test-token'},
    body:JSON.stringify({action,requestId:uid,...opts})}));
-  const output=await r.json();assert.equal(r.status,200,JSON.stringify(output));return output;
+  const output=await r.json();assert.equal(r.status,expectedStatus,JSON.stringify(output));return output;
  };
- await req('start',{tier:1,direction:'character_exp',protocol:R2_PROTOCOL});
+ const start=await req('start',{tier:1,direction:'character_exp',protocol:R2_PROTOCOL});
+ const rosterContext={location:{},addEventListener:(name,listener)=>rosterContext.accountChanged=listener,
+  AstralOfficialCatalog:{...O,verifiedPortrait:async()=>{throw Error('no art fixture')}},
+  AstralAccountClient:{create:()=>({worldCatalog:async()=>[row]})},
+  AstralAccountUI:{state:()=>({account:{user_id:uid}}),characterGrowth:async()=>growth,bond:async()=>bond,
+   readCatalogOwnership:async()=>({state:'ready',rows:[{character_id:id,level:20}]})}};
+ rosterContext.window=rosterContext;
+ vm.runInNewContext(readFileSync(new URL('../android-player-roster.js',import.meta.url),'utf8'),rosterContext);
+ const rosterApi=rosterContext.AstralPlayerRoster;
+ const {roster:[character]}=await rosterApi.load();
+ assert.equal(character.level,21,'growth read is newer than the collection listing');
+ const snapshot=rosterApi.battleSnapshot(character);
+ assert.deepEqual(snapshot.base,{...O.slaytiaStats(21),hp:2277,attack:1392});
+ assert.deepEqual(saved.allies[0].base,snapshot.base);
+ assert.deepEqual(saved.allies[0].config,S.compile(character,snapshot));
+ assert.equal(saved.allies[0].elemental.critRate,25);
+ assert.equal(start.allies[0].maxHp,2277);
+ rosterContext.accountChanged();
+ assert.equal(rosterApi.canBattle(character),false);
+ assert.equal(rosterApi.battleSnapshot(character),null);
+ growth.level=22;
+ bond.level=4;bond.hp=360;bond.attack=108;
  assert.equal(saved.allies[0].revision,2);
  assert.equal(saved.allies[0].config.skills[2].slaytiaR2.resonance,25);
  const out=await req('turn',{index:0,slot:0,target:'enemy0'});
  assert.equal(out.index,1);
- assert.equal((await req('resume')).index,1);
+ const resumed=await req('resume');
+ assert.equal(resumed.index,1);
+ assert.equal(resumed.allies[0].maxHp,2277);
  assert.equal(growthReads,1);
+ assert.equal(bondReads,1);
  commands=[];
  await req('start',{tier:1,direction:'character_exp'});
  assert.equal(saved.allies[0].revision,1);
@@ -129,6 +161,10 @@ test('official bounty initializes R2 using account talents, then resumes the pin
  await req('turn',{index:0,slot:0,target:'enemy0',protocol:R2_PROTOCOL});
  assert.equal(saved.allies[0].revision,1,'subsequent player updates must not alter an existing battle');
  assert.equal((await req('resume')).index,1);
+ denyBond=true;
+ assert.deepEqual(await req('start',{tier:1,direction:'character_exp',protocol:R2_PROTOCOL},400),
+  {code:'BOUNTY_ROSTER_UNAVAILABLE'});
+ assert.equal(challenges,2,'unconfirmed bond does not consume stamina');
 });
 
 test('public compatibility routes retain original R1 art after activation and never publish a hidden role',async()=>{

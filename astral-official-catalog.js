@@ -96,6 +96,27 @@ function feliciaR1(r,assets){
  });
  function slaytiaRelease(c){return SlaytiaR1.matches(c,1)?SlaytiaR1:
   SlaytiaR1.matches(c,2)&&Object.entries(slaytiaR2Art).every(([kind,hash])=>c.assets?.[kind]?.sha256===hash)?SlaytiaR2:null}
+ // Public combat attributes shown in the official R2 character profile.
+ const slaytiaAdvanced=Object.freeze({critRate:25,critDamage:180,energyEfficiency:120,
+  healingBonus:0,elementDamage:15,elementResistance:15,elementPen:0,neutralResistance:0});
+ function slaytiaR2Battle(c,growth,bond,owner){
+  if(slaytiaRelease(c)!==SlaytiaR2)throw Error('R2 release unavailable');
+  const {level,talents}=growth||{};
+  if(growth?.characterId!==c.id||growth.user_id!==owner||!owner||
+    !Array.isArray(talents)||new Set(talents).size!==talents.length||
+    talents.some(slot=>!Number.isInteger(slot)||slot<1||slot>4))throw Error('R2 growth unavailable');
+  if(bond?.user_id!==owner||bond.character_id!==c.id||!Number.isInteger(bond.level)||
+    bond.level<1||bond.level>50||bond.hp!==(bond.level-1)*120||
+    bond.attack!==(bond.level-1)*36)throw Error('R2 bond unavailable');
+  const base=SlaytiaR2.stats(level);
+  base.hp+=bond.hp;
+  base.attack+=bond.attack;
+  const combat={level,talents:SlaytiaR2.talents.map((talent,i)=>({...talent,active:talents.includes(i+1)})),
+   baseAttributes:Object.fromEntries(Object.entries(base).map(([key,total])=>[key,{total}]))};
+  return {level,combat,slaytiaRules:'slaytia-r2/1',snapshot:Object.freeze({
+   base:Object.freeze(base),advanced:slaytiaAdvanced
+  })};
+ }
  const roles=new Set(['输出','坦克','辅助','治疗','召唤']);
  const text=(s,n)=>typeof s==='string'?s.trim().slice(0,n):'';
  function readRows(input){
@@ -294,7 +315,7 @@ function feliciaR1(r,assets){
    for(const [n,art] of [['生命','hp'],['魔力','mp'],['攻击','attack'],['防御','defense'],['速度','speed']]){
     const v=e('div',null,metrics),i=e('img',null,v);i.src='assets/character-roster-v1/icon-'+art+'.png';i.alt='';e('small',({hp:'生命值',mp:'魔力值',attack:'攻击力',defense:'防御力'})[art]||n,v);statFields[art]=e('strong',base?String(base[art]):'—',v);
    }
-   const metricNote=e('p',sl?'Lv.'+lv+' · 裸装基础值　暴击率 25%　暴击伤害 180%　魔力获取效率 120%　治疗加成 0%　元素伤害与抗性 15%':progress?'Lv.'+lv+' · 裸装基础值':'该角色暂未公开战斗数值。',basic);metricNote.className='catalog-stat-note';metricNote.hidden=true;metricNote.setAttribute('role','status');
+   const metricNote=e('p',sl?`Lv.${lv} · 裸装基础值　暴击率 ${slaytiaAdvanced.critRate}%　暴击伤害 ${slaytiaAdvanced.critDamage}%　魔力获取效率 ${slaytiaAdvanced.energyEfficiency}%　治疗加成 ${slaytiaAdvanced.healingBonus}%　元素伤害与抗性 ${slaytiaAdvanced.elementDamage}%`:progress?'Lv.'+lv+' · 裸装基础值':'该角色暂未公开战斗数值。',basic);metricNote.className='catalog-stat-note';metricNote.hidden=true;metricNote.setAttribute('role','status');
    const metricBtn=btn('进阶属性',ev=>{metricNote.hidden=!metricNote.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!metricNote.hidden))},metrics,'catalog-metrics-detail');
    metricBtn.setAttribute('aria-expanded','false');
    const detailText=e('p',c.description||'暂无公开角色介绍。',metricNote);detailText.className='glass-story'
@@ -340,7 +361,7 @@ function feliciaR1(r,assets){
      function draw(i=selected){selected=i;player.show(panes[n+1],model,page,i,draw)}
      drawPanes.push(draw);if(page!=='bond')draw();
     });
-    if(progress&&model.owned&&growth){
+    if(sl&&model.owned&&growth){
      let pending=null,busy=false;
      const owner=actor?.();
      const current=()=>epoch===rev&&(!actor||!!owner&&actor()===owner);
@@ -700,6 +721,6 @@ function feliciaR1(r,assets){
   return [['空置换','空传送','空魔枪','空天击'],SlaytiaR1.skills.map(k=>k.name)]
    .some(names=>names.every((name,i)=>key(saved?.[i]?.name??saved?.[i])===key(name)));
  }
- return Object.freeze({matchesSlaytiaArchive,validateSlaytiaRelease:c=>!!slaytiaRelease(c),slaytiaR2Skills:SlaytiaR2.skills,slaytiaR2Art,slaytiaStats:SlaytiaR1.stats,slaytiaTalents:Object.freeze(SlaytiaR1.talents.map(t=>Object.freeze({...t}))),slaytiaSkills:Object.freeze(SlaytiaR1.skills.map(skill=>Object.freeze({...skill}))),readRows,filterRows,assetLocation,assetLocations,verifiedPortrait,ownership,mount});
+ return Object.freeze({matchesSlaytiaArchive,validateSlaytiaRelease:c=>!!slaytiaRelease(c),slaytiaR2Skills:SlaytiaR2.skills,slaytiaR2Battle,slaytiaR2Art,slaytiaStats:SlaytiaR1.stats,slaytiaTalents:Object.freeze(SlaytiaR1.talents.map(t=>Object.freeze({...t}))),slaytiaSkills:Object.freeze(SlaytiaR1.skills.map(skill=>Object.freeze({...skill}))),readRows,filterRows,assetLocation,assetLocations,verifiedPortrait,ownership,mount});
 });
 

@@ -157,7 +157,7 @@ test('world catalog and owned roster snapshots survive network failure without l
  const cached=Account.create({fetcher,storage,buildCode:301});
  assert.equal((await cached.worldCatalog())[0].revision,2);
 
- Account.saveOwnedRosterSnapshot(uid,{worldCatalog:rows,collection:[{character_id:'CHR-900001',level:7}],bond:{'CHR-900001':{hp:0,attack:0}},growth:{'CHR-900001':{characterId:'CHR-900001',talents:[]}},updatedAt:1},storage);
+ Account.saveOwnedRosterSnapshot(uid,{worldCatalog:rows,collection:[{character_id:'CHR-900001',level:7}],bond:{'CHR-900001':{user_id:uid,character_id:'CHR-900001',level:1,hp:0,attack:0}},growth:{'CHR-900001':{user_id:uid,characterId:'CHR-900001',level:7,talents:[]}},updatedAt:1},storage);
  Account.saveOwnedRosterSnapshot(other,{worldCatalog:rows,collection:[{character_id:'CHR-900002',level:2}],bond:{},growth:{},updatedAt:2},storage);
  assert.equal(Account.loadOwnedRosterSnapshot(uid,storage).collection[0].character_id,'CHR-900001');
  assert.equal(Account.loadOwnedRosterSnapshot(other,storage).collection[0].character_id,'CHR-900002');
@@ -214,7 +214,12 @@ test('catalog page and player roster no longer pin APK art to CHR-900001/r1 or r
  assert.doesNotMatch(page,/raw\.githubusercontent\.com/);
  assert.doesNotMatch(page,/CHR-900001\/r1/);
  assert.doesNotMatch(roster,/CHR-900001'&&c\.revision===1/);
- assert.match(gradle,/CHR-900001\/r2/);
+ const nativeDir=require('node:path').resolve(__dirname,'../android/app/src/main/java/com/aiyer/astralarchive');
+ const alias=fs.readFileSync(nativeDir+'/OfficialArtAlias.kt','utf8');
+ const activity=fs.readFileSync(nativeDir+'/MainActivity.kt','utf8');
+ assert.match(alias,/const val R2 = "assets\/character\/official\/CHR-900001\/r2\/"/);
+ assert.match(alias,/if \(name in names\) R1 \+ name else path/);
+ assert.match(activity,/OfficialArtAlias\.packagedPath\(requested\)/);
  assert.match(gradle,/CHR-900001\/r1/);
  assert.match(fs.readFileSync(require.resolve('../astral-account-client.js'),'utf8'),/restoring\?12000:15000/);
 });

@@ -3,11 +3,12 @@
  */
 (()=>{
  'use strict';
- const issued=new WeakSet();
+ const issued=new WeakMap();
  let generation=0,pending=null;
  window.addEventListener('astral-account-change',()=>{generation++;pending=null});
  const owner=()=>window.AstralAccountUI?.state()?.account?.user_id||null;
  const current=r=>r?.generation===generation&&r?.owner===owner();
+ const canBattle=c=>current(issued.get(c));
  const dataUrl=blob=>new Promise((resolve,reject)=>{
   const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);
  });
@@ -54,7 +55,7 @@
    if(!current(stamp))throw Error('account changed');
    roster.push(...await Promise.all(released.slice(i,i+4).map(async c=>{
     const canBattle=catalog.validateSlaytiaRelease(c);
-    const level=owned.levels.get(c.id);
+    const collectionLevel=owned.levels.get(c.id);
     let growth=null;
     if(canBattle&&c.revision===2){
      try{growth=await window.AstralAccountUI.characterGrowth(c.id)}
@@ -67,13 +68,16 @@
      portraits.get(c.id)||officialArt(c,'portrait'),canBattle?officialArt(c,'battle-portrait'):null
     ]);
     const bond=bonds.get(c.id);
-    if(canBattle&&c.revision===2&&(growth?.characterId!==c.id||!Array.isArray(growth.talents)))throw Error('R2 growth unavailable');
+    const battle=canBattle&&c.revision===2?catalog.slaytiaR2Battle(c,growth,bond,stamp.owner):null;
     if(growth)growths.set(c.id,growth);
-    const active=new Set(growth?.talents||[]);
+    const level=battle?.level??collectionLevel;
+    const combat=canBattle?battle?.combat??{level,baseAttributes:Object.fromEntries(
+     Object.entries(catalog.slaytiaStats(level)).map(([key,total])=>[key,{total:total+(bond?.[key]??0)}])
+    )}:null;
     const player=Object.freeze({id:c.id,revision:c.revision,name:c.name,element:c.element,
      level,race:c.race,role:c.role,rarity:c.rarity,portrait,battlePortrait:battlePortrait||portrait,
-     ...(canBattle?{...(c.revision===2?{slaytiaRules:'slaytia-r2/1'}:{}),combat:{level,...(growth?{talents:catalog.slaytiaTalents.map((t,i)=>({...t,active:active.has(i+1)}))}:{}),baseAttributes:Object.fromEntries(Object.entries(catalog.slaytiaStats(level)).map(([k,total])=>[k,{total:total+(bond?.[k]??0)}]))}}:{})});
-    if(canBattle)issued.add(player);
+     ...(combat?{combat}:{}),...(battle?{slaytiaRules:battle.slaytiaRules}:{})});
+    if(canBattle)issued.set(player,{...stamp,snapshot:battle?.snapshot});
     return player;
    })));
   }
@@ -116,5 +120,5 @@
   const ticket={...stamp};pending=ticket;
   ticket.promise=sync(stamp).finally(()=>{if(pending===ticket)pending=null});return ticket.promise;
  }
- window.AstralPlayerRoster=Object.freeze({load,current,canBattle:c=>issued.has(c)});
+ window.AstralPlayerRoster=Object.freeze({load,current,canBattle,battleSnapshot:c=>canBattle(c)?issued.get(c).snapshot:null});
 })();

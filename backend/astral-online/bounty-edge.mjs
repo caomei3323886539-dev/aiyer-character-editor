@@ -11,24 +11,34 @@ const directions = new Set(['character_exp','weapon_exp','contract_exp','charact
 const androidOrigin = 'https://appassets.androidplatform.net';
 const error = code => Object.assign(new Error(code), { code });
 
-async function ownedTeam(rows, collection, loadGrowth) {
+async function ownedTeam(rows, collection, actor, rpc) {
   const ownership = catalog.ownership({state:'ready',rows:collection});
   if (ownership.state !== 'ready') throw error('BOUNTY_ROSTER_UNAVAILABLE');
   const row = catalog.readRows(rows).find(character =>
     ownership.levels.has(character.id) && catalog.validateSlaytiaRelease(character));
   if (!row) throw error('BOUNTY_ROSTER_REQUIRED');
-  const level = ownership.levels.get(row.id);
-  const base = catalog.slaytiaStats(level);
-  const character = { id: row.id, revision: row.revision, name: row.name, element: row.element,
-    level, race: row.race, role: row.role,
-    combat: { level, baseAttributes: Object.fromEntries(Object.entries(base).map(([key,total])=>[key,{total}])) } };
+  let character=row;
+  let snapshot;
   if(row.revision===2){
-    const growth=await loadGrowth(row.id);
-    if(growth?.characterId!==row.id||!Array.isArray(growth.talents))throw error('BOUNTY_ROSTER_UNAVAILABLE');
-    character.slaytiaRules='slaytia-r2/1';
-    character.combat.talents=catalog.slaytiaTalents.map((t,i)=>({...t,active:growth.talents.includes(i+1)}));
+    const [growth,bond]=await Promise.all([
+      rpc('astral_character_growth',{p_character:row.id}),
+      rpc('astral_bond',{p_character:row.id,p_action:'read'})
+    ]);
+    try{
+      const battle=catalog.slaytiaR2Battle(row,growth,bond,actor);
+      character={...row,level:battle.level,combat:battle.combat,slaytiaRules:battle.slaytiaRules};
+      snapshot=battle.snapshot;
+    }catch{throw error('BOUNTY_ROSTER_UNAVAILABLE')}
+  }else{
+    // Older clients keep the historical R1 battle rules.
+    const level=ownership.levels.get(row.id);
+    const base=catalog.slaytiaStats(level);
+    character={...row,level,combat:{level,baseAttributes:Object.fromEntries(
+      Object.entries(base).map(([key,total])=>[key,{total}])
+    )}};
+    snapshot={base,advanced:{}};
   }
-  const snapshot = { base, advanced: row.revision===2?{energyEfficiency:120}:{} };
+  const {base}=snapshot;
   return [{ name: character.name, characterId:row.id, revision:row.revision, base, config: skills.compile(character,snapshot),
     elemental: elements.archive(character,snapshot) }];
 }
@@ -70,7 +80,7 @@ export function createBountyHandler({ url, anonKey, serviceKey, fetcher=fetch, r
       const body=await response.json();
       if(!response.ok) {
         const message=body?.message;
-        if(path.endsWith('/astral_character_growth')&&response.status===403&&message==='GROWTH_NOT_OWNED')
+        if(response.status===403&&['GROWTH_NOT_OWNED','BOND_NOT_OWNED'].includes(message))
           throw error('BOUNTY_ROSTER_UNAVAILABLE');
         if(!admin&&(response.status===401||path==='/auth/v1/user'&&response.status===403))throw error('INVALID_SESSION');
         if(response.status===403&&message==='INVENTORY_FORBIDDEN')throw error('BOUNTY_ACCOUNT_UNAVAILABLE');
@@ -101,7 +111,7 @@ export function createBountyHandler({ url, anonKey, serviceKey, fetcher=fetch, r
           get('/functions/v1/astral-account'+catalogRoute),
           rpc('astral_collection',{})
         ]);
-        const allies=await ownedTeam(world.characters,collection,id=>rpc('astral_character_growth',{p_character:id}));
+        const allies=await ownedTeam(world.characters,collection,user.id,rpc);
         await rpc('astral_bounty',{p_action:'challenge',p_request:input.requestId,p_direction:input.direction,p_tier:input.tier});
         const seed=random.getRandomValues(new Uint32Array(1))[0]||1;
         record=await state('init',{p_snapshot:{allies,seed}});
