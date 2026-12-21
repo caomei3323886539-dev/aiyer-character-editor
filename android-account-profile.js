@@ -283,7 +283,7 @@
     return [0,1,2].map(i => explicit ? (owned(prefs.slots[i])?.id || '') : (roster[i]?.id || ''));
   }
   function heroSrc(c) {
-    return c?.id === 'CHR-900001' ? 'assets/lobby-suntrack/slaytia.png' : c?.portrait;
+    return c?.portrait;
   }
   function render() {
     const a = account();
@@ -301,7 +301,6 @@
     const hero = [owned(prefs.hero),lobby,owned('CHR-900001'),...roster].find(heroSrc);
     const src = heroSrc(hero);
     art.hidden = !src;
-    art.classList.toggle('ap-book',hero?.id === 'CHR-900001');
     if (!src) art.removeAttribute('src');
     else if (art.getAttribute('src') !== src) art.src = src;
     face(find('.ap-avatar .ap-face'), owned(prefs.avatar) || hero || roster[0]);

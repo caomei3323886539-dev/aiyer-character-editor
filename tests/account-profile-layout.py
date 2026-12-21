@@ -17,13 +17,13 @@ markup = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <img id="bg" hidden src="assets/lobby-orbit/terrace-day.webp">
 <img id="portrait" alt="" src="assets/recruitment/startrack/avatar-slaytia.png">
 <script>
-window.owner='account-a';window.claims=0;
+window.owner='account-a';window.claims=0;window.slaytiaRevision=2;
 window.AstralAccountUI={
  state:()=>({account:owner ? {user_id:owner,uid:10000001,nickname:'弥亚mia'}:null}),
  accountLevel:async(action)=>{if(action==='claim')claims++;return {level:14,xp:500,levelStartXp:0,nextLevelXp:1000,rewardClaims:[]}}
 };
 window.AstralPlayerRoster={load:async()=>({state:'ready',roster:owner==='account-a'?[
- {id:'CHR-900001',revision:2,name:'斯蕾缇娅',portrait:'assets/recruitment/startrack/avatar-slaytia.png'},
+ {id:'CHR-900001',revision:window.slaytiaRevision,name:'斯蕾缇娅',portrait:'assets/character/official/CHR-900001/r'+window.slaytiaRevision+'/portrait.png'},
  {id:'CHR-900002',revision:1,name:'菲莉娅',portrait:'assets/character/official/CHR-900002/r1/portrait.png'}]:[]})};
 </script><script src="android-account-profile.js"></script><script src="android-lobby-topbar.js"></script></html>"""
 
@@ -37,6 +37,11 @@ def route(r):
     if name == 'assets/aal/progression-v1.json':
         return r.fulfill(json={'levels':[{'level':i,'milestone':'—'} for i in range(1,43)]})
     assert '..' not in Path(name).parts
+    if name in ('assets/character/official/CHR-900001/r1/portrait.png',
+                'assets/character/official/CHR-900001/r2/portrait.png'):
+        revision = 1 if '/r1/' in name else 2
+        source = root / (f'resource-updates/{231 if revision == 1 else 295}/2/' + name)
+        return r.fulfill(path=source)
     file = (art if name.startswith('assets/') else root) / name
     return r.fulfill(path=file) if file.is_file() else r.fulfill(status=404, body='')
 
@@ -82,6 +87,16 @@ with sync_playwright() as pw:
         assert not dlg.is_visible()
     p.set_viewport_size({'width':1280,'height':720})
     identity.click()
+    official_hero=dlg.locator('.at-profile-art')
+    expect(official_hero).to_have_attribute('src','assets/character/official/CHR-900001/r2/portrait.png')
+    assert official_hero.evaluate('img=>img.decode().then(()=>img.naturalWidth>0)')
+    dlg.get_by_role('button',name='切换档案立绘').click()
+    dlg.locator('.ap-choices').get_by_text('斯蕾缇娅').click()
+    dlg.get_by_role('button',name='返回主页',exact=True).click()
+    p.evaluate('window.slaytiaRevision=1')
+    identity.click()
+    expect(official_hero).to_have_attribute('src','assets/character/official/CHR-900001/r1/portrait.png')
+    assert official_hero.evaluate('img=>img.decode().then(()=>img.naturalWidth>0)')
     dlg.get_by_role('button',name='复制 UID',exact=True).click()
     assert p.evaluate('navigator.clipboard.readText()')=='10000001'
     dlg.get_by_role('button',name='编辑个人签名').click()
