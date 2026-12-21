@@ -75,6 +75,7 @@ function setStory(next){
  storyBusy=false;
  storyStatus='';
  storyScreen.hidden=!next;
+ t.dataset.screen=next;
  menu.hidden=portraitViewport.hidden=bubble.hidden=!!next;
  if(chromeTitle)chromeTitle.textContent={hub:'剧情',commissions:'日常委托',bounty:'大陆悬赏',volumes:'主线剧情',episodes:'序章',reader:episodeTitle(episode)}[next]||'U 终端';
  renderStory();
@@ -86,10 +87,8 @@ function renderHub(){
    if(i===0){volume=0;setStory('volumes');return}
    window.AstralMessage?.notice('暂无开放内容。',{title});
   },'u-story-panel u-story-card');
-  card.append(image(src));
-  const caption=element('span',card,'u-story-caption',title);
-  if(i===0)element('small',caption,'','序章');
-  element('span',caption,'u-story-chevron','›').setAttribute('aria-hidden','true');
+  card.setAttribute('aria-label',title);
+  card.append(image('assets/astral-24/story-'+['main','personal','region','faction'][i]+'.png'));
  });
 }
 function renderVolumes(){
@@ -164,6 +163,7 @@ function renderReader(){
 function renderStory(){
  storyScreen.replaceChildren();
  storyScreen.dataset.page=page;
+ t.dataset.screen=page;
  if(page==='hub')renderHub();
  if(page==='volumes')renderVolumes();
  if(page==='episodes')renderEpisodes();
@@ -447,13 +447,8 @@ for(const [title,art,section] of modules){
  b.classList.add('u-featured');
  if(title==='讨伐')b.classList.add('u-primary');
  if(title==='主线')b.classList.add('u-story');
- const face=document.createElement('span');face.className='u-face';
- if(art){
-  const im=image(art==='commission'?commissionArt:art==='bounty'?'assets/bounty/card.webp':base+art+'.png');
-  im.addEventListener('error',()=>im.remove(),{once:true});
-  face.append(im);
- }
- const label=document.createElement('span');label.className='u-label';label.textContent=title;label.setAttribute('aria-hidden','true');face.append(label);b.append(face);
+ b.dataset.tile=art;
+ b.append(image('assets/astral-24/u-'+art+'.png'));
  bindCardFeedback(b);
  b.onclick=()=>{if(busy||!active||window.AstralTransition?.isBusy())return;
   b.classList.remove('u-pressed');b.classList.add('u-rebound');

@@ -396,6 +396,7 @@ function mountCenteredTitleMenu(){
  modulePanel.className='atm-modules';
  const moduleDetails=document.createElement('details');
  const moduleHeading=document.createElement('summary');moduleHeading.textContent='资源模块';
+ moduleDetails.open=true;
  moduleDetails.append(moduleHeading,modulePanel);
  const taskLine=document.createElement('div');
  taskLine.className='atm-tasks';

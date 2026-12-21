@@ -1,7 +1,6 @@
 (()=>{'use strict';
-const base='assets/shared-ui/hud-',top=document.querySelector('#lobby .top'),settings=document.getElementById('settings');if(!top||!settings)return;
+const top=document.querySelector('#lobby .top'),settings=document.getElementById('settings');if(!top||!settings)return;
 function el(tag,parent,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;parent.append(e);return e}
-function setArt(node,file){const image=new Image();image.alt='';image.className='four-icon';image.src=base+file+'.png';image.onload=()=>{for(const child of [...node.childNodes])if(child.nodeType===3)child.remove();node.prepend(image)}}
 top.classList.add('astral-topbar');top.replaceChildren();
 const identity=el('button',top,'at-identity');
 identity.type='button';
@@ -128,17 +127,17 @@ function paintWallet(balances){
 }
 if(window.AstralWallet)window.AstralWallet.subscribe(paintWallet);else paintWallet(null);
 const actions=el('div',top,'at-actions');
-const mail=el('button',actions,'top-art','✉');mail.id='astralOpenMailbox';mail.type='button';
+const mail=el('button',actions,'top-art','');mail.id='astralOpenMailbox';mail.type='button';
 const mailDot=el('i',mail,'astral-mail-top-dot');mailDot.setAttribute('aria-hidden','true');
 function paintMail(){const n=window.AstralMailbox?.unreadCount()||0;mailDot.hidden=!n;mail.setAttribute('aria-label',n?'邮箱，'+n+' 封未读':'邮箱')}
-mail.onclick=()=>{if(!window.AstralMailbox?.open())window.AstralMessage.notice('暂时无法打开邮箱。',{title:'邮箱'})};setArt(mail,'mail');paintMail();window.addEventListener('astral-mailbox-change',paintMail);
-const switchBoard=el('button',actions,'top-art','↻');
+mail.onclick=()=>{if(!window.AstralMailbox?.open())window.AstralMessage.notice('暂时无法打开邮箱。',{title:'邮箱'})};paintMail();window.addEventListener('astral-mailbox-change',paintMail);
+const switchBoard=el('button',actions,'top-art','');
 switchBoard.id='astralLobbySwitchCharacter';switchBoard.type='button';
 switchBoard.setAttribute('aria-label','切换角色');
 switchBoard.onclick=()=>window.AstralLobbyBoard?.open();
-setArt(switchBoard,'switch');
+
 actions.prepend(switchBoard);
-actions.append(settings);setArt(settings,'settings');
+actions.append(settings);settings.replaceChildren();
 window.AstralLobbyMemorial?.mount(top);
 for(const b of [mail,switchBoard,settings])b.classList.add('four-button');
 for(const b of [mail,switchBoard,settings]){let pressed=false;const clear=()=>{pressed=false;b.classList.remove('at-bounce')};b.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;clear();pressed=true});b.addEventListener('pointerup',()=>{if(!pressed)return;pressed=false;b.classList.add('at-bounce')});for(const ev of ['pointercancel','pointerleave','lostpointercapture','blur'])b.addEventListener(ev,clear);b.addEventListener('animationend',e=>{if(e.animationName==='astralTopBounce')b.classList.remove('at-bounce')})}

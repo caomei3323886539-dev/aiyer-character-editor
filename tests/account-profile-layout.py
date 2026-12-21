@@ -13,6 +13,7 @@ markup = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <link rel="stylesheet" href="android-four-chrome.css">
 <link rel="stylesheet" href="android-lobby-orbit.css">
 <link rel="stylesheet" href="android-account-profile.css">
+<link rel="stylesheet" href="android-astral-24.css">
 <div id="lobby"><div class="top"><button id="settings" type="button">设置</button></div></div>
 <img id="bg" hidden src="assets/lobby-orbit/terrace-day.webp">
 <img id="portrait" alt="" src="assets/recruitment/startrack/avatar-slaytia.png">
@@ -60,13 +61,13 @@ with sync_playwright() as pw:
           const rects=[...b,nav,panel,...cards].map(e=>e.getBoundingClientRect());
           const urls=b.map(x=>getComputedStyle(x).backgroundImage.match(/url\\(["']?(.*?)["']?\\)/)?.[1]);
           const bytes=await Promise.all(urls.map(async (s)=>{const r=await fetch(s);return r.ok&&(await r.arrayBuffer()).byteLength>1000}));
-          return urls[0].endsWith('assets/shared-ui/universal-back.png')&&urls[1].endsWith('assets/suntrack-profile/home.png')
+          return urls[0].endsWith('assets/astral-24/back.png')&&urls[1].endsWith('assets/astral-24/home.png')
             && d.dataset.profileUid==='UID 10000001'
             && bytes.every(Boolean) && b.every(x=>!x.textContent.trim()&&x.offsetWidth>=48&&x.offsetHeight>=48)
             && d.getBoundingClientRect().width===innerWidth&&d.getBoundingClientRect().height===innerHeight
             && rects.every(r=>r.left>=-1&&r.right<=innerWidth+1)
             && panel.scrollWidth<=panel.clientWidth+3&&cards.length===3
-            && (innerWidth<innerHeight||nav.getBoundingClientRect().right<panel.getBoundingClientRect().left);
+            && (innerWidth<innerHeight||nav.getBoundingClientRect().bottom<panel.getBoundingClientRect().top);
         }"""), (w,h)
         bounds=dlg.locator('.ap-panels').bounding_box()
         for tab in ['好友列表','添加好友','好友列表']:
@@ -98,9 +99,9 @@ with sync_playwright() as pw:
     choices.get_by_text('斯蕾缇娅').click()
     assert dlg.locator('.at-profile-slots').evaluate(r'''async box=>{
       const cards=[...box.querySelectorAll('.at-profile-slot')];
-      const urls=cards.map(c=>getComputedStyle(c,'::after').backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]);
-      return urls[0].endsWith('assets/roster-glass/card/selected.png')
-        && urls[2].endsWith('assets/roster-glass/card/frame.png')
+      const urls=cards.map(c=>getComputedStyle(c).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]);
+      return urls[0].endsWith('assets/astral-24/tile.png')
+        && urls[2].endsWith('assets/astral-24/empty.png')
         && (await Promise.all(urls.map(async u=>(await fetch(u)).ok))).every(Boolean);
     }''')
     slots.nth(1).click()

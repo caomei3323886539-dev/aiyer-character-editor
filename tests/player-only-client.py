@@ -173,7 +173,7 @@ with sync_playwright() as pw:
           const head=box('.ap-head'),nav=box('.ap-nav'),info=box('.ap-details'),sign=box('.ap-sign'),show=box('.ap-showcase');
           const art=box('.at-profile-art'),faceX=art.left+art.width*.50;
           return root.scrollTop===0 && head.bottom<info.top && info.bottom<sign.top &&
-            sign.bottom<show.top && show.bottom<innerHeight && nav.right<faceX && faceX<info.left &&
+            sign.bottom<show.top && show.bottom<innerHeight && nav.bottom<info.top && nav.left>faceX && faceX<info.left &&
             [...root.querySelectorAll('button')].filter(b=>b.offsetWidth).every(b=>{
               const r=b.getBoundingClientRect();
               return r.left>=0 && r.top>=0 && r.right<=innerWidth+1 && r.bottom<=innerHeight+1 &&
@@ -255,7 +255,7 @@ with sync_playwright() as pw:
     card.click()
     board.get_by_role('button',name='确定',exact=True).click()
     portrait.wait_for()
-    assert portrait.get_attribute('src').startswith('data:image/')
+    assert portrait.get_attribute('src')=='assets/lobby-suntrack/slaytia.png'
     switch=p.locator('#astralLobbyMemorial')
     scene=p.locator('.astral-lobby-memory-art')
     p.evaluate("window.AstralUpdater={...window.AstralUpdater,memorialPackDownload:()=>window.fixtureMemorialDownload=true}")
@@ -398,7 +398,8 @@ with sync_playwright() as pw:
         assert cards.evaluate_all("""bs=>{
           const [a,b,c,d,e]=bs.map(b=>b.getBoundingClientRect());
           return [a,b,c,d,e].every(r=>r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight)
-           && a.right<=b.left&&a.bottom<=c.top&&Math.abs(a.left-c.left)<1&&Math.abs(b.right-d.right)<1;
+           && b.right<=a.left&&Math.max(a.bottom,b.bottom)<=Math.min(c.top,d.top,e.top)&&
+              e.right<=d.left&&d.right<=c.left&&Math.abs(b.left-e.left)<1&&Math.abs(a.right-c.right)<1;
         }"""),(width,height)
     p.evaluate("fixtureMode='ready';fixtureStoryStep=0;dispatchEvent(new Event('astral-account-change'))")
     t.get_by_role('button',name='大陆悬赏',exact=True).click()

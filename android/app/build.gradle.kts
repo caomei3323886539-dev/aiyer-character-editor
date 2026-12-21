@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
-val astralVersion = "0.18.0"
+val astralVersion = "0.19.0"
 // A new distributable APK must use a new, higher build code.
-val astralBuildCode = 303
+val astralBuildCode = 190001
 android {
     namespace = "com.aiyer.astralarchive"
     packaging.dex.useLegacyPackaging = true

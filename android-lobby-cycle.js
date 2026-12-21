@@ -14,65 +14,43 @@ function preloadPaths(hour=localHour()){return files.filter((_,i)=>weights(hour)
 if(typeof module!=='undefined'&&module.exports){module.exports={weights,files,preloadPaths};return}
 const lobby=document.getElementById('lobby');if(!lobby)return;
 const layer=document.createElement('div');layer.setAttribute('aria-hidden','true');layer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0';
-const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';let ctx;try{ctx=canvas.getContext('2d',{alpha:false})}catch{}
-const old=document.getElementById('bg');lobby.insertBefore(layer,old?old.nextSibling:lobby.firstChild);layer.append(canvas);
-const cache=window.AstralTexture?.createCache(window.AstralTexture.decode);
-let fallback=null,fallbackLoading=null,fallbackGeneration=0,lastKey='',timer=null,request=0,requestedQuality='',failedQuality='',pageActive=true;
-const defaults={resolution:100,aa:'high',lighting:'high',texture:'high'};
-function settings(){return window.AstralGraphics?.get()||defaults}
-function visible(){return pageActive&&!document.hidden&&!lobby.hidden&&lobby.clientWidth>0&&lobby.clientHeight>0}
-function ready(img){return img.decode?img.decode():new Promise((resolve,reject)=>{if(img.complete)return img.naturalWidth?resolve():reject();img.onload=resolve;img.onerror=reject})}
-function removeFallback(){for(const img of fallback||[]){img?.remove();img?.removeAttribute('src')}fallback=null}
-function originalFallback(){
- if(fallback||fallbackLoading)return fallbackLoading||Promise.resolve(fallback);
- const generation=fallbackGeneration;
- const images=files.map(src=>{const img=new Image();img.alt='';img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;visibility:hidden';img.src=src;return img});
- const pending=Promise.allSettled(images.map(ready)).then(results=>{
-  const next=images.map((img,i)=>{if(results[i].status==='fulfilled')return img;img.removeAttribute('src');return null});
-  if(generation!==fallbackGeneration||!visible()||cache?.current()||!next.some(Boolean)){
-   for(const img of next)img?.removeAttribute('src');return null
-  }
-  fallback=next;for(const img of next)if(img)layer.insertBefore(img,canvas);return next
- }).finally(()=>{if(fallbackLoading===pending)fallbackLoading=null});fallbackLoading=pending;return pending
+lobby.prepend(layer);
+let art=[],generation=0,timer=null,pageActive=true;
+function visible(){return pageActive&&!document.hidden&&!lobby.hidden}
+function release(){
+ generation++;
+ clearTimeout(timer);
+ layer.replaceChildren();
+ art=[];
 }
-function draw(force=false){
+async function sync(){
+ clearTimeout(timer);
  if(!visible())return;
- const config=settings(),w=weights(localHour()),width=lobby.clientWidth,height=lobby.clientHeight,dpr=window.devicePixelRatio||1;
- lobby.style.setProperty('--astral-night-weight',w[2].toFixed(3));
- lobby.style.setProperty('--astral-portrait-light',window.AstralLighting?.portraitShadow(w,config.lighting)||'none');
- const decoded=cache?.current(),images=decoded?.items||fallback;
- const key=[width,height,dpr,config.resolution,config.aa,config.lighting,decoded?.key||'fallback',...w.map(v=>v.toFixed(5))].join('|');
- if(!images||(!force&&key===lastKey))return;
- let usingCanvas=false;
- try{usingCanvas=!!window.AstralRaster?.paintBackground(canvas,ctx,images,w,config,width,height,dpr);
-  if(usingCanvas)window.AstralLighting?.paint(ctx,canvas.width,canvas.height,w,config.lighting)
- }catch(e){usingCanvas=false;console.warn('Astral background render fallback',e)}
- if(!usingCanvas&&decoded){cache?.clear();failedQuality=config.texture;requestedQuality='';canvas.style.display='none';canvas.width=canvas.height=1;lastKey='';originalFallback().then(()=>draw(true));return}
- if(fallback){
-  const valid=fallback.map((img,i)=>img?w[i]:0);
-  if(!valid.some(n=>n>0))valid[fallback.findIndex(Boolean)]=1;
-  let sum=0;fallback.forEach((img,i)=>{if(!img)return;sum+=valid[i];img.style.opacity=sum>0?String(valid[i]/sum):'0';img.style.visibility=usingCanvas?'hidden':'visible'})
+ const epoch=++generation;
+ const w=weights(localHour());
+ const next=await Promise.all(files.map(async (src,i)=>{
+  if(!w[i])return null;
+  if(art[i])return art[i];
+  const image=new Image();
+  image.src=src;
+  image.alt='';
+  image.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+  try{await image.decode();return image}catch{return null}
+ }));
+ if(epoch!==generation||!visible())return;
+ // Only swap after the incoming terrace has decoded. Preserve the clock crossfade.
+ if(next.some(Boolean)){
+  let sum=0;
+  next.forEach((img,i)=>{if(img){sum+=w[i];img.style.opacity=String(w[i]/sum)}});
+  if(next.some((img,i)=>img!==art[i]))layer.replaceChildren(...next.filter(Boolean));
+  art=next;
  }
- canvas.style.display=usingCanvas?'block':'none';if(!usingCanvas)canvas.width=canvas.height=1;
- lastKey=key
+ timer=setTimeout(sync,1000-Date.now()%1000);
 }
-function ensureTextures(){
- if(!visible())return;
- const quality=settings().texture;
- if(!cache||!ctx||failedQuality===quality){if(!cache?.current()&&!fallback&&!fallbackLoading)originalFallback().then(()=>draw(true));return}
- if(cache.current()?.quality===quality&&requestedQuality===quality)return;
- if(requestedQuality===quality)return;
- requestedQuality=quality;const token=++request;
- cache.select(files,quality).then(entry=>{if(token!==request||!entry||!visible())return;failedQuality='';removeFallback();lastKey='';draw(true)}).catch(e=>{if(token!==request)return;failedQuality=quality;requestedQuality='';console.warn('Astral texture fallback',e);if(!cache.current())originalFallback().then(()=>draw(true));else draw(true)})
-}
-function sync(){if(timer!==null){clearTimeout(timer);timer=null}if(!visible())return;ensureTextures();draw();timer=setTimeout(sync,1000-Date.now()%1000)}
-function release(){fallbackGeneration++;fallbackLoading=null;if(timer!==null)clearTimeout(timer);timer=null;request++;requestedQuality='';failedQuality='';cache?.clear();removeFallback();lastKey='';canvas.style.display='none';canvas.width=canvas.height=1}
-window.AstralGraphics?.subscribe(()=>{if(settings().texture!==failedQuality)failedQuality='';ensureTextures();draw(true)});
-if(typeof ResizeObserver==='function')new ResizeObserver(sync).observe(lobby);else window.addEventListener('resize',sync);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release();else sync()});
 window.addEventListener('pageshow',()=>{pageActive=true;sync()});
 window.addEventListener('pagehide',()=>{pageActive=false;release()});
 new MutationObserver(()=>{if(lobby.hidden)release();else sync()}).observe(lobby,{attributes:true,attributeFilter:['hidden']});
-window.AstralLobbyCycle=Object.freeze({preloadPaths,isReady:()=>visible()&&(canvas.style.display==='block'||!!fallback?.some(img=>img&&img.style.visibility==='visible'&&Number(img.style.opacity)>0&&img.complete&&img.naturalWidth>0))});
+window.AstralLobbyCycle=Object.freeze({preloadPaths,isReady:()=>visible()&&art.some(img=>img&&img.complete&&img.naturalWidth>0)});
 sync();
 })();

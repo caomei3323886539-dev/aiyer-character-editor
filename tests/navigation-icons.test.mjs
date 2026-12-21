@@ -86,7 +86,7 @@ test('terrace lighting uses real time, keeps the original fade schedule and stay
   assert.doesNotMatch(cycle,/getElementById\('portrait'\)|orbit-default/);
   const html=get('android-landscape.html').toString();
   assert.doesNotMatch(html,/orbit-default|terrace\.png/);
-  assert.doesNotMatch(html,/assets\/lobby-suntrack\/slaytia\.png/);
+  assert.match(html,/selected.id==='CHR-900001'/);
   assert.match(html,/hidePortrait:/);
   assert.match(html,/function showTerrace\(\)\{[\s\S]*?const img=\$\('portrait'\);img.hidden=true;img.removeAttribute\('src'\)/);
   assert.match(html,/android-lobby-cycle\.js[\s\S]*android-launch\.js/);
@@ -101,14 +101,13 @@ test('confirmed lobby uses separate white buttons, no legacy composite wallet pl
  assert.doesNotMatch(get('android-lobby-orbit.css').toString(),/lobby-suntrack\/(?:glass-plate|nav-rail|terminal-plate)/);
 });
 
-test('startrack nav ships approved separate PNGs on every live lobby entry',()=>{
- const files=JSON.parse(get('assets/lobby-startrack-nav/manifest.json'));
+test('each approved lobby item uses one standalone raster icon',()=>{
  const js=get('android-lobby-orbit.js').toString(), css=get('android-lobby-orbit.css').toString();
- assert.equal(files.length,8);
- for(const {file,size} of files){
-  const data=get('assets/lobby-startrack-nav/'+file);
-  assert.equal(data[25],6,file);assert.deepEqual([data.readUInt32BE(16),data.readUInt32BE(20)],size);
-  if(/^(00|07)/.test(file))assert.ok(!(js+css).includes(file.slice(0,-4)));else assert.ok(js.includes(file.replace(/\.png$/,'')),file);
+ assert.doesNotMatch(js,/lobby-startrack-nav|nav-rail/);
+ for(const key of ['character','backpack','weapon','contract','recruit','terminal']){
+  const data=get('assets/lobby-suntrack/'+key+'.png');
+  assert.equal(data[25],6,key);
+  assert.ok(js.includes(key),key);
  }
  assert.ok(css.includes('grid-template-columns:repeat(6,minmax(0,1fr))'));
 });
@@ -123,10 +122,11 @@ test('lobby displays account information without a left-side button group',()=>{
 
 test('lobby HUD swaps only the approved actions and keeps live wallet and account layers',()=>{
  const text=get('android-lobby-topbar.js').toString(), css=get('android-lobby-orbit.css').toString();
- for(const [node,slot] of [['mail','mail'],['settings','settings'],['switchBoard','switch']]){
-  assert.ok(text.includes(`setArt(${node},'${slot}')`));
-  const art=get('assets/lobby-suntrack/'+slot+'.png');
-  assert.deepEqual([art.readUInt32BE(16),art.readUInt32BE(20),art[25]],[466,376,6]);
+ const skin=get('android-astral-24.css').toString();
+ for(const slot of ['mail','gear','swap']){
+  assert.ok(skin.includes('assets/astral-24/'+slot+'.png'));
+  const art=get('assets/astral-24/'+slot+'.png');
+  assert.deepEqual([art.readUInt32BE(16),art.readUInt32BE(20),art[25]],[74,61,6]);
  }
  assert.match(text,/resource\('因玛那','inmana'\),starstone=resource\('星石','starstone'\)/);
  assert.ok(text.includes('panel.dataset.wallet=icon'));
@@ -138,7 +138,7 @@ test('lobby HUD swaps only the approved actions and keeps live wallet and accoun
  assert.ok(css.includes('repeat(3,var(--lobby-resource-width)) max-content'));
  assert.match(css, /\.at-actions\{display:flex;align-items:center;gap:clamp\(3px,\.2vw,4px\)\}/);
  assert.doesNotMatch(css,/system-top-rail\.png/);
- assert.match(text,/assets\/shared-ui\/hud-/);
+ assert.doesNotMatch(text,/assets\/shared-ui\/hud-|setArt\(/);
  assert.doesNotMatch(css,/currency-plate|action-plate/);
  for(const key of ['currency','action'])assert.equal(existsSync(new URL('../assets/lobby-suntrack/'+key+'-plate.png',import.meta.url)),false);
 });

@@ -42,6 +42,14 @@ function render(reset=false){if(!state||!dialog)return;const s=state;const old=d
  dialog.querySelector('.asc-random').setAttribute('aria-pressed',String(s.random));dialog.querySelector('.asc-random-state').textContent=s.random?'开启':'关闭';
  const order=dialog.querySelector('.asc-order');order.replaceChildren();
  const byId=new Map(s.list.map(c=>[c.id,c]));
+ const preview=dialog.querySelector('.board-art');
+ const hero=byId.get(s.ids[0])||list[0];
+ preview.hidden=!hero;
+ if(hero){
+  const book=hero.id==='CHR-900001';
+  preview.classList.toggle('book',book);
+  preview.src=book?'assets/lobby-suntrack/slaytia.png':hero.src;
+ }else preview.removeAttribute('src');
  s.ids.forEach((id,i)=>{const chip=make('span',order,'asc-chip');make('span',chip,'asc-chip-rank',String(i+1));make('span',chip,'asc-chip-name',byId.get(id).name)});
  dialog.querySelector('.asc-hint').textContent=s.random?'大厅将随机展示一名已选角色。':'关闭随机展示时，大厅将显示第一顺位角色。';
  if(!list.length)make('p',old,'asc-empty',s.list.length?'没有符合条件的角色':'暂无可切换的官方立绘');
@@ -57,6 +65,7 @@ function open(api){
  const header=make('header',dialog,'asc-header');make('h2',header,'asc-title','切换角色');
  const helpButton=button(header,'asc-help-button','?',()=>togglePanel('help'));helpButton.setAttribute('aria-label','选角说明');
  button(header,'asc-close','关闭',dismiss,'close-icon.png').autofocus=true;
+ make('img',dialog,'board-art').alt='';
  const bar=make('div',dialog,'asc-toolbar');make('span',bar,'asc-count');
  const randomButton=button(bar,'asc-random','随机',()=>{state.random=!state.random;render()});randomButton.setAttribute('aria-label','随机展示');make('span',randomButton,'asc-random-state');
  function disclosure(key,label,icon,cls=''){return button(bar,'asc-tool '+cls,label,()=>togglePanel(key),icon)}

@@ -23,6 +23,8 @@ on:
       - 'android-landscape.html'
       - 'android-lobby-*.js'
       - 'android-lobby-orbit.css'
+      - 'android-astral-24.css'
+      - 'assets/astral-24/*.png'
       - 'android-four-chrome.*'
       - 'android-workspace.js'
       - 'android-launch.js'
@@ -42,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: node --test tests/navigation-icons.test.mjs
+      - run: node --test tests/navigation-icons.test.mjs tests/raster-24.test.mjs
       - run: python -m pip install Pillow
       - run: |
           python - <<'PY'
@@ -74,8 +76,8 @@ jobs:
                   assert all(im.getpixel(point)[3] == 0 for point in ((0,0),(1181,0),(0,501),(1181,501)))
           assert 'four-hunt' not in css+js
           assert 'currency-plate.png' not in css and 'repeat(3,var(--lobby-resource-width)) max-content' in css
-          assert 'lobby.append(nav)' in js and '06-u-terminal.png' in js
-          assert 'assets/lobby-startrack-nav/' in js and '00-nav-rail.png' not in css and '01-character' in js
+          assert 'lobby.append(nav)' in js and 'terminal.png' in js
+          assert 'assets/lobby-suntrack/' in js and '00-nav-rail.png' not in css and 'lobby-startrack-nav' not in js
           assert 'aria-current' in Path('android-workspace.js').read_text()
           assert 'min-height:44px' in css and 'scale(.96)' in css
           for marker in ['astral-nav-', 'nav-rebound', 'astralNavRebound', 'u-edit-label', 'astral-navigation-v096']:

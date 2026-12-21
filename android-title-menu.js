@@ -31,7 +31,7 @@
     const main=node(panel,'div','atm-content');
     const about=node(panel,'div','atm-content atm-about');
     const views={main,about};
-    const titles={main:'标题菜单',about:'版本与存储'};
+    const titles={main:'标题菜单',about:'资源中心'};
     const actions=[];
     let current='main',from=null;
     function show(name,opener){
@@ -56,10 +56,11 @@
     }
     action(main,'atm-primary','all','检查更新','客户端、资源与公告','scan');
     const footer=node(main,'footer','atm-footer');
-    button(footer,'','版本与存储　›',e=>show('about',e.currentTarget));
+    button(footer,'','资源中心 · 版本与存储　›',e=>show('about',e.currentTarget));
     node(main,'small','atm-build','客户端 '+label);
     node(about,'p','atm-detail-build','客户端 '+label+build);
     about.append(details);
+    action(about,'atm-check','all','检查更新','客户端、资源与公告','scan');
     const maintenance=node(about,'details','atm-maintenance');
     node(maintenance,'summary',null,'维护工具');
     action(maintenance,'atm-strip','local','本地安装包更新','从设备选择 APK','package');

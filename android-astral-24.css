@@ -1,0 +1,1437 @@
+/* Approved 1600 × 740 artwork. The raster layer owns skin properties,
+   existing controls own state, events, safe insets and accessible names. */
+@layer astral {
+:root{
+  --paper: url("assets/astral-24/panel.png") center/100% 100% no-repeat !important;
+  --paper-row: url("assets/astral-24/row.png") center/100% 100% no-repeat !important;
+  --choice: url("assets/astral-24/tab.png") center/100% 100% no-repeat !important;
+  --selected: url("assets/astral-24/active.png") center/100% 100% no-repeat !important;
+  --confirm: url("assets/astral-24/primary.png") center/100% 100% no-repeat !important;
+  --go: url("assets/astral-24/action.png") center/100% 100% no-repeat !important;
+  --skywash: url("assets/astral-24/mist.png") center/cover no-repeat,url(assets/terminal-v3/u-workspace.png) center/cover no-repeat !important;
+  --type: #19345b !important;
+}
+
+:is(.astral-system-bar,.ap-head,.amb-header,#dialog>header,.astral-wallet>header,#astralUpdate header,.asc-header){
+  background: url("assets/astral-24/bar.png") center/100% 100% no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--type) !important;
+  text-shadow: none !important;
+}
+
+:is(.astral-system-bar,.ap-head,.amb-header,#dialog>header,.astral-wallet>header,#astralUpdate header,.asc-header) :is(h1,h2,strong,.four-title,#heading,.awr-title){
+  color: var(--type) !important;
+  text-shadow: none !important;
+  background: none !important;
+  font-style: italic !important;
+  font-weight: 900 !important;
+}
+
+:is(.astral-system-bar,.ap-head) :is(.astral-back-button,.awr-back){
+  background: url("assets/astral-24/back.png") left center/contain no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  font-size: 0 !important;
+}
+
+:is(.astral-system-bar,.ap-head) .astral-home-button{
+  background: url("assets/astral-24/home.png") center/contain no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+:is(.astral-system-bar,.ap-head) :is(.astral-back-button,.astral-home-button,.awr-back)>img,
+:is(.astral-system-bar,.ap-head) :is(.astral-back-button,.astral-home-button,.awr-back)::before,
+:is(.astral-system-bar,.ap-head) :is(.astral-back-button,.astral-home-button,.awr-back)::after,
+.astral-hud-currency::after,.at-actions .four-icon,#lobby #nav button::after{
+  display: none !important;
+}
+
+[data-wallet=inmana]{
+  --icon24: url("assets/astral-24/gold.png") !important;
+}
+
+[data-wallet=starstone]{
+  --icon24: url("assets/astral-24/gem.png") !important;
+}
+
+.sta-hud{
+  --icon24: url("assets/astral-24/power.png") !important;
+}
+
+#astralLobbySwitchCharacter{
+  --icon24: url("assets/astral-24/swap.png") !important;
+}
+
+#astralOpenMailbox{
+  --icon24: url("assets/astral-24/mail.png") !important;
+}
+
+#settings{
+  --icon24: url("assets/astral-24/gear.png") !important;
+}
+
+:is(.astral-system-bar,.astral-topbar) button.astral-hud-currency::before,.astral-topbar .at-actions button::before{
+  background: var(--icon24) center/100% 100% no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+:is(.astral-system-bar,.astral-topbar) button.astral-hud-currency{
+  padding-inline: calc(var(--astral-hud-face)*.73) calc(var(--astral-hud-face)*.45) !important;
+  font-size: clamp(10px,1.32vw,22px) !important;
+}
+
+#lobby .at-identity::before,#lobby #nav::before,#astralLobbyMemorial::before{
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  transform: none !important;
+}
+
+#lobby .at-identity::before{
+  background: url("assets/astral-24/account.png") center/100% 100% no-repeat !important;
+}
+
+#lobby .at-identity{
+  padding-inline: 1.45vw !important;
+}
+
+#lobby #nav::before{
+  background: url("assets/astral-24/dock.png") center/100% 100% no-repeat !important;
+}
+
+#lobby #nav img{
+  width: 4.55vw !important;
+  height: min(4.55vw,10dvh) !important;
+  transform: none !important;
+}
+
+#lobby #nav button{
+  font-size: clamp(10px,1.7vw,30px) !important;
+  color: var(--type) !important;
+}
+
+#lobby .at-xp i{
+  background: url("assets/astral-24/fill.png") left/var(--progress,0%) 100% no-repeat,url("assets/astral-24/xp.png") center/100% 100% no-repeat !important;
+  transform: none !important;
+}
+
+#lobby .four-recruit-carousel{
+  width: min(25vw,59dvh) !important;
+  bottom: calc(var(--four-nav-height) + var(--four-nav-bottom) + 2dvh) !important;
+}
+
+#lobby #astralLobbyMemorial::before{
+  background: var(--choice) !important;
+}
+
+#lobby #astralLobbyMemorial[aria-pressed=true]::before{
+  background: var(--selected) !important;
+}
+
+#lobby #astralLobbyMemorial{
+  font-size: clamp(11px,1.4vw,25px) !important;
+}
+
+#lobby #astralLobbyMemorial i{
+  width: clamp(22px,3.1vw,46px) !important;
+}
+
+#lobby #astralLobbyMemorial img{
+  width: 70% !important;
+}
+
+#lobby .at-actions button{
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.astral-atmosphere,#launchEnter::before,#launchEnter::after,#launchTitle::after{
+  display: none !important;
+}
+
+#launchTitle[data-phase=ready] .launch-copy{
+  inset: 13% 6% auto auto !important;
+  width: 42% !important;
+  height: 52% !important;
+  max-width: none !important;
+  text-align: center !important;
+  transform: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#launchTitle[data-phase=ready] .launch-logo{
+  width: 100% !important;
+  height: 88% !important;
+  object-fit: contain !important;
+  max-width: none !important;
+  filter: none !important;
+}
+
+#launchTitle[data-phase=ready] #launchEnter{
+  inset: auto 12.8% 16.5% auto !important;
+  width: 28% !important;
+  height: max(46px,10dvh) !important;
+  min-width: 0 !important;
+  animation: none !important;
+  transform: none !important;
+  background: var(--confirm) !important;
+  color: var(--type) !important;
+  text-shadow: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-weight: 900 !important;
+  font-size: clamp(14px,1.95vw,32px) !important;
+  padding: 0 !important;
+}
+
+#launchTitle[data-phase=ready] #launchStatus{
+  inset: auto 12.8% 9% auto !important;
+  width: 28% !important;
+  text-align: center !important;
+}
+
+#launchTitle .launch-art{
+  object-fit: cover !important;
+  object-position: center !important;
+  animation: none !important;
+}
+
+@media (orientation:landscape) {
+.at-profile{
+  --panel: 46vw !important;
+  --right: max(2.6vw,env(safe-area-inset-right)) !important;
+  --gap: 1.1dvh !important;
+  --top: max(48px,11dvh) !important;
+  background: url("assets/astral-24/fade.png") center/100% 100% no-repeat,url(assets/lobby-orbit/terrace-day.webp) center/cover no-repeat !important;
+}
+
+.at-profile .at-profile-art{
+  left: 27% !important;
+}
+
+.at-profile .ap-nav{
+  display: flex !important;
+  inset: calc(var(--top) + 2dvh) var(--right) auto auto !important;
+  width: var(--panel) !important;
+  flex-direction: row !important;
+  gap: 0 !important;
+  height: max(32px,8dvh) !important;
+}
+
+.ap-nav button{
+  flex: 1 !important;
+  height: 100% !important;
+  width: auto !important;
+  transform: none !important;
+  padding: 0 !important;
+  background: var(--choice) !important;
+  color: var(--type) !important;
+  font-size: clamp(11px,1.5vw,26px) !important;
+}
+
+.ap-nav button[aria-pressed=true]{
+  background: var(--selected) !important;
+  color: white !important;
+}
+
+.ap-nav button::before,.ap-nav .ap-icon,.at-profile-slot::after,.ap-tools button::before{
+  display: none !important;
+}
+
+.at-profile :is(.ap-panels,.ap-social){
+  inset: calc(var(--top) + max(32px,8dvh) + 3dvh) var(--right) var(--bottom) auto !important;
+  width: var(--panel) !important;
+  background: var(--paper) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 1.65dvh 1.4vw !important;
+}
+
+.ap-panel,.ap-strip,.ap-sign button,.ap-show-head{
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--type) !important;
+}
+
+.ap-sign,.ap-tools button{
+  background: var(--paper-row) !important;
+}
+
+.ap-show-head{
+  justify-content: space-between !important;
+  padding-inline: 1vw !important;
+}
+
+.at-profile-slot-selected{background:url(assets/astral-24/tile.png) center/100% 100% no-repeat !important;}
+.at-profile-slot:not(.at-profile-slot-selected){
+  background: url("assets/astral-24/empty.png") center/100% 100% no-repeat !important;
+}
+
+.ap-identity progress::-webkit-progress-bar{
+  background: url("assets/astral-24/xp.png") center/100% 100% no-repeat !important;
+}
+
+.ap-identity progress::-webkit-progress-value{
+  background: url("assets/astral-24/fill.png") center/100% 100% no-repeat !important;
+}
+
+}
+
+
+/* Terminal and story */
+#terminal{
+  background: url("assets/astral-24/terminal.png") center/100% 100% no-repeat !important;
+}
+
+#terminal :is(.u-background,.u-portrait-viewport,.u-readiness),#terminal::before,#terminal::after{
+  display: none !important;
+}
+
+#terminal[data-screen]:not([data-screen=""]){
+  background: var(--skywash) !important;
+}
+
+#terminal.terminal-v3[data-screen="bounty"]{
+  background: url("assets/astral-24/bounty.png") center/cover no-repeat !important;
+}
+
+#terminal .u-menu{
+  inset: max(17%,calc(var(--four-head) + 6px)) max(3vw,env(safe-area-inset-right)) max(5.8%,env(safe-area-inset-bottom)) 31% !important;
+  padding: 0 !important;
+  background: none !important;
+  grid-template-rows: 1fr !important;
+  grid-template-columns: 1fr !important;
+  transform: none !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+#terminal .u-card-grid{
+  display: grid !important;
+  grid-template-columns: repeat(6,1fr) !important;
+  grid-template-rows: 1.12fr 1fr !important;
+  gap: min(1.3vw,2.8dvh) !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.u-card-grid button{
+  position: relative !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+.u-card-grid button img,.u-story-hub img{
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important;
+  pointer-events: none !important;
+}
+
+.u-card-grid button::before,.u-card-grid button::after,.u-story-hub button::before,.u-story-hub button::after{
+  display: none !important;
+}
+
+.u-card-grid [data-tile=story]{
+  grid-area: 1/1/2/4 !important;
+}
+
+.u-card-grid [data-tile=hunt]{
+  grid-area: 1/4/2/7 !important;
+}
+
+.u-card-grid [data-tile=bounty]{
+  grid-area: 2/1/3/3 !important;
+}
+
+.u-card-grid [data-tile=commission]{
+  grid-area: 2/3/3/5 !important;
+}
+
+.u-card-grid [data-tile=world]{
+  grid-area: 2/5/3/7 !important;
+}
+
+.u-story-hub{
+  grid-template-columns: 1.45fr 1fr 1fr 1fr !important;
+  grid-template-rows: 1fr !important;
+  padding-block: 6dvh 2dvh !important;
+}
+
+.u-story-hub .u-story-card{
+  grid-area: auto !important;
+  position: relative !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+.u-story-panel:not(.u-story-card),.u-bounty-layout,.u-bounty-tabs{
+  border: 0 !important;
+  box-shadow: none !important;
+  background: var(--paper) !important;
+}
+
+.u-story-screen[data-page=bounty]:has(.u-bounty-layout){
+  left: 50% !important;
+  gap: 1dvh !important;
+}
+
+.u-bounty-tabs{
+  background: none !important;
+}
+
+.u-bounty-layout{
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: auto !important;
+  gap: 0 !important;
+  padding: 1.6dvh 1.3vw !important;
+}
+
+.u-bounty-layout :is(.u-bounty-notice,.u-bounty-detail){
+  flex: none !important;
+  display: block !important;
+  overflow: visible !important;
+  background: none !important;
+  padding: 0 !important;
+}
+
+.u-bounty-notice>img{
+  display: none !important;
+}
+
+.u-bounty-directions{
+  display: flex !important;
+  padding: 0 0 1dvh !important;
+}
+
+.u-bounty-directions button{
+  flex: 1 !important;
+}
+
+:is(.u-bounty-tabs,.u-bounty-directions,.u-bounty-levels) button{
+  min-height: max(34px,7.5dvh) !important;
+  background: var(--choice) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: var(--type) !important;
+  font-size: clamp(10px,1.4vw,24px) !important;
+}
+
+:is(.u-bounty-tabs,.u-bounty-directions,.u-bounty-levels) button[aria-pressed=true]{
+  background: var(--selected) !important;
+  color: white !important;
+}
+
+.u-bounty-detail :is(.u-bounty-info,.u-bounty-status){
+  color: var(--type) !important;
+  background: none !important;
+  padding: .5dvh 1vw !important;
+  line-height: 1.28 !important;
+  font-size: clamp(11px,1.37vw,23px) !important;
+}
+
+.u-bounty-drops{
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 1vw !important;
+  justify-content: flex-start !important;
+  padding: 0 !important;
+  margin: 1dvh 0 !important;
+}
+
+.u-bounty-drops li{
+  flex: auto !important;
+  background: var(--paper-row) !important;
+  min-width: 0 !important;
+  font-size: clamp(10px,1.26vw,22px) !important;
+}
+
+.u-bounty-drops img{
+  width: min(5vw,10dvh) !important;
+  height: min(5vw,10dvh) !important;
+}
+
+.u-bounty-levels:not(:first-child) button:first-child{
+  background: var(--go) !important;
+}
+
+.u-bounty-levels:not(:first-child) button:last-child{
+  background: var(--confirm) !important;
+}
+
+.u-bounty-levels button:disabled{
+  opacity: .62 !important;
+}
+
+.u-commission:has(.u-commission-score){
+  grid-template-columns: minmax(0,32fr) minmax(0,68fr) !important;
+}
+
+.u-commission:has(.u-commission-score) .u-commission-panel:first-child{
+  grid-area: 1/2 !important;
+}
+
+.u-commission:has(.u-commission-score) .u-commission-panel:nth-child(2){
+  grid-area: 1/1 !important;
+}
+
+.u-commission-row{
+  background: url("assets/astral-24/task.png") center/100% 100% no-repeat !important;
+  border: 0 !important;
+  padding: 1.4dvh 1.5vw !important;
+}
+
+.u-commission-row:has(.u-commission-done){
+  background-image: url("assets/astral-24/done.png") !important;
+}
+
+.u-commission-panel .at-aal-action{
+  background: var(--confirm) !important;
+  color: var(--type) !important;
+  border: 0 !important;
+}
+
+.u-commission-panel:only-child{
+  grid-column: 1/-1 !important;
+}
+
+.u-commission-panel{
+  overflow: auto !important;
+}
+
+
+/* Recruitment */
+.sun-recruit .recruit{
+  display: block !important;
+  position: relative !important;
+  background: none !important;
+  overflow: hidden !important;
+  height: 100dvh !important;
+  padding: 0 !important;
+}
+
+.recruit .recruit-head{
+  position: absolute !important;
+  inset: 0 0 auto !important;
+  z-index: 5 !important;
+  width: 100% !important;
+}
+
+.recruit #poolPane{
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+  z-index: 0 !important;
+}
+
+#poolPane .recruit-art{
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: 50% 11% !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+#poolPane::before{
+  display: none !important;
+}
+
+#poolPane::after{
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  background: url("assets/astral-24/shade.png") center/100% 100% no-repeat !important;
+  z-index: 1 !important;
+}
+
+#poolPane[aria-labelledby=limitedTab]{
+  --title-art: url("assets/astral-24/recruit0.png") !important;
+}
+
+#poolPane[aria-labelledby=letterTab]{
+  --title-art: url("assets/astral-24/recruit1.png") !important;
+}
+
+#poolPane[aria-labelledby=regularTab]{
+  --title-art: url("assets/astral-24/recruit2.png") !important;
+}
+
+#poolPane .headline{
+  position: absolute !important;
+  inset: 34% auto auto 3.8% !important;
+  width: 44% !important;
+  height: 46% !important;
+  z-index: 2 !important;
+  background: var(--title-art) left center/contain no-repeat !important;
+  transform: none !important;
+  pointer-events: none !important;
+}
+
+#poolPane .headline>*,#poolPane .featured,.recruit-tabs button img,.recruit-tabs button span,.recruit-marker,.recruit-pull img.paper,.recruit-tabs button::before,.directory::before,.directory::after,.recruit-footer::before,.recruit-footer::after{
+  display: none !important;
+}
+
+.recruit .directory{
+  position: absolute !important;
+  inset: max(15dvh,calc(var(--astral-bar-height,48px) + 8px)) auto 5% 3% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  z-index: 3 !important;
+  width: 43% !important;
+  pointer-events: none !important;
+  background: none !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.directory .recruit-tabs,.directory nav{
+  display: flex !important;
+  flex-direction: row !important;
+  width: 100% !important;
+  height: auto !important;
+  gap: 0 !important;
+  overflow: visible !important;
+  pointer-events: auto !important;
+}
+
+.directory nav{
+  width: 55% !important;
+}
+
+.recruit .directory button{
+  background: var(--choice) !important;
+  flex: 1 !important;
+  position: relative !important;
+  margin: 0 !important;
+  transform: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+  aspect-ratio: auto !important;
+  min-height: 35px !important;
+  height: 8dvh !important;
+  font-weight: 800 !important;
+  color: var(--type) !important;
+  font-size: clamp(11px,1.45vw,25px) !important;
+}
+
+.directory .recruit-tabs button[aria-selected=true]{
+  background: var(--selected) !important;
+  color: white !important;
+}
+
+.recruit-tabs button::after{
+  content: attr(data-hero) !important;
+  display: block !important;
+  inset: auto !important;
+  position: static !important;
+  transform: none !important;
+  background: none !important;
+}
+
+.recruit .recruit-footer{
+  position: absolute !important;
+  inset: auto 3% 4% auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: end !important;
+  gap: 1dvh !important;
+  width: 44% !important;
+  background: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+#recruitProgress:not([hidden]){
+  display: flex !important;
+  gap: 1vw !important;
+  align-items: center !important;
+  justify-content: end !important;
+  padding: .65dvh 1.6vw !important;
+  background: url("assets/astral-24/count.png") center/100% 100% no-repeat !important;
+  width: 73% !important;
+  height: 6dvh !important;
+  color: white !important;
+}
+
+.recruit-progress .recruit-count{
+  margin: 0 !important;
+  position: static !important;
+  color: white !important;
+  font-size: clamp(10px,1.26vw,20px) !important;
+}
+
+.recruit .recruit-rail{
+  flex: 1 !important;
+  position: relative !important;
+  height: 1.7dvh !important;
+}
+
+.recruit .recruit-track{
+  background: url("assets/astral-24/xp.png") center/100% 100% no-repeat !important;
+  inset: 0 !important;
+  transform: none !important;
+  height: 100% !important;
+}
+
+.recruit .actions{
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  width: 100% !important;
+  height: auto !important;
+  gap: .9vw !important;
+  padding: 0 !important;
+  background: none !important;
+}
+
+.recruit #recruitStatus{
+  position: absolute !important;
+  top: auto !important;
+  bottom: 0 !important;
+  left: auto !important;
+  right: 102% !important;
+  color: white !important;
+  background: url("assets/astral-24/count.png") center/100% 100% no-repeat !important;
+  width: max-content !important;
+  max-width: 20vw !important;
+  font-size: clamp(10px,1.15vw,21px) !important;
+  padding: .6dvh 1vw !important;
+  margin: 0 !important;
+}
+
+.recruit .actions .recruit-pull{
+  flex: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  height: 14dvh !important;
+  background: var(--go) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  opacity: 1 !important;
+  color: var(--type) !important;
+  font-size: clamp(12px,1.9vw,32px) !important;
+  filter: none !important;
+}
+
+.recruit .actions .recruit-pull-many{
+  background: var(--confirm) !important;
+}
+
+.recruit-pull span{
+  display: flex !important;
+  gap: .7vw !important;
+  align-items: center !important;
+  text-shadow: none !important;
+  position: static !important;
+  transform: none !important;
+}
+
+.recruit-pull br{
+  display: none !important;
+}
+
+.recruit-pull small{
+  font-size: clamp(9px,1.25vw,22px) !important;
+  color: var(--type) !important;
+}
+
+
+
+/* Inventory and collection pages */
+.abp-stage,body.asu-catalog,.asu-catalog>main,.awr-stage,.acb-stage,.ahs-workspace{
+  background: var(--skywash) !important;
+}
+
+.abp-stage::before,.abp-stage::after,.acb-stage::before,.acb-stage::after,.awr-stage::before,.awr-stage::after,.abp-tab-icon,.abp-empty-art,.awr-empty-icon,.acb-empty-emblem,.rg::before,.rg::after,.rg-card::after,.rg-card::before,.rg-tile::before,.rg-tile::after,.detail-visual::after,.detail-visual::before,.character-detail::before,.character-detail::after,.detail-panel::before,.detail-panel::after{
+  display: none !important;
+}
+
+:is(.abp-panel,.abp-detail,.awr-panel,.acb-panel,.rg-left,.rg-panel,.detail-panel,.ami-panel,.aw-main,.aw-sidebar,.aht-count,.ahi-body>section,.ahi-footer,.ahs-strip,.ahs-progress,.aht-top,.aht-bottom,.amb-reading,.amb-row,.aw-card,.aw-entries,.settings-pane,.resource-module-grid>div){
+  background: var(--paper) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--type) !important;
+  border-image: none !important;
+}
+
+:is(.abp-tab,.abp-sort,.abp-filter-toggle,.asu-tab,.awr-pill,.awr-chip,.acb-flip,.acb-filter,.acb-chip,.rg-tools button,.rg-pager button,.detail-tabs button,.aw-filter button,.amb-tab,.amb-secondary,.aw-secondary,.asc-tool,.asc-cancel,.asc-random,#settingsTabs button,#astralUpdate button:not(.astral-back-button)){
+  background: var(--choice) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--type) !important;
+  text-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+:is(.abp-tab,.asu-tab,.awr-chip,.acb-chip,.detail-tabs button,.aw-filter button,.amb-tab,#settingsTabs button):is(.active,.is-active,[aria-pressed=true],[aria-selected=true]){
+  background: var(--selected) !important;
+  color: white !important;
+}
+
+:is(.abp-tab,.asu-tab,.detail-tabs button,.asc-card,.amb-tab,#settingsTabs button)::before,:is(.abp-tab,.asu-tab,.detail-tabs button,.asc-card,.amb-tab,#settingsTabs button)::after{
+  display: none !important;
+}
+
+:is(.abp-cell,.acb-slot,.awr-card,.acb-slot-empty,.cp-choice button){
+  background: url("assets/astral-24/tile.png") center/100% 100% no-repeat !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+:is(.acb-slot-empty,.abp-slot-empty){
+  background-image: url("assets/astral-24/empty.png") !important;
+}
+
+:is(.abp-cell,.acb-slot,.awr-card,.cp-choice button)[aria-pressed=true]{
+  background-image: url("assets/astral-24/picked.png") !important;
+}
+
+:is(.abp-summary,.awr-summary,.rg-tools,.rg-pager,.detail-tabs,.abp-tabs,.abp-categories,.acb-bar,.awr-controls,.asu-tabs,.abp-body,.acb-layout,.abp-grid,.acb-grid,.detail-visual,.rg-hero,.rg,.asu-catalog #catalog,.rg-grid,.rg-tile,.character-detail,.aw-filter,.amb-inbox,.amb-tabs,.amb-detail,.amb-footer,.settings-layout,#settingsTabs,.aw-content){
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+:is(.abp-hero,.acb-portrait,.awr-hero,.abp-note,.cp-row,.rg-search,.aw-entries li,.amb-letter,.amb-attachment,.asc-card,.asc-toolbar){
+  background: var(--paper-row) !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+:is(.ami-btn,.cp-action,.rg-details,.asc-confirm,.amb-primary,.aw-actions button:last-child,.ahi-primary,.aht-launch,.ahs-open,#astralUpdate button.primary){
+  background: var(--confirm) !important;
+  color: var(--type) !important;
+  text-shadow: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.board-art[hidden]{
+  display: none !important;
+}
+
+.abp-tab .abp-tab-label,.asu-tab span{
+  color: inherit !important;
+}
+
+.abp-stage .abp-body{
+  grid-template-columns: minmax(0,2fr) minmax(0,1fr) !important;
+  gap: 1.55vw !important;
+}
+
+.abp-grid{
+  grid-template-columns: repeat(7,minmax(0,1fr)) !important;
+  gap: min(1vw,2dvh) !important;
+}
+
+.abp-stage .abp-tab{
+  min-width: 0 !important;
+  font-size: clamp(11px,1.35vw,24px) !important;
+}
+
+.awr-stage:has(.awr-empty-center){
+  background: url("assets/astral-24/sword.png") center/100% 100% no-repeat !important;
+}
+
+.awr-stage:has(.awr-empty-center) :is(.awr-controls,.awr-split){
+  margin-left: 50% !important;
+  width: 49% !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+}
+
+.awr-stage:has(.awr-empty-center) .awr-controls{
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 1dvh !important;
+}
+
+.awr-stage:has(.awr-empty-center) .asu-tabs{
+  min-width: 100% !important;
+  gap: 0 !important;
+  padding: 0 !important;
+}
+
+.awr-stage:has(.awr-empty-center) .asu-tab{
+  font-size: clamp(10px,1.2vw,21px) !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+}
+
+.awr-empty-center{
+  color: var(--type) !important;
+  background: none !important;
+}
+
+.acb-stage:has(.acb-detail-empty){
+  background: url("assets/astral-24/pet.png") center/100% 100% no-repeat !important;
+}
+
+.acb-layout:has(.acb-detail-empty){
+  grid-template-columns: minmax(0,1fr) !important;
+  grid-template-rows: minmax(0,1fr) auto !important;
+  margin-left: 50% !important;
+  gap: 1dvh !important;
+}
+
+.acb-confirmed .acb-detail-empty{
+  height: auto !important;
+  display: block !important;
+  min-height: 0 !important;
+}
+
+.acb-empty-center{
+  margin: auto !important;
+  padding: .65em !important;
+  max-width: 100% !important;
+}
+
+.acb-empty-center :is(h2,p){
+  font-size: clamp(11px,1.3vw,24px) !important;
+  display: inline !important;
+}
+
+.acb-detail-choice{
+  background: var(--go) !important;
+  color: var(--type) !important;
+}
+
+.acb-list .acb-grid{
+  overflow: auto !important;
+  gap: .5vw !important;
+}
+
+.rg-panel{
+  grid-column: 1 !important;
+  order: -1 !important;
+}
+
+.rg{
+  grid-template-columns: minmax(0,1.45fr) minmax(0,1fr) !important;
+}
+
+.rg-plate{
+  background: url("assets/astral-24/name.png") center/100% 100% no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.rg-plate :is(.rg-name,.rg-meta){
+  color: white !important;
+}
+
+.rg-card{
+  background: url("assets/astral-24/party.png") center/100% 100% no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.rg-caption{
+  background: url("assets/astral-24/plate.png") center/100% 100% no-repeat !important;
+  color: white !important;
+}
+
+.asu-catalog>main:has(.character-detail){
+  background: url("assets/astral-24/fade.png") center/100% 100% no-repeat,url(assets/story/metatelon-hall.webp) center/cover no-repeat !important;
+}
+
+.detail-tabs button{
+  padding: 0 .65em !important;
+}
+
+.detail-tabs button span{
+  color: inherit !important;
+}
+
+.detail-panel{
+  padding: 2dvh 1.6vw !important;
+}
+
+#catalog-title img,.aw-banner-art,.aw-title-en{
+  display: none !important;
+}
+
+#catalog-title{
+  font-size: clamp(16px,2.25vw,40px) !important;
+  color: var(--type) !important;
+}
+
+.aw-world{
+  background: url("assets/astral-24/fade.png") center/100% 100% no-repeat,url(assets/world-v1/world-library-bg.png) center/cover no-repeat !important;
+}
+
+.aw-list button,.aw-list-heading{
+  background: var(--paper-row) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--type) !important;
+}
+
+.aw-list button[aria-current=true]{
+  background: var(--selected) !important;
+  color: white !important;
+}
+
+
+/* Patrol and sortie */
+.ahs-layout{
+  background: url("assets/astral-24/trail.png") center/100% 100% no-repeat,url(assets/terminal-atlas/hunt.png) center/cover no-repeat !important;
+}
+
+.ahs-route::before,.aht-card::before,.ahs-code::before,.ahs-code::after{
+  display: none !important;
+}
+
+.ahs-route{
+  inset: 0 0 0 0 !important;
+}
+
+.ahs-area{
+  z-index: 1 !important;
+  clip-path: none !important;
+  background: var(--selected) !important;
+  border: 0 !important;
+  padding: .65em 1.9em !important;
+  font-size: .72em !important;
+  left: 2.8vw !important;
+}
+
+.ahs-node:nth-child(1){
+  left: 10% !important;
+  top: 69% !important;
+}
+
+.ahs-node:nth-child(2){
+  left: 30.5% !important;
+  top: 47% !important;
+}
+
+.ahs-node:nth-child(3){
+  left: 51% !important;
+  top: 57% !important;
+}
+
+.ahs-route .ahs-node{
+  width: 19% !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  gap: .3dvh !important;
+}
+
+.ahs-code{
+  width: min(12vw,22dvh) !important;
+  height: min(12vw,22dvh) !important;
+  background: url("assets/astral-24/node.png") center/contain no-repeat !important;
+  transform: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  color: white !important;
+}
+
+.ahs-code b{
+  transform: none !important;
+}
+
+.ahs-node[aria-current=true] .ahs-code{
+  background-image: url("assets/astral-24/current.png") !important;
+  color: var(--type) !important;
+}
+
+.ahs-route .ahs-node strong,.ahs-route .ahs-node small{
+  background: var(--choice) !important;
+  color: var(--type) !important;
+  margin: 0 !important;
+  transform: none !important;
+  border: 0 !important;
+  padding: .4em 1em !important;
+}
+
+.ahs-strip{
+  inset: 15% 3vw 5% auto !important;
+  height: auto !important;
+  width: 34% !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  flex-direction: column !important;
+  padding: 2vw !important;
+  gap: 2dvh !important;
+}
+
+.ahs-progress{
+  right: 3vw !important;
+  max-width: 34% !important;
+}
+
+.ahs-strip .ahs-open{
+  margin-top: auto !important;
+  min-height: 44px !important;
+}
+
+.aht-layout{
+  background: url("assets/astral-24/mist.png") center/cover no-repeat,url(assets/terminal-atlas/hunt.png) center/cover no-repeat !important;
+}
+
+.aht-layout .aht-card{
+  background: url("assets/astral-24/slot.png") center/100% 100% no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.aht-card:has(.aht-art){
+  background-image: url("assets/astral-24/party.png") !important;
+}
+
+.aht-order,.aht-lead{
+  clip-path: none !important;
+  border: 0 !important;
+  background: var(--selected) !important;
+}
+
+.aht-slot-name{
+  color: var(--type) !important;
+  background: var(--choice) !important;
+}
+
+.aht-card:has(.aht-art) .aht-slot-name{
+  background: var(--selected) !important;
+  color: white !important;
+}
+
+.aht-art{
+  object-fit: contain !important;
+}
+
+
+
+/* Live account dialogs */
+@media(orientation:landscape){
+:is(#astralMailbox,.astral-wallet,#dialog:not(.board-only),#astralUpdate){
+  position: fixed !important;
+  inset: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  padding: max(1dvh,env(safe-area-inset-top)) max(2.6vw,env(safe-area-inset-right)) max(2dvh,env(safe-area-inset-bottom)) max(2.6vw,env(safe-area-inset-left)) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--skywash) !important;
+  box-sizing: border-box !important;
+  color: var(--type) !important;
+}
+
+:is(.astral-wallet,#astralMailbox,#dialog,#astralUpdate,.sta-dialog,dialog.at-profile,#astralCharacterSelector)::backdrop{
+  background: #19345b !important;
+  backdrop-filter: none !important;
+}
+
+.amb-orbit,.amb-title-icon,#settingsTabs img,#settingsTabs button>picture,.amb-title small,.amb-row::before,.amb-row::after,.amb-primary img{
+  display: none !important;
+}
+
+#astralMailbox .amb-header{
+  height: max(48px,10.5dvh) !important;
+  padding: 0 1vw !important;
+}
+
+.amb-panes{
+  grid-template-columns: 38% minmax(0,1fr) !important;
+  gap: 2vw !important;
+  padding: 2dvh 0 !important;
+}
+
+.amb-rows{
+  gap: 1.3dvh !important;
+}
+
+.amb-row[aria-selected=true],.amb-row[aria-current=true]{
+  background: var(--paper-row) !important;
+}
+
+.amb-reading{
+  padding: 2.7dvh 2.4vw !important;
+}
+
+.amb-primary,.amb-secondary{
+  padding: .6em 1.25em !important;
+}
+
+#dialog #settingsTabs{
+  gap: 1.5dvh !important;
+  padding: .6vw !important;
+}
+
+#dialog #settingsTabs button{
+  justify-content: center !important;
+  text-align: center !important;
+  height: max(40px,9dvh) !important;
+  padding: 0 !important;
+}
+
+#dialog #settingsTabs button .asv-label{
+  color: inherit !important;
+}
+
+#dialog .settings-pane{
+  padding: 2.5dvh 2vw !important;
+}
+
+#dialog :is(.settings-section,fieldset,.asv-row,.asv-actions){
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+#dialog input[type=range]::-webkit-slider-runnable-track{
+  background: url("assets/astral-24/range.png") center/100% 100% no-repeat !important;
+  border: 0 !important;
+}
+
+#astralCharacterSelector{
+  width: 100vw !important;
+  height: 100dvh !important;
+  box-sizing: border-box !important;
+  max-height: none !important;
+  max-width: none !important;
+  margin: 0 !important;
+  inset: 0 !important;
+  border: 0 !important;
+  background: url(assets/lobby-orbit/terrace-sunset.webp) center/cover no-repeat !important;
+  padding: 1.5dvh 2.6vw 4dvh !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+#astralCharacterSelector>:is(.asc-grid,.asc-footer,.asc-toolbar){
+  margin-left: auto !important;
+  width: 39vw !important;
+}
+
+#astralCharacterSelector .asc-grid{
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  grid-auto-rows: max(116px,33dvh) !important;
+  background: var(--paper) !important;
+  padding: 1.5dvh 1.25vw !important;
+  overflow: auto !important;
+}
+
+#astralCharacterSelector :is(.asc-footer,.asc-toolbar){
+  background: var(--paper) !important;
+  padding: .7vw !important;
+}
+
+.asc-title{
+  color: var(--type) !important;
+  border: 0 !important;
+}
+
+.asc-card[aria-pressed=true]{
+  background: url("assets/astral-24/picked.png") center/100% 100% no-repeat !important;
+}
+
+#astralCharacterSelector .board-art{
+  position: absolute !important;
+  inset: 15% auto auto 0 !important;
+  width: 56% !important;
+  height: 87% !important;
+  object-fit: contain !important;
+  object-position: bottom !important;
+  pointer-events: none !important;
+}
+
+#astralCharacterSelector .board-art.book{
+  height: 95% !important;
+  width: 68% !important;
+  left: -5% !important;
+}
+
+.sta-dialog[open]{
+  display: flex !important;
+  flex-direction: column !important;
+  background: url("assets/astral-24/supply.png") center/100% 100% no-repeat !important;
+  padding-top: 2dvh !important;
+}
+
+.sta-dialog #staTitle{
+  background: url("assets/astral-24/bar.png") center/100% 100% no-repeat !important;
+  color: var(--type) !important;
+  font-size: clamp(16px,2.25vw,38px) !important;
+  padding: 1.8dvh 2vw !important;
+  margin: 0 !important;
+}
+
+.sta-dialog>div{
+  width: 48% !important;
+  margin: 4dvh 0 0 auto !important;
+  overflow: auto !important;
+  padding: 2dvh 2.2vw !important;
+  background: var(--paper) !important;
+  font-size: clamp(12px,1.44vw,25px) !important;
+  flex: 1 !important;
+}
+
+.sta-dialog .sta-actions{
+  padding: .5dvh 0 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: .5vw !important;
+}
+
+.sta-dialog .sta-actions button{
+  flex: auto !important;
+  min-height: 40px !important;
+  padding: .6em 1em !important;
+  background: var(--choice) !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  color: var(--type) !important;
+}
+
+.sta-dialog .sta-actions button:enabled{
+  background: var(--go) !important;
+}
+
+.sta-dialog .sta-actions button:disabled{
+  opacity: .6 !important;
+}
+
+.astral-wallet .aw-content{
+  padding: 2.4dvh 0 !important;
+}
+
+.aw-card{
+  padding: 2.2dvh 2vw !important;
+}
+
+.aw-entries{
+  padding: 2dvh !important;
+}
+
+.aw-entries li{
+  padding: 1.4dvh 1.6vw !important;
+  margin-bottom: 1dvh !important;
+}
+
+#astralUpdate .resource-module-grid{
+  grid-template-columns: 1fr 1fr !important;
+  gap: 1.4dvh !important;
+}
+
+#astralUpdate .resource-module-grid>div{
+  padding: 1em !important;
+}
+
+#astralUpdate .astral-load-track{
+  background: url("assets/astral-24/xp.png") center/100% 100% no-repeat !important;
+}
+
+#astralUpdate .astral-load-fill{
+  background: url("assets/astral-24/fill.png") center/100% 100% no-repeat !important;
+}
+
+}
+}
+
+@layer astral {
+#lobby #portrait.board-book {object-fit:contain!important;object-position:bottom!important;width:auto!important;max-width:none!important;height:101dvh!important;left:47%!important;top:auto!important;bottom:-5.6dvh!important;transform:translateX(-50%)!important}
+#astralCharacterSelector .asc-card {height:100%!important;clip-path:none!important}
+.asc-avatar,.asc-name {clip-path:none!important;background:none!important;color:var(--type)!important}
+.asc-avatar img {object-fit:contain!important}
+.sta-dialog[open]{position:fixed!important;inset:0!important;padding:1.8dvh 2.6vw!important;box-sizing:border-box!important;width:100vw!important;height:100dvh!important;max-height:none!important;max-width:none!important;border:0!important;margin:0!important;background:url(assets/astral-24/supply.png) center/cover no-repeat!important}
+.sta-dialog .at-aal-close{position:absolute!important;right:4vw!important;top:2dvh!important;width:max(66px,9vw)!important;background:var(--choice)!important;color:var(--type)!important;border:0!important;box-shadow:none!important}
+.rg-tools button::after,.rg-details::after,.rg-pager button::after{content:attr(aria-label)!important;color:var(--type)!important;font:bold clamp(10px,1.15vw,22px) "Astral Rounded",sans-serif!important}
+.rg-tools button[aria-pressed=true]{background:var(--selected)!important}
+.rg-tools button[aria-pressed=true]::after{color:white!important}
+.asu-catalog[data-screen=list] main>header.astral-system-bar{inset:0 0 auto!important;width:100%!important;display:flex!important;justify-content:space-between!important;height:max(48px,11dvh)!important}
+.asu-catalog[data-screen=list] main>header :is(h1,.astral-hud-currency){display:flex!important}
+.asu-catalog[data-screen=list] main>header h1{margin-right:auto!important}
+.asu-catalog[data-screen=list] .rg{top:max(54px,13dvh)!important}
+.rg-hero img{object-fit:contain!important}
+.rg-left .rg-details{bottom:2%!important}
+.recruit-tabs button::after{opacity:1!important;width:auto!important;height:auto!important}
+.recruit-head.astral-system-bar{height:max(48px,11dvh)!important}
+}
+
+@layer astral {
+  .rg-pager button {width:24% !important;white-space:nowrap !important}
+  .rg-grid:has(>.rg-tile:nth-child(2):last-child),.rg-grid:has(>.rg-tile:only-child){
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    grid-template-rows:minmax(0,1fr) !important;
+  }
+  #astralTitlePanel[data-kind=menu]:has(.atm-about:not([hidden])){
+    width:100vw !important;height:100dvh !important;max-width:none !important;max-height:none !important;
+    margin:0 !important;box-sizing:border-box !important;padding:1dvh 2vw !important;
+    border:0 !important;border-radius:0 !important;background:var(--skywash) !important;
+  }
+  #astralTitlePanel[data-kind=menu] .atm-head{background:url(assets/astral-24/bar.png) center/100% 100% no-repeat !important}
+  .atm-overline,.atm-head:before{display:none !important}
+  .atm-about:not([hidden]){display:grid !important;grid-template-columns:34fr 66fr !important;grid-template-rows:auto auto auto 1fr auto !important;gap:1.3dvh 1.7vw !important}
+  .atm-about .atm-details{display:contents !important}
+  .atm-detail-build{grid-area:1/1 !important;color:var(--type) !important;background:var(--paper) !important;padding:2dvh !important}
+  .atm-details>strong{grid-area:2/1 !important}
+  .atm-details>.atm-storage{grid-area:3/1 !important;padding:2dvh 1vw !important;background:var(--paper) !important;white-space:pre-line !important}
+  .atm-details>details{grid-area:1/2/5/3 !important;background:var(--paper) !important;padding:2dvh 2vw !important}
+  .atm-details .resource-module-grid{display:grid !important;grid-template-columns:1fr 1fr !important;gap:1.2dvh !important}
+  .atm-details .resource-module-grid>div{padding:1.25dvh .9vw !important;background:var(--paper-row) !important}
+  .atm-details .atm-tasks{grid-area:5/2 !important}
+  .atm-about .atm-check{grid-area:4/1 !important;background:var(--confirm) !important;max-height:12dvh !important;border:0 !important;color:var(--type) !important;display:flex !important;justify-content:center !important;align-items:center !important}
+  .atm-check .atm-icon,.atm-check small,.atm-check .atm-arrow{display:none !important}
+  .atm-about .atm-maintenance{grid-area:5/1 !important}
+  .atm-back{background:url(assets/astral-24/back.png) center/contain no-repeat !important}
+  .u-bounty-layout .u-bounty-detail>.u-bounty-levels:last-of-type{margin-top:1.1dvh !important}
+  .u-bounty-layout .u-bounty-detail>.u-bounty-levels:last-of-type button{min-height:44px !important}
+  #astralCharacterSelector .asc-grid .asc-avatar img{object-fit:cover !important;object-position:center 9% !important}
+  .abp-cell.abp-slot-empty{background:url(assets/astral-24/empty.png) center/100% 100% no-repeat !important;color:transparent !important}
+  .aht-card:has(.aht-art){overflow:hidden !important}
+}
