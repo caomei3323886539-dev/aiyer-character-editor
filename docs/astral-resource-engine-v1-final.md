@@ -1,3 +1,7 @@
+# Automatic production publication after exact-commit preflight
+
+When a main-branch commit produces a successful Android APK candidate (`build` + `stage_resources`) and Unified release preflight succeeds, Automatic production publication runs from that `workflow_run`. Signed hot-update resources are published first with the staged artifact and pinned public key; only after `resource-updates/<client_code>/manifest.json` and `manifest.sig` are on main does the workflow publish `ota/update.json` and GitHub Release `android-v<VERSION>`. Unchanged resource payloads and an existing matching release skip cleanly. `github-actions[bot]` publication commits do not start another build or publish cycle. Manual workflow_dispatch remains available for Android APK, independent resource build, and independent resource publish.
+
 # RC1 final candidate
 Build code 131. Prior signed APK succeeded; 134/135 archive checks passed. The sole failing graphics test hardcoded build 130. Replace only that version assertion with a positive integer format check; preserve graphics assertions. All required workflows now share this final marker path so a single candidate commit triggers every required check. No release approval or main change.
 

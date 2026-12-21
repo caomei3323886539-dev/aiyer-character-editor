@@ -24,6 +24,7 @@ on:
       - 'backend/astral-online/magic-gear-launch.sql'
       - 'backend/astral-online/tests/character-dimensions.test.cjs'
       - '.github/workflows/android-build.yml'
+      - '.github/workflows/automatic-production-publish.yml'
       - '*.html'
       - '*.js'
       - '*.css'
@@ -379,7 +380,7 @@ jobs:
   stage_resources:
     name: Sign and verify candidate resources
     needs: build
-    if: github.ref == 'refs/heads/main' && !inputs.publish && github.event.head_commit.message != 'Publish approved Android OTA'
+    if: github.ref == 'refs/heads/main' && !inputs.publish && github.actor != 'github-actions[bot]' && github.event.head_commit.message != 'Publish approved Android OTA' && github.event.head_commit.message != 'Publish signed resources'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

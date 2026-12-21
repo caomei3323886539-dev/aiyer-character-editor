@@ -7,12 +7,14 @@ on:
       - 'android/app/build.gradle.kts'
       - 'android/tools/**'
       - '.github/workflows/resource-publishing-test.yml'
+      - '.github/workflows/automatic-production-publish.yml'
   pull_request:
     paths:
       - 'android/tools/**'
       - '.github/workflows/android-build.yml'
       - '.github/workflows/unified-release-preflight.yml'
       - '.github/workflows/resource-publishing-test.yml'
+      - '.github/workflows/automatic-production-publish.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,3 +25,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 android/tools/test_publish_resources.py
       - run: python3 android/tools/test_stage_android_release.py
+      - run: python3 android/tools/test_auto_publish.py

@@ -10,6 +10,7 @@ on:
       - 'android-update.js'
       - 'android/app/src/main/java/com/aiyer/astralarchive/Resource*.kt'
       - '.github/workflows/resource-engine-v1-test.yml'
+      - '.github/workflows/automatic-production-publish.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +28,7 @@ jobs:
       - run: python3 android/tools/test_resource_modules.py
       - run: python3 android/tools/test_resource_release_chain.py
       - run: python3 android/tools/test_publish_resources.py
+      - run: python3 android/tools/test_auto_publish.py
       - name: Check Kotlin and Python policy directory parity
         run: |
           python3 - <<'PY'
