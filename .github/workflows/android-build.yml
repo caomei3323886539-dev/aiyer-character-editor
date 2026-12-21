@@ -24,6 +24,7 @@ on:
       - 'backend/astral-online/magic-gear-launch.sql'
       - 'backend/astral-online/tests/character-dimensions.test.cjs'
       - '.github/workflows/android-build.yml'
+      - '.github/workflows/unified-release-preflight.yml'
       - '.github/workflows/automatic-production-publish.yml'
       - '*.html'
       - '*.js'

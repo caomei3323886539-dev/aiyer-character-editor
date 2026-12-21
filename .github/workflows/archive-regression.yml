@@ -2,6 +2,9 @@ name: Archive regression and stable release
 on:
   push:
     branches: [main, integration/astral-resource-engine-v1-rc1]
+    paths-ignore:
+      - 'resource-updates/**'
+      - 'ota/**'
   pull_request:
   workflow_dispatch:
 permissions:
