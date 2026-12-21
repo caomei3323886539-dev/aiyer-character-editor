@@ -20,3 +20,53 @@ test('landscape, catalog and recruitment share the same raster package',()=>{
     assert.ok(bytes.readUInt32BE(16)>0 && bytes.readUInt32BE(20)>0,f);
   }
 });
+
+import vm from 'node:vm';
+import {setImmediate as flush} from 'node:timers/promises';
+
+test('lobby displays one decoded image per time of day and drops stale frames on return',async()=>{
+  const requests=[],listeners={},timers=new Set();
+  let hour=12,layer;
+  class Art {
+    constructor(){this.style={};this.complete=false;this.naturalWidth=0}
+    decode(){return new Promise(resolve=>{
+      requests.push(this);
+      this.finish=()=>{this.complete=true;this.naturalWidth=1280;resolve()};
+    })}
+  }
+  const lobby={hidden:false,prepend:x=>layer=x};
+  const document={
+    hidden:false,getElementById:()=>lobby,addEventListener:(name,fn)=>listeners[name]=fn,
+    createElement(tag){
+      assert.equal(tag,'div');
+      return {children:[],style:{},setAttribute(){},replaceChildren(...images){this.children=images}};
+    }
+  };
+  const window={addEventListener:(name,fn)=>listeners[name]=fn};
+  class Clock extends Date {getHours(){return hour}getMinutes(){return 0}getSeconds(){return 0}}
+  vm.runInNewContext(read('android-lobby-cycle.js').toString(),{
+    window,document,Date:Clock,Image:Art,
+    setTimeout(fn){timers.add(fn);return fn},clearTimeout(fn){timers.delete(fn)},
+    MutationObserver:class{observe(){}}
+  });
+  assert.equal(window.AstralLobbyCycle.isReady(),false);
+  assert.equal(requests.length,1);
+  listeners.pagehide();
+  requests[0].finish();await flush();
+  assert.equal(layer.children.length,0,'late decode must not remount the outgoing scene');
+  hour=17;
+  listeners.pageshow();
+  requests.slice(1).forEach(x=>x.finish());await flush();
+  assert.equal(window.AstralLobbyCycle.isReady(),true);
+  assert.deepEqual(layer.children.map(img=>img.src),['assets/lobby-orbit/terrace-day.webp','assets/lobby-orbit/terrace-sunset.webp']);
+  assert.deepEqual(layer.children.map(img=>img.style.opacity),['1','0.5']);
+  hour=18;
+  assert.equal(timers.size,1);
+  [...timers][0]();await flush();
+  assert.deepEqual(layer.children.map(img=>img.src),['assets/lobby-orbit/terrace-sunset.webp']);
+  assert.equal(layer.children[0].style.opacity,'1');
+  listeners.pagehide();
+  assert.equal(timers.size,0);
+  assert.equal(layer.children.length,0);
+  assert.equal(window.AstralLobbyCycle.isReady(),false);
+});
