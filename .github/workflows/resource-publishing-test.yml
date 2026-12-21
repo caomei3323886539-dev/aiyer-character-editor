@@ -3,7 +3,15 @@ on:
   push:
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
+      - '.github/workflows/android-build.yml'
+      - 'android/app/build.gradle.kts'
       - 'android/tools/**'
+      - '.github/workflows/resource-publishing-test.yml'
+  pull_request:
+    paths:
+      - 'android/tools/**'
+      - '.github/workflows/android-build.yml'
+      - '.github/workflows/unified-release-preflight.yml'
       - '.github/workflows/resource-publishing-test.yml'
   workflow_dispatch:
 permissions:
@@ -14,3 +22,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 android/tools/test_publish_resources.py
+      - run: python3 android/tools/test_stage_android_release.py

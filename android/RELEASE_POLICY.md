@@ -14,6 +14,10 @@ Migration baseline: public Android `0.17.62` (build `301`, tag `android-v0.17.62
 Record the exact candidate commit, version, workflow runs and artifact. Require Android APK, archive regression, combat regression and Android resource continuity checks for client release; require announcement regression for configuration changes and independent resource regression for resource publishing changes. Verify actual published assets separately from workflow initiation. Never claim device acceptance based on CI.
 Keep production unchanged until approval. GitHub remains the distribution channel; no paid infrastructure. Multiple mirrors do not guarantee mainland network access.
 
+## Automatic Android candidate chain
+Bump the approved Android client version/build on main. The Android APK workflow builds the signed APK, then stages and verifies the resource manifest from the same commit. A successful run contains the APK, `independent-signed-resource-staging`, and `android-release-receipt` with the commit, run, APK digest, and resource manifest digest. Unified release preflight waits for all exact-commit regressions and the three nonexpired artifacts. Do not start Navigation regression, Resource publishing test, or independent resource staging manually for normal version bumps.
+The resource staging job is main-only and has no repository write permission. Staging does not change live resource manifests or publish an APK. The resource promotion workflow can consume the staging artifact from that Android APK run. Preserve the existing device acceptance and explicit production approval, and verify the actual resource endpoint for the selected client before pushing OTA. If main advances or an artifact is replaced, rerun the entire gate and retest as required. Resource-only changes can still use the independent build lane.
+
 ## Storage safety
 Do not delete archives, signed announcement cache, active or previous media snapshots, historical reusable media, or resumable download files as part of routine cleanup. Only explicitly identified disposable cache may be removed, with active task coordination. Logical file sizes may double-count hard links.
 

@@ -10,6 +10,7 @@ on:
     branches: [main, feature/astral-resource-engine-v1, integration/astral-resource-engine-v1-rc1]
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
+      - '.github/workflows/android-build.yml'
       - 'android/**'
       - '.github/workflows/resource-continuity-android.yml'
 permissions:
