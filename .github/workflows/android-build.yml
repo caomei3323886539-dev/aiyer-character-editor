@@ -61,6 +61,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      version: ${{ steps.apk_version.outputs.version }}
+      code: ${{ steps.apk_version.outputs.code }}
     steps:
       - uses: actions/checkout@v4
       - name: Check AMI catalog, client and backpack
@@ -217,8 +220,10 @@ jobs:
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
           VERSION=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")
-          test -n "$VERSION"
+          CODE=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p")
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$CODE" =~ ^[1-9][0-9]*$ ]]
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
           unzip -Z1 "$APK" > "$RUNNER_TEMP/astral-files"
           if grep -E '^assets/assets/(settings(-v3)?/|interaction/(archive|edit|weapon|contract|gear|growth|world|data|curtain)\.png$)' "$RUNNER_TEMP/astral-files"; then exit 1; fi
           for name in combat skills; do
@@ -370,3 +375,41 @@ jobs:
           gh release create "android-v$VERSION" ota/AstralArchive.apk ota/update.json --target "$GITHUB_SHA" --title "Astral Archive Android v$VERSION" --notes "$NOTES" --draft
           gh release edit "android-v$VERSION" --draft=false --latest
 
+
+  stage_resources:
+    name: Sign and verify candidate resources
+    needs: build
+    if: github.ref == 'refs/heads/main' && !inputs.publish && github.event.head_commit.message != 'Publish approved Android OTA'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: AstralArchive-Android-v${{ needs.build.outputs.version }}-signed
+          path: candidate
+      - name: Create isolated signed staging and release receipt
+        env:
+          RESOURCE_PRIVATE_KEY: ${{ secrets.ASTRAL_RESOURCE_PRIVATE_KEY }}
+          CLIENT_VERSION: ${{ needs.build.outputs.version }}
+          CLIENT_BUILD: ${{ needs.build.outputs.code }}
+        run: |
+          python3 android/tools/stage_android_release.py candidate/app-release.apk \
+            "$CLIENT_VERSION" "$CLIENT_BUILD" "$GITHUB_SHA" "$GITHUB_RUN_ID" candidate-stage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-signed-resource-staging
+          path: candidate-stage/resource-updates/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-release-receipt
+          path: candidate-stage/receipt.json
+          if-no-files-found: error
+          retention-days: 30

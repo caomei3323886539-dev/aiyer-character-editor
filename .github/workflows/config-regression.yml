@@ -4,6 +4,7 @@ on:
     branches: [main, integration/astral-resource-engine-v1-rc1]
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
+      - '.github/workflows/android-build.yml'
       - 'android/app/build.gradle.kts'
       - 'android/tools/publish_config.py'
       - 'config-source/**'

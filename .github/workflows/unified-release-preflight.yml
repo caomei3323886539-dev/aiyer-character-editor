@@ -5,6 +5,7 @@ on:
     branches: [main, integration/astral-resource-engine-v1-rc1]
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
+      - '.github/workflows/android-build.yml'
       - 'android/app/build.gradle.kts'
       - '.github/workflows/unified-release-preflight.yml'
 permissions:
@@ -29,6 +30,34 @@ jobs:
           python3 - <<'PY'
           import os,json,subprocess,time
           required={"Android APK","Announcement configuration regression","Independent resource regression","Android resource continuity","Archive regression and stable release","V5 combat regression","Astral Resource Engine V1 policy","Resource publishing test","Navigation regression"}
+          from pathlib import Path
+          import re
+          version=re.search(r'^val astralVersion = "([0-9]+\.[0-9]+\.[0-9]+)"["GITHUB_SHA"]
+          repo=os.environ["GITHUB_REPOSITORY"]
+          deadline=time.monotonic()+2400
+          while True:
+              runs=json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/runs?head_sha={sha}&per_page=100"]))["workflow_runs"]
+              latest={}
+              for r in sorted(runs,key=lambda r:r["id"],reverse=True):
+                  latest.setdefault(r["name"],r)
+              for name in sorted(required):
+                  r=latest.get(name)
+                  print(name, r["status"] if r else "missing", r["conclusion"] if r else "",flush=True)
+                  if r and r["status"]=="completed" and r["conclusion"]!="success":
+                      raise SystemExit("Candidate check failed: "+name)
+              if all(name in latest and latest[name]["conclusion"]=="success" for name in required):
+                  if os.environ["GITHUB_REF"] == "refs/heads/main":
+                      build=latest["Android APK"]
+                      assert build["head_branch"]=="main" and build["head_sha"]==sha
+                      assert build["path"].split("@")[0]==".github/workflows/android-build.yml"
+                      artifacts=json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/runs/{build['id']}/artifacts?per_page=100"]))["artifacts"]
+                      present={a["name"] for a in artifacts if not a["expired"] and a["size_in_bytes"]>0}
+                      assert {f"AstralArchive-Android-v{version}-signed","independent-signed-resource-staging","android-release-receipt"} <= present, "Exact Android build did not produce signed resources and receipt"
+                  break
+              if time.monotonic()>deadline: raise SystemExit("Required candidate checks missing or incomplete")
+              time.sleep(30)
+          PY
+, Path("android/app/build.gradle.kts").read_text(), re.M)[1]
           sha=os.environ["GITHUB_SHA"]
           repo=os.environ["GITHUB_REPOSITORY"]
           deadline=time.monotonic()+2400
