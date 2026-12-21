@@ -550,30 +550,6 @@ class AutoPublishTest(unittest.TestCase):
             ota_decision(
                 version="0.18.0",
                 code=303,
-                sha256="a" * 64,
-                release_exists=True,
-                release_update=published,
-                repo_update=published,
-                latest_code=303,
-            ),
-            "skip",
-        )
-        self.assertEqual(
-            ota_decision(
-                version="0.18.0",
-                code=303,
-                sha256="a" * 64,
-                release_exists=True,
-                release_update=published,
-                repo_update=None,
-                latest_code=303,
-            ),
-            "repair-metadata",
-        )
-        self.assertEqual(
-            ota_decision(
-                version="0.18.0",
-                code=303,
                 sha256=sha,
                 release_exists=False,
                 release_update=None,
@@ -581,6 +557,19 @@ class AutoPublishTest(unittest.TestCase):
                 latest_code=301,
             ),
             "publish",
+        )
+
+    def published_ota(self, sha="e" * 64, size=12, version="0.18.0", code=303, url=None):
+        return dict(
+            versionName=version,
+            versionCode=code,
+            sha256=sha,
+            size=size,
+            url=url
+            or (
+                "https://github.com/caomei3323886539-dev/aiyer-character-editor/"
+                f"releases/download/android-v{version}/AstralArchive.apk"
+            ),
         )
 
     def test_conflicting_release_or_stale_code_fails_closed(self):
@@ -605,6 +594,216 @@ class AutoPublishTest(unittest.TestCase):
                 repo_update=None,
                 latest_code=303,
             )
+
+    def test_fully_published_ota_skips_when_rebuilt_candidate_differs(self):
+        published = self.published_ota()
+        rebuilt_sha = "69dec9e1edd616c624e6de55310022be807d56c00e301d1903a86d7fee0d47f9"
+        self.assertEqual(
+            ota_decision(
+                version="0.18.0",
+                code=303,
+                sha256=rebuilt_sha,
+                release_exists=True,
+                release_update=published,
+                repo_update=dict(published),
+                latest_code=303,
+            ),
+            "skip",
+        )
+        release_update = self.root / "release-update.json"
+        repo_update = self.root / "repo-update.json"
+        write_json(release_update, published)
+        write_json(repo_update, published)
+        skipped = run_auto_publish(
+            "ota-decision",
+            "--version",
+            "0.18.0",
+            "--code",
+            "303",
+            "--sha256",
+            rebuilt_sha,
+            "--release-exists",
+            "true",
+            "--release-update",
+            str(release_update),
+            "--repo-update",
+            str(repo_update),
+            "--latest-code",
+            "303",
+            check=True,
+        )
+        self.assertEqual(skipped.stdout, "skip\n")
+        self.assertIn("已发布版本与本次重打候选 APK 哈希不同，按不可变发布原则幂等跳过", skipped.stderr)
+        self.assertNotIn("已发布版本", skipped.stdout)
+        parsed = self.workflow_decision(
+            "ota-decision",
+            "--version",
+            "0.18.0",
+            "--code",
+            "303",
+            "--sha256",
+            rebuilt_sha,
+            "--release-exists",
+            "true",
+            "--release-update",
+            str(release_update),
+            "--repo-update",
+            str(repo_update),
+            "--latest-code",
+            "303",
+        )
+        self.assertEqual(parsed.returncode, 0, parsed.stderr)
+        self.assertEqual(parsed.stdout, "skip")
+        self.assertIn("幂等跳过", parsed.stderr)
+
+        matching = run_auto_publish(
+            "ota-decision",
+            "--version",
+            "0.18.0",
+            "--code",
+            "303",
+            "--sha256",
+            published["sha256"],
+            "--release-exists",
+            "true",
+            "--release-update",
+            str(release_update),
+            "--repo-update",
+            str(repo_update),
+            "--latest-code",
+            "303",
+            check=True,
+        )
+        self.assertEqual(matching.stdout, "skip\n")
+        self.assertEqual(matching.stderr, "")
+
+    def test_live_release_and_repo_ota_drift_fails_closed(self):
+        published = self.published_ota()
+        drifted = self.published_ota(sha="f" * 64)
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            ota_decision(
+                version="0.18.0",
+                code=303,
+                sha256=published["sha256"],
+                release_exists=True,
+                release_update=published,
+                repo_update=drifted,
+                latest_code=303,
+            )
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            ota_decision(
+                version="0.18.0",
+                code=303,
+                sha256="a" * 64,
+                release_exists=True,
+                release_update=published,
+                repo_update=self.published_ota(size=99),
+                latest_code=303,
+            )
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            ota_decision(
+                version="0.18.0",
+                code=303,
+                sha256=published["sha256"],
+                release_exists=True,
+                release_update=published,
+                repo_update=self.published_ota(
+                    url="https://example.invalid/releases/download/android-v0.18.0/AstralArchive.apk"
+                ),
+                latest_code=303,
+            )
+        release_update = self.root / "release-update.json"
+        repo_update = self.root / "repo-update.json"
+        write_json(release_update, published)
+        write_json(repo_update, drifted)
+        failed = run_auto_publish(
+            "ota-decision",
+            "--version",
+            "0.18.0",
+            "--code",
+            "303",
+            "--sha256",
+            published["sha256"],
+            "--release-exists",
+            "true",
+            "--release-update",
+            str(release_update),
+            "--repo-update",
+            str(repo_update),
+            "--latest-code",
+            "303",
+        )
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertEqual(failed.stdout, "")
+        self.assertIn("inconsistent", failed.stderr)
+
+    def test_partial_ota_publish_still_fails_when_candidate_differs(self):
+        published = self.published_ota(sha="f" * 64)
+        rebuilt_sha = "e" * 64
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            ota_decision(
+                version="0.18.0",
+                code=303,
+                sha256=rebuilt_sha,
+                release_exists=True,
+                release_update=published,
+                repo_update=None,
+                latest_code=303,
+            )
+        with self.assertRaisesRegex(ValueError, "must increase"):
+            ota_decision(
+                version="0.18.0",
+                code=303,
+                sha256=rebuilt_sha,
+                release_exists=False,
+                release_update=None,
+                repo_update=published,
+                latest_code=303,
+            )
+        with self.assertRaisesRegex(ValueError, "must increase"):
+            ota_decision(
+                version="0.17.62",
+                code=302,
+                sha256=rebuilt_sha,
+                release_exists=True,
+                release_update=self.published_ota(version="0.17.62", code=302, sha="f" * 64),
+                repo_update=self.published_ota(version="0.17.62", code=302, sha="f" * 64),
+                latest_code=303,
+            )
+        self.assertEqual(
+            ota_decision(
+                version="0.18.0",
+                code=303,
+                sha256=published["sha256"],
+                release_exists=True,
+                release_update=published,
+                repo_update=None,
+                latest_code=303,
+            ),
+            "repair-metadata",
+        )
+        self.assertEqual(
+            ota_decision(
+                version="0.18.0",
+                code=303,
+                sha256=published["sha256"],
+                release_exists=False,
+                release_update=None,
+                repo_update=published,
+                latest_code=301,
+            ),
+            "publish-release",
+        )
+
+    def test_post_publish_verify_accepts_live_release_after_ota_skip(self):
+        kwargs = self._consistent_publish_tree()
+        rebuilt = self.root / "rebuilt-candidate.apk"
+        rebuilt.write_bytes(b"rebuilt-apk-bytes")
+        self.assertNotEqual(digest(rebuilt), digest(kwargs["release_apk"]))
+        ok, report = post_publish_verify(**kwargs)
+        self.assertTrue(ok, report)
+        self.assertIn("release APK matches OTA sha256/size", report)
+        self.assertNotIn(digest(rebuilt), report)
 
     def test_ota_payload_matches_existing_publish_logic(self):
         apk = self.root / "AstralArchive.apk"
