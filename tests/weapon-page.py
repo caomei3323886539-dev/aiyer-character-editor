@@ -7,7 +7,7 @@ catalog=json.loads(Path('assets/materials/materials.json').read_text())['materia
 # Load the full Android stylesheet cascade, including global button defaults.
 source=re.sub(r'<script.*?</script>', '', Path('android-landscape.html').read_text().split('</head>')[0],flags=re.S)
 source+='</head><body><section class="work awr-work" id="work"><header></header><div id="workspace"></div></section>'
-for js in ['android-four-chrome','astral-system-ui','android-weapon-roster']:
+for js in ['android-four-chrome','astral-system-ui','astral-materials','android-weapon-roster']:
     source+=f'<script src="{js}.js"></script>'
 def route(r):
     name=unquote(urlparse(r.request.url).path).lstrip('/')
@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     tabs=p.locator('.awr-controls .asu-tab')
     assert tabs.all_text_contents()==['全部','单手剑','大剑','长柄','弓','魔法器']
     assert p.locator(".awr-title").evaluate("t=>getComputedStyle(t).backgroundImage==='none'")
-    for width,height in [(1280,591),(844,390),(960,540)]:
+    for width,height in [(1280,591),(844,390),(960,540),(640,400)]:
         p.set_viewport_size(dict(width=width,height=height))
         for i,n in enumerate([9,1,2,1,1,3]):
             tabs.nth(i).click()
@@ -39,4 +39,48 @@ with sync_playwright() as pw:
             assert p.locator(".awr-hero .awr-art").evaluate("img=>img.clientHeight>2*parseFloat(getComputedStyle(img).paddingTop)")
         p.get_by_text('共鸣效果',exact=True).click()
         assert p.locator('.awr-description').inner_text()=='共鸣说明'
+    p.evaluate("""()=>{
+      window.owner=null;
+      window.weaponRoute=null;
+      window.queries=0;
+      window.AstralAccountUI={
+        state:()=>({account:owner?{user_id:owner}:null}),
+        open:()=>{window.loginOpened=true},
+        materialInventory:async()=>{
+          queries++;
+          if(owner==='fault')throw Error('offline');
+          if(owner==='pending')return new Promise(resolve=>{window.resolveInventory=resolve});
+          return ['005','006','007','008'].map((id,i)=>({id,amount:[3,6,0,1][i]}));
+        }
+      };
+      AstralWeaponRoster.mount(document.querySelector('#workspace'),{
+        accountMaterials:true,leave(){},openBounty:key=>{window.weaponRoute=key}
+      });
+    }""")
+    p.locator('.awr-material-card').first.wait_for()
+    assert p.locator('.awr-material-count').all_text_contents()==['持有 —']*4
+    assert p.evaluate('queries')==0
+    p.get_by_role('button',name='登录账号').click()
+    assert p.evaluate('loginOpened')
+    p.evaluate("owner='player';window.dispatchEvent(new Event('astral-account-change'))")
+    p.get_by_text('账号库存',exact=True).wait_for()
+    assert p.locator('.awr-material-count').all_text_contents()==['持有 3','持有 6','持有 0','持有 1']
+    for width,height in [(1280,591),(640,400)]:
+        p.set_viewport_size(dict(width=width,height=height))
+        for label,key in [('武器培养悬赏','weapon_exp'),('武器进阶悬赏','weapon_ascension')]:
+            p.get_by_role('button',name=label).click()
+            assert p.evaluate('weaponRoute')==key
+        assert p.locator('.awr-supplies').evaluate('(el)=>el.scrollWidth<=el.clientWidth+1')
+    p.evaluate("owner='pending';window.dispatchEvent(new Event('astral-account-change'))")
+    p.wait_for_function('typeof window.resolveInventory==="function"')
+    p.evaluate("owner=null;window.dispatchEvent(new Event('astral-account-change'));resolveInventory([{id:'005',amount:99}])")
+    assert p.locator('.awr-material-count').all_text_contents()==['持有 —']*4
+    p.evaluate("owner='fault';window.dispatchEvent(new Event('astral-account-change'))")
+    p.get_by_text('库存同步失败',exact=True).wait_for()
+    assert p.locator('.awr-material-count').all_text_contents()==['持有 —']*4
+    p.evaluate("owner='player'")
+    p.get_by_role('button',name='同步库存').click()
+    p.get_by_text('账号库存',exact=True).wait_for()
+    assert p.locator('.awr-material-count').all_text_contents()==['持有 3','持有 6','持有 0','持有 1']
     assert not errors,errors
+    print('Weapon archive and material inventory passed at 640×400 and wider landscape sizes')

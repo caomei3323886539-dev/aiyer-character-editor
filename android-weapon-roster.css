@@ -97,3 +97,18 @@
   .awr-grid,.work .awr-stage .awr-split .awr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .work .awr-stage .awr-controls .asu-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Account materials share the existing weapon workspace and original item art. */
+.awr-stage .awr-supplies{display:flex;flex-direction:column;gap:clamp(8px,2dvh,18px);min-height:0;overflow:auto;padding:clamp(8px,2.1dvh,22px);border-radius:12px;background:#f8fcfff7}
+.awr-material-head,.awr-material-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.awr-material-head .asu-section{font-size:clamp(17px,4dvh,27px);font-weight:800}
+.awr-material-status,.awr-material-effect,.awr-material-hint{color:#365577;font-size:clamp(12px,2.7dvh,18px)}
+.awr-material-actions{margin-inline-start:auto}
+.awr-stage .awr-material-actions .awr-pill{min-height:44px}
+.awr-stage .awr-pill:disabled{opacity:.65;cursor:default}
+.awr-material-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.4vw,18px);padding:0;margin:0;list-style:none}
+.awr-material-card{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:clamp(5px,1.35dvh,13px);border:1px solid #b7d1eb;border-radius:10px;background:#fff;text-align:center}
+.awr-material-art{width:clamp(38px,15dvh,120px);max-width:100%;height:clamp(38px,15dvh,120px);object-fit:contain}
+.awr-material-copy{display:grid;gap:4px;overflow-wrap:anywhere}
+.awr-material-count{color:#17365e;font-weight:800}
+@media(max-width:500px){.awr-material-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

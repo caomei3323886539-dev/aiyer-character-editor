@@ -1,4 +1,4 @@
-/* Player weapon pages. The archive remains the only source of weapon records. */
+/* Weapon archive and read-only account material inventory. */
 (() => {
   'use strict';
   const section='武器系统';
@@ -87,6 +87,98 @@
       }
     };
     draw('element','元素',distinct('element'));
+  }
+  function drawSupplies(stage,view){
+    const pane=node('section','awr-panel awr-supplies',null,stage);
+    pane.setAttribute('aria-label','武器养成材料');
+    const heading=node('header','awr-material-head',null,pane);
+    node('h2','asu-section','武器养成材料',heading);
+    const status=node('span','awr-material-status',view.inventoryStatus,heading);
+    status.setAttribute('role','status');
+    const actions=node('div','awr-material-actions',null,heading);
+    if(view.actor()){
+      const refresh=button('awr-pill','同步库存',actions,()=>view.syncInventory({focus:true}));
+      refresh.disabled=view.inventoryBusy||navigator.onLine===false;
+    }else button('awr-pill','登录账号',actions,()=>window.AstralAccountUI?.open());
+    if(view.openBounty){
+      button('awr-pill','武器培养悬赏',actions,()=>view.openBounty('weapon_exp'));
+      button('awr-pill','武器进阶悬赏',actions,()=>view.openBounty('weapon_ascension'));
+    }
+    if(view.catalogFailed)button('awr-pill','重试材料加载',actions,()=>view.syncInventory({focus:true}));
+    const list=node('ul','awr-material-grid',null,pane);
+    for(const material of view.materials||[]){
+      const isXp=material.kind==='weapon-xp';
+      const card=node('li','awr-material-card',null,list);
+      card.dataset.material=material.id;
+      const picture=image(card,'awr-material-art',material.icon);
+      picture.onerror=()=>{picture.hidden=true};
+      const copy=node('div','awr-material-copy',null,card);
+      node('strong','',material.name,copy);
+      node('span','awr-material-effect',isXp?'武器经验 +'+material.xp.toLocaleString('zh-CN'):'武器突破材料',copy);
+      const count=view.amounts?.get(material.id);
+      node('span','awr-material-count',count===undefined?'持有 —':'持有 '+count.toLocaleString('zh-CN'),copy);
+    }
+    node('p','awr-material-hint','武器持有、装备和培养尚未开放。',pane);
+  }
+  function syncAccountMaterials(view){
+    let revision=0,loadCatalog=null;
+    const api=window.AstralAccountUI;
+    const online=()=>!document.hidden&&navigator.onLine!==false;
+    const live=()=>s===view&&view.host.isConnected;
+    view.actor=()=>api?.state()?.account?.user_id;
+    view.inventoryStatus='正在加载材料…';
+    const reload=async({focus=false}={})=>{
+      if(!live())return;
+      const owner=view.actor(),ticket=++revision;
+      const valid=()=>live()&&ticket===revision&&view.actor()===owner;
+      view.amounts=null;
+      view.inventoryBusy=!!owner&&online();
+      view.inventoryStatus=owner?(online()?'正在同步库存…':'离线，库存未同步'):'登录后查看库存';
+      if(focus)view.focusMaterialRefresh=true;
+      render();
+      try{
+        if(!view.materials){
+          loadCatalog??=window.AstralMaterials.load().then(rows=>rows.filter(
+            row=>row.kind==='weapon-xp'||row.kind==='weapon-ascension'
+          )).finally(()=>{loadCatalog=null});
+          const materials=await loadCatalog;
+          if(!valid())return;
+          view.materials=materials;
+          view.catalogFailed=false;
+        }
+        if(!owner||!online())return;
+        const rows=await api.materialInventory();
+        if(!valid()||!online())return;
+        const amounts=new Map(rows.map(row=>[row.id,row.amount]));
+        if(!view.materials.every(row=>Number.isSafeInteger(amounts.get(row.id))&&amounts.get(row.id)>=0))
+          throw Error('Weapon material inventory incomplete');
+        view.amounts=amounts;
+        view.inventoryStatus='账号库存';
+      }catch{
+        if(!valid())return;
+        view.catalogFailed=!view.materials;
+        view.inventoryStatus=view.catalogFailed?'材料图鉴加载失败':'库存同步失败';
+      }finally{
+        if(valid()){
+          view.inventoryBusy=false;
+          render();
+          if(view.focusMaterialRefresh){
+            view.focusMaterialRefresh=false;
+            view.host.querySelector('.awr-material-actions button:not([disabled])')?.focus({preventScroll:true});
+          }
+        }
+      }
+    };
+    const refresh=()=>void reload();
+    for(const event of ['astral-account-change','offline','online'])window.addEventListener(event,refresh);
+    document.addEventListener('visibilitychange',refresh);
+    view.syncInventory=reload;
+    view.cleanup=()=>{
+      ++revision;
+      for(const event of ['astral-account-change','offline','online'])window.removeEventListener(event,refresh);
+      document.removeEventListener('visibilitychange',refresh);
+    };
+    refresh();
   }
   function drawList(stage){
     const panel=node('section','awr-panel awr-list',null,stage);
@@ -195,6 +287,7 @@
     b.setAttribute('aria-label','返回星辉大厅');
     node('h1','awr-title','武器',header);
     window.AstralFourChrome?.enhance(header,()=>s.home());
+    if(s.accountMaterials){drawSupplies(stage,s);return;}
     const tools=node('div','awr-controls',null,top);
     s.kind=drawTypeTabs(tools);
     drawList(node('div','awr-split',null,stage));
@@ -212,8 +305,15 @@
     if(s.open){s.open=false;render();return true;}
     return false;
   }
+  function unmount(){s?.cleanup?.();s=null;}
   window.AstralWeaponRoster=Object.freeze({
-    mount(host,{read,leave,home=leave}){host.classList.add('awr-workspace');s={host,leave,home,read,items:records(read()),detail:null,selected:null,group:'',scroll:0,open:false,filters:{element:'',type:'',desc:true}};sync();},
-    unmount(){s=null;},sync,back,records,visible,elementIcon
+    mount(host,{read=()=>[],leave,home=leave,accountMaterials=false,openBounty}){
+      unmount();
+      host.classList.add('awr-workspace');
+      s={host,leave,home,read,accountMaterials,openBounty,items:accountMaterials?[]:records(read()),detail:null,
+        selected:null,group:'',scroll:0,open:false,filters:{element:'',type:'',desc:true}};
+      if(accountMaterials)syncAccountMaterials(s);else sync();
+    },
+    unmount,sync,back,records,visible,elementIcon
   });
 })();

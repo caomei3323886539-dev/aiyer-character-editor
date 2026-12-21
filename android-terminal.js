@@ -438,6 +438,26 @@ function renderBounty(){
  else if(!bountyAccess?.enabled)storyButton(detail,'同步悬赏状态',()=>void bountyCall('read')).disabled=bountyBusy;
 
 }
+function showBounty(direction){
+ const trial=bountyKeys.findIndex(keys=>keys.includes(direction));
+ if(trial<0)return false;
+ // Reopening the page must keep any unresolved request or active battle.
+ if(!bountyPending&&!bountyBusy&&(!bountyBattle||bountyBattle.receipt)){
+  bountyTrial=trial;
+  bountyDirection=bountyKeys[trial].indexOf(direction);
+  bountyTier=0;
+  bountyBattle=null;
+ }
+ setStory('bounty');
+ void loadBounty();
+ void bountyCall('read');
+ return true;
+}
+async function openBounty(direction){
+ if(!bountyKeys.some(keys=>keys.includes(direction)))return false;
+ if(!active)await toggle(true);
+ return active&&showBounty(direction);
+}
 const modules=[
  ['讨伐','hunt','讨伐'],['主线','story',null],
  ['世界记录','world','世界记录'],['日常委托','commission',null],['大陆悬赏','bounty',null]
@@ -458,7 +478,7 @@ for(const [title,art,section] of modules){
  b.onclick=()=>{if(busy||!active||window.AstralTransition?.isBusy())return;
   b.classList.remove('u-pressed');b.classList.add('u-rebound');
   if(title==='日常委托'){commission=null;setStory('commissions');void syncCommissions();return}
-  if(title==='大陆悬赏'){bountyTrial=bountyDirection=bountyTier=0;setStory('bounty');void loadBounty();void bountyCall('read');return}
+  if(title==='大陆悬赏'){showBounty('character_exp');return}
   if(title==='主线'){setStory('hub');return}
   if(reducedMotion.matches){enter(section);return}
   busy=true;
@@ -490,6 +510,6 @@ function mountChrome(){
 }
 mountChrome();
 $('terminalOpen').onclick=()=>toggle(true);
-window.AstralTerminal={returnsToTerminal:()=>fromTerminal,clearReturn(){fromTerminal=false},beforeLobby(){if(fromTerminal){fromTerminal=false;show();return true}return false},beforeWorkspace(){if(active){fromTerminal=true;hide()}},back:backTerminal};
+window.AstralTerminal={openBounty,returnsToTerminal:()=>fromTerminal,clearReturn(){fromTerminal=false},beforeLobby(){if(fromTerminal){fromTerminal=false;show();return true}return false},beforeWorkspace(){if(active){fromTerminal=true;hide()}},back:backTerminal};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.AstralTerminal.back())e.preventDefault()});
 })();

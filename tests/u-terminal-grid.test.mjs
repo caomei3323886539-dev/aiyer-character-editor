@@ -17,7 +17,8 @@ function harness(){
  const terminal=new El(),launcher=new El(),nodes={terminal,terminalOpen:launcher},dest=[],notices=[],chrome=[];
  const document={createElement:()=>new El(),head:new El(),body:new El(),addEventListener(){}};
  const window={addEventListener(){},AstralMessage:{notice:(...args)=>notices.push(args)},AstralFourChrome:{mount:(...args)=>{chrome.push(args)}}};
- vm.runInNewContext(src('android-terminal.js'),{document,window,$:id=>nodes[id],Image:El,matchMedia:()=>({matches:true}),openWorkspace:(...x)=>dest.push(x)});
+ vm.runInNewContext(src('android-terminal.js'),{document,window,$:id=>nodes[id],Image:El,matchMedia:()=>({matches:true}),openWorkspace:(...x)=>dest.push(x),
+  fetch:async()=>({ok:true,json:async()=>JSON.parse(src('assets/bounty/rewards-v3.1.json'))})});
  const menu=terminal.children.find(x=>x.className==='u-menu');
  const grid=menu.children.find(x=>x.className==='u-card-grid');
  const utility=menu.children.find(x=>x.className==='u-utilities');
@@ -54,6 +55,22 @@ test('five player cards share chrome in a two-column grid',async()=>{
  h.window.AstralTerminal.beforeWorkspace();assert.equal(h.terminal.hidden,true);
  assert.equal(h.window.AstralTerminal.beforeLobby(),true);assert.equal(h.terminal.hidden,false);
  await h.chrome[0][1].home();assert.equal(h.terminal.hidden,true);
+});
+test('weapon shortcuts select the matching bounty and do not start or spend resources',async()=>{
+ const h=harness(),read=[];
+ h.window.AstralAccountUI={state:()=>({account:{user_id:'fixture'}}),
+  bounty:async action=>{read.push(action);return {enabled:true,clears:[]}}};
+ const selectedDirection=()=>h.story.children.find(x=>x.className==='u-bounty-layout')
+  .children[0].children.find(x=>x.className==='u-bounty-directions')
+  .children.find(x=>x.attrs['aria-pressed']==='true').textContent;
+ assert.equal(await h.window.AstralTerminal.openBounty('weapon_exp'),true);
+ await new Promise(setImmediate);
+ assert.equal(selectedDirection(),'武器培养');
+ assert.equal(await h.window.AstralTerminal.openBounty('weapon_ascension'),true);
+ await new Promise(setImmediate);
+ assert.equal(selectedDirection(),'武器进阶');
+ assert.deepEqual(read,['read','read']);
+ assert.equal(await h.window.AstralTerminal.openBounty('unsupported'),false);
 });
 test('讨伐 continues to the existing APB combat, not a flattened mockup',()=>{
  const w=src('android-workspace.js'),ui=src('android-portrait-battle.js'),stages=src('android-hunt-stages.js');
