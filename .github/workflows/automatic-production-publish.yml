@@ -1,0 +1,304 @@
+name: Automatic production publication
+on:
+  workflow_run:
+    workflows: ["Unified release preflight"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: astral-production-publish
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      proceed: ${{ steps.decide.outputs.proceed }}
+      sha: ${{ steps.decide.outputs.sha }}
+      version: ${{ steps.decide.outputs.version }}
+      code: ${{ steps.decide.outputs.code }}
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Decide whether this exact-commit preflight may publish
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ github.event.workflow_run.head_sha }}
+          HEAD_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
+        run: |
+          set -euo pipefail
+          MESSAGE=$(git log -1 --format=%s "$CANDIDATE")
+          AUTHOR=$(git log -1 --format=%an "$CANDIDATE")
+          if ! python3 android/tools/auto_publish.py should-run \
+            --conclusion success \
+            --branch main \
+            --event-name workflow_run \
+            --head-sha "$CANDIDATE" \
+            --commit-message "$MESSAGE" \
+            --actor "$AUTHOR" \
+            --repository "$GITHUB_REPOSITORY" \
+            --head-repository "$HEAD_REPOSITORY"; then
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping automatic publication for $CANDIDATE ($MESSAGE / $AUTHOR)"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, os, subprocess
+          repo = os.environ["GITHUB_REPOSITORY"]
+          sha = os.environ["CANDIDATE"]
+          def api(path):
+              return json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/{path}"]))
+          latest = {}
+          for run in sorted(api(f"actions/runs?head_sha={sha}&per_page=100")["workflow_runs"], key=lambda item: item["id"], reverse=True):
+              latest.setdefault(run["name"], run)
+          for name in ("Unified release preflight", "Android APK"):
+              run = latest.get(name)
+              assert run and run["status"] == "completed" and run["conclusion"] == "success", name
+              assert run["head_sha"] == sha and run["head_branch"] == "main", name
+          preflight = latest["Unified release preflight"]
+          build = latest["Android APK"]
+          assert preflight["path"].split("@")[0] == ".github/workflows/unified-release-preflight.yml"
+          assert build["path"].split("@")[0] == ".github/workflows/android-build.yml"
+          artifacts = {item["name"] for item in api(f"actions/runs/{build['id']}/artifacts?per_page=100")["artifacts"] if not item["expired"] and item["size_in_bytes"] > 0}
+          version, code = subprocess.check_output(["python3", "android/tools/auto_publish.py", "gradle-identity", "android/app/build.gradle.kts"], text=True).split()
+          needed = {f"AstralArchive-Android-v{version}-signed", "independent-signed-resource-staging", "android-release-receipt"}
+          assert needed <= artifacts, "Exact Android build is missing signed artifacts or receipt"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+              handle.write("proceed=true\n")
+              handle.write(f"sha={sha}\n")
+              handle.write(f"version={version}\n")
+              handle.write(f"code={code}\n")
+              handle.write(f"run={build['id']}\n")
+          PY
+
+  publish_resources:
+    needs: gate
+    if: needs.gate.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: astral-resource-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ needs.gate.outputs.run }}
+          name: AstralArchive-Android-v${{ needs.gate.outputs.version }}-signed
+          github-token: ${{ github.token }}
+          path: candidate
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ needs.gate.outputs.run }}
+          name: independent-signed-resource-staging
+          github-token: ${{ github.token }}
+          path: staged
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ needs.gate.outputs.run }}
+          name: android-release-receipt
+          github-token: ${{ github.token }}
+          path: receipt
+      - name: Verify receipt, signature and exact-commit provenance
+        env:
+          CANDIDATE: ${{ needs.gate.outputs.sha }}
+          VERSION: ${{ needs.gate.outputs.version }}
+          CODE: ${{ needs.gate.outputs.code }}
+          RUN: ${{ needs.gate.outputs.run }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git merge-base --is-ancestor "$CANDIDATE" origin/main
+          git log --format='%an%x09%s' "$CANDIDATE"..origin/main > "$RUNNER_TEMP/main-after-candidate.log"
+          python3 android/tools/auto_publish.py main-accepts-candidate \
+            --candidate "$CANDIDATE" --main-sha "$(git rev-parse origin/main)" \
+            --log "$RUNNER_TEMP/main-after-candidate.log"
+          MAIN_VERSION=$(python3 android/tools/auto_publish.py gradle-identity android/app/build.gradle.kts)
+          test "$MAIN_VERSION" = "$VERSION $CODE"
+          test -s candidate/app-release.apk
+          PUB=$(mktemp)
+          trap 'rm -f "$PUB"' EXIT
+          base64 -d android/app/src/main/assets/resource-signing-public.b64 > "$PUB"
+          python3 android/tools/auto_publish.py verify-receipt receipt/receipt.json \
+            --commit "$CANDIDATE" --run "$RUN" --version "$VERSION" --code "$CODE" \
+            --apk candidate/app-release.apk --manifest "staged/$CODE/manifest.json" \
+            --signature "staged/$CODE/manifest.sig" --public-key "$PUB"
+      - name: Publish signed resources
+        env:
+          CODE: ${{ needs.gate.outputs.code }}
+        run: |
+          set -euo pipefail
+          PUB=$(mktemp)
+          trap 'rm -f "$PUB"' EXIT
+          base64 -d android/app/src/main/assets/resource-signing-public.b64 > "$PUB"
+          ARGS=(--staged-manifest "staged/$CODE/manifest.json" --public-key "$PUB")
+          if [ -f "resource-updates/$CODE/manifest.json" ]; then
+            ARGS+=(--live-manifest "resource-updates/$CODE/manifest.json" --live-signature "resource-updates/$CODE/manifest.sig")
+          fi
+          DECISION=$(python3 android/tools/auto_publish.py resource-decision "${ARGS[@]}")
+          echo "Resource publication decision: $DECISION"
+          if [ "$DECISION" = skip ]; then
+            python3 android/tools/auto_publish.py verify-live --repo . --code "$CODE" --public-key "$PUB" --staged-manifest "staged/$CODE/manifest.json"
+            exit 0
+          fi
+          test "$DECISION" = publish
+          RESOURCE_VERSION=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["resourceVersion"])' "staged/$CODE/manifest.json")
+          python3 android/tools/deploy_resources.py staged . "$CODE" "$RESOURCE_VERSION" "$PUB"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- resource-updates/
+          git commit -m "Publish signed resources"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              break
+            fi
+            git fetch origin main
+            git rebase origin/main
+            if [ "$attempt" -eq 5 ]; then exit 1; fi
+            sleep $((attempt * 4))
+          done
+          git fetch origin main
+          git checkout origin/main -- "resource-updates/$CODE/manifest.json" "resource-updates/$CODE/manifest.sig"
+          python3 android/tools/auto_publish.py verify-live --repo . --code "$CODE" --public-key "$PUB" --staged-manifest "staged/$CODE/manifest.json"
+          git cat-file -e "origin/main:resource-updates/$CODE/manifest.json"
+          git cat-file -e "origin/main:resource-updates/$CODE/manifest.sig"
+
+  publish_ota:
+    needs: [gate, publish_resources]
+    if: needs.gate.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: astral-approved-ota
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ needs.gate.outputs.run }}
+          name: AstralArchive-Android-v${{ needs.gate.outputs.version }}-signed
+          github-token: ${{ github.token }}
+          path: candidate
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ needs.gate.outputs.run }}
+          name: independent-signed-resource-staging
+          github-token: ${{ github.token }}
+          path: staged
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ needs.gate.outputs.run }}
+          name: android-release-receipt
+          github-token: ${{ github.token }}
+          path: receipt
+      - name: Require published signed resources before OTA
+        env:
+          CANDIDATE: ${{ needs.gate.outputs.sha }}
+          VERSION: ${{ needs.gate.outputs.version }}
+          CODE: ${{ needs.gate.outputs.code }}
+          RUN: ${{ needs.gate.outputs.run }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git checkout -B main origin/main
+          git merge-base --is-ancestor "$CANDIDATE" HEAD
+          git log --format='%an%x09%s' "$CANDIDATE"..HEAD > "$RUNNER_TEMP/main-after-candidate.log"
+          python3 android/tools/auto_publish.py main-accepts-candidate \
+            --candidate "$CANDIDATE" --main-sha "$(git rev-parse HEAD)" \
+            --log "$RUNNER_TEMP/main-after-candidate.log"
+          test -s "resource-updates/$CODE/manifest.json"
+          test -s "resource-updates/$CODE/manifest.sig"
+          PUB=$(mktemp)
+          trap 'rm -f "$PUB"' EXIT
+          base64 -d android/app/src/main/assets/resource-signing-public.b64 > "$PUB"
+          python3 android/tools/auto_publish.py verify-live --repo . --code "$CODE" --public-key "$PUB" --staged-manifest "staged/$CODE/manifest.json"
+          python3 android/tools/auto_publish.py verify-receipt receipt/receipt.json \
+            --commit "$CANDIDATE" --run "$RUN" --version "$VERSION" --code "$CODE" \
+            --apk candidate/app-release.apk --manifest "staged/$CODE/manifest.json" \
+            --signature "staged/$CODE/manifest.sig" --public-key "$PUB"
+      - name: Publish approved Android OTA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ needs.gate.outputs.sha }}
+          VERSION: ${{ needs.gate.outputs.version }}
+          CODE: ${{ needs.gate.outputs.code }}
+          NOTES: 正式版本更新
+        run: |
+          set -euo pipefail
+          mkdir -p ota
+          cp candidate/app-release.apk ota/AstralArchive.apk
+          python3 android/tools/auto_publish.py write-update \
+            --apk ota/AstralArchive.apk --version "$VERSION" --code "$CODE" \
+            --repository "$GITHUB_REPOSITORY" --notes "$NOTES" --output "$RUNNER_TEMP/update.json"
+          SHA256=$(python3 -c 'import json; print(json.load(open(sys.argv[1]))["sha256"])' "$RUNNER_TEMP/update.json")
+          RELEASE_EXISTS=false
+          RELEASE_ARGS=()
+          if gh release view "android-v$VERSION" >/dev/null 2>&1; then
+            RELEASE_EXISTS=true
+            gh release download "android-v$VERSION" --pattern update.json --dir "$RUNNER_TEMP/published-ota"
+            test -s "$RUNNER_TEMP/published-ota/update.json"
+            RELEASE_ARGS=(--release-update "$RUNNER_TEMP/published-ota/update.json")
+          fi
+          REPO_ARGS=()
+          if git cat-file -e origin/main:ota/update.json 2>/dev/null; then
+            git show origin/main:ota/update.json > "$RUNNER_TEMP/repo-ota.json"
+            REPO_ARGS=(--repo-update "$RUNNER_TEMP/repo-ota.json")
+          fi
+          LATEST_ARGS=()
+          if gh release download --pattern update.json --dir "$RUNNER_TEMP/latest-ota" >/dev/null 2>&1; then
+            LATEST_CODE=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["versionCode"])' "$RUNNER_TEMP/latest-ota/update.json")
+            LATEST_ARGS=(--latest-code "$LATEST_CODE")
+          fi
+          DECISION=$(python3 android/tools/auto_publish.py ota-decision \
+            --version "$VERSION" --code "$CODE" --sha256 "$SHA256" \
+            --release-exists "$RELEASE_EXISTS" \
+            "${RELEASE_ARGS[@]}" "${REPO_ARGS[@]}" "${LATEST_ARGS[@]}")
+          echo "OTA publication decision: $DECISION"
+          if [ "$DECISION" = skip ]; then
+            exit 0
+          fi
+          if [ "$DECISION" = publish ] || [ "$DECISION" = publish-release ]; then
+            if gh release view "android-v$VERSION" >/dev/null 2>&1; then
+              echo "Release already exists; skipping duplicate publication"
+            else
+              cp "$RUNNER_TEMP/update.json" ota/update.json
+              gh release create "android-v$VERSION" ota/AstralArchive.apk ota/update.json --target "$CANDIDATE" --title "Astral Archive Android v$VERSION" --notes "$NOTES" --draft
+              gh release edit "android-v$VERSION" --draft=false --latest
+            fi
+          fi
+          test "$DECISION" = publish -o "$DECISION" = publish-release -o "$DECISION" = repair-metadata
+          cp "$RUNNER_TEMP/update.json" ota/update.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- ota/update.json
+          if git diff --cached --quiet; then
+            echo "ota/update.json already matches candidate"
+            exit 0
+          fi
+          git commit -m "Publish approved Android OTA"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              break
+            fi
+            git fetch origin main
+            git rebase origin/main
+            if [ "$attempt" -eq 5 ]; then exit 1; fi
+            sleep $((attempt * 4))
+          done
+          git fetch origin main
+          git cat-file -e "origin/main:ota/update.json"
+          python3 -c 'import json,subprocess,sys; live=json.loads(subprocess.check_output(["git","show","origin/main:ota/update.json"])); cand=json.load(open(sys.argv[1])); assert live["versionName"]==cand["versionName"] and live["versionCode"]==cand["versionCode"] and live["sha256"]==cand["sha256"]' "$RUNNER_TEMP/update.json"

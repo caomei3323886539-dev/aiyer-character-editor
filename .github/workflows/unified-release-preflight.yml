@@ -8,6 +8,7 @@ on:
       - '.github/workflows/android-build.yml'
       - 'android/app/build.gradle.kts'
       - '.github/workflows/unified-release-preflight.yml'
+      - '.github/workflows/automatic-production-publish.yml'
 permissions:
   contents: read
   actions: read
