@@ -260,6 +260,74 @@ def same_ota(left: dict | None, version: str, code: int, sha256: str) -> bool:
     )
 
 
+LIVE_OTA_KEYS = ("versionName", "versionCode", "sha256", "size", "url")
+
+
+def live_ota_snapshot(payload: dict | None) -> dict | None:
+    if not isinstance(payload, dict):
+        return None
+    snapshot = {}
+    for key in LIVE_OTA_KEYS:
+        if key in payload:
+            snapshot[key] = payload[key]
+    version_name = snapshot.get("versionName")
+    version_code = snapshot.get("versionCode")
+    digest_value = snapshot.get("sha256")
+    if not isinstance(version_name, str) or not VERSION.fullmatch(version_name):
+        return None
+    if type(version_code) is not int or version_code <= 0:
+        return None
+    if not isinstance(digest_value, str) or not SHA256.fullmatch(digest_value):
+        return None
+    if "size" in snapshot and (type(snapshot["size"]) is not int or snapshot["size"] <= 0):
+        return None
+    if "url" in snapshot and (not isinstance(snapshot["url"], str) or not snapshot["url"].strip()):
+        return None
+    return snapshot
+
+
+def published_ota_url(version: str) -> str:
+    return f"/releases/download/android-v{version}/AstralArchive.apk"
+
+
+def claims_ota_identity(payload: dict | None, version: str, code: int) -> bool:
+    if not isinstance(payload, dict):
+        return False
+    return payload.get("versionName") == version and payload.get("versionCode") == code
+
+
+def already_published_ota(
+    *,
+    version: str,
+    code: int,
+    release_exists: bool,
+    release_update: dict | None,
+    repo_update: dict | None,
+) -> str | None:
+    """Return the live sha256 when this version is already fully published."""
+    if not release_exists or not release_update or not repo_update:
+        return None
+    if not claims_ota_identity(release_update, version, code) or not claims_ota_identity(
+        repo_update, version, code
+    ):
+        return None
+    release_snapshot = live_ota_snapshot(release_update)
+    repo_snapshot = live_ota_snapshot(repo_update)
+    if (
+        release_snapshot is None
+        or repo_snapshot is None
+        or set(release_snapshot) != set(LIVE_OTA_KEYS)
+        or set(repo_snapshot) != set(LIVE_OTA_KEYS)
+    ):
+        return None
+    if release_snapshot != repo_snapshot:
+        raise ValueError("Published GitHub Release and repository OTA metadata are inconsistent")
+    url = release_snapshot["url"]
+    if not url.endswith(published_ota_url(version)):
+        raise ValueError("Published OTA download URL is invalid")
+    return release_snapshot["sha256"]
+
+
 def ota_decision(
     *,
     version: str,
@@ -270,6 +338,21 @@ def ota_decision(
     repo_update: dict | None,
     latest_code: int | None,
 ) -> str:
+    if latest_code is not None and code < latest_code:
+        raise ValueError("OTA versionCode must increase")
+    live_sha256 = already_published_ota(
+        version=version,
+        code=code,
+        release_exists=release_exists,
+        release_update=release_update,
+        repo_update=repo_update,
+    )
+    if live_sha256 is not None:
+        if live_sha256 != sha256:
+            sys.stderr.write(
+                "已发布版本与本次重打候选 APK 哈希不同，按不可变发布原则幂等跳过\n"
+            )
+        return "skip"
     if release_exists:
         if release_update and not same_ota(release_update, version, code, sha256):
             raise ValueError("Existing GitHub Release does not match candidate APK")
