@@ -68,6 +68,8 @@ jobs:
       code: ${{ steps.apk_version.outputs.code }}
     steps:
       - uses: actions/checkout@v4
+      - name: Validate structured Android version identity
+        run: python3 android/tools/auto_publish.py gradle-identity android/app/build.gradle.kts
       - name: Check AMI catalog, client and backpack
         run: |
           node --test tests/character-glass.test.mjs tests/portrait-combat.test.cjs
@@ -224,6 +226,9 @@ jobs:
           VERSION=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")
           CODE=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p")
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$CODE" =~ ^[1-9][0-9]*$ ]]
+          python3 android/tools/auto_publish.py validate-identity --version "$VERSION" --code "$CODE"
+          GRADLE_ID=$(python3 android/tools/auto_publish.py gradle-identity android/app/build.gradle.kts)
+          test "$GRADLE_ID" = "$VERSION $CODE"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           unzip -Z1 "$APK" > "$RUNNER_TEMP/astral-files"

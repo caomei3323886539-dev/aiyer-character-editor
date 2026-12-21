@@ -40,6 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: python3 android/tools/auto_publish.py gradle-identity android/app/build.gradle.kts
       - run: python3 android/tools/test_publish_resources.py
       - run: python3 android/tools/test_stage_android_release.py
       - run: python3 android/tools/test_auto_publish.py

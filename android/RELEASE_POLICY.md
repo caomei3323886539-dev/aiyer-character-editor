@@ -1,10 +1,21 @@
 # Astral Build & Release System
 
-Current candidate: Android `0.18.0` (build `303`). Public OTA remains `0.17.62` (build `301`, tag `android-v0.17.62`) until Automatic production publication finishes `android-v0.18.0`. `android/app/build.gradle.kts` is the only version-number source of truth.
+Public Android OTA is `0.18.0` (build `303`, tag `android-v0.18.0`). `android/app/build.gradle.kts` is the only version-number source of truth. Web authoring tools (`Studio v8.x`) and the Android player client (`0.x` / `1.x`) use independent numbering.
 
-## Release lanes
-- Client: signed APK. Keep `versionName` numeric `X.Y.Z`: feature milestone increments `Y`; a hotfix increments `Z`; reserve `1.0.0` for the separately approved first formal release. The title menu shows `vX.Y.Z`; **版本与存储** shows both version and build. Candidate labels such as RC belong in notes or filenames, not `versionName` or the OTA tag `android-vX.Y.Z`.
-- Allocate `versionCode` centrally and monotonically across all distributed Android candidates and public APKs, independently of `versionName`. A changed APK sent for testing needs a new code; promoting a tested APK keeps the identical binary, code, and checksum. Record name, code, SHA, CI artifact, and acceptance status before distribution. Never reuse a distributed build code or replace a published release. Existing owner approval and same-commit gates still apply.
+## Version numbers
+- Client: signed APK. Keep `versionName` strictly numeric `M.m.p` (`^[0-9]+\.[0-9]+\.[0-9]+$`). The title menu shows `vM.m.p`; **版本与存储** shows both version and build. Candidate labels such as RC belong in notes or filenames, not `versionName` or the OTA tag `android-vM.m.p`.
+- Scheme B increment rules for the Android player client:
+  - Increase `M` for a separately approved major generation. Reserve `1.0.0` for the first formal release.
+  - Increase `m` and reset `p` to `0` for a feature milestone on the current major line. `m` must stay in `0–99`.
+  - Increase `p` for a hotfix or small compatibility fix on the current `M.m` line. `p` must stay in `0–99`.
+  - Keep `versionName` and `versionCode` unchanged when only signed hot-update resources (`R`) or announcement config (`C`) change.
+  - Keep `versionName` unchanged and advance only the last two `build` digits (`00–99`) when rebuilding an unpublished candidate of the same `versionName`.
+- Structured `versionCode` formula for every new Android client after the historical baseline:
+  - `base = M * 1,000,000 + m * 10,000 + p * 100`
+  - `versionCode = base + build`, with `build` in `00–99`, so `base <= versionCode <= base + 99`.
+  - Examples: `0.18.1` → `180100..180199`; `0.19.0` → `190000..190099`; `1.0.0` → `1000000..1000099`.
+- Historical exemption: `versionCode <= 303` remains valid so the live `0.18.0` (`303`) baseline can pass preflight and idempotent publication. Every future client with `versionCode > 303` must satisfy the Scheme B formula. Preflight, Android APK identity checks, and publication all fail closed on a mismatch.
+- Allocate `versionCode` centrally and monotonically across all distributed Android candidates and public APKs. A changed APK sent for testing needs a new code; promoting a tested APK keeps the identical binary, code, and checksum. Record name, code, SHA, CI artifact, and acceptance status before distribution. Never reuse a distributed build code or replace a published release. Existing owner approval and same-commit gates still apply.
 - Before distributing a newly numbered candidate, verify the Android application ID and signing certificate against the previous public APK, prepare and verify resources for the exact new client code without removing older manifests, then test an in-place upgrade with existing data preserved. After the exact-commit Android APK and Unified release preflight succeed on main, production publication runs automatically.
 - Automatic OTA notes come from `android/release-notes.json`. Its `version` and `code` must match `android/app/build.gradle.kts`; a mismatch fails preflight and publication instead of shipping stale notes. The older manual `android/release-approval.json` hatch remains available and still requires an explicit `Publish approved Android OTA` commit with candidate, run, version, code, and notes.
 - Resources: signed complete media manifest per installed clientCode; monotonically increasing resourceVersion (R0001 etc.). Images and supported audio are independent of APK updates. Source build and source publish workflows are separate; validate signatures, paths, hashes and compatibility. Preserve immutable version directories.

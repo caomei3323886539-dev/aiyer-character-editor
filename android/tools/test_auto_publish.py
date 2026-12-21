@@ -26,6 +26,7 @@ from auto_publish import (
     resources_unchanged,
     select_candidate_run,
     should_run_automatic_publish,
+    validate_android_identity,
     verify_live_resources,
     verify_receipt,
     verify_signature,
@@ -593,6 +594,53 @@ class AutoPublishTest(unittest.TestCase):
         version, code = gradle_identity('val astralVersion = "0.18.0"\nval astralBuildCode = 303\n')
         self.assertEqual((version, code), ("0.18.0", 303))
 
+    def test_structured_version_code_scheme_b(self):
+        validate_android_identity("0.18.0", 303)
+        validate_android_identity("0.17.62", 301)
+        for version, code in (
+            ("0.18.1", 180100),
+            ("0.18.1", 180101),
+            ("0.18.1", 180199),
+            ("0.19.0", 190000),
+            ("1.0.0", 1000000),
+            ("1.0.0", 1000099),
+        ):
+            validate_android_identity(version, code)
+            gradle_identity(f'val astralVersion = "{version}"\nval astralBuildCode = {code}\n')
+
+        rejected = (
+            ("0.18.1", 304),
+            ("0.18.1", 180200),
+            ("0.18.1", 180099),
+            ("0.100.0", 1000000),
+            ("0.18.100", 181000),
+            ("0.18.1", 1801000),
+        )
+        for version, code in rejected:
+            with self.assertRaises(ValueError):
+                validate_android_identity(version, code)
+
+        with self.assertRaises(ValueError):
+            validate_android_identity("0.18", 180100)
+        with self.assertRaises(ValueError):
+            gradle_identity('val astralVersion = "0.18.1"\nval astralBuildCode = 304\n')
+
+        live = run_auto_publish("gradle-identity", "android/app/build.gradle.kts", check=True)
+        self.assertEqual(live.stdout, "0.18.0 303\n")
+        accepted = run_auto_publish("validate-identity", "--version", "0.18.1", "--code", "180100", check=True)
+        self.assertEqual(accepted.stdout, "0.18.1 180100\n")
+        blocked = run_auto_publish("validate-identity", "--version", "0.18.1", "--code", "304")
+        self.assertNotEqual(blocked.returncode, 0)
+        self.assertIn("structured encoding", blocked.stderr)
+
+        approval = json.loads((ROOT / "android/release-approval.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(approval), {"candidate", "run", "version", "code", "notes"})
+        self.assertRegex(approval["candidate"], r"^[0-9a-f]{40}$")
+        self.assertEqual((approval["version"], approval["code"]), ("0.18.0", 303))
+        self.assertIsInstance(approval["run"], int)
+        self.assertGreater(approval["run"], 0)
+        self.assertTrue(str(approval["notes"]).strip())
+
     def test_main_may_only_advance_with_publication_commits(self):
         candidate = "a" * 40
         main_accepts_candidate(candidate, candidate, [])
@@ -849,6 +897,9 @@ class AutoPublishTest(unittest.TestCase):
         self.assertNotIn("pull_request", android["on"])
         self.assertNotIn("pull_request", preflight["on"])
         self.assertIn("android/tools/auto_publish.py", (WORKFLOWS / "unified-release-preflight.yml").read_text(encoding="utf-8"))
+        self.assertIn("gradle-identity", (WORKFLOWS / "unified-release-preflight.yml").read_text(encoding="utf-8"))
+        self.assertIn("validate-identity", (WORKFLOWS / "android-build.yml").read_text(encoding="utf-8"))
+        self.assertIn("gradle-identity", (WORKFLOWS / "resource-publishing-test.yml").read_text(encoding="utf-8"))
 
     def test_preflight_push_paths_trigger_every_required_workflow(self):
         preflight_text = (WORKFLOWS / "unified-release-preflight.yml").read_text(encoding="utf-8")

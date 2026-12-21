@@ -36,6 +36,7 @@ jobs:
           python3 -m py_compile android/tools/publish_config.py android/tools/publish_resources.py android/tools/deploy_resources.py android/tools/auto_publish.py
           grep -Ex 'val astralVersion = "[0-9]+\.[0-9]+\.[0-9]+"' android/app/build.gradle.kts
           grep -Ex 'val astralBuildCode = [1-9][0-9]*' android/app/build.gradle.kts
+          python3 android/tools/auto_publish.py gradle-identity android/app/build.gradle.kts >/dev/null
           python3 android/tools/auto_publish.py release-notes \
             --gradle android/app/build.gradle.kts \
             --notes-file android/release-notes.json >/dev/null
