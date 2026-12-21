@@ -784,7 +784,7 @@
 
 
 /* Inventory and collection pages */
-.abp-stage,body.asu-catalog,.asu-catalog>main,.awr-stage,.acb-stage,.ahs-workspace{
+.abp-stage,.asu-catalog>main,.awr-stage,.acb-stage,.ahs-workspace{
   background: var(--skywash) !important;
 }
 
@@ -1551,4 +1551,25 @@
   .astral-wallet .aw-content {flex:1 !important}
   .astral-wallet .aw-entries{min-height:22dvh !important;background:var(--paper) !important}
   .astral-wallet .aw-actions{background:none !important}
+}
+
+@layer astral {
+  /* Each routed screen owns its backdrop. Do not paint a second scene
+     on the root underneath the catalog, map or formation. */
+  body.asu-catalog,
+  #work:has(#workspace:is(.aw-world,.ahs-workspace,.aht-workspace)),
+  #workspace:has(>.ahs-layout,>.aht-layout) {
+    background:none !important;
+  }
+  .asu-catalog>main::before,.abp-filter-toggle::before,.abp-sort::before,
+  .abp-detail-title::before,.awr-stage .asu-section::after,#recruitSettings::before,
+  #recruitSettings img {
+    display:none !important;
+  }
+  #recruitSettings {
+    background:url(assets/astral-24/gear.png) center/contain no-repeat !important;
+    box-shadow:none !important;border:0 !important;
+  }
+  .at-profile .ap-face,.aw-world .aw-item-hero {background:none !important}
+  .at-profile-slot .ap-plus {background:none !important;border:0 !important}
 }
