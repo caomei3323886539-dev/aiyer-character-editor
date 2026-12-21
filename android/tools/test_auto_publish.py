@@ -550,6 +550,30 @@ class AutoPublishTest(unittest.TestCase):
             ota_decision(
                 version="0.18.0",
                 code=303,
+                sha256="a" * 64,
+                release_exists=True,
+                release_update=published,
+                repo_update=published,
+                latest_code=303,
+            ),
+            "skip",
+        )
+        self.assertEqual(
+            ota_decision(
+                version="0.18.0",
+                code=303,
+                sha256="a" * 64,
+                release_exists=True,
+                release_update=published,
+                repo_update=None,
+                latest_code=303,
+            ),
+            "repair-metadata",
+        )
+        self.assertEqual(
+            ota_decision(
+                version="0.18.0",
+                code=303,
                 sha256=sha,
                 release_exists=False,
                 release_update=None,
@@ -567,7 +591,7 @@ class AutoPublishTest(unittest.TestCase):
                 code=303,
                 sha256=sha,
                 release_exists=True,
-                release_update=dict(versionName="0.18.0", versionCode=303, sha256="f" * 64),
+                release_update=dict(versionName="0.18.1", versionCode=180100, sha256="f" * 64),
                 repo_update=None,
                 latest_code=303,
             )

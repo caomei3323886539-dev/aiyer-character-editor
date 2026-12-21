@@ -260,6 +260,21 @@ def same_ota(left: dict | None, version: str, code: int, sha256: str) -> bool:
     )
 
 
+def same_ota_identity(left: dict | None, version: str, code: int) -> bool:
+    if not left:
+        return False
+    return left.get("versionName") == version and left.get("versionCode") == code
+
+
+def published_release_sha(release_update: dict | None, version: str, code: int) -> str:
+    if not same_ota_identity(release_update, version, code):
+        raise ValueError("Existing GitHub Release does not match candidate APK")
+    sha256 = release_update.get("sha256") if release_update else None
+    if not isinstance(sha256, str) or not SHA256.fullmatch(sha256):
+        raise ValueError("Existing GitHub Release does not match candidate APK")
+    return sha256
+
+
 def ota_decision(
     *,
     version: str,
@@ -271,14 +286,13 @@ def ota_decision(
     latest_code: int | None,
 ) -> str:
     if release_exists:
-        if release_update and not same_ota(release_update, version, code, sha256):
-            raise ValueError("Existing GitHub Release does not match candidate APK")
-        if repo_update and same_ota(repo_update, version, code, sha256):
+        published_sha = published_release_sha(release_update, version, code)
+        if repo_update and same_ota(repo_update, version, code, published_sha):
             return "skip"
-        if repo_update and not same_ota(repo_update, version, code, sha256):
+        if repo_update and not same_ota(repo_update, version, code, published_sha):
             if repo_update.get("versionName") == version:
                 raise ValueError("Repository OTA metadata conflicts with published release")
-        return "repair-metadata" if not same_ota(repo_update, version, code, sha256) else "skip"
+        return "repair-metadata"
     if repo_update and same_ota(repo_update, version, code, sha256):
         return "publish-release"
     if latest_code is not None and code <= latest_code:

@@ -82,6 +82,8 @@ def prepare():
                     if record.nameID in names:
                         record.string = names[record.nameID]
                 font.flavor = "woff2"
+                font.recalcTimestamp = False
+                font["head"].modified = font["head"].created
                 font.save(OUT / dest)
             with TTFont(OUT / dest) as result:
                 assert wanted <= set(result.getBestCmap()), dest
