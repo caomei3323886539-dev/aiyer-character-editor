@@ -21,6 +21,7 @@ BOT_ACTORS = {"github-actions[bot]", "github-actions"}
 SHA256 = re.compile(r"[0-9a-f]{64}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
+HISTORICAL_STRUCTURED_CODE_BASELINE = 303
 RECEIPT_KEYS = {
     "commit",
     "run",
@@ -137,6 +138,7 @@ def load_receipt(path: Path) -> dict:
         raise ValueError("Invalid receipt version")
     if type(receipt["code"]) is not int or receipt["code"] <= 0:
         raise ValueError("Invalid receipt code")
+    validate_android_identity(receipt["version"], receipt["code"])
     if type(receipt["resourceVersion"]) is not int or receipt["resourceVersion"] <= 0:
         raise ValueError("Invalid receipt resource version")
     if not SHA256.fullmatch(receipt["apkSha256"]) or not SHA256.fullmatch(receipt["manifestSha256"]):
@@ -235,6 +237,7 @@ def resource_decision(live_manifest: Path | None, staged_manifest: Path, live_si
 def ota_payload(version: str, code: int, apk: Path, repository: str, notes: str) -> dict:
     if not VERSION.fullmatch(version) or code <= 0:
         raise ValueError("Invalid OTA version")
+    validate_android_identity(version, code)
     if not isinstance(notes, str) or not notes.strip() or len(notes) > 4000:
         raise ValueError("OTA notes must be 1-4000 characters")
     return dict(
@@ -295,12 +298,46 @@ def main_accepts_candidate(candidate: str, main_sha: str, commits_after: list[tu
             raise ValueError("Main advanced past the validated candidate")
 
 
+def parse_android_version_name(version: str) -> tuple[int, int, int]:
+    if not isinstance(version, str) or not VERSION.fullmatch(version):
+        raise ValueError("Invalid Android versionName")
+    major, minor, patch = (int(part) for part in version.split("."))
+    return major, minor, patch
+
+
+def structured_version_code_bounds(version: str) -> tuple[int, int]:
+    major, minor, patch = parse_android_version_name(version)
+    if minor > 99 or patch > 99:
+        raise ValueError(
+            f"Android versionName {version} is outside structured encoding limits: "
+            "minor and patch must be 0-99"
+        )
+    base = major * 1_000_000 + minor * 10_000 + patch * 100
+    return base, base + 99
+
+
+def validate_android_identity(version: str, code: int) -> None:
+    parse_android_version_name(version)
+    if type(code) is not int or code <= 0:
+        raise ValueError("Invalid Android versionCode")
+    if code <= HISTORICAL_STRUCTURED_CODE_BASELINE:
+        return
+    low, high = structured_version_code_bounds(version)
+    if not (low <= code <= high):
+        raise ValueError(
+            f"Android versionCode {code} does not match structured encoding for {version} "
+            f"(expected {low}..{high})"
+        )
+
+
 def gradle_identity(text: str) -> tuple[str, int]:
     version = re.search(r'^val astralVersion = "([0-9]+\.[0-9]+\.[0-9]+)"$', text, re.M)
     code = re.search(r"^val astralBuildCode = ([1-9][0-9]*)$", text, re.M)
     if not version or not code:
         raise ValueError("Unable to read Android version from Gradle")
-    return version.group(1), int(code.group(1))
+    identity = version.group(1), int(code.group(1))
+    validate_android_identity(*identity)
+    return identity
 
 
 def load_release_notes(path: Path) -> dict:
@@ -311,6 +348,7 @@ def load_release_notes(path: Path) -> dict:
         raise ValueError("Invalid release notes version")
     if type(notes["code"]) is not int or notes["code"] <= 0:
         raise ValueError("Invalid release notes code")
+    validate_android_identity(str(notes["version"]), notes["code"])
     if not isinstance(notes["notes"], str) or not notes["notes"].strip() or len(notes["notes"]) > 4000:
         raise ValueError("Release notes must be 1-4000 characters")
     return notes
@@ -622,6 +660,10 @@ def main() -> None:
     gradle = sub.add_parser("gradle-identity")
     gradle.add_argument("gradle", type=Path)
 
+    identity = sub.add_parser("validate-identity")
+    identity.add_argument("--version", required=True)
+    identity.add_argument("--code", type=int, required=True)
+
     main_state = sub.add_parser("main-accepts-candidate")
     main_state.add_argument("--candidate", required=True)
     main_state.add_argument("--main-sha", required=True)
@@ -733,6 +775,10 @@ def main() -> None:
     if args.command == "gradle-identity":
         version, code = gradle_identity(args.gradle.read_text(encoding="utf-8"))
         print(f"{version} {code}")
+        return
+    if args.command == "validate-identity":
+        validate_android_identity(args.version, args.code)
+        print(f"{args.version} {args.code}")
         return
     if args.command == "json-field":
         print(json_field(args.path, args.key))

@@ -10,6 +10,11 @@ test('accepted OTA builds and signed resources become distinct official notices'
  const next=note('client',{code:133,version:'0.17.5',notes:'第二个正式改动'},'2026.12.08',132);
  const r=note('resource',{version:8,modules:{art:{version:2},audio:{version:3}}},'2026.12.08',132);
  assert.equal(a.id,'official-client-132');assert.equal(next.id,'official-client-133');
+ assert.equal(a.title,'客户端更新 0.17.5.132');
+ const structured=note('client',{code:180100,version:'0.18.1',notes:'结构化构建号'},'2026.12.21',303);
+ const major=note('client',{code:1000000,version:'1.0.0',notes:'正式版'},'2026.12.21',180100);
+ assert.equal(structured.title,'客户端更新 0.18.1.180100');
+ assert.equal(major.title,'客户端更新 1.0.0.1000000');
  assert.match(r.content,/原画 A0002 · 音频 B0003/);
  assert.equal(r.id,'official-resource-132-8');
  assert.equal(note('client',{code:0,version:'坏版本'},'2026.12.07',131),null);
