@@ -260,7 +260,7 @@ jobs:
               echo "Release already exists; skipping duplicate publication"
             else
               cp "$RUNNER_TEMP/update.json" ota/update.json
-              gh release create "android-v$VERSION" ota/AstralArchive.apk ota/update.json --target "$CANDIDATE" --title "Astral Archive Android v$VERSION" --notes-file "$RUNNER_TEMP/notes.txt" --draft
+              gh release create "android-v$VERSION" ota/AstralArchive.apk ota/update.json --target "$CANDIDATE" --title "星界档案 v$VERSION" --notes-file "$RUNNER_TEMP/notes.txt" --draft
               gh release edit "android-v$VERSION" --draft=false --latest
             fi
           fi

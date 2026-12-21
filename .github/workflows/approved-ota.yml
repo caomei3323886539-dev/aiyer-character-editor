@@ -86,5 +86,5 @@ jobs:
           if gh release view "android-v$VERSION" >/dev/null 2>&1; then echo "Release already exists"; exit 1; fi
           gh release download --pattern update.json --dir "$RUNNER_TEMP/previous-ota"
           python3 -c 'import json,os,sys; assert int(os.environ["CODE"])>json.load(open(sys.argv[1]))["versionCode"]' "$RUNNER_TEMP/previous-ota/update.json"
-          gh release create "android-v$VERSION" ota/AstralArchive.apk ota/update.json --target "$CANDIDATE" --title "Astral Archive Android v$VERSION" --notes-file ota/notes.txt --draft
+          gh release create "android-v$VERSION" ota/AstralArchive.apk ota/update.json --target "$CANDIDATE" --title "星界档案 v$VERSION" --notes-file ota/notes.txt --draft
           gh release edit "android-v$VERSION" --draft=false --latest
