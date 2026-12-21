@@ -7,6 +7,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -172,18 +173,32 @@ def verify_receipt(
         raise ValueError("Staged manifest does not match receipt")
 
 
+def run_captured(command: list[str]) -> subprocess.CompletedProcess:
+    """Run a helper process without leaking its stdout into caller command output."""
+    completed = subprocess.run(command, check=False, capture_output=True, text=True)
+    if completed.returncode != 0:
+        detail = "".join(part for part in (completed.stderr, completed.stdout) if part)
+        if detail:
+            sys.stderr.write(detail if detail.endswith("\n") else detail + "\n")
+        raise subprocess.CalledProcessError(
+            completed.returncode,
+            command,
+            output=completed.stdout,
+            stderr=completed.stderr,
+        )
+    return completed
+
+
 def verify_signature(manifest: Path, signature: Path, public_key: Path) -> None:
     if not manifest.is_file() or not signature.is_file() or signature.stat().st_size <= 0:
         raise ValueError("Signed manifest is incomplete")
     with tempfile.TemporaryDirectory() as folder:
         pem = Path(folder) / "public.pem"
-        subprocess.run(
+        run_captured(
             ["openssl", "pkey", "-pubin", "-inform", "DER", "-in", str(public_key), "-out", str(pem)],
-            check=True,
         )
-        subprocess.run(
+        run_captured(
             ["openssl", "dgst", "-sha256", "-verify", str(pem), "-signature", str(signature), str(manifest)],
-            check=True,
         )
 
 
@@ -360,7 +375,8 @@ def select_candidate_run(runs: list[dict], artifacts: list[dict], sha: str, vers
 
 
 def github_api(repository: str, path: str) -> dict:
-    return json.loads(subprocess.check_output(["gh", "api", f"repos/{repository}/{path}"]))
+    completed = run_captured(["gh", "api", f"repos/{repository}/{path}"])
+    return json.loads(completed.stdout)
 
 
 def assert_update_match(live: dict, candidate: dict) -> None:

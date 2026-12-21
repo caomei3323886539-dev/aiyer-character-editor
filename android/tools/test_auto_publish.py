@@ -303,6 +303,158 @@ class AutoPublishTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must increase"):
             resource_decision(live, staged, live.with_suffix(".sig"), self.public)
 
+    def workflow_decision(self, *args: str) -> subprocess.CompletedProcess:
+        script = (
+            "set -euo pipefail\n"
+            'DECISION=$(python3 "$1" "${@:2}")\n'
+            'printf "%s" "$DECISION"\n'
+        )
+        return subprocess.run(
+            ["bash", "-c", script, "bash", str(AUTO_PUBLISH), *args],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+        )
+
+    def test_resource_decision_cli_stdout_stays_pure_when_openssl_prints_verified_ok(self):
+        live_dir = self.root / "live"
+        staged_dir = self.root / "staged"
+        files = self.sample_files()
+        live = self.manifest(live_dir, files, resource_version=4)
+        staged = self.manifest(staged_dir, files, resource_version=5)
+        skip_args = [
+            "resource-decision",
+            "--live-manifest",
+            str(live),
+            "--live-signature",
+            str(live.with_suffix(".sig")),
+            "--staged-manifest",
+            str(staged),
+            "--public-key",
+            str(self.public),
+        ]
+        skip = run_auto_publish(*skip_args, check=True)
+        self.assertEqual(skip.stdout, "skip\n")
+        self.assertEqual(skip.stderr, "")
+        self.assertNotIn("Verified OK", skip.stdout)
+        parsed_skip = self.workflow_decision(*skip_args)
+        self.assertEqual(parsed_skip.returncode, 0, parsed_skip.stderr)
+        self.assertEqual(parsed_skip.stdout, "skip")
+
+        changed = self.manifest(self.root / "changed", self.sample_files("b"), resource_version=6)
+        publish_args = [
+            "resource-decision",
+            "--live-manifest",
+            str(live),
+            "--live-signature",
+            str(live.with_suffix(".sig")),
+            "--staged-manifest",
+            str(changed),
+            "--public-key",
+            str(self.public),
+        ]
+        publish = run_auto_publish(*publish_args, check=True)
+        self.assertEqual(publish.stdout, "publish\n")
+        self.assertNotIn("Verified OK", publish.stdout)
+        parsed_publish = self.workflow_decision(*publish_args)
+        self.assertEqual(parsed_publish.returncode, 0, parsed_publish.stderr)
+        self.assertEqual(parsed_publish.stdout, "publish")
+
+        fresh = run_auto_publish(
+            "resource-decision",
+            "--staged-manifest",
+            str(staged),
+            "--public-key",
+            str(self.public),
+            check=True,
+        )
+        self.assertEqual(fresh.stdout, "publish\n")
+
+    def test_captured_workflow_commands_keep_single_value_stdout(self):
+        gradle = run_auto_publish("gradle-identity", "android/app/build.gradle.kts", check=True)
+        self.assertEqual(gradle.stdout, "0.18.0 303\n")
+        update = self.root / "update.json"
+        write_json(update, dict(sha256="a" * 64, versionCode=303, resourceVersion=7))
+        field = run_auto_publish("json-field", str(update), "sha256", check=True)
+        self.assertEqual(field.stdout, "a" * 64 + "\n")
+        write_json(update, dict(versionName="0.18.0", versionCode=303, sha256="e" * 64))
+        ota = run_auto_publish(
+            "ota-decision",
+            "--version",
+            "0.18.0",
+            "--code",
+            "303",
+            "--sha256",
+            "e" * 64,
+            "--release-exists",
+            "true",
+            "--release-update",
+            str(update),
+            "--repo-update",
+            str(update),
+            "--latest-code",
+            "303",
+            check=True,
+        )
+        self.assertEqual(ota.stdout, "skip\n")
+        parsed = self.workflow_decision(
+            "ota-decision",
+            "--version",
+            "0.18.0",
+            "--code",
+            "303",
+            "--sha256",
+            "e" * 64,
+            "--release-exists",
+            "true",
+            "--release-update",
+            str(update),
+            "--repo-update",
+            str(update),
+            "--latest-code",
+            "303",
+        )
+        self.assertEqual(parsed.returncode, 0, parsed.stderr)
+        self.assertEqual(parsed.stdout, "skip")
+
+        apk = self.root / "app-release.apk"
+        apk.write_bytes(b"exact-apk")
+        manifest = self.manifest(self.root / "staged-receipt", self.sample_files(), resource_version=1)
+        receipt = dict(
+            commit="c" * 40,
+            run=17,
+            version="0.18.0",
+            code=303,
+            apkSha256=digest(apk),
+            resourceVersion=1,
+            manifestSha256=digest(manifest),
+        )
+        receipt_path = self.root / "receipt.json"
+        write_json(receipt_path, receipt)
+        verified = run_auto_publish(
+            "verify-receipt",
+            str(receipt_path),
+            "--commit",
+            "c" * 40,
+            "--run",
+            "17",
+            "--version",
+            "0.18.0",
+            "--code",
+            "303",
+            "--apk",
+            str(apk),
+            "--manifest",
+            str(manifest),
+            "--signature",
+            str(manifest.with_suffix(".sig")),
+            "--public-key",
+            str(self.public),
+            check=True,
+        )
+        self.assertNotIn("Verified OK", verified.stdout)
+        self.assertEqual(json.loads(verified.stdout)["code"], 303)
+
     def test_receipt_and_signature_fail_closed(self):
         apk = self.root / "app-release.apk"
         apk.write_bytes(b"exact-apk")
