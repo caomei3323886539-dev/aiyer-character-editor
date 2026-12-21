@@ -343,6 +343,8 @@ with sync_playwright() as pw:
     board.get_by_role('button',name='取消',exact=True).click()
     roles.click()
     catalog.get_by_role('button',name='查看详情',exact=True).click()
+    assert catalog.locator(".detail-footer .glass-grow").count()==0
+    assert catalog.locator(".detail-tabs [aria-selected=true]").evaluate("e=>getComputedStyle(e).clipPath")=="none"
     catalog.get_by_role('button',name='角色升级',exact=True).click()
     assert catalog.get_by_role('tab',name='养成',exact=True).get_attribute('aria-selected')=='true'
     growth=catalog.get_by_role('tabpanel')
@@ -463,7 +465,10 @@ with sync_playwright() as pw:
         assert story.get_attribute('data-page')==target
     p.evaluate("fixtureMode='guest';dispatchEvent(new Event('astral-account-change'))")
     t.get_by_role('button',name='世界记录',exact=True).click()
-    p.locator('.aw-item-record').wait_for()
+    p.locator('.aw-region').wait_for()
+    assert p.locator('.aw-region h2').inner_text()=='神之谷'
+    assert '星桥训练区' in p.locator('.aw-region').inner_text()
+    assert not p.locator('.aw-directory').is_visible()
     assert '旧私人记录' not in p.locator('.aw-world').inner_text()
     p.get_by_role('button',name='物品记录，20 条记录').click()
     assert p.locator('.aw-list button').count()==20

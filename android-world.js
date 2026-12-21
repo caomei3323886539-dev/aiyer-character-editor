@@ -6,7 +6,7 @@ function categoryIcon(parent,cat){const img=el('img',parent,null,'aw-category-ic
 function el(tag,parent,text,cls){const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;parent.append(x);return x}
 function button(parent,text,fn,cls){const b=el('button',parent,text,cls);b.type='button';b.onclick=fn;return b}
 function mount(root){
- unmount();const ctx={root,category:'',q:'',selected:null,draft:null};active=ctx;root.classList.add('aw-world');root.classList.remove('aw-art-panels');
+ unmount();const ctx={root,category:'地理记录',q:'',selected:null,draft:null};active=ctx;root.classList.add('aw-world');root.classList.remove('aw-art-panels');
  const side=el('div',root,null,'aw-sidebar'),main=el('article',root,null,'aw-main');
  const tools=el('div',side,null,'aw-searchbar');
  const search=el('input',tools);search.type='search';search.placeholder='搜索名称、编号或关键词';
@@ -20,7 +20,10 @@ function mount(root){
  const listHeading=el('h3',directory,'记录目录','aw-list-heading'),list=el('div',directory,null,'aw-list');
  // Published definitions are a read-only view, never persisted with player notes.
  let builtins=[];
- const records=()=>builtins;
+ const valley={id:'region:valley',category:'地理记录',number:'',title:'神之谷',summary:'星桥训练区',
+  body:'沿着云海上的长桥向前，就能看见神之谷。城中的观星台与各座浮岛相连。每当晨光照亮桥面，第一批试炼者便会踏上星桥。',
+  tags:'地理 档案',updatedAt:0};
+ const records=()=>[valley,...builtins];
  async function loadItems(){
   try{
    const materials=await window.AstralMaterials.loadWorld();
@@ -32,10 +35,28 @@ function mount(root){
    if(active===ctx)button(tools,'图鉴加载失败，重试',e=>{e.currentTarget.remove();loadItems()});
   }
  }
- function renderFilters(){filters.replaceChildren();for(const cat of ['',...S.categories]){const n=records().filter(r=>!cat||r.category===cat).length;const b=button(filters,'',()=>{ctx.category=cat;
-   list.scrollTop=0;renderFilters();renderList()});categoryIcon(b,cat);el('span',b,cat||'全部记录','aw-category-name');const badge=el('span',b,String(n),'aw-count');badge.title=String(n);b.setAttribute('aria-label',(cat||'全部记录')+'，'+n+' 条记录');b.setAttribute('aria-current',String(ctx.category===cat))}}
+ function renderFilters(){
+  filters.replaceChildren();
+  const compact=ctx.category==='地理记录';
+  const categories=compact?['地理记录','种族记录','历史记录','组织记录','事象记录','物品记录']:['',...S.categories];
+  for(const cat of categories){
+   const n=records().filter(r=>!cat||r.category===cat).length;
+   const b=button(filters,'',()=>{
+    ctx.category=cat;ctx.q=search.value='';
+    list.scrollTop=0;renderFilters();renderList();
+   });
+   const label=cat||'全部记录';
+   categoryIcon(b,cat);
+   el('span',b,compact?(cat==='事象记录'?'现象':cat.replace(/记录$/,'')):label,'aw-category-name');
+   const badge=el('span',b,String(n),'aw-count');badge.title=String(n);
+   b.setAttribute('aria-label',label+'，'+n+' 条记录');
+   b.setAttribute('aria-current',String(ctx.category===cat));
+  }
+ }
  function renderList(){
   const scroll=list.scrollTop,rows=S.search(records(),ctx.category,ctx.q);
+  root.classList.toggle('aw-geography',ctx.category==='地理记录');
+  search.placeholder=ctx.category==='地理记录'?'搜索记录':'搜索名称、编号或关键词';
   list.replaceChildren();listHeading.textContent='记录目录';
   el('small',listHeading,rows.length+' 条');
   if(!rows.some(r=>r.id===ctx.selected)){
@@ -58,6 +79,23 @@ function mount(root){
  }
  function renderMain(){
  main.replaceChildren();main.scrollTop=0;
+ if(ctx.draft===valley){
+  const page=el('section',main,null,'aw-region');
+  el('h3',page,'地理档案');
+  const illustration=el('div',page,null,'aw-region-art');
+  illustration.setAttribute('role','img');illustration.setAttribute('aria-label','神之谷浮岛地图');
+  const heading=el('div',page,null,'aw-region-heading');
+  el('h2',heading,valley.title);el('span',heading,valley.summary);
+  el('p',page,valley.body);
+  const nav=el('footer',page);
+  const rows=S.search(records(),ctx.category,ctx.q);
+  for(const [label,delta] of [['上一条',-1],['下一条',1]]){
+   const next=rows[rows.indexOf(valley)+delta];
+   const b=button(nav,label,()=>{ctx.selected=next.id;ctx.draft=next;renderList();renderMain()});
+   b.disabled=!next;
+  }
+  return;
+ }
  if(ctx.draft?.material&&builtins.some(r=>r.material===ctx.draft.material)){
   const m=ctx.draft.material;
   const page=el('section',main,null,'aw-item-record');
@@ -84,6 +122,6 @@ function mount(root){
  }
  renderFilters();renderList();renderMain();void loadItems();
 }
-function unmount(){active=null}
+function unmount(){active?.root.classList.remove('aw-geography');active=null}
 window.AstralWorld=Object.freeze({mount,canLeave:()=>true,unmount,back:()=>false});
 })();

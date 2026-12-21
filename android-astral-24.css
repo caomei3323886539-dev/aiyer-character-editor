@@ -1613,3 +1613,69 @@
   #catalog .detail-footer .rg-train {background:var(--confirm) !important;box-shadow:none !important;
     color:var(--type) !important;border:none !important;padding:.5em 1.5em !important;min-height:38px !important}
 }
+
+@layer astral {
+  #catalog .detail-footer {justify-content:flex-end !important}
+  #catalog .detail-footer button {
+    background:var(--choice) !important;color:var(--type) !important;
+    border:0 !important;box-shadow:none !important;clip-path:none !important;
+    min-width:12vw !important;min-height:38px !important;padding:.5em 1.5em !important;
+  }
+  #catalog .detail-footer button:is(.rg-train,.glass-grow){background:var(--confirm) !important}
+  #catalog .detail-footer button::after,.ahi-cover::after{content:none !important}
+  .ahi-cover-title {
+    padding:.25em .75em !important;
+    background:url(assets/astral-24/name.png) center/100% 100% no-repeat !important
+  }
+  .ahi-projection {background:var(--paper-row) !important}
+}
+
+@layer astral {
+  /* The picked PNG already contains the selection marker. */
+  .abp-detail .abp-hero::before,.abp-detail .abp-hero::after,
+  .abp-grid .abp-cell::before,.abp-grid .abp-cell::after,
+  .acb-grid .acb-slot[aria-pressed=true]::after,
+  .acb-grid .acb-slot-empty::before,.acb-grid .acb-slot-empty::after {
+    content:none !important;
+  }
+  :is(.detail-tabs,.acr-tabs) button[aria-selected=true] {clip-path:none !important}
+}
+
+@layer astral {
+  #workspace.aw-geography {
+    grid-template-columns:16vw 1fr 55vw !important;
+    grid-template-rows:minmax(0,1fr) !important;
+    padding:4dvh max(2.8vw,env(safe-area-inset-right)) 4dvh max(2.8vw,env(safe-area-inset-left)) !important;
+  }
+  #workspace.aw-geography .aw-filter {
+    grid-area:1/1 !important;grid-template-rows:repeat(6,8.6dvh) !important;
+    padding:1.5dvh 0 !important;gap:1.4dvh !important;
+  }
+  #workspace.aw-geography .aw-filter button {
+    transform:none !important;display:flex !important;align-items:center !important;justify-content:center !important;
+  }
+  #workspace.aw-geography .aw-filter [aria-current=true]{background:var(--selected) !important;color:white !important}
+  #workspace.aw-geography .aw-category-name{text-align:center !important;font-size:clamp(13px,1.55vw,25px) !important;color:inherit !important;transform:none !important}
+  #workspace.aw-geography :is(.aw-directory,.aw-count,.aw-category-icon){display:none !important}
+  #workspace.aw-geography .aw-searchbar {
+    grid-area:1/3 !important;align-self:start;justify-self:end;z-index:1;
+    padding:2.8dvh 2vw 0 0 !important;
+  }
+  #workspace.aw-geography .aw-searchbar input {
+    width:17vw !important;height:6.2dvh !important;border:0 !important;
+    background-color:transparent !important;font-size:clamp(11px,1.34vw,22px) !important;
+  }
+  #workspace.aw-geography .aw-main {grid-area:1/3 !important;padding:2.8dvh 2vw !important}
+  .aw-region{display:flex;flex-direction:column;gap:1.65dvh;min-height:100%;color:var(--type)}
+  .aw-region h3,.aw-region-heading h2,.aw-region p {padding:0 !important;margin:0 !important;background:none !important}
+  .aw-region h3{font-size:clamp(14px,1.8vw,29px);font-style:italic;line-height:6.2dvh}
+  .aw-region-art{height:min(35dvh,17.5vw);background:url(assets/astral-24/geography.png) center/100% 100% no-repeat}
+  .aw-region-heading{display:flex;align-items:center;gap:1vw}
+  .aw-region-heading h2{font-size:clamp(16px,2.2vw,36px) !important}
+  .aw-region-heading span{background:var(--paper-row);color:#126e9e;padding:.3em 1em;font-size:clamp(11px,1.16vw,20px)}
+  .aw-region p{font-size:clamp(12px,1.36vw,22px);line-height:1.55}
+  .aw-region footer{display:flex;justify-content:flex-end;margin-top:auto;gap:.5vw}
+  .aw-region footer button{width:10vw;background:var(--choice) !important;border:none !important;box-shadow:none !important;
+    min-height:7.5dvh !important;color:var(--type);font-size:clamp(11px,1.36vw,22px);padding:0 2vw}
+  .aw-region footer button:disabled{opacity:.65}
+}

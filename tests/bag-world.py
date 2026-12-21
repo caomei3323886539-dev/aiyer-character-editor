@@ -93,7 +93,7 @@ with sync_playwright() as pw:
     assert p.locator('.aw-item-hero > img').evaluate('e=>e.getBoundingClientRect().bottom<=innerHeight')
     p.screenshot(path='bag-record.png')
     assert p.evaluate("localStorage.getItem('astral_world_records_v1')===original")
-    p.get_by_role('button',name='地理记录，0 条记录').click()
+    p.get_by_role('button',name='地理记录，1 条记录').click()
     p.locator('input[type=search]').fill('特级魔导书')
     assert p.locator('.aw-list button').count()==1
     p.locator('input[type=search]').fill('')

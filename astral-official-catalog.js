@@ -411,7 +411,7 @@ function feliciaR1(r,assets){
      };
      void model.syncGrowth();
     }
-    if(model.owned)btn('角色养成',()=>tab(1),foot,'glass-grow');
+    if(model.owned&&!progress)btn('角色养成',()=>tab(1),foot,'glass-grow');
     if(progress&&model.owned){
      const next=progress.stats(Math.min(90,lv+1));
      const line=e('small',lv===90?'已满级':'下一级　生命 '+next.hp+'　攻击 '+next.attack+'　防御 '+next.defense,growthPane);
