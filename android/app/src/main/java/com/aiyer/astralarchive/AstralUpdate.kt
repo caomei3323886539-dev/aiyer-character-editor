@@ -452,7 +452,7 @@ class AstralUpdate(private val activity: Activity, private val emit: (JSONObject
                 require(info.splitSourceDirs.isNullOrEmpty()){"当前客户端为拆分安装包，无法分享单一APK"}
                 val dir=File(activity.cacheDir,"offline-share").apply{mkdirs()}
                 val version=activity.packageManager.getPackageInfo(activity.packageName,0).versionName
-                val file=File(dir,"AstralArchive-"+version+".apk")
+                val file=File(dir,"星界档案_v$version.apk")
                 File(info.sourceDir).copyTo(file,overwrite=true)
                 ui {
                     busy=false

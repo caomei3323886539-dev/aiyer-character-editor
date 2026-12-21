@@ -70,6 +70,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate structured Android version identity
         run: python3 android/tools/auto_publish.py gradle-identity android/app/build.gradle.kts
+      - name: Check Android version labels and release metadata
+        run: node --test tests/android-version-label.test.cjs tests/title-live-updates.test.mjs tests/title-menu.test.mjs
       - name: Check AMI catalog, client and backpack
         run: |
           node --test tests/character-glass.test.mjs tests/portrait-combat.test.cjs
@@ -229,6 +231,9 @@ jobs:
           python3 android/tools/auto_publish.py validate-identity --version "$VERSION" --code "$CODE"
           GRADLE_ID=$(python3 android/tools/auto_publish.py gradle-identity android/app/build.gradle.kts)
           test "$GRADLE_ID" = "$VERSION $CODE"
+          printf 'window.AstralBuildVersion = "%s";\nwindow.AstralBuildCode = %s;\n' "$VERSION" "$CODE" > "$RUNNER_TEMP/expected-version.js"
+          unzip -p "$APK" assets/android-build-version.js | cmp - "$RUNNER_TEMP/expected-version.js"
+          unzip -p "$APK" assets/android-version-labels.js | cmp - android-version-labels.js
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           unzip -Z1 "$APK" > "$RUNNER_TEMP/astral-files"
@@ -379,7 +384,7 @@ jobs:
           pathlib.Path('ota/update.json').write_text(json.dumps(data,ensure_ascii=False),encoding='utf-8')
           PY
           if gh release view "android-v$VERSION" >/dev/null 2>&1; then echo "Release already exists; refusing to replace published assets"; exit 1; fi
-          gh release create "android-v$VERSION" ota/AstralArchive.apk ota/update.json --target "$GITHUB_SHA" --title "Astral Archive Android v$VERSION" --notes "$NOTES" --draft
+          gh release create "android-v$VERSION" ota/AstralArchive.apk ota/update.json --target "$GITHUB_SHA" --title "星界档案 v$VERSION" --notes "$NOTES" --draft
           gh release edit "android-v$VERSION" --draft=false --latest
 
 
