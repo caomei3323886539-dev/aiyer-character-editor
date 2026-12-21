@@ -1,0 +1,21 @@
+name: Account profile browser regression
+on:
+  pull_request:
+    paths:
+      - android-account-profile.js
+      - android-account-profile.css
+      - android-player-roster.js
+      - tests/account-profile-layout.py
+      - .github/workflows/account-profile-regression.yml
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the shipped profile component on six viewports
+        run: |
+          python3 -m pip install playwright==1.55.0
+          CHROME="$(command -v google-chrome)" python3 tests/account-profile-layout.py
