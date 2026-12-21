@@ -1,5 +1,10 @@
 name: Navigation regression
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/navigation-regression.yml'
+      - 'assets/lobby-recruit-carousel/*.png'
+      - 'tests/navigation-icons.test.mjs'
   push:
     paths:
       - 'docs/astral-resource-engine-v1-final.md'
@@ -67,11 +72,18 @@ jobs:
               assert marker in html, marker
           assert 'four-world' not in css+js
           assert 'four-recruit-carousel' in css and 'CAROUSEL_MS=5000' in js
-          for key in ('limited-slaytia','regular-stars'):
+          approved_banner_sizes = {
+              'limited-slaytia': (2206,713),
+              'regular-stars': (1182,502),
+          }
+          for key, expected_size in approved_banner_sizes.items():
               with Image.open(f'assets/lobby-recruit-carousel/{key}.png') as im:
-                  assert im.size == (1182,502) and im.mode == 'RGBA'
-                  assert im.getchannel('A').getextrema() == (0,255)
-                  assert all(im.getpixel(point)[3] == 0 for point in ((0,0),(1181,0),(0,501),(1181,501)))
+                  assert im.size == expected_size and im.mode == 'RGBA', key
+                  alpha = im.getchannel('A')
+                  assert alpha.getextrema() == (0,255), key
+                  width, height = im.size
+                  corners = ((0,0),(width-1,0),(0,height-1),(width-1,height-1))
+                  assert all(alpha.getpixel(point) == 0 for point in corners), key
           assert 'four-hunt' not in css+js
           assert 'currency-plate.png' not in css and 'repeat(3,var(--lobby-resource-width)) max-content' in css
           assert 'lobby.append(nav)' in js and '06-u-terminal.png' in js
