@@ -45,10 +45,6 @@ dialog.at-profile {
   height: 91%; width: 63%; object-fit: contain; object-position: bottom;
   pointer-events: none;
 }
-.at-profile-art.ap-book {
-  width: auto; height: min(101%,57vw); bottom: -7%; max-width: none;
-  object-fit: fill;
-}
 .ap-head {
   position: absolute; inset: 0 0 auto;
   display: flex; align-items: center;
@@ -319,7 +315,7 @@ dialog.at-profile {
 }
 @media (orientation: portrait) {
   dialog.at-profile {--panel: calc(100% - var(--right) - var(--left)); --gutter: 3vw; --label: 4vw; --small: 3.4vw}
-  .at-profile-art.ap-book,.at-profile-art {left: 58%; top: var(--top); height: 40%; width: auto}
+  .at-profile-art {left: 58%; top: var(--top); height: 40%; width: auto}
   .ap-nav {top: calc(var(--top) + 2dvh); width: 30vw; gap: .8dvh}
   .ap-nav button {font-size: 3.6vw; height: 5.5dvh}
   .ap-tools {bottom: 59dvh}
