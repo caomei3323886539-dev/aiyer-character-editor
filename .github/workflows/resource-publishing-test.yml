@@ -8,9 +8,12 @@ on:
       - 'android/tools/**'
       - '.github/workflows/resource-publishing-test.yml'
       - '.github/workflows/automatic-production-publish.yml'
+      - 'android/release-notes.json'
   pull_request:
     paths:
       - 'android/tools/**'
+      - 'android/release-notes.json'
+      - 'android/app/build.gradle.kts'
       - '.github/workflows/android-build.yml'
       - '.github/workflows/unified-release-preflight.yml'
       - '.github/workflows/resource-publishing-test.yml'

@@ -1,20 +1,30 @@
+import ast
 import json
+import py_compile
+import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 from auto_publish import (
     digest,
     gradle_identity,
+    json_field,
     main_accepts_candidate,
     load_receipt,
     ota_decision,
     ota_payload,
     payload_files,
+    post_publish_verify,
     publication_commit,
+    release_notes_for_gradle,
     resource_decision,
     resources_unchanged,
+    select_candidate_run,
     should_run_automatic_publish,
     verify_live_resources,
     verify_receipt,
@@ -24,6 +34,43 @@ from auto_publish import (
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOWS = ROOT / ".github/workflows"
+AUTO_PUBLISH = ROOT / "android/tools/auto_publish.py"
+GITHUB_EXPR = re.compile(r"\$\{\{.*?\}\}")
+INLINE_PY = re.compile(r"python3?\s+-c\s+")
+HEREDOC_PY = re.compile(r"python3?\s+-\s+<<['\"]?([A-Za-z0-9_]+)['\"]?\n(.*?)\n\1", re.S)
+
+
+def run_auto_publish(*args: str, check: bool = False) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(AUTO_PUBLISH), *args],
+        check=check,
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+
+
+def load_workflow(text: str) -> dict:
+    data = yaml.safe_load(text)
+    if True in data and "on" not in data:
+        data["on"] = data.pop(True)
+    return data
+
+
+def workflow_run_scripts(text: str) -> list[str]:
+    data = load_workflow(text)
+    scripts = []
+    for job in (data.get("jobs") or {}).values():
+        for step in job.get("steps") or []:
+            run = step.get("run")
+            if isinstance(run, str):
+                scripts.append(run)
+    return scripts
+
+
+def bash_syntax_check(script: str) -> None:
+    sanitized = GITHUB_EXPR.sub("GITHUB_EXPR", script)
+    subprocess.run(["bash", "-n"], input=sanitized, text=True, check=True, capture_output=True)
 
 
 def write_json(path: Path, data) -> None:
@@ -317,7 +364,257 @@ class AutoPublishTest(unittest.TestCase):
         self.assertLess(resource_at, ota_at)
         self.assertIn("github-actions[bot]", auto)
         self.assertNotIn("workflow_dispatch:", auto)
+        self.assertNotIn("python3 -c", auto)
+        self.assertNotIn("NOTES: 正式版本更新", auto)
+        self.assertIn("android/release-notes.json", auto)
+        self.assertIn("post-publish-verify", auto)
+        self.assertIn("verify_publish:", auto)
+
+    def test_json_field_cli_reads_update_metadata(self):
+        update = self.root / "update.json"
+        write_json(update, dict(sha256="a" * 64, versionCode=303, resourceVersion=7))
+        sha = run_auto_publish("json-field", str(update), "sha256", check=True)
+        code = run_auto_publish("json-field", str(update), "versionCode", check=True)
+        resource = run_auto_publish("json-field", str(update), "resourceVersion", check=True)
+        self.assertEqual(sha.stdout.strip(), "a" * 64)
+        self.assertEqual(code.stdout.strip(), "303")
+        self.assertEqual(resource.stdout.strip(), "7")
+        self.assertEqual(json_field(update, "sha256"), "a" * 64)
+        broken = subprocess.run(
+            [sys.executable, "-c", "import json; print(json.load(open(sys.argv[1]))['sha256'])", str(update)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(broken.returncode, 0)
+        self.assertIn("sys", broken.stderr)
+
+    def test_assert_update_match_cli(self):
+        live = self.root / "live.json"
+        candidate = self.root / "candidate.json"
+        payload = dict(versionName="0.18.0", versionCode=303, sha256="b" * 64)
+        write_json(live, payload)
+        write_json(candidate, payload)
+        matched = run_auto_publish("assert-update-match", "--live", str(live), "--candidate", str(candidate), check=True)
+        self.assertIn("update-match", matched.stdout)
+        write_json(candidate, dict(payload, sha256="c" * 64))
+        mismatched = run_auto_publish("assert-update-match", "--live", str(live), "--candidate", str(candidate))
+        self.assertNotEqual(mismatched.returncode, 0)
+
+    def test_release_notes_must_match_gradle(self):
+        notes = release_notes_for_gradle(ROOT / "android/app/build.gradle.kts", ROOT / "android/release-notes.json")
+        version, code = gradle_identity((ROOT / "android/app/build.gradle.kts").read_text(encoding="utf-8"))
+        self.assertEqual((notes["version"], notes["code"]), (version, code))
+        self.assertEqual((version, code), ("0.18.0", 303))
+        stale = self.root / "stale-notes.json"
+        write_json(stale, dict(version="0.17.62", code=301, notes="old notes"))
+        with self.assertRaisesRegex(ValueError, "do not match Gradle"):
+            release_notes_for_gradle(ROOT / "android/app/build.gradle.kts", stale)
+        failed = run_auto_publish(
+            "release-notes",
+            "--gradle",
+            str(ROOT / "android/app/build.gradle.kts"),
+            "--notes-file",
+            str(stale),
+        )
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("stale notes", failed.stderr)
+
+    def test_gate_candidate_selects_exact_successful_run(self):
+        sha = "a" * 40
+        runs = [
+            dict(
+                id=11,
+                name="Android APK",
+                status="completed",
+                conclusion="success",
+                head_sha=sha,
+                head_branch="main",
+                path=".github/workflows/android-build.yml",
+            ),
+            dict(
+                id=12,
+                name="Unified release preflight",
+                status="completed",
+                conclusion="success",
+                head_sha=sha,
+                head_branch="main",
+                path=".github/workflows/unified-release-preflight.yml",
+            ),
+        ]
+        artifacts = [
+            dict(name="AstralArchive-Android-v0.18.0-signed", expired=False, size_in_bytes=10),
+            dict(name="independent-signed-resource-staging", expired=False, size_in_bytes=10),
+            dict(name="android-release-receipt", expired=False, size_in_bytes=10),
+        ]
+        selected = select_candidate_run(runs, artifacts, sha, "0.18.0", 303)
+        self.assertEqual(selected["run"], 11)
+        runs_path = self.root / "runs.json"
+        artifacts_path = self.root / "artifacts.json"
+        output = self.root / "github-output.txt"
+        write_json(runs_path, {"workflow_runs": runs})
+        write_json(artifacts_path, {"artifacts": artifacts})
+        gradle = self.root / "build.gradle.kts"
+        gradle.write_text('val astralVersion = "0.18.0"\nval astralBuildCode = 303\n', encoding="utf-8")
+        result = run_auto_publish(
+            "gate-candidate",
+            "--sha",
+            sha,
+            "--repository",
+            "caomei3323886539-dev/aiyer-character-editor",
+            "--gradle",
+            str(gradle),
+            "--github-output",
+            str(output),
+            "--runs-json",
+            str(runs_path),
+            "--artifacts-json",
+            str(artifacts_path),
+            check=True,
+        )
+        self.assertIn('"run": 11', result.stdout)
+        written = output.read_text(encoding="utf-8")
+        self.assertIn("proceed=true", written)
+        self.assertIn("version=0.18.0", written)
+        self.assertIn("code=303", written)
+
+    def _consistent_publish_tree(self):
+        repo = self.root / "repo"
+        apk = self.root / "AstralArchive.apk"
+        apk.write_bytes(b"signed-apk")
+        sha = digest(apk)
+        notes = json.loads((ROOT / "android/release-notes.json").read_text(encoding="utf-8"))
+        gradle = repo / "android/app/build.gradle.kts"
+        gradle.parent.mkdir(parents=True)
+        gradle.write_text('val astralVersion = "0.18.0"\nval astralBuildCode = 303\n', encoding="utf-8")
+        notes_path = repo / "android/release-notes.json"
+        write_json(notes_path, notes)
+        files = self.sample_files()
+        self.manifest(repo / "resource-updates/303", files, resource_version=1)
+        update = dict(
+            versionName="0.18.0",
+            versionCode=303,
+            size=apk.stat().st_size,
+            sha256=sha,
+            url="https://github.com/caomei3323886539-dev/aiyer-character-editor/releases/download/android-v0.18.0/AstralArchive.apk",
+            notes=notes["notes"],
+        )
+        repo_update = repo / "ota/update.json"
+        write_json(repo_update, update)
+        release_update = self.root / "release-update.json"
+        latest_update = self.root / "latest-update.json"
+        write_json(release_update, update)
+        write_json(latest_update, update)
+        return dict(
+            gradle=gradle,
+            repo=repo,
+            notes_path=notes_path,
+            public_key=self.public,
+            repo_update=repo_update,
+            release_update=release_update,
+            latest_update=latest_update,
+            release_apk=apk,
+            latest_apk=apk,
+        )
+
+    def test_post_publish_verify_accepts_consistent_state(self):
+        kwargs = self._consistent_publish_tree()
+        ok, report = post_publish_verify(**kwargs)
+        self.assertTrue(ok, report)
+        self.assertIn("0.18.0", report)
+        summary = self.root / "summary.md"
+        result = run_auto_publish(
+            "post-publish-verify",
+            "--gradle",
+            str(kwargs["gradle"]),
+            "--repo",
+            str(kwargs["repo"]),
+            "--notes-file",
+            str(kwargs["notes_path"]),
+            "--public-key",
+            str(kwargs["public_key"]),
+            "--repo-update",
+            str(kwargs["repo_update"]),
+            "--release-update",
+            str(kwargs["release_update"]),
+            "--latest-update",
+            str(kwargs["latest_update"]),
+            "--release-apk",
+            str(kwargs["release_apk"]),
+            "--latest-apk",
+            str(kwargs["latest_apk"]),
+            "--summary",
+            str(summary),
+            check=True,
+        )
+        self.assertIn("Result", result.stdout)
+        self.assertTrue(summary.is_file())
+
+    def test_post_publish_verify_fails_closed_on_partial_state(self):
+        kwargs = self._consistent_publish_tree()
+        kwargs["repo_update"].unlink()
+        ok, report = post_publish_verify(**kwargs)
+        self.assertFalse(ok)
+        self.assertIn("Missing main ota/update.json", report)
+        skipped_ok, skipped_report = post_publish_verify(**kwargs, skipped=True)
+        self.assertTrue(skipped_ok)
+        self.assertIn("skipped by the gate", skipped_report)
+        skipped = run_auto_publish(
+            "post-publish-verify",
+            "--gradle",
+            str(kwargs["gradle"]),
+            "--repo",
+            str(kwargs["repo"]),
+            "--notes-file",
+            str(kwargs["notes_path"]),
+            "--skipped",
+            check=True,
+        )
+        self.assertIn("skipped by the gate", skipped.stdout)
+
+    def test_preflight_paths_cover_frontend_and_omit_bot_publication_paths(self):
+        android = load_workflow((WORKFLOWS / "android-build.yml").read_text(encoding="utf-8"))
+        preflight = load_workflow((WORKFLOWS / "unified-release-preflight.yml").read_text(encoding="utf-8"))
+        android_paths = set(android["on"]["push"]["paths"])
+        preflight_paths = set(preflight["on"]["push"]["paths"])
+        for required in ("*.html", "*.js", "*.css", "assets/**", "android/**"):
+            self.assertIn(required, android_paths)
+            self.assertIn(required, preflight_paths)
+        self.assertNotIn("resource-updates/**", preflight_paths)
+        self.assertNotIn("ota/**", preflight_paths)
+        self.assertNotIn("pull_request", android["on"])
+        self.assertNotIn("pull_request", preflight["on"])
+        self.assertIn("android/tools/auto_publish.py", (WORKFLOWS / "unified-release-preflight.yml").read_text(encoding="utf-8"))
+
+    def test_workflow_shell_and_remaining_python_are_executable(self):
+        py_compile.compile(str(AUTO_PUBLISH), doraise=True)
+        auto = (WORKFLOWS / "automatic-production-publish.yml").read_text(encoding="utf-8")
+        self.assertIsNone(INLINE_PY.search(auto))
+        for workflow in sorted(WORKFLOWS.glob("*.yml")):
+            text = workflow.read_text(encoding="utf-8")
+            load_workflow(text)
+            if workflow.name != "automatic-production-publish.yml":
+                continue
+            scripts = workflow_run_scripts(text)
+            self.assertTrue(scripts)
+            for script in scripts:
+                bash_syntax_check(script)
+                self.assertIsNone(INLINE_PY.search(script), script)
+                for _, body in HEREDOC_PY.findall(script):
+                    ast.parse(body)
+                    compile(body, workflow.name, "exec")
+        gradle = run_auto_publish("gradle-identity", "android/app/build.gradle.kts", check=True)
+        self.assertEqual(gradle.stdout.strip(), "0.18.0 303")
+        notes = run_auto_publish(
+            "release-notes",
+            "--gradle",
+            "android/app/build.gradle.kts",
+            "--notes-file",
+            "android/release-notes.json",
+            check=True,
+        )
+        self.assertIn("0.18.0", notes.stdout)
 
 
 if __name__ == "__main__":
     unittest.main()
+
