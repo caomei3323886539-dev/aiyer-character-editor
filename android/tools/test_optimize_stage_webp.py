@@ -100,6 +100,20 @@ def referenced_rasters(stage: Path, rel: str) -> list[tuple[str, list[Path]]]:
 
 
 class OptimizeStageWebpTest(unittest.TestCase):
+    def test_raster_skin_and_fixed_title_preserve_paths_and_original_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            files = sorted((ROOT / "assets/astral-24").glob("*.png"))
+            self.assertTrue(files)
+            files.append(ROOT / "assets/landscape/title-god-valley.png")
+            for source in files:
+                staged = root / source.relative_to(ROOT)
+                staged.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, staged)
+            self.assertEqual(optimize(root), [])
+            for source in files:
+                self.assertEqual((root / source.relative_to(ROOT)).read_bytes(), source.read_bytes())
+
     def test_converts_large_scene_and_rewrites_css(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

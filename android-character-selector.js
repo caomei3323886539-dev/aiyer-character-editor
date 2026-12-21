@@ -60,7 +60,8 @@ function open(api){
  if(!ready||dialog?.open)return false;
  bridge=api;const list=records(api.list());let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
  const current=String(api.current()||'');let ids=sanitize(saved.ids,list);if(current&&list.some(c=>c.id===current)&&!ids.includes(current))ids=[current];
- state={list,ids,random:!!saved.random,filters:{sort:'level',desc:true}};
+ const preset=typeof api.preselect==='string'&&list.some(c=>c.id===api.preselect);
+ state={list,ids:preset?[api.preselect]:ids,random:preset?false:!!saved.random,filters:{sort:'level',desc:true}};
  dialog=make('dialog',document.body,'asc-dialog');dialog.id='astralCharacterSelector';dialog.setAttribute('aria-label','切换角色');dialog.addEventListener('cancel',e=>{e.preventDefault();back()});
  const header=make('header',dialog,'asc-header');make('h2',header,'asc-title','切换角色');
  const helpButton=button(header,'asc-help-button','?',()=>togglePanel('help'));helpButton.setAttribute('aria-label','选角说明');

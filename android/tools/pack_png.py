@@ -59,6 +59,8 @@ def pack(root):
     for title in titles:
         assert [title.stat().st_size,hashlib.sha256(title.read_bytes()).hexdigest()]==specs[title.name], title
     for p in titles+[art/'hall_bg_day.png',root/'assets/terminal-v3/u-workspace.png']:
+        if p.name == 'title-god-valley.png':
+            continue  # The fixed title illustration ships verbatim.
         im=Image.open(p)
         if im.mode!='RGB' or im.info.get('icc_profile') or getattr(im,'is_animated',False):
             raise ValueError(p)
@@ -67,8 +69,7 @@ def pack(root):
         with Image.open(out) as decoded:
             if decoded.size!=im.size or decoded.convert('RGB').tobytes()!=im.tobytes():
                 raise ValueError(p)
-        # Retain the full-resolution approved opening scene.
-        if p in titles and p.name != "title-god-valley.png":
+        if p in titles:
             preview=im.copy()
             preview.thumbnail((1280,720), Image.Resampling.LANCZOS)
             preview.save(out,'WEBP',quality=90,method=6)

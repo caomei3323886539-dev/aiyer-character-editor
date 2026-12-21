@@ -307,6 +307,7 @@ with sync_playwright() as pw:
     catalog=p.frame_locator('#androidOfficialCatalog iframe')
     catalog.locator('.rg-card').last.wait_for()
     assert catalog.locator('#catalog-local').count()==0
+    assert catalog.locator('.rg-board').count()==0
     assert catalog.get_by_text('斯蕾缇娅',exact=True).count()>0
     catalog.get_by_role('button',name='查看详情',exact=True).click()
     catalog.get_by_role('tab',name='天赋',exact=True).click()
@@ -335,8 +336,15 @@ with sync_playwright() as pw:
     p.evaluate('AstralCatalogHost.close()')
     p.evaluate("fixtureMode='ready';fixtureOwned=true;dispatchEvent(new Event('astral-account-change'))")
     roles.click()
+    catalog.locator('.rg-summary .rg-attribute').first.wait_for()
+    assert catalog.locator('.rg-summary .rg-attribute').count()==4
+    catalog.get_by_role('button',name='设为看板',exact=True).click()
+    board.locator('.asc-card[data-id="CHR-900001"][aria-pressed=true]').wait_for()
+    board.get_by_role('button',name='取消',exact=True).click()
+    roles.click()
     catalog.get_by_role('button',name='查看详情',exact=True).click()
-    catalog.get_by_role('tab',name='养成',exact=True).click()
+    catalog.get_by_role('button',name='角色升级',exact=True).click()
+    assert catalog.get_by_role('tab',name='养成',exact=True).get_attribute('aria-selected')=='true'
     growth=catalog.get_by_role('tabpanel')
     growth.get_by_role('button',name='使用魔导书',exact=True).click()
     growth.get_by_text('养成已保存至账号',exact=True).wait_for()

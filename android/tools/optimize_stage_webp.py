@@ -14,6 +14,8 @@ from PIL import Image, ImageChops, ImageStat
 LIMIT = 300_000
 QUALITY = 90
 SKIP_PREFIXES = (
+    # Text rewriting cannot see computed tile names. Keep the approved PNGs verbatim.
+    "assets/astral-24/",
     "assets/character/official/",
     "assets/lobby-suntrack/",
     "assets/transition-v6/",
@@ -28,6 +30,14 @@ SKIP_PREFIXES = (
     "assets/stamina/supplements/",
 )
 SKIP_FILES = {
+    "assets/landscape/title-god-valley.png",
+    "assets/landscape/astral-title-logo.webp",
+    "assets/landscape/metatelon-lobby.webp",
+    "assets/terminal-v3/u-workspace.webp",
+    "assets/story/metatelon-hall.webp",
+    "assets/lobby-orbit/terrace-day.webp",
+    "assets/lobby-orbit/terrace-sunset.webp",
+    "assets/lobby-orbit/terrace-night.webp",
     "assets/recruitment/slaytia.webp",
     "assets/recruitment/felicia.webp",
     "assets/recruitment/regular-stars-showcase.webp",

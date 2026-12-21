@@ -331,6 +331,9 @@ function feliciaR1(r,assets){
     btn('获取途径',ev=>{source.hidden=!source.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!source.hidden))},foot,'asu-action').setAttribute('aria-expanded','false');
    }
    if(player){
+    if(owned.levels.has(c.id)&&progress){
+     btn('角色升级',()=>{tab(1);buttons[1].focus()},foot,'rg-train');
+    }
     const model={...c,owned:owned.levels.has(c.id),level:owned.levels.get(c.id),skills:progress?.skills??c.skills,talents:progress?.talents??[]};
     const drawPanes=[];
      let bondMounted=false;
@@ -518,7 +521,27 @@ function feliciaR1(r,assets){
       if(!ok&&hero.isConnected)node(hero,'rg-pending','立绘暂不可用')
      });
      const plate=node(left,'rg-plate');node(plate,'rg-name',c.name);rating(c.rarity,plate);
-     node(plate,'rg-meta',[c.race,c.role].filter(Boolean).join('　/　'));
+     node(plate,'rg-meta',[c.race,c.element,c.role].filter(Boolean).join('　/　'));
+     const summary=node(left,'rg-summary');
+     const heading=node(summary,'rg-summary-heading','角色档案');
+     const lv=level(c);
+     node(heading,'rg-summary-level',lv?'Lv. '+lv:flag(c.id),'strong');
+     const stats=(slaytiaRelease(c)||c.felicia)?.stats(lv||1);
+     if(stats){
+      const values=node(summary,'rg-base');
+      for(const [field,title] of [['hp','生命'],['mp','魔力'],['attack','攻击'],['defense','防御']]){
+       const cell=node(values,'rg-attribute',title);
+       node(cell,'',stats[field].toLocaleString('zh-CN'),'strong');
+      }
+      node(summary,'rg-base-note',lv?'当前等级基础属性':'Lv. 1 基础属性预览');
+     }else node(summary,'rg-base-note','暂无公开属性');
+     if(lv&&!isolated&&win.parent!==win&&win.parent?.AstralLobbyBoard?.open){
+      const board=btn('设为看板',()=>{
+       const parent=win.parent;
+       if(parent.AstralCatalogHost?.toLobby())void parent.AstralLobbyBoard.open(c.id);
+      },left,'rg-board');
+      board.setAttribute('aria-label','设为看板');
+     }
      action(left,'rg-details','查看详情',()=>go(c.id,ids));
     }
     for(const c of visible){
