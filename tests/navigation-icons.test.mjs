@@ -182,7 +182,8 @@ test('lobby rotates the three approved recruit banners and keeps World Record in
  for(const file of ['limited-slaytia.png','limited-felicia.png','regular-stars.png']){
   assert.ok(js.includes(file));
   const art=get('assets/lobby-recruit-carousel/'+file);
-  assert.deepEqual([art.readUInt32BE(16),art.readUInt32BE(20),art[25]],[1182,502,6]);
+  const approvedSize=file==='limited-slaytia.png' ? [2206,713,6] : [1182,502,6];
+  assert.deepEqual([art.readUInt32BE(16),art.readUInt32BE(20),art[25]],approvedSize);
   assert.ok(get('service-worker.js').toString().includes(file));
  }
 });

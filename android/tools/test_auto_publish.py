@@ -373,7 +373,8 @@ class AutoPublishTest(unittest.TestCase):
 
     def test_captured_workflow_commands_keep_single_value_stdout(self):
         gradle = run_auto_publish("gradle-identity", "android/app/build.gradle.kts", check=True)
-        self.assertEqual(gradle.stdout, "0.18.0 303\n")
+        expected = json.loads((ROOT / "android/release-notes.json").read_text(encoding="utf-8"))
+        self.assertEqual(gradle.stdout, f'{expected["version"]} {expected["code"]}\n')
         update = self.root / "update.json"
         write_json(update, dict(sha256="a" * 64, versionCode=303, resourceVersion=7))
         field = run_auto_publish("json-field", str(update), "sha256", check=True)
@@ -849,7 +850,8 @@ class AutoPublishTest(unittest.TestCase):
             gradle_identity('val astralVersion = "0.18.1"\nval astralBuildCode = 304\n')
 
         live = run_auto_publish("gradle-identity", "android/app/build.gradle.kts", check=True)
-        self.assertEqual(live.stdout, "0.18.0 303\n")
+        expected = json.loads((ROOT / "android/release-notes.json").read_text(encoding="utf-8"))
+        self.assertEqual(live.stdout, f'{expected["version"]} {expected["code"]}\n')
         accepted = run_auto_publish("validate-identity", "--version", "0.18.1", "--code", "180100", check=True)
         self.assertEqual(accepted.stdout, "0.18.1 180100\n")
         blocked = run_auto_publish("validate-identity", "--version", "0.18.1", "--code", "304")
@@ -939,8 +941,9 @@ class AutoPublishTest(unittest.TestCase):
     def test_release_notes_must_match_gradle(self):
         notes = release_notes_for_gradle(ROOT / "android/app/build.gradle.kts", ROOT / "android/release-notes.json")
         version, code = gradle_identity((ROOT / "android/app/build.gradle.kts").read_text(encoding="utf-8"))
+        raw_notes = json.loads((ROOT / "android/release-notes.json").read_text(encoding="utf-8"))
         self.assertEqual((notes["version"], notes["code"]), (version, code))
-        self.assertEqual((version, code), ("0.18.0", 303))
+        self.assertEqual((version, code), (raw_notes["version"], raw_notes["code"]))
         stale = self.root / "stale-notes.json"
         write_json(stale, dict(version="0.17.62", code=301, notes="old notes"))
         with self.assertRaisesRegex(ValueError, "do not match Gradle"):
@@ -1018,7 +1021,7 @@ class AutoPublishTest(unittest.TestCase):
         apk = self.root / "AstralArchive.apk"
         apk.write_bytes(b"signed-apk")
         sha = digest(apk)
-        notes = json.loads((ROOT / "android/release-notes.json").read_text(encoding="utf-8"))
+        notes = dict(version="0.18.0", code=303, notes="Fixture release notes")
         gradle = repo / "android/app/build.gradle.kts"
         gradle.parent.mkdir(parents=True)
         gradle.write_text('val astralVersion = "0.18.0"\nval astralBuildCode = 303\n', encoding="utf-8")
@@ -1205,7 +1208,8 @@ class AutoPublishTest(unittest.TestCase):
                     ast.parse(body)
                     compile(body, workflow.name, "exec")
         gradle = run_auto_publish("gradle-identity", "android/app/build.gradle.kts", check=True)
-        self.assertEqual(gradle.stdout.strip(), "0.18.0 303")
+        expected = json.loads((ROOT / "android/release-notes.json").read_text(encoding="utf-8"))
+        self.assertEqual(gradle.stdout.strip(), f'{expected["version"]} {expected["code"]}')
         notes = run_auto_publish(
             "release-notes",
             "--gradle",
@@ -1214,7 +1218,7 @@ class AutoPublishTest(unittest.TestCase):
             "android/release-notes.json",
             check=True,
         )
-        self.assertIn("0.18.0", notes.stdout)
+        self.assertEqual(notes.stdout, expected["notes"].strip() + "\n")
 
 
 if __name__ == "__main__":
