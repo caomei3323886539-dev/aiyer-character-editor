@@ -204,10 +204,15 @@ async function titleReady(){
  entryIcon.setAttribute('aria-hidden','true');
  entry.prepend(entryIcon);
  if(!window.AstralDevice&&!window.AstralAccountVault){if(location.hash==='#title-account')open({titleEntry:true});return;}
+ enter.setAttribute('data-account-restoring','');
  enter.disabled=true;entry.disabled=true;
  let outcome='empty';
  try{outcome=(await api.restore()).outcome}catch{outcome='unavailable'}
- finally{if(title.isConnected){enter.disabled=false;entry.disabled=false;}announce()}
+ finally{
+  enter.removeAttribute('data-account-restoring');
+  if(title.isConnected){enter.disabled=enter.hasAttribute('data-update-pending');entry.disabled=false}
+  announce();
+ }
  if(!title.isConnected)return;
  if(outcome==='restored'){showLoginSuccess();return}
  const note=outcome==='offline'?'暂时无法联网确认上次登录。可先游客进入，凭证保留。':

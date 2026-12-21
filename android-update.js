@@ -98,7 +98,12 @@ const q=s=>d.querySelector(s),footer=q('footer');
 let state='idle',ready=false,checking=false,auto=false,resourceAuto=false,clientOnly=false,allCheck=false;
 let lastPercent=0,packageSize=0;
 const enter=()=>document.getElementById('launchEnter');
-const lock=v=>{const el=enter();if(el&&document.getElementById('launchTitle')?.dataset.phase==='ready')el.disabled=v;};
+function lock(locked){
+ const el=enter();
+ if(!el||document.getElementById('launchTitle')?.dataset.phase!=='ready')return;
+ el.toggleAttribute('data-update-pending',locked);
+ el.disabled=locked||el.hasAttribute('data-account-restoring');
+}
 const close=()=>{if(d.open)d.close();lock(false);};
 function button(label,fn,primary=false){
  const b=document.createElement('button');b.type='button';

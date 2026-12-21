@@ -40,7 +40,7 @@ function createCache(load){
   const promise=(async()=>{const items=[];try{
    for(const file of files){const item=await load(file,quality);items.push(item);if(token!==generation){release(items);return null}}
    if(token!==generation){release(items);return null}
-   const previous=current;current={key,quality,items};release(previous?.items);return current
+   const previous=current;current={key,quality,files:files.slice(),items};release(previous?.items);return current
   }catch(e){release(items);if(token!==generation)return null;throw e}finally{if(pending?.token===token)pending=null}})();
   pending={key,token,promise};return promise
  }

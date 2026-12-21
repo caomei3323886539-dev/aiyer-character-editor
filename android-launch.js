@@ -1,10 +1,158 @@
-(()=>{const title=document.getElementById('launchTitle'),a=document.getElementById('launchA'),b=document.getElementById('launchB'),enter=document.getElementById('launchEnter'),status=document.getElementById('launchStatus'),lobby=document.getElementById('lobby');lobby.inert=true;title.dataset.phase='brand';enter.disabled=true;const scenes=['title-god-valley','title-kroste','title-ithea','title-sadel','title-alankidum','title-troll','title-grut'].map(n=>'assets/landscape/'+n+'.png');const reduced=matchMedia('(prefers-reduced-motion: reduce)');let front=a,back=b,index=0,busy=false,entering=false,timer,prepared;const atmosphere=document.createElement('div');atmosphere.className='astral-atmosphere';atmosphere.setAttribute('aria-hidden','true');title.append(atmosphere);const palettes=[['#d9f8ff','star',14],['#cde8ff','star',9],['#f4f8bb','leaf',14],['#ffe1a2','dust',16],['#d8d6ff','star',12],['#ffe2bc','dust',12],['#ffd8e8','petal',14]];function environment(i){atmosphere.replaceChildren();const [color,kind,count]=palettes[i];atmosphere.style.setProperty('--fx-color',color);for(let j=0;j<count;j++){const p=document.createElement('i');p.className='astral-fx '+kind;p.style.setProperty('--x',((j*37+i*13)%97)+'%');p.style.setProperty('--y',((j*53+i*7)%91)+'%');p.style.setProperty('--size',(2+j%4*2)+'px');p.style.setProperty('--duration',(8+j%7)+'s');p.style.setProperty('--delay',(-j*.83)+'s');p.style.setProperty('--drift',((j%2?1:-1)*(25+j*3))+'px');atmosphere.append(p)}}environment(0);const shots=[[1.02,1.12,-1,0,1,-1],[1.12,1.04,1,0,-1,0],[1.04,1.13,0,1,0,-1],[1.10,1.10,2,0,-2,0],[1.12,1.04,0,-1,0,0],[1.06,1.15,-1,1,1,-1],[1.10,1.06,-2,0,1,0]];const hold=4500,transition=0;title.style.setProperty('--astral-scene-transition',transition+'ms');function motion(img,i){img.getAnimations().filter(a=>a.id==='astral-camera').forEach(a=>a.cancel());if(reduced.matches)return;const [a,b,x,y,u,v]=shots[i];const camera=img.animate([{transform:'translate('+x+'%, '+y+'%) scale('+a+')'},{transform:'translate('+u+'%, '+v+'%) scale('+b+')'}],{duration:hold,easing:'cubic-bezier(.35,.1,.65,.9)',fill:'both'});camera.id='astral-camera'}const onMotionPreference=()=>{if(reduced.matches){front.getAnimations().filter(a=>a.id==='astral-camera').forEach(a=>a.cancel());back.getAnimations().filter(a=>a.id==='astral-camera').forEach(a=>a.cancel())}else motion(front,index)};reduced.addEventListener('change',onMotionPreference);const decode=async src=>{const img=new Image();img.src=src;await img.decode();return img};const wait=ms=>new Promise(r=>setTimeout(r,ms));const lobbyAssets=()=>[...(window.AstralLobbyCycle?.preloadPaths()??[]),'assets/lobby-suntrack/lobby.png','assets/lobby-suntrack/recruit.png'];const prepare=()=>{prepared=decode(scenes[(index+1)%scenes.length]).catch(()=>null)};const labels=['神之谷','克罗斯特','伊忒亚','萨德尔','阿兰基德姆','特罗尔','格鲁特'];const region=document.getElementById('launchRegion');region.textContent=labels[0];const logo=new Image();logo.className='launch-logo';logo.alt='星界档案 · ASTRAL ARCHIVE';logo.onload=()=>{const copy=title.querySelector('.launch-copy');copy.prepend(logo);copy.classList.add('has-logo')};logo.src='assets/landscape/astral-title-logo.png';front.src=scenes[0];front.classList.add('scene-visible');motion(front,0);prepare();const schedule=()=>{clearTimeout(timer);if(!entering&&!document.hidden)timer=setTimeout(rotate,hold)};async function rotate(){if(busy||entering||document.hidden)return;busy=true;try{const img=await prepared;if(!img){prepare();return}if(entering||document.hidden)return;back.src=img.src;await back.decode();if(entering||document.hidden)return;back.style.zIndex='2';front.style.zIndex='1';motion(back,(index+1)%scenes.length);back.style.transitionDuration='0ms';back.classList.add('scene-visible');front.style.transitionDuration='0ms';front.classList.remove('scene-visible');front.getAnimations().filter(a=>a.id==='astral-camera').forEach(a=>a.cancel());[front,back]=[back,front];index=(index+1)%scenes.length;region.textContent=labels[index];environment(index);prepare()}catch{prepare()}finally{busy=false;schedule()}}document.addEventListener('visibilitychange',()=>{atmosphere.classList.toggle('paused',document.hidden);clearTimeout(timer);if(!document.hidden&&!busy&&title.dataset.phase!=='brand')schedule()});enter.onclick=async()=>{if(entering||title.dataset.phase!=='ready')return;entering=true;enter.hidden=true;const tools=document.getElementById('astralTitleTools');if(tools)tools.hidden=true;title.dataset.phase='entering';atmosphere.classList.add('paused');clearTimeout(timer);enter.disabled=true;status.textContent='正在准备大厅…';const musicFade=window.AstralTitleMusic?.stop();await Promise.race([Promise.allSettled(lobbyAssets().map(decode)),wait(2500)]);await musicFade;status.textContent='';title.classList.add('leaving');await wait(reduced.matches?0:850);reduced.removeEventListener('change',onMotionPreference);front.getAnimations().filter(a=>a.id==='astral-camera').forEach(a=>a.cancel());back.getAnimations().filter(a=>a.id==='astral-camera').forEach(a=>a.cancel());title.remove();lobby.inert=false};
-const brand=document.createElement('div');brand.id='astralBrand';const brandLogo=new Image();brandLogo.alt='星界档案';brandLogo.src=logo.src;brand.append(brandLogo);title.append(brand);
-const loading=document.createElement('div');loading.id='astralLoading';loading.hidden=true;loading.innerHTML='<strong>正在初始化星界档案…</strong><small id="astralLoadDetail">加载系统资源（1/4）</small><div class="astral-load-row"><div class="astral-load-track" role="progressbar" aria-label="资源加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="astral-load-fill"></div></div><span id="astralLoadPercent">0%</span></div>';title.append(loading);
+(()=>{
+'use strict';
+const title=document.getElementById('launchTitle'),enter=document.getElementById('launchEnter');
+const status=document.getElementById('launchStatus'),lobby=document.getElementById('lobby');
+lobby.inert=true;
+title.dataset.phase='brand';
+enter.disabled=true;
+// pack_png.py rewrites this mapping to the bundled WebP files during staging.
+const scenes=['title-god-valley','title-kroste','title-ithea','title-sadel','title-alankidum','title-troll','title-grut'].map(n=>'assets/landscape/'+n+'.png');
+const labels=['神之谷','克罗斯特','伊忒亚','萨德尔','阿兰基德姆','特罗尔','格鲁特'];
+const region=document.getElementById('launchRegion');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let front=document.getElementById('launchA'),back=document.getElementById('launchB');
+let index=0,next=1,entering=false,prepareTimer,rotateTimer,generation=0;
+region.textContent=labels[0];
+front.classList.add('scene-visible');
+const atmosphere=document.createElement('div');atmosphere.className='astral-atmosphere';atmosphere.setAttribute('aria-hidden','true');title.append(atmosphere);const palettes=[['#d9f8ff','star',14],['#cde8ff','star',9],['#f4f8bb','leaf',14],['#ffe1a2','dust',16],['#d8d6ff','star',12],['#ffe2bc','dust',12],['#ffd8e8','petal',14]];
+function environment(i){atmosphere.replaceChildren();const [color,kind,count]=palettes[i];atmosphere.style.setProperty('--fx-color',color);for(let j=0;j<count;j++){const p=document.createElement('i');p.className='astral-fx '+kind;p.style.setProperty('--x',((j*37+i*13)%97)+'%');p.style.setProperty('--y',((j*53+i*7)%91)+'%');p.style.setProperty('--size',(2+j%4*2)+'px');p.style.setProperty('--duration',(8+j%7)+'s');p.style.setProperty('--delay',(-j*.83)+'s');p.style.setProperty('--drift',((j%2?1:-1)*(25+j*3))+'px');atmosphere.append(p)}}
+const shots=[[1.02,1.12,-1,0,1,-1],[1.12,1.04,1,0,-1,0],[1.04,1.13,0,1,0,-1],[1.10,1.10,2,0,-2,0],[1.12,1.04,0,-1,0,0],[1.06,1.15,-1,1,1,-1],[1.10,1.06,-2,0,1,0]];const hold=4500,transition=0;
+title.style.setProperty('--astral-scene-transition',transition+'ms');
+function motion(img,i){img.getAnimations().filter(a=>a.id==='astral-camera').forEach(a=>a.cancel());if(reduced.matches)return;const [a,b,x,y,u,v]=shots[i];const camera=img.animate([{transform:'translate('+x+'%, '+y+'%) scale('+a+')'},{transform:'translate('+u+'%, '+v+'%) scale('+b+')'}],{duration:hold,easing:'cubic-bezier(.35,.1,.65,.9)',fill:'both'});camera.id='astral-camera'}
+const loading=document.createElement('div');loading.id='astralLoading';loading.hidden=true;loading.innerHTML='<strong>正在初始化星界档案…</strong><small id="astralLoadDetail">加载标题资源</small><div class="astral-load-row"><div class="astral-load-track" role="progressbar" aria-label="资源加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="astral-load-fill"></div></div><span id="astralLoadPercent">0%</span></div>';title.append(loading);
 const detail=loading.querySelector('small'),track=loading.querySelector('[role=progressbar]'),fill=loading.querySelector('.astral-load-fill'),percent=loading.querySelector('#astralLoadPercent');
-const groups=[['标题资源',[()=>decode(logo.src),()=>decode(scenes[0])]],['地区原画',scenes.slice(1).map(src=>()=>decode(src))],['大厅资源',lobbyAssets().map(src=>()=>decode(src))],['音乐资源',[()=>window.AstralTitleMusic.preloadTitle()]]];
-const total=groups.reduce((n,g)=>n+g[1].length,0);let completed=0,failed=0;
-let loadStart=0,shown=0,progressTimer;function progress(){const target=Math.floor(completed/total*100);const cap=Math.min(100,Math.floor((performance.now()-loadStart)/6000*100));const p=shown=Math.min(target,cap,shown+2);fill.style.width=p+'%';percent.textContent=p+'%';track.setAttribute('aria-valuenow',String(p))}
-async function boot(){await Promise.allSettled([brandLogo.decode(),front.decode()]);await wait(3800);brand.remove();title.dataset.phase='loading';loading.hidden=false;loadStart=performance.now();progressTimer=setInterval(progress,60);schedule();for(let i=0;i<groups.length;i++){const stageStart=performance.now();const [name,tasks]=groups[i];detail.textContent='加载'+name+'（'+(i+1)+'/4）';for(const task of tasks){try{await task()}catch(e){failed++;console.warn('Astral startup resource',e)}finally{completed++;progress()}}await wait(Math.max(0,1500-(performance.now()-stageStart)));}while(shown<100)await wait(60);clearInterval(progressTimer);await wait(500);if(failed){detail.textContent=failed+' 项资源加载失败，使用现有界面继续';await wait(900)}loading.remove();title.dataset.phase='ready';enter.disabled=false;window.AstralAccountUI?.titleReady();window.AstralTitleMusic?.ready();window.AstralUpdateUI?.start()}
-boot().catch(e=>{console.warn('Astral startup',e);clearInterval(progressTimer);brand.remove();loading.remove();title.dataset.phase='ready';enter.disabled=false;window.AstralAccountUI?.titleReady();schedule();window.AstralTitleMusic?.ready();window.AstralUpdateUI?.start()});
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function bounded(promise,ms){
+ let timer;
+ const timeout=new Promise((_,reject)=>{
+  timer=setTimeout(()=>reject(Error('Image decode timeout')),ms);
+ });
+ return Promise.race([promise,timeout]).finally(()=>clearTimeout(timer));
+}
+function cancelMotion(img){
+ img.getAnimations().filter(a=>a.id==='astral-camera').forEach(a=>a.cancel());
+}
+function onMotionPreference(){
+ cancelMotion(front);
+ if(!reduced.matches)motion(front,index);
+}
+function cancelRotation(){
+ generation++;
+ clearTimeout(prepareTimer);
+ clearTimeout(rotateTimer);
+}
+function schedule(){
+ cancelRotation();
+ if(entering||document.hidden||title.dataset.phase!=='ready')return;
+ const token=generation;
+ // Decode straight into the back layer shortly before it becomes visible.
+ prepareTimer=setTimeout(()=>{
+  if(token!==generation)return;
+  back.src=scenes[next];
+  const decoded=bounded(back.decode(),4000).then(()=>true,()=>false);
+  rotateTimer=setTimeout(async()=>{
+   const ok=await decoded;
+   if(token!==generation||document.hidden)return;
+   if(ok){
+    cancelMotion(front);
+    front.classList.remove('scene-visible');
+    back.classList.add('scene-visible');
+    [front,back]=[back,front];
+    index=next;
+    region.textContent=labels[index];
+    motion(front,index);
+    environment(index);
+   }
+   back.removeAttribute('src');
+   next=(next+1)%scenes.length;
+   if(next===index)next=(next+1)%scenes.length;
+   schedule();
+  },1200);
+ },hold-1200);
+}
+function visibility(){
+ if(document.hidden)back.removeAttribute('src');
+ atmosphere.classList.toggle('paused',document.hidden);
+ schedule();
+}
+async function waitForLobby(){
+ const cycle=window.AstralLobbyCycle;
+ if(!cycle)return;
+ const deadline=performance.now()+2500;
+ while(!cycle.isReady()&&performance.now()<deadline&&!document.hidden)await wait(40);
+}
+enter.onclick=async()=>{
+ if(entering||enter.disabled||title.dataset.phase!=='ready')return;
+ entering=true;
+ enter.hidden=true;
+ enter.disabled=true;
+ const tools=document.getElementById('astralTitleTools');
+ if(tools)tools.hidden=true;
+ title.dataset.phase='entering';
+ atmosphere.classList.add('paused');
+ cancelRotation();
+ document.removeEventListener('visibilitychange',visibility);
+ reduced.removeEventListener('change',onMotionPreference);
+ back.removeAttribute('src');
+ status.textContent='正在准备大厅…';
+ window.AstralTitleMusic?.stop();
+ await waitForLobby();
+ status.textContent='';
+ title.classList.add('leaving');
+ if(!reduced.matches)await wait(850);
+ cancelMotion(front);
+ title.remove();
+ front.removeAttribute('src');
+ lobby.inert=false;
+};
+
+const brand=document.createElement('div');
+brand.id='astralBrand';
+const logo=new Image();
+logo.alt='星界档案';
+logo.src='assets/landscape/astral-title-logo.png';
+brand.append(logo);
+title.append(brand);
+const parsed=document.readyState==='loading'
+ ?new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}))
+ :Promise.resolve();
+async function boot(){
+ // Only the first illustration, shared logo and page scripts gate the title.
+ // Remaining art and audio must never hold login or the update checks.
+ let completed=0;
+ const tasks=[bounded(logo.decode(),4000),bounded(front.decode(),4000),parsed];
+ const ready=Promise.allSettled(tasks.map(task=>task.finally(()=>{
+  const value=Math.round(++completed/tasks.length*100);
+  fill.style.width=percent.textContent=value+'%';
+  track.setAttribute('aria-valuenow',String(value));
+  if(completed===2)detail.textContent='正在准备标题界面…';
+ })));
+ await wait(reduced.matches?0:800);
+ brand.remove();
+ if(completed<tasks.length){
+  title.dataset.phase='loading';
+  loading.hidden=false;
+ }
+ const [logoResult,sceneResult]=await ready;
+ if(logoResult.status==='fulfilled'){
+  const copy=title.querySelector('.launch-copy');
+  logo.className='launch-logo';
+  logo.alt='星界档案 · ASTRAL ARCHIVE';
+  copy.prepend(logo);
+  copy.classList.add('has-logo');
+ }
+ if(sceneResult.status==='rejected')console.warn('Astral title artwork',sceneResult.reason);
+ loading.remove();
+ title.dataset.phase='ready';
+ enter.disabled=false;
+ window.AstralAccountUI?.titleReady();
+ window.AstralUpdateUI?.start();
+ window.AstralTitleMusic?.ready();
+ reduced.addEventListener('change',onMotionPreference);
+ document.addEventListener('visibilitychange',visibility);
+ environment(index);
+ motion(front,index);
+ visibility();
+}
+boot();
 })();

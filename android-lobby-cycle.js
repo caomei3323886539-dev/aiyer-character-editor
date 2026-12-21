@@ -10,14 +10,14 @@ function weights(hour){
 }
 const files=Object.freeze(['day','sunset','night'].map(phase=>'assets/lobby-orbit/terrace-'+phase+'.webp'));
 function localHour(d=new Date()){return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600}
-function preloadPaths(hour=localHour()){return files.filter((_,i)=>weights(hour)[i]>0)}
+function preloadPaths(hour=localHour()){const w=weights(hour);return files.filter((_,i)=>w[i]>0)}
 if(typeof module!=='undefined'&&module.exports){module.exports={weights,files,preloadPaths};return}
 const lobby=document.getElementById('lobby');if(!lobby)return;
 const layer=document.createElement('div');layer.setAttribute('aria-hidden','true');layer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0';
 const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';let ctx;try{ctx=canvas.getContext('2d',{alpha:false})}catch{}
 const old=document.getElementById('bg');lobby.insertBefore(layer,old?old.nextSibling:lobby.firstChild);layer.append(canvas);
 const cache=window.AstralTexture?.createCache(window.AstralTexture.decode);
-let fallback=null,fallbackLoading=null,fallbackGeneration=0,lastKey='',timer=null,request=0,requestedQuality='',failedQuality='',pageActive=true;
+let fallback=null,fallbackLoading=null,fallbackGeneration=0,lastKey='',timer=null,request=0,requestedKey='',failedQuality='',pageActive=true;
 const defaults={resolution:100,aa:'high',lighting:'high',texture:'high'};
 function settings(){return window.AstralGraphics?.get()||defaults}
 function visible(){return pageActive&&!document.hidden&&!lobby.hidden&&lobby.clientWidth>0&&lobby.clientHeight>0}
@@ -40,14 +40,18 @@ function draw(force=false){
  const config=settings(),w=weights(localHour()),width=lobby.clientWidth,height=lobby.clientHeight,dpr=window.devicePixelRatio||1;
  lobby.style.setProperty('--astral-night-weight',w[2].toFixed(3));
  lobby.style.setProperty('--astral-portrait-light',window.AstralLighting?.portraitShadow(w,config.lighting)||'none');
- const decoded=cache?.current(),images=decoded?.items||fallback;
+ const decoded=cache?.current();
+ // The painter takes day, sunset, night in fixed slots, even with only one bitmap.
+ const images=decoded?files.map(path=>decoded.items[decoded.files.indexOf(path)]):fallback;
+ // Leave the previous frame intact while a newly active time slot is decoding.
+ if(decoded&&w.some((weight,i)=>weight>0&&!images[i]))return;
  const key=[width,height,dpr,config.resolution,config.aa,config.lighting,decoded?.key||'fallback',...w.map(v=>v.toFixed(5))].join('|');
  if(!images||(!force&&key===lastKey))return;
  let usingCanvas=false;
  try{usingCanvas=!!window.AstralRaster?.paintBackground(canvas,ctx,images,w,config,width,height,dpr);
   if(usingCanvas)window.AstralLighting?.paint(ctx,canvas.width,canvas.height,w,config.lighting)
  }catch(e){usingCanvas=false;console.warn('Astral background render fallback',e)}
- if(!usingCanvas&&decoded){cache?.clear();failedQuality=config.texture;requestedQuality='';canvas.style.display='none';canvas.width=canvas.height=1;lastKey='';originalFallback().then(()=>draw(true));return}
+ if(!usingCanvas&&decoded){cache?.clear();failedQuality=config.texture;requestedKey='';canvas.style.display='none';canvas.width=canvas.height=1;lastKey='';originalFallback().then(()=>draw(true));return}
  if(fallback){
   const valid=fallback.map((img,i)=>img?w[i]:0);
   if(!valid.some(n=>n>0))valid[fallback.findIndex(Boolean)]=1;
@@ -59,14 +63,40 @@ function draw(force=false){
 function ensureTextures(){
  if(!visible())return;
  const quality=settings().texture;
- if(!cache||!ctx||failedQuality===quality){if(!cache?.current()&&!fallback&&!fallbackLoading)originalFallback().then(()=>draw(true));return}
- if(cache.current()?.quality===quality&&requestedQuality===quality)return;
- if(requestedQuality===quality)return;
- requestedQuality=quality;const token=++request;
- cache.select(files,quality).then(entry=>{if(token!==request||!entry||!visible())return;failedQuality='';removeFallback();lastKey='';draw(true)}).catch(e=>{if(token!==request)return;failedQuality=quality;requestedQuality='';console.warn('Astral texture fallback',e);if(!cache.current())originalFallback().then(()=>draw(true));else draw(true)})
+ if(!cache||!ctx||failedQuality===quality){
+  if(!cache?.current()&&!fallback&&!fallbackLoading)originalFallback().then(()=>draw(true));
+  return;
+ }
+ const files=preloadPaths(),key=JSON.stringify([files,quality]);
+ if(requestedKey===key)return;
+ requestedKey=key;
+ const token=++request;
+ cache.select(files,quality).then(entry=>{
+  if(token!==request||!entry)return;
+  failedQuality='';
+  removeFallback();
+  lastKey='';
+  draw(true);
+ }).catch(e=>{
+  if(token!==request)return;
+  failedQuality=quality;
+  requestedKey='';
+  console.warn('Astral texture fallback',e);
+  cache.clear();
+  originalFallback().then(()=>draw(true));
+ });
 }
-function sync(){if(timer!==null){clearTimeout(timer);timer=null}if(!visible())return;ensureTextures();draw();timer=setTimeout(sync,1000-Date.now()%1000)}
-function release(){fallbackGeneration++;fallbackLoading=null;if(timer!==null)clearTimeout(timer);timer=null;request++;requestedQuality='';failedQuality='';cache?.clear();removeFallback();lastKey='';canvas.style.display='none';canvas.width=canvas.height=1}
+function sync(){
+ if(timer!==null){clearTimeout(timer);timer=null}
+ if(!visible())return;
+ ensureTextures();
+ draw();
+ // Only a blend needs per-second updates. All phase boundaries are on full minutes.
+ const now=localHour();
+ const period=preloadPaths(now).length>1||preloadPaths(now+1/3600).length>1?1000:60000;
+ timer=setTimeout(sync,period-Date.now()%period);
+}
+function release(){fallbackGeneration++;fallbackLoading=null;if(timer!==null)clearTimeout(timer);timer=null;request++;requestedKey='';failedQuality='';cache?.clear();removeFallback();lastKey='';canvas.style.display='none';canvas.width=canvas.height=1}
 window.AstralGraphics?.subscribe(()=>{if(settings().texture!==failedQuality)failedQuality='';ensureTextures();draw(true)});
 if(typeof ResizeObserver==='function')new ResizeObserver(sync).observe(lobby);else window.addEventListener('resize',sync);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release();else sync()});
