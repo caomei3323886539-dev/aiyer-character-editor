@@ -122,7 +122,7 @@ function show(box,c,page,i,select,saved){
    else if(serviceMessage)status.textContent=serviceMessage;
    list.replaceChildren();
    for(const level of config.levels.filter(item=>item.reward&&item.level>1)){
-    const reward=level.level===20&&c.id==='CHR-900001'?'空之镰 ×1':level.reward;
+    const reward=level.level===20&&c.id==='CHR-900001'?'空之翼 ×1':level.reward;
     const entry=el(list,'div',null,level.level===20?'cp-bond-featured':'');
     el(entry,'strong','Lv.'+level.level+'　'+reward);
     el(entry,'small',level.totalExp.toLocaleString()+' EXP · 生命 +'+level.hp+' · 攻击 +'+level.attack);

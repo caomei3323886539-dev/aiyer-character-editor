@@ -98,7 +98,7 @@ with sync_playwright() as pw:
       };
       window.dispatchEvent(new Event('astral-account-change'));
     }""")
-    p.get_by_role('button',name='领取空之镰').click()
+    p.get_by_role('button',name='领取空之翼').click()
     p.get_by_role('button',name='自动添加').click()
     p.get_by_text('Lv.1 → Lv.2　经验 +100　保留 0　消耗 100 因玛那',exact=True).wait_for()
     p.get_by_role('button',name='确认强化').click()

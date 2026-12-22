@@ -118,7 +118,7 @@
     }
     if(!owned){
       node('p','','斯蕾缇娅羁绊 Lv.20 后可领取一次。',wrap);
-      action('领取空之镰',()=>view.mutateWeapon('claim'),!data.eligible);
+      action('领取'+weapon.name,()=>view.mutateWeapon('claim'),!data.eligible);
       return;
     }
     const cap=model.caps[owned.stage];
@@ -277,7 +277,7 @@
         void window.AstralWallet?.refresh();
       }catch(e){
         if(!live()||revision!==ticket||owner!==view.actor())return;
-        const messages={WEAPON_STALE:'武器数据已变化，请按最新状态重新操作。',WEAPON_ALREADY_CLAIMED:'空之镰已领取。',
+        const messages={WEAPON_STALE:'武器数据已变化，请按最新状态重新操作。',WEAPON_ALREADY_CLAIMED:'该武器已领取。',
           WEAPON_BOND_REQUIRED:'斯蕾缇娅羁绊未达到 Lv.20。',WEAPON_NOT_OPEN:'武器养成尚未开放。',
           WEAPON_ASCENSION_LOCKED:'未达到进阶条件。',WEAPON_LEVEL_CAP:'已达到当前等级上限。',
           WEAPON_NOT_OWNED:'当前账号尚未持有此武器。',WEAPON_REQUEST_CONFLICT:'提交已失效，请同步后重试。',
