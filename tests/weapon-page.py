@@ -58,12 +58,12 @@ with sync_playwright() as pw:
       });
     }""")
     p.locator('.awr-material-card').first.wait_for()
-    artwork=p.get_by_role('img',name='空之翼武器原画')
+    artwork=p.get_by_role('img',name='空之镰武器原画')
     artwork.wait_for()
     p.wait_for_function("document.querySelector('.awr-weapon-illustration').naturalWidth === 1536")
     assert artwork.evaluate("img=>img.naturalHeight===1024&&getComputedStyle(img).objectFit==='contain'")
     assert p.get_by_text('武器资料预览 · 领取、装备和培养待开放。',exact=True).is_visible()
-    assert p.get_by_role('button',name='领取空之翼').count()==0
+    assert p.get_by_role('button',name='领取空之镰').count()==0
     assert p.locator('.awr-material-count').all_text_contents()==['持有 —']*4
     assert p.evaluate('queries')==0
     p.get_by_role('button',name='登录账号').click()
@@ -107,7 +107,7 @@ with sync_playwright() as pw:
       };
       window.dispatchEvent(new Event('astral-account-change'));
     }""")
-    p.get_by_role('button',name='领取空之翼').click()
+    p.get_by_role('button',name='领取空之镰').click()
     p.get_by_role('button',name='自动添加').click()
     p.get_by_text('Lv.1 → Lv.2　经验 +100　保留 0　消耗 100 因玛那',exact=True).wait_for()
     p.get_by_role('button',name='确认强化').click()

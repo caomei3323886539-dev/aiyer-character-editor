@@ -93,8 +93,8 @@
     const data=view.weaponData;
     if(!model)return;
     const wrap=node('section','awr-official-weapon',null,pane);
-    wrap.setAttribute('aria-label','空之翼档案');
     const {weapon}=model,owned=data?.weapon;
+    wrap.setAttribute('aria-label',weapon.name+'档案');
     const label=n=>Number(n).toLocaleString('zh-CN');
     const overview=node('div','awr-weapon-overview',null,wrap);
     const illustration=image(overview,'awr-weapon-illustration',weapon.artwork,weapon.name+'武器原画');
