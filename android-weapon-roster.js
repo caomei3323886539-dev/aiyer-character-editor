@@ -91,18 +91,27 @@
   function drawOfficialWeapon(pane,view){
     const model=window.AstralWeaponGrowth;
     const data=view.weaponData;
-    if(!model||!data?.enabled){
-      node('p','awr-material-hint','武器持有、装备和培养尚未开放。',pane);
+    if(!model)return;
+    const wrap=node('section','awr-official-weapon',null,pane);
+    wrap.setAttribute('aria-label','空之翼档案');
+    const {weapon}=model,owned=data?.weapon;
+    const label=n=>Number(n).toLocaleString('zh-CN');
+    const overview=node('div','awr-weapon-overview',null,wrap);
+    const illustration=image(overview,'awr-weapon-illustration',weapon.artwork,weapon.name+'武器原画');
+    illustration.width=1536;
+    illustration.height=1024;
+    illustration.decoding='async';
+    illustration.onerror=()=>{illustration.remove();overview.classList.add('awr-weapon-art-missing');};
+    const copy=node('div','awr-weapon-copy',null,overview);
+    node('h3','',weapon.name+' · ★★★★★ · 空数 · '+weapon.type,copy);
+    const stats=model.stats(owned?.level??1);
+    node('p','',`攻击 +${stats.attack}　空数伤害 +${stats.elementDamage}%　暴击率 +${stats.critRate}%　暴击伤害 +${stats.critDamage}%`,copy);
+    node('p','',weapon.passive,copy);
+    node('p','',weapon.resonance,copy);
+    if(!data?.enabled){
+      node('p','awr-material-hint','武器资料预览 · 领取、装备和培养待开放。',wrap);
       return;
     }
-    const wrap=node('section','awr-official-weapon',null,pane);
-    const {weapon}=model,owned=data.weapon;
-    const label=n=>Number(n).toLocaleString('zh-CN');
-    node('h3','',weapon.name+' · ★★★★★ · 空数 · '+weapon.type,wrap);
-    const stats=model.stats(owned?.level??1);
-    node('p','',`攻击 +${stats.attack}　空数伤害 +${stats.elementDamage}%　暴击率 +${stats.critRate}%　暴击伤害 +${stats.critDamage}%`,wrap);
-    node('p','',weapon.passive,wrap);
-    node('p','',weapon.resonance,wrap);
     const status=node('p','',view.weaponNotice||'',wrap);
     status.setAttribute('role','status');
     const controls=node('div','awr-weapon-actions',null,wrap);

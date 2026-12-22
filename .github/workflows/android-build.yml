@@ -90,6 +90,10 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/dimensions-tests" --no-save @electric-sql/pglite@0.3.14
           node --test tests/dimensions-account-client.test.cjs
           NODE_PATH="$RUNNER_TEMP/dimensions-tests/node_modules" node --test backend/astral-online/tests/character-dimensions.test.cjs backend/astral-online/tests/weapon-growth.test.cjs tests/weapon-growth.test.cjs
+      - name: Verify approved W0001 artwork source and landscape layout
+        run: |
+          python3 android/tools/verify_weapon_art.py
+          CHROME="$(which google-chrome)" python tests/weapon-page.py
       - name: Verify approved world artwork source
         run: python3 android/tools/verify_world_art.py
       - name: Account, lobby and R2 client regression
@@ -169,6 +173,7 @@ jobs:
               assert all(marker not in apk.read("assets/android-landscape.html") for marker in (b"android-character-editor.js", b"archive-store.js", b"AstralArchiveStore", b"AstralSaveBackup"))
           PYAPK
           python3 android/tools/verify_world_art.py "$APK"
+          python3 android/tools/verify_weapon_art.py "$APK"
           unzip -Z1 "$APK" | grep -Fx 'assets/android-lobby-topbar.js'
           for file in android-account-vault.js astral-account-client.js android-account-qa.js android-account-qa.css astral-equipment-version.js astral-equipment-update.js astral-equipment-cache.js astral-equipment-package.js astral-equipment-art.js astral-equipment-studio.js astral-equipment-library.js astral-character-protocol.js astral-character-resources.js combat-cycle-v5.js combat-adapter-v52.js astral-portrait-elements.js astral-portrait-synergy.js astral-portrait-skills.js astral-portrait-combat.js astral-portrait-team.js astral-hunt-progress.js astral-portrait-vfx.js astral-battle-cinematic.js android-battle-cinematic.css assets/battle-cinematic-v1/config.json android-portrait-battle.js android-portrait-battle.css assets/character/portrait-frame.png assets/terminal-atlas/hunt.png assets/astral-element-skill-art.json assets/battle-vfx-v1/atlas-0.png assets/battle-vfx-v1/atlas-1.png assets/battle-vfx-v1/atlas-2.png assets/audio/sfx/apb-hit.wav assets/audio/sfx/apb-element.wav assets/audio/sfx/apb-ultimate.wav assets/audio/sfx/apb-heal.wav assets/audio/sfx/apb-shield.wav assets/audio/sfx/apb-buff.wav; do
             unzip -Z1 "$APK" | grep -Fx "assets/$file"

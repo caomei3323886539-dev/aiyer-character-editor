@@ -116,3 +116,8 @@
 .awr-official-weapon .awr-pill{min-height:44px;white-space:normal}
 .awr-weapon-actions,.awr-train-fields{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .awr-train-fields input{min-height:44px;width:5.2em}
+.awr-weapon-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(8px,2vw,20px);align-items:center}
+.awr-weapon-illustration{display:block;width:100%;height:auto;max-height:42dvh;object-fit:contain}
+.awr-weapon-copy{display:grid;gap:6px;min-width:0}
+.awr-weapon-overview.awr-weapon-art-missing{grid-template-columns:minmax(0,1fr)}
+@media(max-width:500px){.awr-weapon-overview{grid-template-columns:minmax(0,1fr)}}

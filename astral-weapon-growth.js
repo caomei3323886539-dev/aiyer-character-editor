@@ -12,7 +12,7 @@
   5:Object.freeze([{stones:10,inmana:30000},{stones:20,inmana:60000}].map(Object.freeze)),
   4:Object.freeze([{stones:8,inmana:24000},{stones:16,inmana:48000}].map(Object.freeze))
  });
- const weapon=Object.freeze({id,owner,revision:1,name:'空之翼',stars:5,element:'空数',type:'巨镰',
+ const weapon=Object.freeze({id,owner,revision:1,name:'空之翼',artwork:'assets/official-weapons/W0001/r1/artwork.png',stars:5,element:'空数',type:'巨镰',
   passive:'虚空裁律 · 空数伤害 +18%，无视目标 15% 空数抗性',
   resonance:'天穹终裁 · 斯蕾缇娅装备时，魔力获取效率 +20%；天击伤害 +30%，额外无视 15% 空数抗性'});
  function required(level,stars){

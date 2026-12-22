@@ -58,6 +58,12 @@ with sync_playwright() as pw:
       });
     }""")
     p.locator('.awr-material-card').first.wait_for()
+    artwork=p.get_by_role('img',name='空之翼武器原画')
+    artwork.wait_for()
+    p.wait_for_function("document.querySelector('.awr-weapon-illustration').naturalWidth === 1536")
+    assert artwork.evaluate("img=>img.naturalHeight===1024&&getComputedStyle(img).objectFit==='contain'")
+    assert p.get_by_text('武器资料预览 · 领取、装备和培养待开放。',exact=True).is_visible()
+    assert p.get_by_role('button',name='领取空之翼').count()==0
     assert p.locator('.awr-material-count').all_text_contents()==['持有 —']*4
     assert p.evaluate('queries')==0
     p.get_by_role('button',name='登录账号').click()
@@ -71,6 +77,9 @@ with sync_playwright() as pw:
             p.get_by_role('button',name=label).click()
             assert p.evaluate('weaponRoute')==key
         assert p.locator('.awr-supplies').evaluate('(el)=>el.scrollWidth<=el.clientWidth+1')
+        rect=artwork.bounding_box()
+        assert rect and rect['width']>80 and rect['height']>55
+        assert rect['x']>=0 and rect['x']+rect['width']<=width
     p.evaluate("owner='pending';window.dispatchEvent(new Event('astral-account-change'))")
     p.wait_for_function('typeof window.resolveInventory==="function"')
     p.evaluate("owner=null;window.dispatchEvent(new Event('astral-account-change'));resolveInventory([{id:'005',amount:99}])")

@@ -67,6 +67,7 @@ LOCKED_TEXT = {
 }
 # Byte-checked APK images must keep their Git path and bytes after staging.
 LOCKED_BINARY = {
+    "assets/official-weapons/W0001/r1/artwork.png",
     "assets/lobby-suntrack/mail.png",
     "assets/lobby-suntrack/settings.png",
     "assets/lobby-suntrack/switch.png",
