@@ -93,7 +93,7 @@ test('server replay pins old and new configs, mark state and source identity sep
 });
 test('bounty and hunt use the same R2 account stats, and bounty resume keeps its original snapshot',async()=>{
  const uid='00000000-0000-4000-8000-000000000001';
- let saved, growthReads=0, bondReads=0, challenges=0, commands=[], denyBond=false;
+ let saved, growthReads=0, bondReads=0, challenges=0, commands=[], denyBond=false, weapon=null;
  const growth={characterId:id,user_id:uid,level:21,talents:[1,3]};
  const bond={character_id:id,user_id:uid,level:3,hp:240,attack:72};
  const rpcName=u=>u.split('/').at(-1);
@@ -109,6 +109,9 @@ test('bounty and hunt use the same R2 account stats, and bounty resume keeps its
    bondReads++;
    return denyBond?Response.json({message:'BOND_NOT_OWNED'},{status:403}):Response.json(bond);
   }
+  if(name==='astral_weapon_growth')return weapon?
+   Response.json({schemaVersion:1,user_id:uid,enabled:true,eligible:true,weapon,inmana:'0',materials:{}}):
+   Response.json({code:'PGRST202'},{status:404});
   if(name==='astral_bounty_battle_state'){
    if(args.p_action==='init')saved=args.p_snapshot;
    if(args.p_action==='advance'&&args.p_command)commands=[...commands,args.p_command];
@@ -165,6 +168,15 @@ test('bounty and hunt use the same R2 account stats, and bounty resume keeps its
  assert.deepEqual(await req('start',{tier:1,direction:'character_exp',protocol:R2_PROTOCOL},400),
   {code:'BOUNTY_ROSTER_UNAVAILABLE'});
  assert.equal(challenges,2,'unconfirmed bond does not consume stamina');
+ denyBond=false;commands=[];
+ weapon={id:'W0001',revision:1,stars:5,level:50,stage:2,xp:0,serial:9,equipped:true};
+ await req('start',{tier:1,direction:'character_exp',protocol:R2_PROTOCOL});
+ assert.equal(saved.allies[0].base.attack,O.slaytiaStats(22).attack+108+720);
+ assert.equal(saved.allies[0].elemental.elements['空数'].neutralResistance,15);
+ assert.equal(saved.allies[0].config.skills[3].slaytiaR2.weaponUltimate.ignore,15);
+ weapon=null;
+ await req('resume');
+ assert.equal(saved.allies[0].config.skills[3].slaytiaR2.weaponUltimate.damage,30);
 });
 
 test('public compatibility routes retain original R1 art after activation and never publish a hidden role',async()=>{

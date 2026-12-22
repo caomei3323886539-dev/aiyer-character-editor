@@ -31,8 +31,14 @@ function step(s,i=0){if(s.result)return s;const side=actor(s),other=side==='ally
  const patternTotal=pattern?.reduce((sum,v)=>sum+v,0)||0;
  if(pattern)totals.damage=effective(a,'attack')*(1+resonance/100)*patternTotal/100*(1+.03*stacks);
  totals.damage*=1+mods.damageBonus;
- const elementalSource=resonance?{...a.elemental,elements:{...a.elemental?.elements,'空数':{...a.elemental?.elements?.['空数'],
+ let elementalSource=resonance?{...a.elemental,elements:{...a.elemental?.elements,'空数':{...a.elemental?.elements?.['空数'],
   elementDamage:(a.elemental?.elements?.['空数']?.elementDamage||0)+10}}}:a.elemental;
+ if(r2?.weaponUltimate?.damage===30&&r2.weaponUltimate.ignore===15&&i===3){
+  totals.damage*=1.3;
+  const own=elementalSource?.elements?.['空数'];
+  if(own)elementalSource={...elementalSource,elements:{...elementalSource.elements,
+   '空数':{...own,neutralResistance:Math.min(100,own.neutralResistance+15)}}};
+ }
  const kind=isProfile?k.effects.find(e=>e.type==='damage')?.element||'':a.elemental?.defaultElement?'innate':'';
  const w=Y.weapon(a,b,i,kind,totals,support.some(e=>e.type==='heal'&&e.amount>0),paid,Math.max(0,k.cooldown-Math.floor(mods.cooldownReduction)));a.weaponState=w.state;
  a.mp=Math.max(0,a.mp-paid);a.hp=Math.max(0,a.hp-totals.hpCost);

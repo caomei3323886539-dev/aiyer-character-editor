@@ -56,12 +56,16 @@
    roster.push(...await Promise.all(released.slice(i,i+4).map(async c=>{
     const canBattle=catalog.validateSlaytiaRelease(c);
     const collectionLevel=owned.levels.get(c.id);
-    let growth=null;
+    let growth=null,weapon=null;
     if(canBattle&&c.revision===2){
      try{growth=await window.AstralAccountUI.characterGrowth(c.id)}
      catch(error){
       growth=cached?.growth?.[c.id]||null;
       if(!growth)throw error;
+     }
+     if(window.AstralAccountUI.weaponGrowth){
+      try{weapon=(await window.AstralAccountUI.weaponGrowth()).weapon??null}
+      catch(error){if(!cached?.growth?.[c.id])throw error}
      }
     }
     const [portrait,battlePortrait]=await Promise.all([
@@ -69,6 +73,7 @@
     ]);
     const bond=bonds.get(c.id);
     const battle=canBattle&&c.revision===2?catalog.slaytiaR2Battle(c,growth,bond,stamp.owner):null;
+    if(battle)battle.snapshot=window.AstralWeaponGrowth?.applyBattle(c,battle.snapshot,weapon)??battle.snapshot;
     if(growth)growths.set(c.id,growth);
     const level=battle?.level??collectionLevel;
     const combat=canBattle?battle?.combat??{level,baseAttributes:Object.fromEntries(

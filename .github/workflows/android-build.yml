@@ -23,6 +23,9 @@ on:
       - 'backend/astral-online/character-dimensions.sql'
       - 'backend/astral-online/magic-gear-launch.sql'
       - 'backend/astral-online/tests/character-dimensions.test.cjs'
+      - 'backend/astral-online/weapon-growth-v1.sql'
+      - 'backend/astral-online/tests/weapon-growth.test.cjs'
+      - 'tests/weapon-growth.test.cjs'
       - '.github/workflows/android-build.yml'
       - '.github/workflows/unified-release-preflight.yml'
       - '.github/workflows/automatic-production-publish.yml'
@@ -86,7 +89,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/dimensions-tests" --no-save @electric-sql/pglite@0.3.14
           node --test tests/dimensions-account-client.test.cjs
-          NODE_PATH="$RUNNER_TEMP/dimensions-tests/node_modules" node --test backend/astral-online/tests/character-dimensions.test.cjs
+          NODE_PATH="$RUNNER_TEMP/dimensions-tests/node_modules" node --test backend/astral-online/tests/character-dimensions.test.cjs backend/astral-online/tests/weapon-growth.test.cjs tests/weapon-growth.test.cjs
       - name: Verify approved world artwork source
         run: python3 android/tools/verify_world_art.py
       - name: Account, lobby and R2 client regression

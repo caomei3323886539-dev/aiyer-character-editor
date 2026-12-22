@@ -7,7 +7,7 @@ catalog=json.loads(Path('assets/materials/materials.json').read_text())['materia
 # Load the full Android stylesheet cascade, including global button defaults.
 source=re.sub(r'<script.*?</script>', '', Path('android-landscape.html').read_text().split('</head>')[0],flags=re.S)
 source+='</head><body><section class="work awr-work" id="work"><header></header><div id="workspace"></div></section>'
-for js in ['android-four-chrome','astral-system-ui','astral-materials','android-weapon-roster']:
+for js in ['android-four-chrome','astral-system-ui','astral-materials','astral-weapon-growth','android-weapon-roster']:
     source+=f'<script src="{js}.js"></script>'
 def route(r):
     name=unquote(urlparse(r.request.url).path).lstrip('/')
@@ -82,5 +82,28 @@ with sync_playwright() as pw:
     p.get_by_role('button',name='同步库存').click()
     p.get_by_text('账号库存',exact=True).wait_for()
     assert p.locator('.awr-material-count').all_text_contents()==['持有 3','持有 6','持有 0','持有 1']
+    p.evaluate("""()=>{
+      window.weaponCalls=[];
+      window.weaponState={enabled:true,eligible:true,weapon:null,inmana:'600000',
+        materials:{'005':30,'006':6,'007':0,'008':1}};
+      AstralAccountUI.weaponGrowth=async(action='read',payload={})=>{
+        if(action==='claim')weaponState.weapon={id:'W0001',revision:1,stars:5,level:1,stage:0,xp:0,serial:0,equipped:false};
+        if(action==='train'){
+          weaponCalls.push(payload);
+          const plan=AstralWeaponGrowth.preview(weaponState.weapon,payload.p_stones);
+          Object.assign(weaponState.weapon,plan,{serial:1});
+          weaponState.materials['006']--;
+        }
+        return structuredClone(weaponState);
+      };
+      window.dispatchEvent(new Event('astral-account-change'));
+    }""")
+    p.get_by_role('button',name='领取空之镰').click()
+    p.get_by_role('button',name='自动添加').click()
+    p.get_by_text('Lv.1 → Lv.2　经验 +100　保留 0　消耗 100 因玛那',exact=True).wait_for()
+    p.get_by_role('button',name='确认强化').click()
+    p.get_by_text('Lv.2 / 30',exact=False).wait_for()
+    assert p.evaluate("weaponCalls[0].p_stones['006']")==1
+    assert p.evaluate("weaponCalls[0].p_expected")==0
     assert not errors,errors
     print('Weapon archive and material inventory passed at 640×400 and wider landscape sizes')

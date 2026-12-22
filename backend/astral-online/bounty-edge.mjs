@@ -1,3 +1,4 @@
+import weapons from '../../astral-weapon-growth.js';
 import catalog from '../../astral-official-catalog.js';
 import skills from '../../astral-portrait-skills.js';
 import elements from '../../astral-portrait-elements.js';
@@ -20,14 +21,15 @@ async function ownedTeam(rows, collection, actor, rpc) {
   let character=row;
   let snapshot;
   if(row.revision===2){
-    const [growth,bond]=await Promise.all([
+    const [growth,bond,weapon]=await Promise.all([
       rpc('astral_character_growth',{p_character:row.id}),
-      rpc('astral_bond',{p_character:row.id,p_action:'read'})
+      rpc('astral_bond',{p_character:row.id,p_action:'read'}),
+      rpc('astral_weapon_growth',{p_action:'read'}).catch(e=>{if(e.code==='WEAPON_RPC_MISSING')return null;throw e})
     ]);
     try{
       const battle=catalog.slaytiaR2Battle(row,growth,bond,actor);
       character={...row,level:battle.level,combat:battle.combat,slaytiaRules:battle.slaytiaRules};
-      snapshot=battle.snapshot;
+      snapshot=weapons.applyBattle(character,battle.snapshot,weapon?weapons.check(weapon,actor).weapon:null);
     }catch{throw error('BOUNTY_ROSTER_UNAVAILABLE')}
   }else{
     // Older clients keep the historical R1 battle rules.
@@ -80,6 +82,7 @@ export function createBountyHandler({ url, anonKey, serviceKey, fetcher=fetch, r
       const body=await response.json();
       if(!response.ok) {
         const message=body?.message;
+        if(path.endsWith('/astral_weapon_growth')&&response.status===404)throw error('WEAPON_RPC_MISSING');
         if(response.status===403&&['GROWTH_NOT_OWNED','BOND_NOT_OWNED'].includes(message))
           throw error('BOUNTY_ROSTER_UNAVAILABLE');
         if(!admin&&(response.status===401||path==='/auth/v1/user'&&response.status===403))throw error('INVALID_SESSION');

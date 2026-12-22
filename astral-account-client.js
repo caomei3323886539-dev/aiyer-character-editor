@@ -46,7 +46,7 @@ function clearOwnedRosterSnapshot(accountId,storage=defaultStorage()){
 }
 class AccountError extends Error{constructor(code,status=0){super(code);this.code=code;this.status=status}}
 const fail=(code,status)=>{throw new AccountError(code,status)};
-const known=new Set(['AUTH_REQUIRED','INVALID_SESSION','VERIFIED_ACCOUNT_REQUIRED','ACCOUNT_NOT_PROVISIONED','ACCOUNT_INACTIVE','INVALID_NICKNAME','RATE_LIMITED','UPSTREAM_UNAVAILABLE','ORIGIN_DENIED','BOND_NOT_OWNED','BOND_REWARD_UNAVAILABLE','BOUNTY_ROSTER_REQUIRED','BOUNTY_ROSTER_UNAVAILABLE','BOUNTY_ACCOUNT_UNAVAILABLE','BOUNTY_UPSTREAM','GROWTH_NOT_OWNED','BOUNTY_DISABLED','BOUNTY_SWEEP_LOCKED','BOUNTY_TIER_LOCKED','BOUNTY_REQUEST_CONFLICT','STA_INSUFFICIENT','GROWTH_LEVEL_CAP','GROWTH_ASCENSION_LOCKED','GROWTH_STALE','AMI_INSUFFICIENT_MATERIALS','WALLET_INSUFFICIENT_BALANCE','DIM_STALE','DIM_RULE_NOT_OPEN','DIM_INSUFFICIENT_STONES','DIM_SKILL_CAP','DIM_ALREADY_ACTIVATED','DIM_GEAR_EXISTS','DIM_GEAR_MISSING','DIM_MAX_LOCKS','DIM_INVALID','DIM_REQUEST_CONFLICT']);
+const known=new Set(['AUTH_REQUIRED','INVALID_SESSION','VERIFIED_ACCOUNT_REQUIRED','ACCOUNT_NOT_PROVISIONED','ACCOUNT_INACTIVE','INVALID_NICKNAME','RATE_LIMITED','UPSTREAM_UNAVAILABLE','ORIGIN_DENIED','BOND_NOT_OWNED','BOND_REWARD_UNAVAILABLE','BOUNTY_ROSTER_REQUIRED','BOUNTY_ROSTER_UNAVAILABLE','BOUNTY_ACCOUNT_UNAVAILABLE','BOUNTY_UPSTREAM','GROWTH_NOT_OWNED','BOUNTY_DISABLED','BOUNTY_SWEEP_LOCKED','BOUNTY_TIER_LOCKED','BOUNTY_REQUEST_CONFLICT','STA_INSUFFICIENT','GROWTH_LEVEL_CAP','GROWTH_ASCENSION_LOCKED','GROWTH_STALE','AMI_INSUFFICIENT_MATERIALS','WALLET_INSUFFICIENT_BALANCE','WEAPON_NOT_OPEN','WEAPON_NOT_OWNED','WEAPON_STALE','WEAPON_ALREADY_CLAIMED','WEAPON_BOND_REQUIRED','WEAPON_LEVEL_CAP','WEAPON_ASCENSION_LOCKED','WEAPON_REQUEST_CONFLICT','WEAPON_INVALID_REQUEST','DIM_STALE','DIM_RULE_NOT_OPEN','DIM_INSUFFICIENT_STONES','DIM_SKILL_CAP','DIM_ALREADY_ACTIVATED','DIM_GEAR_EXISTS','DIM_GEAR_MISSING','DIM_MAX_LOCKS','DIM_INVALID','DIM_REQUEST_CONFLICT']);
 function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.crypto,vault=null,buildCode,urlBases,storage}={}){
  const catalogs=fetcher===globalThis.fetch?publicCatalogs:new Map();
  const store=storage??defaultStorage();
@@ -487,6 +487,19 @@ function create({fetcher=globalThis.fetch,now=Date.now,cryptoApi=globalThis.cryp
       result.hp!==(result.level-1)*120||result.attack!==(result.level-1)*36||
       typeof result.talkedToday!=='boolean'||!Array.isArray(result.claimed)||result.claimed.some(n=>![15,25,50].includes(n)||n>result.level))fail('INVALID_RESPONSE');
    return result;
+  },
+  weaponGrowth:async(action='read',payload={})=>{
+   if(!['read','claim','train','ascend','equip','unequip'].includes(action))fail('INVALID_ACTION');
+   const owner=account?.user_id;
+   try{
+    const result=await accountRpc('astral_weapon_growth',{...payload,p_action:action},action==='read');
+    const model=globalThis.AstralWeaponGrowth;
+    if(owner!==account?.user_id||!model)fail('INVALID_RESPONSE');
+    return model.check(result,owner);
+   }catch(error){
+    if(action==='read'&&error.status===404)return {enabled:false};
+    throw error;
+   }
   },
   characterGrowth,characterDimensions,
   bounty:bountyRequest,

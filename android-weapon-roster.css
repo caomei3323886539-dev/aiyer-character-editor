@@ -112,3 +112,7 @@
 .awr-material-copy{display:grid;gap:4px;overflow-wrap:anywhere}
 .awr-material-count{color:#17365e;font-weight:800}
 @media(max-width:500px){.awr-material-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.awr-official-weapon{display:grid;gap:8px;padding:12px;border:1px solid #b7d1eb;border-radius:10px;background:#fff}
+.awr-official-weapon .awr-pill{min-height:44px;white-space:normal}
+.awr-weapon-actions,.awr-train-fields{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.awr-train-fields input{min-height:44px;width:5.2em}

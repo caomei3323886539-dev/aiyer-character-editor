@@ -37,7 +37,7 @@ function officialSlaytia(c,snapshot){
   if(i===0)effects.push({type:'manaGain',value:Math.round(mp*.05),fixedRecovery:true});
   if(i===2&&!r2)effects.push({type:'buff',stat:'attack',percent:unlocked('星间回响')?25:18,duration:1});
   return {slot:slots[i],name:k.name,cost:Math.round(mp*k.costPct*(i===1&&unlocked('空枢行迹')?0.85:1)/100),cooldown:Math.max(0,k.cooldown-1),
-   hits:i===1?5:1,...(r2?{slaytiaR2:{revision:'slaytia-r2/1',slot:i,resonance:unlocked('星间回响')?25:18,ultimateMultiplier:unlocked('裂界神辉')?1.2:1}}:{}),minAction:1,effects,enabled:true,issues:[],source:'斯蕾缇娅官方技能'};
+   hits:i===1?5:1,...(r2?{slaytiaR2:{revision:'slaytia-r2/1',slot:i,resonance:unlocked('星间回响')?25:18,ultimateMultiplier:unlocked('裂界神辉')?1.2:1,...(i===3&&snapshot.weaponUltimate?{weaponUltimate:snapshot.weaponUltimate}:{})}}:{}),minAction:1,effects,enabled:true,issues:[],source:'斯蕾缇娅官方技能'};
  });
  // The official four talents are applied above, once per effect.
  const officialNames=new Set(catalog.slaytiaTalents.map(t=>t.name));

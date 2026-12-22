@@ -88,6 +88,91 @@
     };
     draw('element','元素',distinct('element'));
   }
+  function drawOfficialWeapon(pane,view){
+    const model=window.AstralWeaponGrowth;
+    const data=view.weaponData;
+    if(!model||!data?.enabled){
+      node('p','awr-material-hint','武器持有、装备和培养尚未开放。',pane);
+      return;
+    }
+    const wrap=node('section','awr-official-weapon',null,pane);
+    const {weapon}=model,owned=data.weapon;
+    const label=n=>Number(n).toLocaleString('zh-CN');
+    node('h3','',weapon.name+' · ★★★★★ · 空数 · '+weapon.type,wrap);
+    const stats=model.stats(owned?.level??1);
+    node('p','',`攻击 +${stats.attack}　空数伤害 +${stats.elementDamage}%　暴击率 +${stats.critRate}%　暴击伤害 +${stats.critDamage}%`,wrap);
+    node('p','',weapon.passive,wrap);
+    node('p','',weapon.resonance,wrap);
+    const status=node('p','',view.weaponNotice||'',wrap);
+    status.setAttribute('role','status');
+    const controls=node('div','awr-weapon-actions',null,wrap);
+    const disabled=view.weaponBusy||!view.actor()||navigator.onLine===false;
+    const action=(title,fn,lock=false)=>{
+      const b=button('awr-pill',title,controls,fn);
+      b.disabled=disabled||lock;
+      return b;
+    };
+    if(view.pendingWeapon){
+      action('重试上次操作',()=>view.mutateWeapon());
+      return;
+    }
+    if(!owned){
+      node('p','','斯蕾缇娅羁绊 Lv.20 后可领取一次。',wrap);
+      action('领取空之镰',()=>view.mutateWeapon('claim'),!data.eligible);
+      return;
+    }
+    const cap=model.caps[owned.stage];
+    node('p','',`Lv.${owned.level} / ${cap}　进阶 ${owned.stage}/2　已存经验 ${label(owned.xp)}　因玛那 ${data.inmana}`,wrap);
+    action(owned.equipped?'卸下':'装备给斯蕾缇娅',()=>view.mutateWeapon(owned.equipped?'unequip':'equip'));
+    if(owned.level===50)return;
+    if(owned.level===cap){
+      const price=model.costs[owned.stars][owned.stage];
+      action(`进阶 · 虹石 ×${price.stones} + ${label(price.inmana)} 因玛那`,
+        ()=>view.mutateWeapon('ascend'),(data.materials['005']||0)<price.stones||BigInt(data.inmana)<BigInt(price.inmana));
+      return;
+    }
+    const quantities={};
+    const fields=node('div','awr-train-fields',null,wrap);
+    for(const m of (view.materials||[]).filter(m=>m.kind==='weapon-xp')){
+      const row=node('label','',m.name+' ',fields),input=node('input','',null,row);
+      input.type='number';input.min='0';input.step='1';input.max=String(Math.min(data.materials[m.id]||0,999));input.value='0';
+      input.disabled=disabled||input.max==='0';
+      quantities[m.id]=input;
+    }
+    const summary=node('p','',null,wrap);
+    summary.setAttribute('aria-live','polite');
+    let selection={};
+    const train=action('确认强化',()=>view.mutateWeapon('train',selection),true);
+    function update(){
+      train.disabled=true;
+      selection={};
+      for(const [id,input] of Object.entries(quantities)){
+        if(!input.validity.valid){summary.textContent='强化石数量超出可用范围。';return;}
+        if(Number(input.value)>0)selection[id]=Number(input.value);
+      }
+      if(!Object.keys(selection).length){summary.textContent='选择强化石以查看消耗预览。';return;}
+      const plan=model.preview(owned,selection);
+      summary.textContent=`Lv.${owned.level} → Lv.${plan.level}　经验 +${label(plan.effective)}　保留 ${label(plan.xp)}　消耗 ${label(plan.inmana)} 因玛那`+
+        (plan.wasted?'　满级溢出 '+label(plan.wasted)+' 点经验不计费':'');
+      train.disabled=disabled||BigInt(data.inmana)<BigInt(plan.inmana);
+    }
+    action('自动添加',()=>{
+      const need=model.required(owned.level,owned.stars)-owned.xp;
+      let left=need;
+      const ids=Object.keys(quantities).reverse();
+      for(const id of ids){
+        const input=quantities[id],q=Math.min(Number(input.max),Math.floor(left/model.xp[id]));
+        input.value=String(q);left-=q*model.xp[id];
+      }
+      if(left>0){
+        const extra=ids.reverse().find(id=>Number(quantities[id].value)<Number(quantities[id].max));
+        if(extra)quantities[extra].value=String(Number(quantities[extra].value)+1);
+      }
+      update();
+    });
+    for(const input of Object.values(quantities))input.addEventListener('input',update);
+    update();
+  }
   function drawSupplies(stage,view){
     const pane=node('section','awr-panel awr-supplies',null,stage);
     pane.setAttribute('aria-label','武器养成材料');
@@ -118,7 +203,7 @@
       const count=view.amounts?.get(material.id);
       node('span','awr-material-count',count===undefined?'持有 —':'持有 '+count.toLocaleString('zh-CN'),copy);
     }
-    node('p','awr-material-hint','武器持有、装备和培养尚未开放。',pane);
+    drawOfficialWeapon(pane,view);
   }
   function syncAccountMaterials(view){
     let revision=0,loadCatalog=null;
@@ -128,10 +213,11 @@
     view.actor=()=>api?.state()?.account?.user_id;
     view.inventoryStatus='正在加载材料…';
     const reload=async({focus=false}={})=>{
-      if(!live())return;
+      if(!live()||view.weaponBusy)return;
       const owner=view.actor(),ticket=++revision;
       const valid=()=>live()&&ticket===revision&&view.actor()===owner;
       view.amounts=null;
+      view.weaponData=null;
       view.inventoryBusy=!!owner&&online();
       view.inventoryStatus=owner?(online()?'正在同步库存…':'离线，库存未同步'):'登录后查看库存';
       if(focus)view.focusMaterialRefresh=true;
@@ -147,11 +233,15 @@
           view.catalogFailed=false;
         }
         if(!owner||!online())return;
-        const rows=await api.materialInventory();
+        const state=await api.weaponGrowth?.();
+        if(!valid()||!online())return;
+        const rows=state?.enabled?view.materials.map(m=>({id:m.id,amount:state.materials[m.id]??0})):
+          await api.materialInventory();
         if(!valid()||!online())return;
         const amounts=new Map(rows.map(row=>[row.id,row.amount]));
         if(!view.materials.every(row=>Number.isSafeInteger(amounts.get(row.id))&&amounts.get(row.id)>=0))
           throw Error('Weapon material inventory incomplete');
+        view.weaponData=state;
         view.amounts=amounts;
         view.inventoryStatus='账号库存';
       }catch{
@@ -169,13 +259,50 @@
         }
       }
     };
+    view.mutateWeapon=async(action,stones)=>{
+      if(!live()||view.weaponBusy||!online()||!view.actor()||!api?.weaponGrowth)return;
+      const owner=view.actor(),ticket=++revision;
+      const request=view.pendingWeapon??{action,payload:{p_request:crypto.randomUUID(),
+        ...(action==='claim'?{}:{p_expected:view.weaponData.weapon.serial}),
+        ...(action==='train'?{p_stones:stones}:{})}};
+      view.pendingWeapon=request;
+      view.weaponBusy=true;
+      view.weaponNotice='正在提交…';
+      render();
+      try{
+        await api.weaponGrowth(request.action,request.payload);
+        if(!live()||revision!==ticket||owner!==view.actor())return;
+        view.pendingWeapon=null;
+        view.weaponNotice='武器数据已保存。';
+        void window.AstralWallet?.refresh();
+      }catch(e){
+        if(!live()||revision!==ticket||owner!==view.actor())return;
+        const messages={WEAPON_STALE:'武器数据已变化，请按最新状态重新操作。',WEAPON_ALREADY_CLAIMED:'空之镰已领取。',
+          WEAPON_BOND_REQUIRED:'斯蕾缇娅羁绊未达到 Lv.20。',WEAPON_NOT_OPEN:'武器养成尚未开放。',
+          WEAPON_ASCENSION_LOCKED:'未达到进阶条件。',WEAPON_LEVEL_CAP:'已达到当前等级上限。',
+          WEAPON_NOT_OWNED:'当前账号尚未持有此武器。',WEAPON_REQUEST_CONFLICT:'提交已失效，请同步后重试。',
+          AMI_INSUFFICIENT_MATERIALS:'强化材料不足。',WALLET_INSUFFICIENT_BALANCE:'因玛那不足。'};
+        if(messages[e.code])view.pendingWeapon=null;
+        view.weaponNotice=messages[e.code]||'提交结果未确认，可重试原操作。';
+      }finally{
+        if(live()&&revision===ticket&&owner===view.actor()){
+          view.weaponBusy=false;
+          if(view.pendingWeapon)render();else void reload();
+        }
+      }
+    };
     const refresh=()=>void reload();
-    for(const event of ['astral-account-change','offline','online'])window.addEventListener(event,refresh);
+    const changeAccount=()=>{
+      ++revision;view.pendingWeapon=null;view.weaponNotice='';view.weaponBusy=false;refresh();
+    };
+    window.addEventListener('astral-account-change',changeAccount);
+    for(const event of ['offline','online'])window.addEventListener(event,refresh);
     document.addEventListener('visibilitychange',refresh);
     view.syncInventory=reload;
     view.cleanup=()=>{
       ++revision;
-      for(const event of ['astral-account-change','offline','online'])window.removeEventListener(event,refresh);
+      window.removeEventListener('astral-account-change',changeAccount);
+      for(const event of ['offline','online'])window.removeEventListener(event,refresh);
       document.removeEventListener('visibilitychange',refresh);
     };
     refresh();
