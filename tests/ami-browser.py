@@ -6,7 +6,7 @@ import hashlib, json
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox'])
  for folder in ['.']:
-  html='<!DOCTYPE html><style>*{box-sizing:border-box}body{margin:0}button{font-family:inherit}</style>'+''.join('<link rel="stylesheet" href="'+f+'.css">' for f in (['android-fonts','android-back-button','android-backpack','astral-system-ui','astral-sun-systems','android-four-chrome']))+'<main id="work" class="work abp-work"><div id="workspace"></div></main><script src="astral-materials.js"></script><script src="android-backpack.js"></script>'
+  html='<!DOCTYPE html><style>*{box-sizing:border-box}body{margin:0}button{font-family:inherit}</style>'+''.join('<link rel="stylesheet" href="'+f+'.css">' for f in (['android-design-tokens','android-fonts','android-back-button','android-backpack','astral-system-ui','astral-sun-systems','android-four-chrome']))+'<main id="work" class="work abp-work"><div id="workspace"></div></main><script src="astral-materials.js"></script><script src="android-backpack.js"></script>'
   def serve(route):
    path=unquote(route.request.url.split('ami.test/',1)[-1].split('?')[0])
    if not path:return route.fulfill(status=200,content_type='text/html; charset=utf-8',body=html)
@@ -34,7 +34,7 @@ with sync_playwright() as p:
    back=page.get_by_role('button',name='返回',exact=True)
    assert back.count()==1
    assert back.evaluate("""el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.right<=innerWidth&&r.bottom<=innerHeight&&s.backgroundImage.includes('/assets/shared-ui/universal-back.png')&&s.backgroundSize.endsWith(' auto')&&getComputedStyle(el,'::before').content==='none'}"""),(w,h)
-   assert page.locator('.four-header').evaluate("""head=>{const controls=[...head.querySelectorAll('.astral-back-button,.astral-home-button,.astral-hud-currency')],h=head.getBoundingClientRect(),r=controls.map(el=>el.getBoundingClientRect());return getComputedStyle(head).backgroundColor==='rgba(248, 252, 255, 0.96)'&&r.length===4&&r[0].left-h.left>=8.5&&r[0].left-h.left<=17&&r.every((b,i)=>b.width>=44&&b.height>=44&&b.left>=h.left&&b.right<=h.right&&b.top>=h.top&&b.bottom<=h.bottom&&(!i||r[i-1].right<=b.left))}"""),(w,h)
+   assert page.locator('.four-header').evaluate("""head=>{const controls=[...head.querySelectorAll('.astral-back-button,.astral-home-button,.astral-hud-currency')],h=head.getBoundingClientRect(),r=controls.map(el=>el.getBoundingClientRect());return getComputedStyle(head).backgroundImage.includes('/assets/ui-master-v1/system-header.png')&&r.length===4&&r[0].left-h.left>=8.5&&r[0].left-h.left<=17&&r.every((b,i)=>b.width>=44&&b.height>=44&&b.left>=h.left&&b.right<=h.right&&b.top>=h.top&&b.bottom<=h.bottom&&(!i||r[i-1].right<=b.left))}"""),(w,h)
    page.screenshot(path='ami-'+str(w)+'.png')
   assert page.locator('.ami-btn').count()>=2
   assert page.get_by_text('本地档案',exact=True).count()==0 and '222' not in page.locator('.abp-qty').all_text_contents()
@@ -65,9 +65,9 @@ with sync_playwright() as p:
        if(!getComputedStyle(c,'::after').backgroundImage.includes('/currency/'+c.dataset.wallet+'.png'))throw Error('counter icon missing');
        return {hit:b.height,face:parseFloat(getComputedStyle(c,'::before').height),y0:b.top-h.top,y1:h.bottom-b.bottom};
      });
-     return {left:back.left-h.left,backHit:back.height,plate,rail:getComputedStyle(head).backgroundColor};
+     return {left:back.left-h.left,backHit:back.height,plate,rail:getComputedStyle(head).backgroundImage};
     }""")
-    assert 8.5<=result['left']<=17 and result['backHit']>=44 and result['rail']=='rgba(248, 252, 255, 0.96)',(name,w,h,result)
+    assert 8.5<=result['left']<=17 and result['backHit']>=44 and '/assets/ui-master-v1/system-header.png' in result['rail'],(name,w,h,result)
     assert len(result['plate'])==2 and all(p['hit']>=44 and abs(p['face']-max(28,min(46,h*.072)))<.5 and min(p['y0'],p['y1'])>=0 for p in result['plate']),(name,w,h,result)
    print(name, len(lengths),'landscape viewports passed')
   check_hud('.four-header.astral-system-bar','Backpack')
@@ -101,7 +101,7 @@ with sync_playwright() as p:
   recruit_back=page.get_by_role('button',name='返回',exact=True)
   assert recruit_back.evaluate("""el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&getComputedStyle(el).backgroundImage.includes('/assets/shared-ui/universal-back.png')}""")
   assert page.locator('#recruitHome').evaluate("(el)=>getComputedStyle(el).backgroundImage.includes('suntrack-profile/home.png')")
-  assert page.locator('.recruit-head').evaluate("(el)=>getComputedStyle(el).backgroundColor==='rgba(248, 252, 255, 0.96)'")
+  assert page.locator('.recruit-head').evaluate("(el)=>getComputedStyle(el).backgroundImage.includes('/assets/ui-master-v1/system-header.png')")
   check_hud('.recruit-head','Recruit')
   settings=page.locator('#recruitSettings')
   assert settings.locator('img').get_attribute('src')=='assets/shared-ui/hud-settings.png'

@@ -72,3 +72,60 @@
 }
 
 html,body{background:var(--ice-bg);color:var(--ink)}
+
+/* Astral UI Master V1.0: verified raster source, shared by all player screens. */
+:root{
+  --aum-button-primary:url('assets/ui-master-v1/button-primary.png');
+  --aum-button-secondary:url('assets/ui-master-v1/button-secondary.png');
+  --aum-button-disabled:url('assets/ui-master-v1/button-disabled.png');
+  --aum-tab-selected:url('assets/ui-master-v1/tab-selected.png');
+  --aum-tab-normal:url('assets/ui-master-v1/tab-normal.png');
+  --aum-currency-holder:url('assets/ui-master-v1/currency-holder.png');
+  --aum-dialog-panel:url('assets/ui-master-v1/dialog-panel.png');
+  --aum-content-panel:url('assets/ui-master-v1/content-panel.png');
+  --aum-item-slot:url('assets/ui-master-v1/item-slot.png');
+  --aum-system-header:url('assets/ui-master-v1/system-header.png');
+  --aum-nav-rail:url('assets/ui-master-v1/nav-rail.png');
+  --aum-progress-empty:url('assets/ui-master-v1/progress-empty.png');
+  --aum-progress-full:url('assets/ui-master-v1/progress-full.png');
+  --aum-small-button:url('assets/ui-master-v1/small-button.png');
+  --aum-check-button:url('assets/ui-master-v1/check-button.png');
+  --aum-close-button:url('assets/ui-master-v1/close-button.png');
+  --aum-back:url('assets/shared-ui/universal-back.png');
+  --aum-home:url('assets/suntrack-profile/home.png');
+  --aum-inmana:url('assets/currency/inmana.png');
+  --aum-starstone:url('assets/currency/starstone.png');
+  --aum-stamina:url('assets/stamina/astral-stamina.png');
+  --aum-nav-character:url('assets/lobby-startrack-nav/01-character.png');
+  --aum-nav-backpack:url('assets/lobby-startrack-nav/02-backpack.png');
+  --aum-nav-weapon:url('assets/lobby-startrack-nav/03-weapon.png');
+  --aum-nav-contract:url('assets/lobby-startrack-nav/04-contract.png');
+  --aum-nav-recruit:url('assets/lobby-startrack-nav/05-recruit.png');
+  --aum-nav-terminal:url('assets/lobby-startrack-nav/06-u-terminal.png');
+  --aum-ink:#10284c;
+  --aum-surface:#f7fbff;
+  --aum-hit:44px;
+}
+/* Opt-in reusable art skins: live content, no duplicated drawing. */
+.aum-button,.aum-tab,.aum-icon-button,.aum-slot{
+  box-sizing:border-box;min-height:var(--aum-hit);min-width:var(--aum-hit);
+  background:var(--aum-button-secondary) center/100% 100% no-repeat;
+  border:0;box-shadow:none;color:var(--aum-ink);padding:.5em 1em;
+  font:inherit;font-weight:700;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.aum-button[data-kind="primary"]{background-image:var(--aum-button-primary)}
+.aum-button:disabled{background-image:var(--aum-button-disabled);color:#3e4d68}
+.aum-tab{background-image:var(--aum-tab-normal)}
+.aum-tab[aria-selected="true"]{background-image:var(--aum-tab-selected)}
+.aum-icon-button{background-image:var(--aum-small-button);padding:.35em}
+.aum-icon-button[data-kind="check"]{background-image:var(--aum-check-button)}
+.aum-icon-button[data-kind="close"]{background-image:var(--aum-close-button)}
+.aum-slot{background-image:var(--aum-item-slot);aspect-ratio:1;padding:.35em}
+.aum-panel,.aum-dialog{
+  box-sizing:border-box;color:var(--aum-ink);border:1px solid transparent;
+  border-width:20px 44px 25px 22px;border-image:var(--aum-content-panel) 65 180 95 75 fill stretch;
+}
+.aum-dialog{border-image-source:var(--aum-dialog-panel)}
+.aum-button:focus-visible,.aum-tab:focus-visible,.aum-icon-button:focus-visible{outline:2px solid #185493;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.aum-button:active:not(:disabled),.aum-tab:active:not(:disabled),.aum-icon-button:active:not(:disabled){transform:scale(.97)}}
