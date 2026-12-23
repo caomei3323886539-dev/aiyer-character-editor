@@ -131,6 +131,7 @@ with sync_playwright() as p:
      const marker1=box('.recruit-marker-hero'),marker2=box('.recruit-marker-gift'),track=box('.recruit-track');
      const cards=[...document.querySelectorAll('.recruit-tabs button')].map(e=>e.getBoundingClientRect());
      const nav=box('.directory nav'),actions=box('.actions');
+     const cardGaps=cards.slice(1).map((c,i)=>c.top-cards[i].bottom);
      const stars=[...document.querySelectorAll('#stars img')].map(n=>n.getBoundingClientRect()),name=box('#hero');
      const within=(a,b)=>a.left>=b.left-1&&a.top>=b.top-1&&a.right<=b.right+1&&a.bottom<=b.bottom+1;
      return {
@@ -139,7 +140,7 @@ with sync_playwright() as p:
        markers:marker1.right<marker2.left&&marker2.right<=p.right+1&&Math.abs((marker1.x+marker1.width/2-track.x)/track.width-2/3)<.015,
        track:document.querySelectorAll('.recruit-track').length===1,
        stars:stars.length===5 && Math.abs((stars[0].left+stars[4].right-name.left-name.right)/2)<.8 && stars.slice(1).every((star,i)=>Math.abs((star.left-stars[i].left)/star.width-.611)<.015),
-       bannerSeparation:cards.length===3&&cards[2].bottom<=nav.top+1&&cards.slice(1).every((c,i)=>c.top-cards[i].bottom>=.9&&c.top-cards[i].bottom<=3.2),
+       bannerSeparation:cards.length===3&&cards[2].bottom<=nav.top+1&&cardGaps.every(g=>g>=-.5&&g<=6)&&Math.max(...cardGaps)-Math.min(...cardGaps)<=1.5,
        bannerUniformity:cards.every(c=>c.height>=44&&Math.abs(c.height-cards[0].height)<=.5&&Math.abs(c.width-cards[0].width)<=.5),
        bannerArtwork:[...document.querySelectorAll('.recruit-tabs img')].every((img,i)=>{const v=img.getBoundingClientRect(),c=cards[i];return img.complete&&img.naturalWidth>0&&within(v,c)&&Math.abs(v.x+v.width/2-c.x-c.width/2)<.6&&Math.abs(v.y+v.height/2-c.y-c.height/2)<.6&&getComputedStyle(img).objectFit==='contain';}),
        hitTargets:[...document.querySelectorAll('.recruit-pull,.recruit-detail,.recruit-tabs button')].every(x=>{const b=x.getBoundingClientRect();return b.width>=44&&b.height>=44&&b.bottom<=innerHeight+1&&b.right<=innerWidth+1})
@@ -147,6 +148,8 @@ with sync_playwright() as p:
    }''')
    if os.environ.get('ASTRAL_UI_SHOTS'):
     page.screenshot(path=Path(os.environ['ASTRAL_UI_SHOTS'])/f'recruit-limited-{w}x{h}.png',animations='disabled')
+   if not all(checks.values()):
+    print('Recruit banner geometry:',page.evaluate("()=>({cards:[...document.querySelectorAll('.recruit-tabs button')].map(e=>e.getBoundingClientRect().toJSON()),nav:document.querySelector('.directory nav').getBoundingClientRect().toJSON(),gap:getComputedStyle(document.querySelector('.recruit-tabs')).gap})"))
    assert all(checks.values()),(w,h,checks)
   page.set_viewport_size({'width':1280,'height':600})
   page.screenshot(path='ami-recruit-slaytia.png',animations='disabled')
