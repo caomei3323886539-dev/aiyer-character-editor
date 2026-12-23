@@ -262,7 +262,10 @@ function feliciaR1(r,assets){
     const item=btn(null,()=>go(row.id,navigation||list.map(x=>x.id)),rail,'aum-catalog-item');
     item.setAttribute('aria-current',String(row.id===c.id));
     const face=e('span',null,item);face.className='aum-catalog-face';
-    if(row.assets.avatar)void picture(face,row.assets.avatar,rev);
+    const fallback=row.id==='CHR-900002'?'assets/character/official/CHR-900002/r1/avatar.png':row.id==='CHR-900001'?'resource-updates/295/2/assets/character/official/CHR-900001/r2/avatar.png':'';
+    const paintFallback=()=>{if(!fallback||face.querySelector('img'))return;const img=doc.createElement('img');img.alt='';img.src=fallback;face.prepend(img)};
+    if(row.assets.avatar)void picture(face,row.assets.avatar,rev).then(ok=>{if(!ok)paintFallback()});
+    else paintFallback();
     const meta=e('span',null,item);meta.className='aum-catalog-meta';
     e('strong',row.name,meta);
     const line=e('span',null,meta);line.className='aum-catalog-line';
@@ -281,9 +284,9 @@ function feliciaR1(r,assets){
    function paintHeart(){const pin=favorites.has(c.id);fav.textContent=pin?'♥':'♡';fav.setAttribute('aria-label',pin?'取消常用':'设为常用');fav.setAttribute('aria-pressed',String(pin))}
    paintHeart()
    const caption=e('div',null,sidebar);caption.className='detail-nameplate';
-   const levelBox=e('div',null,caption);levelBox.className='aum-level-box';
+   const levelBox=e('div',null,sidebar);levelBox.className='aum-level-box';
    e('small','Lv.',levelBox);
-   const levelValue=e('b',owned.levels.has(c.id)?String(owned.levels.get(c.id)):'—',levelBox);
+   const levelValue=e('b',String(owned.levels.get(c.id)||1),levelBox);
    e('span','/ 90',levelBox);
    const identity=e('div',null,caption);identity.className='catalog-identity';
    for(const [name,src] of [[c.element,c.element?elementIcon(c.element):''],[c.role,''],[c.race,''],[c.region,'']]){
