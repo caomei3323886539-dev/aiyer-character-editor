@@ -10,6 +10,11 @@ def ui_capture(page, name):
     directory=os.environ.get('ASTRAL_UI_SHOTS')
     if not directory:return
     folder=Path(directory);folder.mkdir(parents=True,exist_ok=True)
+    page.wait_for_function("()=>!document.querySelector('.astral-loading:not([hidden])')",timeout=8000)
+    for frame in page.frames:
+        try:
+            frame.evaluate("async()=>{await document.fonts.ready;await Promise.allSettled([...document.images].filter(i=>i.getBoundingClientRect().width>0).map(i=>i.decode()))}")
+        except Exception: pass
     page.screenshot(path=folder/(name+'.png'),animations='disabled')
 
 root=Path.cwd()

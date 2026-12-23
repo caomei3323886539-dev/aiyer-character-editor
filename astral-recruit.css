@@ -77,23 +77,23 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 /* Independent full-width action rail and bottom-right featured identity. */
 .recruit{background:linear-gradient(#b0dbfc6e,#badaff9c),url(assets/character-atlas/background/sky-orbits.png) center/cover}
 @media(orientation:landscape){
- .recruit{grid-template-rows:auto minmax(0,1fr) clamp(68px,18dvh,150px);gap:1.6dvh 1.35vw}
- .directory{padding:0}
+ .recruit{grid-template-rows:auto minmax(0,1fr) clamp(66px,18dvh,150px);gap:clamp(3px,1.2dvh,10px) 1.35vw}
+ .directory{padding:0;--pool-top:0px;--nav-gap:clamp(2px,1dvh,9px)}
  .directory::before,#poolPane::after{content:none}
- .directory .recruit-tabs{grid-template-rows:repeat(3,minmax(0,1fr));gap:1dvh;padding:.6vh .4vw}
- .directory .recruit-tabs button:not(.missing-banner) img{height:100%;width:100%;object-fit:contain}
- .directory nav button{background:#fff;color:#173863;border-radius:.5vw;transform:skew(-10deg)}}
+ .directory .recruit-tabs{grid-template-rows:repeat(3,var(--pool-row));gap:var(--pool-gap);padding:0 .4vw}
+ .directory .recruit-tabs button:not(.missing-banner) img{height:var(--pool-art);width:100%;object-fit:contain}
+ .directory nav button{background:var(--aum-button-secondary) center/100% 77% no-repeat;color:var(--aum-ink);border-radius:0;transform:none}}
 #poolPane{border:2px solid white;border-radius:1vw;background:linear-gradient(90deg,#0e2155de,transparent 59%)}
 .recruit-art{object-position:50% 36%}
 .headline{background:radial-gradient(ellipse at top left,#122958aa,transparent 74%);inset:0 auto auto 0;padding:3dvh 2vw 9dvh}
 #kind{display:inline-block;background:#6eb4cc;color:#173863;padding:.3em 1em;transform:skew(-12deg);text-shadow:none}
 #poolName{font:italic 900 min(3.5vw,7dvh)/1.2 "Astral Rounded",sans-serif;width:6em;color:#fff;text-shadow:0 2px 8px #162a5d;margin:1dvh 0;padding:0;background:none}
-.featured{inset:auto 0 0 auto;text-align:right;padding:5dvh 2vw 2.5dvh 9vw;background:radial-gradient(ellipse at 85% 85%,#0c1951dc,transparent 72%)}
-#stars{justify-content:flex-end;--star-size:min(2.7vw,6dvh)}
+.featured{inset:auto 0 0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:5dvh 2vw 2.5dvh 9vw;background:radial-gradient(ellipse at 85% 85%,#0c1951dc,transparent 72%)}
+#stars{justify-content:center;--star-size:min(2.7vw,6dvh)}
 .featured #hero{min-width:0;padding:0;background:none;color:white;font-size:min(2.55vw,5.4dvh);text-shadow:0 2px 5px #111849}
 .recruit-footer{position:static;grid-column:1/-1;height:auto;color:#173863;border:2px solid white;border-radius:1vw;grid-template-columns:1fr 45%;padding:.6dvh 2vw;background:var(--aum-nav-rail) center/100% 100% no-repeat;border:0;}
 .recruit-footer .actions{grid-column:2}
-.recruit-footer .recruit-progress{width:100%;background:none;padding:0}
+.recruit-footer .recruit-progress{width:100%;background:none;padding:0 clamp(2px,.7vw,12px)}
 .recruit-footer .recruit-rail{--marker:clamp(19px,5.2dvh,54px);margin-top:0}
 .recruit-footer .recruit-count{text-align:left}
 .recruit-footer .recruit-pull{border-radius:.6vw;color:#173863;text-shadow:none;transform:skew(-10deg);box-shadow:0 2px 4px #22437240;background:var(--aum-button-secondary) center/100% 100% no-repeat;transform:none;box-shadow:none;color:var(--aum-ink);}

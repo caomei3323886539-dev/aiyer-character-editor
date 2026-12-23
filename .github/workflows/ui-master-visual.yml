@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 18
     env:
       ASTRAL_UI_SHOTS: ui-master-shots
+      ASTRAL_MEMORIAL_SHOTS: ui-master-shots
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

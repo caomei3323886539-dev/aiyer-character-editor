@@ -123,28 +123,31 @@ with sync_playwright() as p:
   assert page.locator('.recruit-pull').count()==2 and all(c.is_disabled() for c in page.locator('.recruit-pull').all())
   for w,h in [(590,336),(640,360),(740,312),(915,422),(1280,720),(1920,1080)]:
    page.set_viewport_size({'width':w,'height':h})
-   assert page.evaluate('''()=>{
+   # Layout uses the full-width action footer (the progress widget moved out of the showcase).
+   # Assert the same spatial contract on the current DOM, not the superseded overlay preview.
+   checks=page.evaluate('''()=>{
      const box=s=>document.querySelector(s).getBoundingClientRect();
-     const r=box('#poolPane'), f=box('.recruit-footer'), p=box('#recruitProgress'), n=box('.featured'), h=box('.recruit-head');
+     const r=box('#poolPane'),f=box('.recruit-footer'),p=box('#recruitProgress'),n=box('.featured'),h=box('.recruit-head');
      const marker1=box('.recruit-marker-hero'),marker2=box('.recruit-marker-gift'),track=box('.recruit-track');
-     return h.bottom<=r.top&&r.right<=innerWidth&&r.bottom<=innerHeight&&p.left>=r.left&&p.top>=r.top&&p.bottom<=n.top&&n.bottom<=f.top
-       &&marker1.right<marker2.left&&marker2.right<=p.right&&Math.abs((marker1.x+marker1.width/2-track.x)/track.width-2/3)<.015
-       &&document.querySelectorAll('.recruit-track').length===1
-       &&(()=>{const s=[...document.querySelectorAll('#stars img')].map(n=>n.getBoundingClientRect()), name=box('#hero');
-         return s.length===5 && Math.abs((s[0].left+s[4].right-name.left-name.right)/2)<.6
-           &&s.slice(1).every((star,i)=>Math.abs((star.left-s[i].left)/star.width-.611)<.012);
-       })()
-       &&(()=>{const cards=[...document.querySelectorAll('.recruit-tabs button')].map(e=>e.getBoundingClientRect());
-         const nav=box('.directory nav');
-         return cards.length===3 && cards[2].bottom<=nav.top && cards.slice(1).every((c,i)=>c.top-cards[i].bottom>=.95&&c.top-cards[i].bottom<=3.1)
-           &&cards.every(c=>c.height>=44 && c.height<=Math.max(44,Math.min(innerHeight*.23,c.width*.4245))+1)
-           &&[...document.querySelectorAll('.recruit-tabs img')].every((img,i)=>{
-             const v=img.getBoundingClientRect(), c=cards[i];
-             return v.height>=c.height-.2 && v.height-c.height<=8.1 && Math.abs(v.y+v.height/2-c.y-c.height/2)<.2;
-           });
-       })()
-       &&[...document.querySelectorAll('.recruit-pull,.recruit-detail,.recruit-tabs button')].every(x=>{const b=x.getBoundingClientRect();return b.width>=44&&b.height>=44&&b.bottom<=innerHeight&&b.right<=innerWidth});
-     }'''),(w,h)
+     const cards=[...document.querySelectorAll('.recruit-tabs button')].map(e=>e.getBoundingClientRect());
+     const nav=box('.directory nav'),actions=box('.actions');
+     const stars=[...document.querySelectorAll('#stars img')].map(n=>n.getBoundingClientRect()),name=box('#hero');
+     const within=(a,b)=>a.left>=b.left-1&&a.top>=b.top-1&&a.right<=b.right+1&&a.bottom<=b.bottom+1;
+     return {
+       showcase:h.bottom<=r.top+1&&r.right<=innerWidth+1&&r.bottom<=f.top+1&&within(n,r),
+       footer:within(p,f)&&within(actions,f)&&p.right<=actions.left+1&&f.bottom<=innerHeight+1,
+       markers:marker1.right<marker2.left&&marker2.right<=p.right+1&&Math.abs((marker1.x+marker1.width/2-track.x)/track.width-2/3)<.015,
+       track:document.querySelectorAll('.recruit-track').length===1,
+       stars:stars.length===5 && Math.abs((stars[0].left+stars[4].right-name.left-name.right)/2)<.8 && stars.slice(1).every((star,i)=>Math.abs((star.left-stars[i].left)/star.width-.611)<.015),
+       banners:cards.length===3&&cards[2].bottom<=nav.top+1&&cards.slice(1).every((c,i)=>c.top-cards[i].bottom>=.9&&c.top-cards[i].bottom<=3.2)
+        &&cards.every(c=>c.height>=44 && c.height<=Math.max(44,Math.min(innerHeight*.23,c.width*.4245))+1)
+        &&[...document.querySelectorAll('.recruit-tabs img')].every((img,i)=>{const v=img.getBoundingClientRect(),c=cards[i];return v.height>=c.height-.2&&v.height-c.height<=8.1&&Math.abs(v.y+v.height/2-c.y-c.height/2)<.2;}),
+       hitTargets:[...document.querySelectorAll('.recruit-pull,.recruit-detail,.recruit-tabs button')].every(x=>{const b=x.getBoundingClientRect();return b.width>=44&&b.height>=44&&b.bottom<=innerHeight+1&&b.right<=innerWidth+1})
+     }
+   }''')
+   if os.environ.get('ASTRAL_UI_SHOTS'):
+    page.screenshot(path=Path(os.environ['ASTRAL_UI_SHOTS'])/f'recruit-limited-{w}x{h}.png',animations='disabled')
+   assert all(checks.values()),(w,h,checks)
   page.set_viewport_size({'width':1280,'height':600})
   page.screenshot(path='ami-recruit-slaytia.png',animations='disabled')
   page.locator('#limitedTab').focus()

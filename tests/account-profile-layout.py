@@ -10,6 +10,7 @@ host = 'https://appassets.androidplatform.net'
 markup = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <style>html,body{margin:0;font:16px system-ui}*,*::before,*::after{box-sizing:border-box}</style>
 <link rel="stylesheet" href="android-design-tokens.css">
+<link rel="stylesheet" href="android-fonts.css">
 <link rel="stylesheet" href="android-back-button.css">
 <link rel="stylesheet" href="android-four-chrome.css">
 <link rel="stylesheet" href="android-lobby-orbit.css">
