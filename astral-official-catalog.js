@@ -257,10 +257,18 @@ function feliciaR1(r,assets){
    const section=e('article');section.className='character-detail'+(!isolated&&win.AstralCharacterPlayer?' cp-wide':'');
    const rail=e('aside',null,section);rail.className='aum-catalog-rail';rail.setAttribute('aria-label','角色列表');
    const railHead=e('div',null,rail);railHead.className='sec';e('strong','角色列表',railHead);
+   const railCount=e('span',String(list.length).padStart(2,'0'),railHead);railCount.className='aum-catalog-count';
    for(const row of list){
     const item=btn(null,()=>go(row.id,navigation||list.map(x=>x.id)),rail,'aum-catalog-item');
     item.setAttribute('aria-current',String(row.id===c.id));
-    e('span',row.name,item);
+    const face=e('span',null,item);face.className='aum-catalog-face';
+    if(row.assets.avatar)void picture(face,row.assets.avatar,rev);
+    const meta=e('span',null,item);meta.className='aum-catalog-meta';
+    e('strong',row.name,meta);
+    const line=e('span',null,meta);line.className='aum-catalog-line';
+    rating(row.rarity,line);
+    if(owned.levels.has(row.id))e('b','Lv.'+owned.levels.get(row.id),line);
+    else e('small',[row.element,row.role].filter(Boolean).join(' · '),line);
    }
    const visual=e('div',null,section);visual.className='detail-visual';
    const portrait=e('div',null,visual);portrait.className='detail-portrait';
@@ -273,6 +281,10 @@ function feliciaR1(r,assets){
    function paintHeart(){const pin=favorites.has(c.id);fav.textContent=pin?'♥':'♡';fav.setAttribute('aria-label',pin?'取消常用':'设为常用');fav.setAttribute('aria-pressed',String(pin))}
    paintHeart()
    const caption=e('div',null,sidebar);caption.className='detail-nameplate';
+   const levelBox=e('div',null,caption);levelBox.className='aum-level-box';
+   e('small','Lv.',levelBox);
+   const levelValue=e('b',owned.levels.has(c.id)?String(owned.levels.get(c.id)):'—',levelBox);
+   e('span','/ 90',levelBox);
    const identity=e('div',null,caption);identity.className='catalog-identity';
    for(const [name,src] of [[c.element,c.element?elementIcon(c.element):''],[c.role,''],[c.race,''],[c.region,'']]){
     if(!name)continue;const tag=e('span',null,identity);
@@ -291,15 +303,22 @@ function feliciaR1(r,assets){
    const panes=[basic,skillPane,talentPane,gearPane];if(bondPane)panes.push(bondPane);if(player)panes.splice(1,0,growthPane);
    panes.forEach((pane,i)=>{pane.className='detail-content';pane.id='catalog-pane-'+i;pane.tabIndex=0});
    const metricHeader=e('div',null,basic);metricHeader.className='catalog-metrics-head';
-   e('h3','基础属性',metricHeader);
+   e('h3','核心属性',metricHeader);
    const metricLevel=owned.levels.has(c.id)?e('strong','Lv.'+owned.levels.get(c.id),metricHeader):null;
 
    const sl=slaytiaRelease(c),lv=owned.levels.get(c.id)||1,progress=sl||c.felicia;
    const base=progress?.stats(lv)??null;
    const metrics=e('div',null,basic);metrics.className='catalog-metrics';
    const statFields={};
+   const caps=progress?.stats(90)??null;
    for(const [n,art] of [['生命','hp'],['魔力','mp'],['攻击','attack'],['防御','defense'],['速度','speed']]){
-    const v=e('div',null,metrics);e('small',n,v);statFields[art]=e('strong',base?String(base[art]):'—',v);
+    const v=e('div',null,metrics);e('small',n,v);
+    const track=e('i',null,v);track.className='aum-stat-bar';
+    const fill=e('b',null,track);
+    const value=base?base[art]:null, cap=caps?caps[art]:null;
+    fill.style.width=(value!=null&&cap?Math.max(8,Math.min(100,value/cap*100)):0)+'%';
+    statFields[art]=e('strong',base?String(base[art]):'—',v);
+    statFields[art].dataset.cap=cap??'';
    }
    const metricNote=e('p',sl?'Lv.'+lv+' · 裸装基础值　暴击率 25%　暴击伤害 180%　魔力获取效率 120%　治疗加成 0%　元素伤害与抗性 15%':progress?'Lv.'+lv+' · 裸装基础值':'该角色暂未公开战斗数值。',basic);metricNote.className='catalog-stat-note';metricNote.hidden=true;metricNote.setAttribute('role','status');
    const metricBtn=btn('进阶属性',ev=>{metricNote.hidden=!metricNote.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!metricNote.hidden))},metrics,'catalog-metrics-detail');
@@ -326,6 +345,7 @@ function feliciaR1(r,assets){
    e('h3','魔装',gearPane);e('p','暂无公开魔装资料。',gearPane);
    }
    e('h3','角色档案',bio);e('p',c.description||'暂无公开角色介绍。',bio).className='detail-bio';
+   caption.append(bio);
    const foot=e('div',null,sidebar);foot.className='detail-footer';
    e('span',isolated?(subtitles.trial||'隔离展示，不授予持有资格。'):owned.levels.has(c.id)?'Lv.'+owned.levels.get(c.id):flag(c.id),foot);
    btn('设为看板',()=>{
@@ -367,7 +387,13 @@ function feliciaR1(r,assets){
       owned.levels.set(c.id,state.level);
       for(const field of [levelLabel,metricLevel])if(field)field.textContent='Lv.'+state.level;
       const stats=progress.stats(state.level);
-      for(const [key,field] of Object.entries(statFields))field.textContent=String(stats[key]);
+      for(const [key,field] of Object.entries(statFields)){
+       field.textContent=String(stats[key]);
+       const fill=field.parentElement?.querySelector('.aum-stat-bar b');
+       const cap=Number(field.dataset.cap)||progress.stats(90)[key];
+       if(fill&&cap)fill.style.width=Math.max(8,Math.min(100,stats[key]/cap*100))+'%';
+      }
+      if(levelValue)levelValue.textContent=String(state.level);
      };
      model.syncGrowth=async(action='read',payload={})=>{
       if(busy||!current())return;

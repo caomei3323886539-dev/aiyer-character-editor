@@ -182,7 +182,7 @@ async function syncStory(complete=false){
  try{
   const result=complete?await api.accountLevel('story',index+1):await api.accountLevel();
   if(api.state()?.account?.user_id!==owner||revision!==storyRevision)return;
-  storyStep=result.storyStep;
+  storyStep=result.storyStep;paintStoryFeature();
   if(complete){
    setStory('episodes');
    void window.AstralAccountLevel?.refresh();
@@ -448,14 +448,39 @@ storyFeature.type='button';storyFeature.className='u-story-feature u-featured u-
 storyFeature.setAttribute('aria-label','主线');
 const storyArtIm=image(hall);storyArtIm.className='u-story-art';
 storyFeature.append(storyArtIm);
+const storyBadges=document.createElement('span');storyBadges.className='u-story-badges';
+storyBadges.innerHTML='<i>剧情推进</i><i>主线</i>';
+storyFeature.append(storyBadges);
 const storyCopy=document.createElement('span');storyCopy.className='u-story-copy';
+const storyHead=document.createElement('span');storyHead.className='u-story-head';
 const storyIcon=image('assets/ui-master/icons/icon-story.png');storyIcon.className='u-func-icon';
-storyCopy.append(storyIcon);
-const storyName=document.createElement('strong');storyName.textContent='主线剧情';storyCopy.append(storyName);
-const storyEn=document.createElement('small');storyEn.textContent='MAIN STORY · 序章';storyCopy.append(storyEn);
+storyHead.append(storyIcon);
+const storyTitles=document.createElement('span');
+const storyName=document.createElement('strong');storyName.textContent='主线剧情';storyTitles.append(storyName);
+const storyEn=document.createElement('small');storyEn.textContent='MAIN STORY · 序章';storyTitles.append(storyEn);
+storyHead.append(storyTitles);storyCopy.append(storyHead);
+const storyChap=document.createElement('span');storyChap.className='u-story-chap';
+const storyChapRow=document.createElement('span');storyChapRow.className='u-story-chap-row';
+const storyChapTitle=document.createElement('b');storyChapTitle.textContent='序章 · 星桥尽头';storyChapRow.append(storyChapTitle);
+const storyChapProg=document.createElement('span');storyChapProg.className='u-story-chap-prog';storyChapProg.textContent='进度 — / '+chapters.length;storyChapRow.append(storyChapProg);
+storyChap.append(storyChapRow);
+const storyBar=document.createElement('span');storyBar.className='u-story-bar';
+const storyBarFill=document.createElement('i');storyBar.append(storyBarFill);storyChap.append(storyBar);
+const storyChapDesc=document.createElement('span');storyChapDesc.className='u-story-chap-desc';storyChapDesc.textContent=chapters[0];storyChap.append(storyChapDesc);
+storyCopy.append(storyChap);
+const storyFoot=document.createElement('span');storyFoot.className='u-story-foot';
+const storyTags=document.createElement('span');storyTags.className='u-story-tags';
+for(const label of ['主线剧情','个人剧情','地区剧情','阵营剧情']){const tag=document.createElement('i');tag.textContent=label;storyTags.append(tag)}
+storyFoot.append(storyTags);
 const storyGo=document.createElement('span');storyGo.className='u-story-go';
 const storyGoText=document.createElement('span');storyGoText.textContent='前往出击';storyGo.append(storyGoText);
-storyCopy.append(storyGo);storyFeature.append(storyCopy);
+storyFoot.append(storyGo);storyCopy.append(storyFoot);storyFeature.append(storyCopy);
+function paintStoryFeature(){
+ const step=Number.isInteger(storyStep)?storyStep:null;
+ storyChapProg.textContent='进度 '+(step??'—')+' / '+chapters.length;
+ storyBarFill.style.width=((step??0)/chapters.length*100)+'%';
+ storyChapDesc.textContent=chapters[Math.min(chapters.length-1,Math.max(0,(step??1)-1))]||chapters[0];
+}
 bindCardFeedback(storyFeature);
 storyFeature.onclick=()=>{if(busy||!active||window.AstralTransition?.isBusy())return;storyFeature.classList.remove('u-pressed');storyFeature.classList.add('u-rebound');setStory('hub')};
 if(typeof menu.insertBefore==='function')menu.insertBefore(storyFeature,cards);else menu.append(storyFeature);
@@ -486,7 +511,7 @@ for(const [title,art,section] of modules){
  };
  cards.append(b);
 }
-function show(){for(const b of menu.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=true;t.hidden=false;document.body.classList.add('terminal-active')}
+function show(){for(const b of menu.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=true;t.hidden=false;document.body.classList.add('terminal-active');paintStoryFeature();if(storyStep===null)void syncStory()}
 function hide(){setStory('');window.AstralSelect?.close();for(const b of menu.querySelectorAll('button'))b.classList.remove('u-pressed','u-rebound');active=false;t.hidden=true;document.body.classList.remove('terminal-active')}
 async function toggle(open){if(busy||window.AstralTransition?.isBusy()||open===active)return;busy=true;try{const change=open?show:hide;if(window.AstralTransition)await window.AstralTransition.run(open?'U终端':null,change);else change()}finally{busy=false}}
 const closeTerminal=()=>toggle(false);

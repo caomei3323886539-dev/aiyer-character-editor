@@ -111,7 +111,7 @@ function valueText(v){if(typeof v==='number'&&(!Number.isSafeInteger(v)||v<0))re
 function compactText(v){const s=v.replace(/,/g,'');if(!/^\d+$/.test(s)||s.length<5)return v;const group=Math.floor((s.length-1)/4);const suffix=['','万','亿','万亿','亿亿'][group];if(!suffix)return s[0]+'.'+s.slice(1,3)+'e'+(s.length-1);const cut=s.length-group*4;const frac=s.slice(cut,cut+2).replace(/0+$/,'');return s.slice(0,cut)+(frac?'.'+frac:'')+suffix}
 const values=new Map();
 function fit(node){const exact=values.get(node);if(exact===undefined||!node.clientWidth)return;node.textContent=exact;node.style.setProperty('--at-size','1em');for(const size of ['1em','.91em','.80em','.72em']){node.style.setProperty('--at-size',size);if(node.scrollWidth<=node.clientWidth+1)return}node.textContent=compactText(exact);if(node.scrollWidth>node.clientWidth+1)node.style.setProperty('--at-size','.65em')}
-function paint(node,v){const exact=valueText(v);values.set(node,exact);node.title=exact;node.setAttribute('aria-label',exact==='—'?'未同步':exact);node.textContent=exact;fit(node)}
+function paint(node,v){const exact=valueText(v);const shown=exact==='—'?'未同步':exact;values.set(node,shown);node.title=shown;node.setAttribute('aria-label',exact==='—'?'未同步':exact);node.textContent=shown;fit(node)}
 let fitFrame=0;
 function fitAll(){for(const node of values.keys())fit(node)}
 function scheduleFit(){if(fitFrame)return;fitFrame=requestAnimationFrame(()=>{fitFrame=0;fitAll()})}

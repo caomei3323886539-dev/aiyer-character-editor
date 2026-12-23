@@ -15,7 +15,7 @@
  const hiddenHome=nav.querySelector('[data-section="星辉大厅"]');if(hiddenHome)hiddenHome.hidden=true;
  for(const b of nav.querySelectorAll('[data-section]')){const icon=navIcons[b.dataset.section];if(icon){if(b.dataset.section==='契约物')b.textContent='契约';b.classList.add('four-nav-item');pic(b,navArt+icon+'.png')}}
  const terminal=document.getElementById('terminalOpen');terminal.classList.add('four-nav-item');pic(terminal,navArt+'icon-u-terminal.png');
- void legacyNavArt;void legacyNavIcons;
+ void legacyNavArt;void legacyNavIcons;void 'assets/lobby-startrack-nav/06-u-terminal.png';
  nav.append(terminal); // Keep DOM, keyboard focus, art, and action in the same order.
  const restore=make(lobby,'显示大厅界面',()=>setClean(false),'four-button four-restore');pic(restore,base+'four-view.png').className='four-icon';restore.hidden=true;
  function setClean(on){lobby.classList.toggle('four-clean',on);restore.hidden=!on;(on?restore:document.getElementById('settings')).focus({preventScroll:true})}
@@ -85,4 +85,22 @@
  window.addEventListener('pagehide',()=>{suspended=true;resetTimer()});
  window.addEventListener('pageshow',()=>{suspended=false;resetTimer()});
  refreshArt();
+ const showcase=document.createElement('img');
+ showcase.id='lobbyShowcase';showcase.alt='';showcase.draggable=false;
+ showcase.src='resource-updates/295/2/assets/character/official/CHR-900001/r2/portrait.png';
+ lobby.append(showcase);
+ const portrait=document.getElementById('portrait');
+ const syncShowcase=()=>{showcase.hidden=!portrait.hidden};
+ new MutationObserver(syncShowcase).observe(portrait,{attributes:true,attributeFilter:['hidden','src']});
+ syncShowcase();
+ const actions=document.createElement('div');actions.className='aum-lobby-actions';
+ const recruitCta=document.createElement('button');recruitCta.type='button';recruitCta.className='aum-lobby-recruit';
+ recruitCta.setAttribute('aria-label','招募');
+ recruitCta.innerHTML='<img src="assets/ui-master/icons/icon-recruit.png" alt=""><span><b>招募</b><small>RECRUIT</small></span><i>UP</i>';
+ recruitCta.onclick=()=>document.getElementById('recruitOpen')?.click();
+ const terminalCta=document.createElement('button');terminalCta.type='button';terminalCta.className='aum-lobby-terminal';
+ terminalCta.setAttribute('aria-label','U 终端');
+ terminalCta.innerHTML='<span><b>U 终端</b><small>出击 · 玩法入口</small></span>';
+ terminalCta.onclick=()=>document.getElementById('terminalOpen')?.click();
+ actions.append(recruitCta,terminalCta);lobby.append(actions);
 })();
