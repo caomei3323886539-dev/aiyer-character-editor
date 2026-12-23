@@ -102,3 +102,11 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 #recruitRates table{width:100%;border-collapse:collapse;text-align:left}#recruitRates td{border-bottom:1px solid #c6dff4;padding:.35em}.recruit-details-panel{overflow:auto}#recruitDetails{max-height:86dvh;overflow:auto;background:var(--aum-dialog-panel) center/100% 100% no-repeat;border:0;}
 
 .recruit-ticket-icon { display: block; width: 72px; height: 54px; object-fit: contain; margin: 0 0 6px;}
+
+/* Compact landscape reserves space for all four directory touch rows and the footer.
+   Keep 44px hit targets and 1px gaps; do not squeeze cards below usable size. */
+@media(orientation:landscape) and (max-height:350px){
+ .recruit{row-gap:3px;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+ .directory{--nav-gap:2px;--pool-gap:1px;--pool-row:44px;--pool-art:44px;--pool-top:0px}
+ .directory .recruit-tabs{padding-block:0}
+}
