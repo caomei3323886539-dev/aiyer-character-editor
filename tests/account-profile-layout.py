@@ -9,6 +9,7 @@ art = Path(os.getenv('ASTRAL_PROFILE_ASSETS', root))
 host = 'https://appassets.androidplatform.net'
 markup = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <style>html,body{margin:0;font:16px system-ui}*,*::before,*::after{box-sizing:border-box}</style>
+<link rel="stylesheet" href="android-design-tokens.css">
 <link rel="stylesheet" href="android-back-button.css">
 <link rel="stylesheet" href="android-four-chrome.css">
 <link rel="stylesheet" href="android-lobby-orbit.css">
@@ -59,6 +60,9 @@ with sync_playwright() as pw:
         p.set_viewport_size({'width':w,'height':h})
         identity.click()
         dlg.get_by_text('UID 10000001',exact=True).wait_for()
+        if os.environ.get('ASTRAL_UI_SHOTS'):
+            out=Path(os.environ['ASTRAL_UI_SHOTS']);out.mkdir(parents=True,exist_ok=True)
+            p.screenshot(path=out/f'profile-{w}x{h}.png',animations='disabled')
         assert dlg.evaluate("""async d=>{
           const b=[...d.querySelectorAll('.ap-head button')],nav=d.querySelector('nav'),
           panel=d.querySelector('.ap-panels'), cards=[...d.querySelectorAll('.at-profile-slot')];

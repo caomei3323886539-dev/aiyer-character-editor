@@ -83,31 +83,31 @@ dialog#astralUpdate .au-lead h3{font-size:1.32em;margin:0 0 .26em;color:#153b68;
 /* Phase 2: independent raster dialog skin. */
 dialog#astralTitlePanel[data-kind="news"],dialog#astralUpdate{
   border:clamp(16px,2.4dvh,28px) solid transparent;
-  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-image:var(--aum-dialog-panel) 65 180 95 75 fill stretch;
   border-radius:0;background:transparent;
   box-shadow:0 18px 48px #1a3f8638;}
 dialog#astralTitlePanel[data-kind="news"]>header,dialog#astralUpdate>.au-head{
-  background:url('assets/shared-ui/dialog-header.png') center/100% 100% no-repeat;
+  background:var(--aum-system-header) center/100% 100% no-repeat;
   border-bottom:1px solid var(--gold-line,#d4c08a);}
 dialog#astralTitlePanel[data-kind="news"]>header::before,dialog#astralUpdate>.au-head::before{
   background:linear-gradient(90deg,var(--accent-ice,#6eb4cc) 0 32%,#2f6fad 32% 56%,#d8efff 56%);}
 dialog#astralTitlePanel[data-kind="news"] .title-panel-heading small::before,dialog#astralUpdate .au-head small::before{
   background:var(--gold,#cbb57a);}
 dialog#astralTitlePanel[data-kind="news"]>header button{
-  background:transparent url('assets/mailbox-v1/close-icon.png') center/contain no-repeat;
+  background:transparent var(--aum-close-button) center/contain no-repeat;
   border:0;color:transparent;font-size:0;}
 dialog#astralTitlePanel[data-kind="news"] .title-news-tabs button{
-  border:0;background:url('assets/shared-ui/tab-idle.png') center/100% 100% no-repeat;}
+  border:0;background:var(--aum-tab-normal) center/100% 100% no-repeat;}
 dialog#astralTitlePanel[data-kind="news"] .title-news-tabs button[aria-pressed=true]{
-  background:url('assets/shared-ui/tab-active.png') center/100% 100% no-repeat;color:#fff;box-shadow:none;}
+  background:var(--aum-tab-selected) center/100% 100% no-repeat;color:var(--aum-ink);box-shadow:none;}
 dialog#astralTitlePanel[data-kind="news"] .title-news-card{
-  border:0;background:url('assets/shared-ui/card-normal.png') center/100% 100% no-repeat;}
+  border:0;background:var(--aum-content-panel) center/100% 100% no-repeat;}
 dialog#astralTitlePanel[data-kind="news"] .title-news-card[aria-pressed=true]{
-  background:url('assets/shared-ui/card-selected.png') center/100% 100% no-repeat;box-shadow:none;}
+  background:var(--aum-button-primary) center/100% 100% no-repeat;box-shadow:none;}
 dialog#astralTitlePanel[data-kind="news"] .title-news-detail{
-  border:0;background:url('assets/shared-ui/card-normal.png') center/100% 100% no-repeat;}
+  border:0;background:var(--aum-content-panel) center/100% 100% no-repeat;}
 dialog#astralUpdate>footer button:not(.astral-back-button){
-  border:0;background:url('assets/shared-ui/button-secondary.png') center/100% 100% no-repeat;}
+  border:0;background:var(--aum-button-secondary) center/100% 100% no-repeat;}
 dialog#astralUpdate>footer button.primary{
-  background:url('assets/shared-ui/button-primary.png') center/100% 100% no-repeat;color:#fff;}
+  background:var(--aum-button-primary) center/100% 100% no-repeat;color:var(--aum-ink);}
 .au-lead img{border-color:var(--gold-line,#d4c08a);background:#eaf4ff}

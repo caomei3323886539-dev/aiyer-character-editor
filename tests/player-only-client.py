@@ -5,6 +5,13 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote, quote
 from playwright.sync_api import sync_playwright
 
+
+def ui_capture(page, name):
+    directory=os.environ.get('ASTRAL_UI_SHOTS')
+    if not directory:return
+    folder=Path(directory);folder.mkdir(parents=True,exist_ok=True)
+    page.screenshot(path=folder/(name+'.png'),animations='disabled')
+
 root=Path.cwd()
 host='https://appassets.androidplatform.net'
 old={'aiyer_character_editor_v2':json.dumps({'list':[{'id':'CHR-900001','name':'旧测试角色','backpack':{'items':[{'name':'旧私人物品','qty':'999'}]}}]}),
@@ -146,6 +153,7 @@ with sync_playwright() as pw:
     p.evaluate("fixtureMode='ready';dispatchEvent(new Event('astral-account-change'))")
     identity=p.locator('.at-identity')
     identity.get_by_text('200 / 600',exact=True).wait_for()
+    ui_capture(p,'lobby-1280x720')
     identity.click()
     aal=p.get_by_role('dialog',name='个人档案')
     aal.get_by_text('UID 10000001',exact=True).wait_for()
@@ -165,6 +173,7 @@ with sync_playwright() as pw:
     identity.click()
     aal.locator('.at-profile-art').wait_for()
     aal.locator('.at-profile-slot b').get_by_text('斯蕾缇娅').wait_for()
+    ui_capture(p,'profile-1280x720')
     # No scrolling through the main panels or overlapping layers on compact or wide screens.
     for w,h in [(480,360),(640,400),(640,360),(853,394),(915,412),(980,420),(1280,591),(1280,720),(1600,720)]:
         p.set_viewport_size(dict(width=w,height=h))
@@ -220,6 +229,7 @@ with sync_playwright() as pw:
     p.get_by_role('button',name='邮箱',exact=False).first.click()
     mail=p.get_by_role('dialog',name='邮箱',exact=True)
     mail.get_by_role('button',name='星界活力补给',exact=False).click()
+    ui_capture(p,'mail-1280x720')
     mail.get_by_text('初级活力补充剂',exact=True).wait_for()
     expected=['basic.png','intermediate.png','advanced.png']
     icons="(images)=>Promise.all(images.map(async img=>{await img.decode();return img.src.split('/').pop()}))"
@@ -295,10 +305,12 @@ with sync_playwright() as pw:
     roles.click()
     catalog=p.frame_locator('#androidOfficialCatalog iframe')
     catalog.locator('.rg-card').last.wait_for()
+    ui_capture(p,'character-list')
     assert catalog.locator('#catalog-local').count()==0
     assert catalog.get_by_text('斯蕾缇娅',exact=True).count()>0
     catalog.get_by_role('button',name='查看详情',exact=True).click()
     catalog.get_by_role('tab',name='天赋',exact=True).click()
+    ui_capture(p,'character-talents')
     talent=catalog.get_by_role('tabpanel').locator('.cp-choice button')
     icons=talent.locator('img')
     assert talent.count()==4
@@ -308,6 +320,7 @@ with sync_playwright() as pw:
         talent.nth(j).click()
         assert icons.evaluate_all("(imgs,path)=>imgs.every(i=>i.getAttribute('src')===path && getComputedStyle(i).filter.includes('grayscale(1)'))",actual)
     catalog.get_by_role('tab',name='技能',exact=True).click()
+    ui_capture(p,'character-skills')
     skill=catalog.get_by_role('tabpanel').locator('.cp-choice img')
     skill.first.evaluate("(img)=>img.decode()")
     assert skill.count()==4 and skill.evaluate_all("(imgs,path)=>imgs.every(i=>i.getAttribute('src')!==path)",actual)
@@ -326,6 +339,7 @@ with sync_playwright() as pw:
     roles.click()
     catalog.get_by_role('button',name='查看详情',exact=True).click()
     catalog.get_by_role('tab',name='养成',exact=True).click()
+    ui_capture(p,'character-growth')
     growth=catalog.get_by_role('tabpanel')
     growth.get_by_role('button',name='使用魔导书',exact=True).click()
     growth.get_by_text('养成已保存至账号',exact=True).wait_for()
@@ -363,6 +377,7 @@ with sync_playwright() as pw:
     roles.click()
     catalog.get_by_role('button',name='查看详情',exact=True).click()
     catalog.get_by_role('tab',name='魔装',exact=True).click()
+    ui_capture(p,'character-gear')
     pane=catalog.get_by_role('tabpanel')
     pane.get_by_text('账号魔装资料未同步。',exact=True).wait_for()
     assert pane.get_by_text('生命 +41',exact=True).count()==0
@@ -393,6 +408,7 @@ with sync_playwright() as pw:
     }""")
     cards=t.locator('.u-card-grid button')
     assert cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label'))")==['讨伐','主线','世界记录','日常委托','大陆悬赏']
+    ui_capture(p,'terminal')
     for width,height in [(640,360),(800,360),(915,422),(1280,720)]:
         p.set_viewport_size({'width':width,'height':height})
         assert cards.evaluate_all("""bs=>{
@@ -406,6 +422,7 @@ with sync_playwright() as pw:
     bounty.get_by_role('button',name='魔装试炼',exact=True).click()
     bounty.get_by_role('button',name='魔装通用',exact=True).click()
     bounty.get_by_role('button',name='III · 高级',exact=True).click()
+    ui_capture(p,'bounty')
     assert bounty.get_by_text('重构沙漏 ×10',exact=True).is_visible()
     assert bounty.get_by_text('推荐 Lv.40（暂定） · 成功消耗体力 20',exact=True).is_visible()
     assert bounty.get_by_role('button',name='魔装重铸',exact=True).count()==0
@@ -425,6 +442,7 @@ with sync_playwright() as pw:
     story=t.locator('.u-story-screen')
     assert story.locator('.u-story-card').count()==4
     story.locator('.u-story-card img').evaluate_all('(images)=>Promise.all(images.map(image=>image.decode()))')
+    ui_capture(p,'story')
     story.get_by_role('button',name='主线剧情',exact=False).click()
     story.locator('.u-story-track img').first.evaluate('(image)=>image.decode()')
     story.get_by_role('button',name='下一大章').click()
@@ -446,6 +464,7 @@ with sync_playwright() as pw:
     p.locator('.aw-item-record').wait_for()
     assert '旧私人记录' not in p.locator('.aw-world').inner_text()
     p.get_by_role('button',name='物品记录，20 条记录').click()
+    ui_capture(p,'world-record')
     assert p.locator('.aw-list button').count()==20
     search=p.get_by_role('searchbox',name='搜索记录')
     for number,name,stars in [('014','初级贝果',2),('015','中级贝果',3),('016','高级贝果',5),
@@ -465,6 +484,7 @@ with sync_playwright() as pw:
     p.wait_for_function("history.state?.workspace==='讨伐'")
     p.locator('.ahs-card').first.click() if p.locator('.ahs-card').count() else p.get_by_text('星桥演练',exact=False).first.click()
     p.get_by_role('button',name='选择出战角色 ›').click()
+    ui_capture(p,'hunt-team-guest')
     p.get_by_text('登录并持有正式角色后即可编队。',exact=True).last.wait_for()
     assert p.locator('.aht-demo,.aht-pick').count()==0
     for mode,owned,expected in [('ready',False,'当前账号尚未持有已发行角色。'),('offline',True,'暂时无法同步官方角色，请重试。')]:
@@ -475,11 +495,13 @@ with sync_playwright() as pw:
     p.locator('.aht-pick').filter(has_text='斯蕾缇娅').wait_for(state='attached')
     p.locator('.aht-card').first.click()
     p.locator('.aht-pick').filter(has_text='斯蕾缇娅').click()
+    ui_capture(p,'hunt-team-owned')
     p.get_by_role('button',name='确认出战 ›').click()
     commands=p.locator('.apb-actions button')
     commands.first.wait_for(timeout=20000)
     assert commands.locator('strong').all_text_contents()==['空之镰·裁断','空域魔枪','虚空置换','神羽天击']
     p.locator('.apb-card.ally .apb-portrait').wait_for()
+    ui_capture(p,'portrait-battle')
     commands.first.click()
     p.wait_for_function("document.querySelector('.apb-turn').textContent!=='行动 0'")
     p.evaluate("fixtureMode='guest';dispatchEvent(new Event('astral-account-change'))")

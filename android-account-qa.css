@@ -69,19 +69,19 @@ body:not(.terminal-active):not(:has(#androidOfficialCatalog[open],#work:not([hid
 /* Phase 2: account panel raster skin. */
 .astral-account-dialog{
   border:clamp(16px,2.4dvh,28px) solid transparent;
-  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-image:var(--aum-dialog-panel) 65 180 95 75 fill stretch;
   border-radius:0;background:transparent;}
 .astral-account-dialog .aa-header{
-  background:url('assets/shared-ui/dialog-header.png') center/100% 100% no-repeat;
+  background:var(--aum-system-header) center/100% 100% no-repeat;
   border-bottom:1px solid var(--gold-line,#d4c08a);}
 .astral-account-dialog input{
   border:0;border-radius:0;background:url('assets/shared-ui/input-field.png') center/100% 100% no-repeat;}
 .astral-account-dialog .aa-button{
-  border:0;border-radius:0;background:url('assets/shared-ui/button-secondary.png') center/100% 100% no-repeat;}
+  border:0;border-radius:0;background:var(--aum-button-secondary) center/100% 100% no-repeat;}
 .astral-account-dialog .aa-primary,.astral-account-dialog [aria-pressed=true]{
-  background:url('assets/shared-ui/button-primary.png') center/100% 100% no-repeat;color:#fff;border:0;}
+  background:var(--aum-button-primary) center/100% 100% no-repeat;color:var(--aum-ink);border:0;}
 .aa-login-banner{
   border:clamp(12px,2dvh,20px) solid transparent;
-  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-image:var(--aum-dialog-panel) 65 180 95 75 fill stretch;
   border-radius:0;background:transparent;}
 .aa-login-check{background:#eaf4ff;border:1px solid var(--gold-line,#d4c08a)}

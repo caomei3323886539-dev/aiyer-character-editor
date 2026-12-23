@@ -1,7 +1,7 @@
 /* Official catalog list only. Detail, the shared top rail and wallet are retained. */
 body.asu-catalog:not([data-screen=detail]){
- --atlas-default:url(assets/character-atlas/toolbar/button-default.png);
- --atlas-selected:url(assets/character-atlas/toolbar/button-selected.png);
+ --atlas-default:var(--aum-button-secondary);
+ --atlas-selected:var(--aum-tab-selected);
  background:#a8d9ff url(assets/character-atlas/background/sky-orbits.png) center/cover no-repeat fixed;}
 .asu-catalog:not([data-screen=detail]) main{grid-template-rows:auto auto minmax(0,1fr);row-gap:clamp(3px,.7dvh,9px)}
 .asu-catalog:not([data-screen=detail]) main::before{display:none}
@@ -20,9 +20,9 @@ body.asu-catalog:not([data-screen=detail]){
  color:#193858;background:transparent var(--atlas-default) center/100% 77% no-repeat;
  font:italic 800 clamp(11px,1.5vw,26px)/1.1 var(--astral-font-family,system-ui),sans-serif;}
 .asu-catalog .catalog-tools :is(.catalog-ownership button,.catalog-shortcuts button):is([aria-pressed=true],[aria-expanded=true]){
- color:#fff;background:transparent var(--atlas-selected) center/100% 77% no-repeat;}
+ color:var(--aum-ink);background:transparent var(--atlas-selected) center/100% 77% no-repeat;}
 .asu-catalog .catalog-tools .catalog-shortcuts img{width:clamp(15px,1.7vw,27px);height:auto;object-fit:contain}
-.asu-catalog .catalog-tools .catalog-shortcuts button:is([aria-pressed=true],[aria-expanded=true]) img{filter:brightness(0) invert(1)}
+.asu-catalog .catalog-tools .catalog-shortcuts button:is([aria-pressed=true],[aria-expanded=true]) img{filter:none}
 .catalog-sort[data-order=asc] img{transform:rotate(180deg)}
 .asu-catalog .catalog-tools .catalog-flyout{z-index:8;max-width:min(87vw,560px)}
 .asu-catalog .catalog-flyout[data-mode=search] :is(.catalog-role-filters,.catalog-filter-options){display:none}

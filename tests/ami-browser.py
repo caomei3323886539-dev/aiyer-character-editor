@@ -69,6 +69,9 @@ with sync_playwright() as p:
     }""")
     assert 8.5<=result['left']<=17 and result['backHit']>=44 and '/assets/ui-master-v1/system-header.png' in result['rail'],(name,w,h,result)
     assert len(result['plate'])==2 and all(p['hit']>=44 and abs(p['face']-max(28,min(46,h*.072)))<.5 and min(p['y0'],p['y1'])>=0 for p in result['plate']),(name,w,h,result)
+    if os.environ.get('ASTRAL_UI_SHOTS') and w in (640,1280):
+     out=Path(os.environ['ASTRAL_UI_SHOTS']);out.mkdir(parents=True,exist_ok=True)
+     page.screenshot(path=out/('hud-'+name.lower().replace(' ','-')+'-'+str(w)+'.png'),animations='disabled')
    print(name, len(lengths),'landscape viewports passed')
   check_hud('.four-header.astral-system-bar','Backpack')
   page.evaluate('AstralBackpack.unmount()')
@@ -198,6 +201,8 @@ with sync_playwright() as p:
   assert frame.locator('.rg-card').count()==1
   frame.locator('.rg-details').click()
   frame.get_by_role('heading',name='测试角色 2').wait_for()
+  if os.environ.get('ASTRAL_UI_SHOTS'):
+   page.screenshot(path=Path(os.environ['ASTRAL_UI_SHOTS'])/'catalog-detail.png',animations='disabled')
   assert frame.locator('.detail-tabs button').all_inner_texts()==['详情','养成','技能','天赋','魔装']
   assert frame.locator('.catalog-rank img').count()==5
   assert frame.locator('.astral-hud-currency').all_inner_texts()==['24,800','1,280']
