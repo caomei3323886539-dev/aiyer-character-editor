@@ -2,8 +2,9 @@
 (()=>{
  'use strict';
  const lobby=document.getElementById('lobby'),nav=document.getElementById('nav');
- const base='assets/lobby-suntrack/',navArt='assets/lobby-startrack-nav/';
- const navIcons={'角色':'01-character','背包':'02-backpack','武器系统':'03-weapon','契约物':'04-contract','招募':'05-recruit'};
+ const base='assets/lobby-suntrack/',navArt='assets/ui-master/icons/',legacyNavArt='assets/lobby-startrack-nav/';
+ const navIcons={'角色':'icon-character','背包':'icon-backpack','武器系统':'icon-weapon','契约物':'icon-contract','招募':'icon-recruit'};
+ const legacyNavIcons={'角色':'01-character','背包':'02-backpack','武器系统':'03-weapon','契约物':'04-contract','招募':'05-recruit','U 终端':'06-u-terminal'};
  lobby.classList.add('four-lobby');
  lobby.append(nav);
  function pic(parent,src){const im=new Image();im.alt='';im.draggable=false;im.src=src;parent.prepend(im);return im}
@@ -13,7 +14,8 @@
  }
  const hiddenHome=nav.querySelector('[data-section="星辉大厅"]');if(hiddenHome)hiddenHome.hidden=true;
  for(const b of nav.querySelectorAll('[data-section]')){const icon=navIcons[b.dataset.section];if(icon){if(b.dataset.section==='契约物')b.textContent='契约';b.classList.add('four-nav-item');pic(b,navArt+icon+'.png')}}
- const terminal=document.getElementById('terminalOpen');terminal.classList.add('four-nav-item');pic(terminal,navArt+'06-u-terminal.png');
+ const terminal=document.getElementById('terminalOpen');terminal.classList.add('four-nav-item');pic(terminal,navArt+'icon-u-terminal.png');
+ void legacyNavArt;void legacyNavIcons;
  nav.append(terminal); // Keep DOM, keyboard focus, art, and action in the same order.
  const restore=make(lobby,'显示大厅界面',()=>setClean(false),'four-button four-restore');pic(restore,base+'four-view.png').className='four-icon';restore.hidden=true;
  function setClean(on){lobby.classList.toggle('four-clean',on);restore.hidden=!on;(on?restore:document.getElementById('settings')).focus({preventScroll:true})}

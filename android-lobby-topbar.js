@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const base='assets/shared-ui/hud-',top=document.querySelector('#lobby .top'),settings=document.getElementById('settings');if(!top||!settings)return;
 function el(tag,parent,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;parent.append(e);return e}
-function setArt(node,file){const image=new Image();image.alt='';image.className='four-icon';image.src=base+file+'.png';image.onload=()=>{for(const child of [...node.childNodes])if(child.nodeType===3)child.remove();node.prepend(image)}}
+function setArt(node,file){const image=new Image();image.alt='';image.className='four-icon';image.src=file==='mail'?'assets/ui-master/icons/icon-mail.png':file==='settings'?'assets/ui-master/icons/icon-settings.png':base+file+'.png';image.onload=()=>{for(const child of [...node.childNodes])if(child.nodeType===3)child.remove();node.prepend(image)}}
 top.classList.add('astral-topbar');top.replaceChildren();
 const identity=el('button',top,'at-identity');
 identity.type='button';

@@ -45,7 +45,7 @@
     active.tabIndex = 0;
     active.setAttribute('aria-selected','true');
     pane.setAttribute('aria-labelledby', active.id);
-    $('poolName').textContent = active.textContent.trim();
+    $('poolName').textContent = (active.querySelector('span')||active).textContent.trim();
     $('hero').textContent = active.dataset.hero;
     $('kind').textContent = active.dataset.kind;
     $('stars').hidden = active.dataset.stars !== '5';

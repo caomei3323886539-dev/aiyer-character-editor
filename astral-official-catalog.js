@@ -255,6 +255,13 @@ function feliciaR1(r,assets){
    openId=id;
    clear();route(id);onScreen('detail');win.scrollTo(0,0);const rev=epoch;
    const section=e('article');section.className='character-detail'+(!isolated&&win.AstralCharacterPlayer?' cp-wide':'');
+   const rail=e('aside',null,section);rail.className='aum-catalog-rail';rail.setAttribute('aria-label','角色列表');
+   const railHead=e('div',null,rail);railHead.className='sec';e('strong','角色列表',railHead);
+   for(const row of list){
+    const item=btn(null,()=>go(row.id,navigation||list.map(x=>x.id)),rail,'aum-catalog-item');
+    item.setAttribute('aria-current',String(row.id===c.id));
+    e('span',row.name,item);
+   }
    const visual=e('div',null,section);visual.className='detail-visual';
    const portrait=e('div',null,visual);portrait.className='detail-portrait';
    e('span','立绘暂不可用',portrait).className='art-empty';
@@ -275,7 +282,7 @@ function feliciaR1(r,assets){
    rating(c.rarity,caption,'catalog-rank');
    const h=e('h2',c.name,caption);h.tabIndex=-1;h.focus({preventScroll:true});
    const levelLabel=e('span',owned.levels.has(c.id)?'Lv.'+owned.levels.get(c.id):flag(c.id),caption);levelLabel.className='detail-owned';
-   const toolbar=e('div',null,section);toolbar.className='detail-tabs clearblue-detail-nav';toolbar.setAttribute('role','tablist');toolbar.setAttribute('aria-label','角色资料');
+   const toolbar=e('div',null,sidebar);toolbar.className='detail-tabs clearblue-detail-nav';toolbar.setAttribute('role','tablist');toolbar.setAttribute('aria-label','角色资料');
    const basic=e('section',null,sidebar),bio=e('section',null,sidebar);basic.className=bio.className='detail-content';
    const skillPane=e('section',null,sidebar),talentPane=e('section',null,sidebar),gearPane=e('section',null,sidebar);
    const player=!isolated&&win.AstralCharacterPlayer;
@@ -292,13 +299,12 @@ function feliciaR1(r,assets){
    const metrics=e('div',null,basic);metrics.className='catalog-metrics';
    const statFields={};
    for(const [n,art] of [['生命','hp'],['魔力','mp'],['攻击','attack'],['防御','defense'],['速度','speed']]){
-    const v=e('div',null,metrics),i=e('img',null,v);i.src='assets/character-roster-v1/icon-'+art+'.png';i.alt='';e('small',({hp:'生命值',mp:'魔力值',attack:'攻击力',defense:'防御力'})[art]||n,v);statFields[art]=e('strong',base?String(base[art]):'—',v);
+    const v=e('div',null,metrics);e('small',n,v);statFields[art]=e('strong',base?String(base[art]):'—',v);
    }
    const metricNote=e('p',sl?'Lv.'+lv+' · 裸装基础值　暴击率 25%　暴击伤害 180%　魔力获取效率 120%　治疗加成 0%　元素伤害与抗性 15%':progress?'Lv.'+lv+' · 裸装基础值':'该角色暂未公开战斗数值。',basic);metricNote.className='catalog-stat-note';metricNote.hidden=true;metricNote.setAttribute('role','status');
    const metricBtn=btn('进阶属性',ev=>{metricNote.hidden=!metricNote.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!metricNote.hidden))},metrics,'catalog-metrics-detail');
    metricBtn.setAttribute('aria-expanded','false');
    const detailText=e('p',c.description||'暂无公开角色介绍。',metricNote);detailText.className='glass-story'
-   const metricIcon=e('img',null,metricBtn);metricIcon.src=iconPath+'icon-detail.png';metricIcon.alt='';metricBtn.prepend(metricIcon);
 
    if(!player){
    e('h3','技能',skillPane).className='catalog-skill-section';
@@ -322,6 +328,13 @@ function feliciaR1(r,assets){
    e('h3','角色档案',bio);e('p',c.description||'暂无公开角色介绍。',bio).className='detail-bio';
    const foot=e('div',null,sidebar);foot.className='detail-footer';
    e('span',isolated?(subtitles.trial||'隔离展示，不授予持有资格。'):owned.levels.has(c.id)?'Lv.'+owned.levels.get(c.id):flag(c.id),foot);
+   btn('设为看板',()=>{
+    try{localStorage.setItem('astral_official_lobby_board_v1',c.id)}catch{}
+    const host=win.parent!==win?win.parent:win;
+    try{host.localStorage?.setItem('astral_official_lobby_board_v1',c.id)}catch{}
+    host.AstralLobbyTopbar?.refresh?.();
+    (win.AstralMessage||host.AstralMessage)?.notify?.('已设为看板');
+   },foot,'aum-board');
    if(sl&&!isolated&&owned.levels.has(c.id)&&win.parent!==win){
     btn('记忆大厅',async()=>{const host=win.parent.AstralCatalogHost;
       if(!host?.openSlaytia||!await host.openSlaytia()){const ui=win.AstralMessage||win.parent?.AstralMessage;if(ui)void ui.notice('请检查持有状态，并确认已下载《夜航灯下》纯插画包。')}},foot,'asu-action')
@@ -408,7 +421,7 @@ function feliciaR1(r,assets){
      };
      void model.syncGrowth();
     }
-    if(model.owned)btn('角色养成',()=>tab(1),foot,'glass-grow');
+    if(model.owned)btn('前往养成',()=>tab(1),foot,'glass-grow');
     if(progress&&model.owned){
      const next=progress.stats(Math.min(90,lv+1));
      const line=e('small',lv===90?'已满级':'下一级　生命 '+next.hp+'　攻击 '+next.attack+'　防御 '+next.defense,growthPane);
@@ -424,8 +437,8 @@ function feliciaR1(r,assets){
       e('div',l+'　'+base[k]+(lv<90?'　→　'+values[k]:''),growth)
      e('small',lv<90?'下一等级裸装属性预览':'已达最高等级',growth)
     }
-    const grow=btn('角色养成',()=>{growth.hidden=!growth.hidden;basic.hidden=!growth.hidden;bio.hidden=!growth.hidden;grow.textContent=growth.hidden?'角色养成':'返回详情';sidebar.scrollTop=0},foot,'glass-grow')
-    sidebar.resetGrowth=i=>{growth.hidden=true;grow.hidden=i!==0;grow.textContent='角色养成'}
+    const grow=btn('前往养成',()=>{growth.hidden=!growth.hidden;basic.hidden=!growth.hidden;bio.hidden=!growth.hidden;grow.textContent=growth.hidden?'前往养成':'返回详情';sidebar.scrollTop=0},foot,'glass-grow')
+    sidebar.resetGrowth=i=>{growth.hidden=true;grow.hidden=i!==0;grow.textContent='前往养成'}
    }
    const adjacent=navigation||filterRows(list,filter).map(x=>x.id);
    const idx=adjacent.indexOf(id);
@@ -434,7 +447,7 @@ function feliciaR1(r,assets){
     const nav=btn(delta<0?'‹':'›',()=>go(next,adjacent),visual,'catalog-arrow '+(delta<0?'prev':'next'));nav.setAttribute('aria-label',label);nav.disabled=!next;
    }
    const buttons=[['详情','detail'],...(player?[[ '养成','rank']]:[]),['技能','skill'],['天赋','talent'],['魔装','gear'],...(player?[['羁绊','talent']]:[])].map(([label,icon],i)=>{
-    const b=btn(null,()=>tab(i),toolbar);b.setAttribute('aria-label',label);const img=e('img',null,b);img.src=iconPath+'icon-'+icon+'.png';img.alt='';e('span',label,b);return b
+    const b=btn(null,()=>tab(i),toolbar);b.setAttribute('aria-label',label);e('span',label,b);return b
    });
    function tab(i){
     sidebar.resetGrowth?.(i);if(player){foot.hidden=i!==0;if(i===5)sidebar.mountBond?.()}

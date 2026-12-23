@@ -442,24 +442,44 @@ const modules=[
  ['讨伐','hunt','讨伐'],['主线','story',null],
  ['世界记录','world','世界记录'],['日常委托','commission',null],['大陆悬赏','bounty',null]
 ];
+const moduleIcons={'讨伐':'icon-subjugation','主线':'icon-story','世界记录':'icon-memory-lobby','日常委托':'icon-daily-commission','大陆悬赏':'icon-weapon'};
+const storyFeature=document.createElement('button');
+storyFeature.type='button';storyFeature.className='u-story-feature u-featured u-story';
+storyFeature.setAttribute('aria-label','主线');
+const storyArtIm=image(hall);storyArtIm.className='u-story-art';
+storyFeature.append(storyArtIm);
+const storyCopy=document.createElement('span');storyCopy.className='u-story-copy';
+const storyIcon=image('assets/ui-master/icons/icon-story.png');storyIcon.className='u-func-icon';
+storyCopy.append(storyIcon);
+const storyName=document.createElement('strong');storyName.textContent='主线剧情';storyCopy.append(storyName);
+const storyEn=document.createElement('small');storyEn.textContent='MAIN STORY · 序章';storyCopy.append(storyEn);
+const storyGo=document.createElement('span');storyGo.className='u-story-go';
+const storyGoText=document.createElement('span');storyGoText.textContent='前往出击';storyGo.append(storyGoText);
+storyCopy.append(storyGo);storyFeature.append(storyCopy);
+bindCardFeedback(storyFeature);
+storyFeature.onclick=()=>{if(busy||!active||window.AstralTransition?.isBusy())return;storyFeature.classList.remove('u-pressed');storyFeature.classList.add('u-rebound');setStory('hub')};
+if(typeof menu.insertBefore==='function')menu.insertBefore(storyFeature,cards);else menu.append(storyFeature);
 for(const [title,art,section] of modules){
+ if(title==='主线')continue;
+ const icon=moduleIcons[title];
  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',title);
  b.classList.add('u-featured');
  if(title==='讨伐')b.classList.add('u-primary');
- if(title==='主线')b.classList.add('u-story');
  const face=document.createElement('span');face.className='u-face';
  if(art){
-  const im=image(art==='commission'?commissionArt:art==='bounty'?'assets/bounty/card.webp':base+art+'.png');
-  im.addEventListener('error',()=>im.remove(),{once:true});
+  const im=image(art==='commission'?commissionArt:art==='bounty'?'assets/bounty/card.webp':art==='hunt'?'assets/character/hunt/skybridge-cover.png':art==='world'?'assets/world-v1/world-library-bg.png':base+art+'.png');
+  im.addEventListener('error',()=>{im.src=art==='commission'?commissionArt:art==='bounty'?'assets/bounty/card.webp':base+art+'.png'},{once:true});
   face.append(im);
  }
- const label=document.createElement('span');label.className='u-label';label.textContent=title;label.setAttribute('aria-hidden','true');face.append(label);b.append(face);
+ const label=document.createElement('span');label.className='u-label';
+ const func=image('assets/ui-master/icons/'+icon+'.png');func.className='u-func-icon';label.append(func);
+ const caption=document.createElement('span');caption.textContent=title;label.append(caption);
+ label.setAttribute('aria-hidden','true');face.append(label);b.append(face);
  bindCardFeedback(b);
  b.onclick=()=>{if(busy||!active||window.AstralTransition?.isBusy())return;
   b.classList.remove('u-pressed');b.classList.add('u-rebound');
   if(title==='日常委托'){commission=null;setStory('commissions');void syncCommissions();return}
   if(title==='大陆悬赏'){bountyTrial=bountyDirection=bountyTier=0;setStory('bounty');void loadBounty();void bountyCall('read');return}
-  if(title==='主线'){setStory('hub');return}
   if(reducedMotion.matches){enter(section);return}
   busy=true;
   setTimeout(()=>{busy=false;if(active&&!document.hidden)enter(section)},180);
@@ -482,6 +502,11 @@ function mountChrome(){
  if(window.AstralFourChrome?.mount){
   const head=window.AstralFourChrome.mount(t,{title:'U 终端',back:backTerminal,home:closeTerminal});
   chromeTitle=head?.querySelector('.four-title');
+  if(chromeTitle&&!chromeTitle.querySelector('.aum-title-icon')){
+   const icon=document.createElement('img');icon.className='aum-title-icon';icon.alt='';icon.src='assets/ui-master/icons/icon-u-terminal.png';
+   chromeTitle.prepend(icon);
+   const en=document.createElement('small');en.className='aum-title-en';en.textContent='U TERMINAL';chromeTitle.append(en);
+  }
   return;
  }
  const header=document.createElement('div');header.className='u-header-fallback';
