@@ -104,7 +104,7 @@ with sync_playwright() as p:
   assert page.locator('.recruit-head').evaluate("(el)=>getComputedStyle(el).backgroundColor==='rgba(248, 252, 255, 0.96)'")
   check_hud('.recruit-head','Recruit')
   settings=page.locator('#recruitSettings')
-  assert settings.locator('img').get_attribute('src')=='assets/shared-ui/hud-settings.png'
+  assert settings.locator('img').get_attribute('src')=='assets/ui-master/icons/icon-settings.png'
   settings.evaluate("(el)=>el.hidden=false")
   assert settings.evaluate("(el)=>el.querySelector('img').naturalWidth===128&&el.getBoundingClientRect().width>=44")
   assert page.locator('#recruitProgress').is_hidden() and page.locator('#stars').is_hidden()

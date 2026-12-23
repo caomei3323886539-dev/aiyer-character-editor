@@ -1,0 +1,3 @@
+Barlow and Noto Sans SC are licensed under the SIL Open Font License 1.1.
+Barlow: https://github.com/google/fonts/tree/main/ofl/barlow
+Noto Sans SC: https://github.com/google/fonts/tree/main/ofl/notosanssc

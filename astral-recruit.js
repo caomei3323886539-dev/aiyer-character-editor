@@ -45,7 +45,7 @@
     active.tabIndex = 0;
     active.setAttribute('aria-selected','true');
     pane.setAttribute('aria-labelledby', active.id);
-    $('poolName').textContent = active.textContent.trim();
+    $('poolName').textContent = (active.querySelector('span')||active).textContent.trim();
     $('hero').textContent = active.dataset.hero;
     $('kind').textContent = active.dataset.kind;
     $('stars').hidden = active.dataset.stars !== '5';
@@ -58,6 +58,12 @@
     art.hidden = true;
     artStatus.hidden = true;
     art.src = active.dataset.art;
+    const portrait=pane.querySelector('.recruit-portrait');
+    if(portrait){
+      const shot=active.dataset.avatar==='slaytia'?'resource-updates/295/2/assets/character/official/CHR-900001/r2/portrait.png':active.dataset.avatar==='felicia'?'assets/recruitment/startrack/avatar-felicia.png':'';
+      portrait.hidden=!shot;
+      if(shot)portrait.src=shot;
+    }
     updateArtState();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       art.animate([{opacity:0.45, transform:'scale(1.035)'}, {opacity:1, transform:'none'}],
@@ -156,7 +162,7 @@
       const key = button.dataset.wallet;
       const value = balances?.[key];
       const valid = typeof value === 'string' && /^(0|[1-9][0-9]{0,14})$/.test(value);
-      const amount = valid ? value.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '—';
+      const amount = valid ? value.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '未同步';
       button.querySelector('strong').textContent = amount;
       button.setAttribute('aria-label', (key === 'inmana' ? '因玛那' : '星石') +
         (valid ? ' ' + amount : '，余额未同步'));

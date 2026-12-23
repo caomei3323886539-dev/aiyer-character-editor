@@ -21,7 +21,10 @@
  let detachStamina;
  const mountStamina=stamina&&(target=>{detachStamina=stamina.mount(target,()=>{if(parentHost()?.close())stamina.open()})});
  window.AstralFourChrome?.enhance(backButton.parentElement,()=>{if(!parentHost()?.toLobby?.())location.replace(location.hostname==='appassets.androidplatform.net'?'android-landscape.html':'index.html')},hudWallet,mountStamina);
- window.AstralSystemUI.title(document.getElementById('catalog-title'),'character');
+ const catalogTitle=document.getElementById('catalog-title');
+ if(catalogTitle&&typeof catalogTitle.querySelector==='function'&&!catalogTitle.querySelector('small')&&typeof document.createElement==='function'){
+  const en=document.createElement('small');en.className='aum-title-en';en.textContent='CHARACTER PROFILE';catalogTitle.append(en);
+ }
 
  const view=catalog.mount(document.getElementById('catalog'),{
   topControls:document.getElementById('catalog-top-controls'),
@@ -38,7 +41,7 @@
   actor:()=>parentHost()?window.parent.AstralAccountUI?.state()?.account?.user_id:null,
   onGrowth:()=>void api?.refresh(),
   loadArt:async asset=>catalog.verifiedPortrait(asset,{location}),
-  onScreen:screen=>{document.body.dataset.screen=screen;document.getElementById('catalog-title').lastChild.textContent=screen==='detail'?'角色详情':'角色';backButton.setAttribute('aria-label',screen==='detail'?'返回图鉴':'返回角色列表')}
+  onScreen:screen=>{document.body.dataset.screen=screen;const title=document.getElementById('catalog-title');if(title){if(title.childNodes?.[0])title.childNodes[0].textContent='角色档案';else title.textContent='角色档案'}backButton.setAttribute('aria-label',screen==='detail'?'返回角色列表':'返回大厅')}
  });
  backButton.onclick=()=>{
   if(view.back()||parentHost()?.close())return;
