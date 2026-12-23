@@ -519,7 +519,7 @@ function feliciaR1(r,assets){
      });
      const plate=node(left,'rg-plate');node(plate,'rg-name',c.name);rating(c.rarity,plate);
      node(plate,'rg-meta',[c.race,c.role].filter(Boolean).join('　/　'));
-     action(left,'rg-details','查看详情',()=>go(c.id,ids));
+     action(left,'rg-details','查看详情',()=>go(c.id,ids)).textContent='查看详情';
     }
     for(const c of visible){
      const tile=node(grid,'rg-tile');

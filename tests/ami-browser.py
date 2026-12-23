@@ -139,9 +139,9 @@ with sync_playwright() as p:
        markers:marker1.right<marker2.left&&marker2.right<=p.right+1&&Math.abs((marker1.x+marker1.width/2-track.x)/track.width-2/3)<.015,
        track:document.querySelectorAll('.recruit-track').length===1,
        stars:stars.length===5 && Math.abs((stars[0].left+stars[4].right-name.left-name.right)/2)<.8 && stars.slice(1).every((star,i)=>Math.abs((star.left-stars[i].left)/star.width-.611)<.015),
-       banners:cards.length===3&&cards[2].bottom<=nav.top+1&&cards.slice(1).every((c,i)=>c.top-cards[i].bottom>=.9&&c.top-cards[i].bottom<=3.2)
-        &&cards.every(c=>c.height>=44 && c.height<=Math.max(44,Math.min(innerHeight*.23,c.width*.4245))+1)
-        &&[...document.querySelectorAll('.recruit-tabs img')].every((img,i)=>{const v=img.getBoundingClientRect(),c=cards[i];return v.height>=c.height-.2&&v.height-c.height<=8.1&&Math.abs(v.y+v.height/2-c.y-c.height/2)<.2;}),
+       bannerSeparation:cards.length===3&&cards[2].bottom<=nav.top+1&&cards.slice(1).every((c,i)=>c.top-cards[i].bottom>=.9&&c.top-cards[i].bottom<=3.2),
+       bannerUniformity:cards.every(c=>c.height>=44&&Math.abs(c.height-cards[0].height)<=.5&&Math.abs(c.width-cards[0].width)<=.5),
+       bannerArtwork:[...document.querySelectorAll('.recruit-tabs img')].every((img,i)=>{const v=img.getBoundingClientRect(),c=cards[i];return img.complete&&img.naturalWidth>0&&within(v,c)&&Math.abs(v.x+v.width/2-c.x-c.width/2)<.6&&Math.abs(v.y+v.height/2-c.y-c.height/2)<.6&&getComputedStyle(img).objectFit==='contain';}),
        hitTargets:[...document.querySelectorAll('.recruit-pull,.recruit-detail,.recruit-tabs button')].every(x=>{const b=x.getBoundingClientRect();return b.width>=44&&b.height>=44&&b.bottom<=innerHeight+1&&b.right<=innerWidth+1})
      }
    }''')
@@ -202,11 +202,12 @@ with sync_playwright() as p:
   frame.locator('.rg-search').fill('')
   frame.get_by_role('button',name='常用角色').click()
   assert frame.locator('.rg-card').count()==1
+  assert frame.locator('.rg-details').inner_text()=='查看详情'
   frame.locator('.rg-details').click()
   frame.get_by_role('heading',name='测试角色 2').wait_for()
   if os.environ.get('ASTRAL_UI_SHOTS'):
    page.screenshot(path=Path(os.environ['ASTRAL_UI_SHOTS'])/'catalog-detail.png',animations='disabled')
-  assert frame.locator('.detail-tabs button').all_inner_texts()==['详情','养成','技能','天赋','魔装']
+  assert frame.locator('.detail-tabs button').all_inner_texts()==['详情','养成','技能','天赋','魔装','羁绊']
   assert frame.locator('.catalog-rank img').count()==5
   assert frame.locator('.astral-hud-currency').all_inner_texts()==['24,800','1,280']
   frame.get_by_role('button',name='返回图鉴',exact=True).click()

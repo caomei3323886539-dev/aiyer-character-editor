@@ -69,7 +69,7 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
    container-type:size;--pool-base-gap:clamp(3px,1dvh,8px);--pool-gap:clamp(1px,.35dvh,3px);
    --pool-top:clamp(3px,1.5dvh,14px);--nav-gap:clamp(4px,1.5dvh,14px);gap:var(--nav-gap);
    --pool-art:max(44px,min(23dvh,42.45cqw,calc((100cqh - 44px - var(--nav-gap) - var(--pool-top) - 2 * var(--pool-base-gap)) / 3)));
-   --pool-row:max(44px,calc(var(--pool-art) - min(8px,var(--pool-art) * .065)));}
+   --pool-row:max(44px,min(23dvh,42.45cqw,calc((100cqh - 44px - var(--nav-gap) - 2 * var(--pool-gap)) / 3)));}
  .recruit-tabs{grid-template-rows:repeat(3,var(--pool-row));align-content:start;gap:var(--pool-gap);padding-top:calc(var(--pool-top) + (var(--pool-art) - var(--pool-row)) / 2)}
  .recruit-tabs button:not(.missing-banner) img{position:absolute;top:50%;height:var(--pool-art);transform:translateY(-50%)}
  .directory::before{top:var(--pool-top);bottom:auto;height:calc(var(--pool-art) + 2 * var(--pool-row) + 2 * var(--pool-gap))}}
@@ -81,7 +81,7 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
  .directory{padding:0;--pool-top:0px;--nav-gap:clamp(2px,1dvh,9px)}
  .directory::before,#poolPane::after{content:none}
  .directory .recruit-tabs{grid-template-rows:repeat(3,var(--pool-row));gap:var(--pool-gap);padding:0 .4vw}
- .directory .recruit-tabs button:not(.missing-banner) img{height:var(--pool-art);width:100%;object-fit:contain}
+ .directory .recruit-tabs button:not(.missing-banner) img{position:absolute;inset:50% auto auto 50%;height:100%;max-height:none;width:min(100%,calc(var(--pool-row) / .4245));object-fit:contain;transform:translate(-50%,-50%)}
  .directory nav button{background:var(--aum-button-secondary) center/100% 77% no-repeat;color:var(--aum-ink);border-radius:0;transform:none}}
 #poolPane{border:2px solid white;border-radius:1vw;background:linear-gradient(90deg,#0e2155de,transparent 59%)}
 .recruit-art{object-position:50% 36%}
