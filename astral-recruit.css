@@ -106,9 +106,9 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 /* Compact landscape reserves space for all four directory touch rows and the footer.
    Keep 48px hit targets and 1px gaps; do not squeeze cards below usable size. */
 @media(orientation:landscape) and (max-height:350px){
- .recruit{grid-template-rows:auto minmax(0,1fr) 60px;row-gap:2px;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+ .recruit{grid-template-rows:auto minmax(0,1fr) clamp(54px,calc(25dvh - 24px),60px);row-gap:2px;padding-bottom:max(4px,env(safe-area-inset-bottom))}
  .recruit-footer{padding-block:0}
  .recruit-footer .actions{row-gap:0}
- .directory{--nav-gap:1px;--pool-gap:1px;--pool-row:48px;--pool-art:48px;--pool-top:0px}
+ .directory{--nav-gap:1px;--pool-gap:1px;--pool-row:48px;--pool-art:48px;--pool-top:0px;grid-template-rows:minmax(calc(3 * var(--pool-row) + 2 * var(--pool-gap)),1fr) auto}
  .directory .recruit-tabs{padding-block:0}
 }
