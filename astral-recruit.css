@@ -21,7 +21,7 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 .recruit-tabs button:not(.missing-banner) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .recruit-tabs button.missing-banner span{padding:5px;color:#e6f5ff;font-size:clamp(11px,1.5vw,18px);text-align:center}
 .directory nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(4px,.7vw,10px)}
-.recruit-detail{min-width:44px;min-height:44px;color:var(--ink);font-weight:800;font-size:clamp(10px,1.2vw,20px);white-space:nowrap;background:url(assets/recruitment/startrack/utility-base.png) center/100% clamp(30px,6.4dvh,57px) no-repeat}
+.recruit-detail{min-width:44px;min-height:44px;color:var(--ink);font-weight:800;font-size:clamp(10px,1.2vw,20px);white-space:nowrap;background:var(--aum-button-secondary) center/100% clamp(30px,6.4dvh,57px) no-repeat}
 #poolPane{position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:0;border-radius:clamp(13px,2vw,34px);background:#27457e;box-shadow:0 0 14px #9dd5ff66}
 #poolPane::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:url(assets/recruitment/startrack/showcase-outline.png) center/100% 100% no-repeat}
 .recruit-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:cover;object-position:55% 15%}
@@ -29,11 +29,11 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 .headline,.featured{position:absolute;left:clamp(10px,1.85vw,33px)}
 .headline{top:clamp(8px,2.35dvh,32px)}
 #kind{margin:0 0 clamp(4px,.9dvh,13px);padding:.34em .55em .38em 1.25em;background:url(assets/recruitment/startrack/limited-ribbon.png) center/100% 100% no-repeat;width:max-content;min-width:7em;font-size:clamp(13px,3.45dvh,32px);line-height:1.14;font-style:italic;font-weight:850;text-shadow:0 1px 3px #17345a}
-.recruit-progress{width:clamp(138px,18.7vw,345px);padding:clamp(4px,1.05dvh,12px) clamp(7px,1.2vw,22px) clamp(5px,1.2dvh,14px);background:url(assets/recruitment/startrack/progress-panel.png) center/100% 100% no-repeat;color:#0e2b62}
+.recruit-progress{width:clamp(138px,18.7vw,345px);padding:clamp(4px,1.05dvh,12px) clamp(7px,1.2vw,22px) clamp(5px,1.2dvh,14px);background:var(--aum-content-panel) center/100% 100% no-repeat;color:#0e2b62}
 .recruit-count{margin:0;text-align:center;font-size:clamp(10px,2.25dvh,21px);font-weight:800;white-space:nowrap;text-shadow:0 0 3px #f7fbff}
 .recruit-rail{--marker:clamp(23px,5.9dvh,59px);position:relative;height:calc(var(--marker) + 1.35em);margin-top:clamp(3px,.75dvh,10px);padding-inline:2px;font-size:clamp(10px,1.85dvh,17px);font-weight:800;text-shadow:0 0 3px #f7fbff}
-.recruit-track{position:absolute;top:calc(var(--marker)/2);transform:translateY(-50%);left:0;right:calc(var(--marker)/2);height:clamp(6px,1.5dvh,13px);background:url(assets/recruitment/startrack/progress-track.png) center/100% 100% no-repeat}
-.recruit-track-fill{height:100%;width:var(--progress,0%);background:url(assets/recruitment/startrack/progress-fill.png) center/100% 100% no-repeat}
+.recruit-track{position:absolute;top:calc(var(--marker)/2);transform:translateY(-50%);left:0;right:calc(var(--marker)/2);height:clamp(6px,1.5dvh,13px);background:var(--aum-progress-empty) center/100% 100% no-repeat}
+.recruit-track-fill{height:100%;width:var(--progress,0%);background:var(--aum-progress-full) center/100% 100% no-repeat}
 .recruit-marker{position:absolute;top:0;display:grid;justify-items:center;line-height:1.15;white-space:nowrap}
 .recruit-marker-hero{left:calc((100% - var(--marker)/2) * 2 / 3);transform:translateX(-50%)}
 .recruit-marker-gift{right:0}
@@ -44,32 +44,32 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 .featured{bottom:calc(var(--hero-foot) + clamp(8px,2.6dvh,24px));text-align:center}
 #stars{--star-size:clamp(15px,4.2dvh,37px);justify-content:center;margin-bottom:1px}
 .featured h3{margin:0;min-width:7em;padding:.34em .8em .38em;background:url(assets/recruitment/startrack/nameplate.png) center/100% 100% no-repeat;font-size:clamp(12px,3.5dvh,30px);line-height:1.15;font-weight:850;font-style:italic;text-shadow:0 1px 2px #17345a}
-.recruit-footer{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,51%);align-items:center;padding:0 clamp(10px,1.7vw,26px);gap:clamp(3px,1vw,17px);height:var(--hero-foot);background:#eaf4ffde url(assets/recruitment/startrack/footer-base.png) center/100% 100% no-repeat;color:var(--ink)}
+.recruit-footer{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,51%);align-items:center;padding:0 clamp(10px,1.7vw,26px);gap:clamp(3px,1vw,17px);height:var(--hero-foot);color:var(--ink);background:var(--aum-nav-rail) center/100% 100% no-repeat;border:0;}
 #poolName{margin:0;padding-left:clamp(13px,3.2vw,58px);font-size:clamp(13px,min(5.1dvh,2.65vw),44px);font-weight:900;font-style:italic;line-height:1.15;overflow-wrap:anywhere;background:url(assets/recruitment/startrack/orbit-spark.png) left center/clamp(12px,2.75vw,49px) auto no-repeat}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;column-gap:clamp(3px,.9vw,16px)}
 #recruitStatus{grid-column:1/-1;margin:1px 0 0;text-align:right;font-size:clamp(9px,1.6dvh,15px);font-weight:650;color:#365578;line-height:1.1}
-.recruit-pull{position:relative;display:flex;align-items:center;justify-content:center;gap:2%;padding-inline:3%;width:100%;height:clamp(44px,9dvh,83px);background:url(assets/recruitment/startrack/pull-single-base.png) center/100% 88% no-repeat;color:#153f70;font-size:clamp(10px,min(3.3dvh,2vw),29px);font-weight:850;font-style:italic;white-space:nowrap}
-.recruit-pull-many{background-image:url(assets/recruitment/startrack/pull-double-base.png);color:white;text-shadow:0 1px 2px #1d448d}
+.recruit-pull{position:relative;display:flex;align-items:center;justify-content:center;gap:2%;padding-inline:3%;width:100%;height:clamp(44px,9dvh,83px);background:var(--aum-button-secondary) center/100% 88% no-repeat;color:#153f70;font-size:clamp(10px,min(3.3dvh,2vw),29px);font-weight:850;font-style:italic;white-space:nowrap}
+.recruit-pull-many{background-image:var(--aum-button-primary);color:var(--aum-ink);text-shadow:none}
 .paper{width:30%;height:95%;object-fit:contain;pointer-events:none}
-#recruitDetails{max-width:min(440px,84vw);max-height:86dvh;border-radius:18px;border:1px solid #acd7fe;color:var(--ink);padding:clamp(16px,4dvh,34px);background:#f2f8ff;text-align:center}
+#recruitDetails{max-width:min(440px,84vw);max-height:86dvh;border-radius:18px;border:1px solid #acd7fe;color:var(--ink);padding:clamp(16px,4dvh,34px);text-align:center;background:var(--aum-dialog-panel) center/100% 100% no-repeat;border:0;}
 #recruitDetails::backdrop{background:#0b173aa6}
 #recruitDetails h2{font-size:clamp(17px,5dvh,25px)}
 #recruitDetails p{font-size:clamp(14px,3.3dvh,18px);line-height:1.65;margin:1em auto}
-#recruitDetails button{min-height:44px;padding:6px 30px;color:white;background:#215e9d;border-radius:24px}
+#recruitDetails button{min-height:44px;padding:6px 30px;color:white;border-radius:24px;background:var(--aum-button-primary) center/100% 100% no-repeat;color:var(--aum-ink);border:0;}
 @media(prefers-reduced-motion:no-preference){button:not(:disabled):active{transform:scale(.98)}}
-@media(orientation:portrait){.recruit{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}.directory{grid-row:3;padding:0}.directory::before{display:none}.recruit-tabs{grid-template: minmax(44px,1fr)/repeat(3,minmax(0,1fr))}.recruit-tabs button{height:auto}.recruit-tabs img{height:auto}#poolPane{min-height:clamp(390px,64dvh,580px)}.recruit-footer{grid-template-columns:1fr;gap:0;height:96px;padding-block:5px}.featured{bottom:106px}#poolName{font-size:clamp(17px,5vw,24px)}.recruit-pull{font-size:14px}.recruit-detail{font-size:13px}}
+@media(orientation:portrait){.recruit{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}.directory{grid-row:3;padding:0}.directory::before{display:none}.recruit-tabs{grid-template: minmax(44px,1fr)/repeat(3,minmax(0,1fr))}.recruit-tabs button{height:auto}.recruit-tabs img{height:auto}#poolPane{min-height:clamp(390px,64dvh,580px)}.recruit-footer{grid-template-columns:1fr;gap:0;height:96px;padding-block:5px;background:var(--aum-nav-rail) center/100% 100% no-repeat;border:0;}.featured{bottom:106px}#poolName{font-size:clamp(17px,5vw,24px)}.recruit-pull{font-size:14px}.recruit-detail{font-size:13px}}
 /* Keep keyboard feedback on the visible banner rather than the full grid cell. */
 .recruit-tabs button:not(.missing-banner):focus-visible{outline:none}
 .recruit-tabs button:not(.missing-banner):focus-visible img{filter:drop-shadow(0 0 2px #e1fdff) drop-shadow(0 0 5px #6de9ff)}
 
 /* Fit the original art as before, then reclaim only its transparent vertical margins.
-   The hit boxes remain separate and at least 44px high. */
+   The hit boxes remain separate and at least 48px high. */
 @media(orientation:landscape){
  .directory{
    container-type:size;--pool-base-gap:clamp(3px,1dvh,8px);--pool-gap:clamp(1px,.35dvh,3px);
    --pool-top:clamp(3px,1.5dvh,14px);--nav-gap:clamp(4px,1.5dvh,14px);gap:var(--nav-gap);
    --pool-art:max(44px,min(23dvh,42.45cqw,calc((100cqh - 44px - var(--nav-gap) - var(--pool-top) - 2 * var(--pool-base-gap)) / 3)));
-   --pool-row:max(44px,calc(var(--pool-art) - min(8px,var(--pool-art) * .065)));}
+   --pool-row:max(48px,min(23dvh,42.45cqw,calc((100cqh - 48px - var(--nav-gap) - 2 * var(--pool-gap)) / 3)));}
  .recruit-tabs{grid-template-rows:repeat(3,var(--pool-row));align-content:start;gap:var(--pool-gap);padding-top:calc(var(--pool-top) + (var(--pool-art) - var(--pool-row)) / 2)}
  .recruit-tabs button:not(.missing-banner) img{position:absolute;top:50%;height:var(--pool-art);transform:translateY(-50%)}
  .directory::before{top:var(--pool-top);bottom:auto;height:calc(var(--pool-art) + 2 * var(--pool-row) + 2 * var(--pool-gap))}}
@@ -77,28 +77,44 @@ button:focus-visible,#poolPane:focus-visible{outline:2px solid #87efff;outline-o
 /* Independent full-width action rail and bottom-right featured identity. */
 .recruit{background:linear-gradient(#b0dbfc6e,#badaff9c),url(assets/character-atlas/background/sky-orbits.png) center/cover}
 @media(orientation:landscape){
- .recruit{grid-template-rows:auto minmax(0,1fr) clamp(68px,18dvh,150px);gap:1.6dvh 1.35vw}
- .directory{padding:0}
+ .recruit{grid-template-rows:auto minmax(0,1fr) clamp(66px,18dvh,150px);gap:clamp(3px,1.2dvh,10px) 1.35vw}
+ .directory{padding:0;--pool-top:0px;--nav-gap:clamp(2px,1dvh,9px)}
  .directory::before,#poolPane::after{content:none}
- .directory .recruit-tabs{grid-template-rows:repeat(3,minmax(0,1fr));gap:1dvh;padding:.6vh .4vw}
- .directory .recruit-tabs button:not(.missing-banner) img{height:100%;width:100%;object-fit:contain}
- .directory nav button{background:#fff;color:#173863;border-radius:.5vw;transform:skew(-10deg)}}
+ .directory .recruit-tabs{grid-template-rows:repeat(3,var(--pool-row));gap:var(--pool-gap);padding:0 .4vw}
+ .directory .recruit-tabs button:not(.missing-banner) img{position:absolute;inset:50% auto auto 50%;height:100%;max-height:none;width:min(100%,calc(var(--pool-row) / .4245));object-fit:contain;transform:translate(-50%,-50%)}
+ .directory nav button{background:var(--aum-button-secondary) center/100% 77% no-repeat;color:var(--aum-ink);border-radius:0;transform:none}}
 #poolPane{border:2px solid white;border-radius:1vw;background:linear-gradient(90deg,#0e2155de,transparent 59%)}
 .recruit-art{object-position:50% 36%}
 .headline{background:radial-gradient(ellipse at top left,#122958aa,transparent 74%);inset:0 auto auto 0;padding:3dvh 2vw 9dvh}
 #kind{display:inline-block;background:#6eb4cc;color:#173863;padding:.3em 1em;transform:skew(-12deg);text-shadow:none}
 #poolName{font:italic 900 min(3.5vw,7dvh)/1.2 "Astral Rounded",sans-serif;width:6em;color:#fff;text-shadow:0 2px 8px #162a5d;margin:1dvh 0;padding:0;background:none}
-.featured{inset:auto 0 0 auto;text-align:right;padding:5dvh 2vw 2.5dvh 9vw;background:radial-gradient(ellipse at 85% 85%,#0c1951dc,transparent 72%)}
-#stars{justify-content:flex-end;--star-size:min(2.7vw,6dvh)}
+.featured{inset:auto 0 0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:5dvh 2vw 2.5dvh 9vw;background:radial-gradient(ellipse at 85% 85%,#0c1951dc,transparent 72%)}
+#stars{justify-content:center;--star-size:min(2.7vw,6dvh)}
 .featured #hero{min-width:0;padding:0;background:none;color:white;font-size:min(2.55vw,5.4dvh);text-shadow:0 2px 5px #111849}
-.recruit-footer{position:static;grid-column:1/-1;height:auto;background:#fafdff;color:#173863;border:2px solid white;border-radius:1vw;grid-template-columns:1fr 45%;padding:.6dvh 2vw}
+.recruit-footer{position:static;grid-column:1/-1;height:auto;color:#173863;border:2px solid white;border-radius:1vw;grid-template-columns:1fr 45%;padding:.6dvh 2vw;background:var(--aum-nav-rail) center/100% 100% no-repeat;border:0;}
 .recruit-footer .actions{grid-column:2}
-.recruit-footer .recruit-progress{width:100%;background:none;padding:0}
+.recruit-footer .recruit-progress{width:100%;background:none;padding:0 clamp(2px,.7vw,12px)}
 .recruit-footer .recruit-rail{--marker:clamp(19px,5.2dvh,54px);margin-top:0}
 .recruit-footer .recruit-count{text-align:left}
-.recruit-footer .recruit-pull{border-radius:.6vw;background:#e6f1ff;color:#173863;text-shadow:none;transform:skew(-10deg);box-shadow:0 2px 4px #22437240}
-.recruit-footer .recruit-pull-many{background:linear-gradient(112deg,#6eb4cc,#6eb4cc 74%,#56eafa 74%)}
+.recruit-footer .recruit-pull{border-radius:.6vw;color:#173863;text-shadow:none;transform:skew(-10deg);box-shadow:0 2px 4px #22437240;background:var(--aum-button-secondary) center/100% 100% no-repeat;transform:none;box-shadow:none;color:var(--aum-ink);}
+.recruit-footer .recruit-pull-many{background:var(--aum-button-primary) center/100% 100% no-repeat;transform:none;box-shadow:none;color:var(--aum-ink);}
 
-#recruitRates table{width:100%;border-collapse:collapse;text-align:left}#recruitRates td{border-bottom:1px solid #c6dff4;padding:.35em}.recruit-details-panel{overflow:auto}#recruitDetails{max-height:86dvh;overflow:auto}
+#recruitRates table{width:100%;border-collapse:collapse;text-align:left}#recruitRates td{border-bottom:1px solid #c6dff4;padding:.35em}.recruit-details-panel{overflow:auto}#recruitDetails{max-height:86dvh;overflow:auto;background:var(--aum-dialog-panel) center/100% 100% no-repeat;border:0;}
 
 .recruit-ticket-icon { display: block; width: 72px; height: 54px; object-fit: contain; margin: 0 0 6px;}
+
+/* Compact landscape reserves space for all four directory touch rows and the footer.
+   Keep 48px hit targets and 1px gaps; do not squeeze cards below usable size. */
+@media(orientation:landscape) and (max-height:350px){
+ .recruit{grid-template-rows:auto minmax(0,1fr) 60px;row-gap:2px;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+ .recruit-footer{padding-block:0}
+ .recruit-footer .actions{row-gap:0}
+ .directory{--nav-gap:1px;--pool-gap:1px;--pool-row:48px;--pool-art:48px;--pool-top:0px;grid-template-rows:minmax(calc(3 * var(--pool-row) + 2 * var(--pool-gap)),1fr) auto}
+ .directory .recruit-tabs{padding-block:0}
+}
+
+/* At 312px, reclaim the two inter-section gutters rather than compressing
+   the action rail: its payment controls still need a full 60px. */
+@media(orientation:landscape) and (max-height:320px){
+ .recruit{row-gap:0}
+}

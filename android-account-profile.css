@@ -50,7 +50,7 @@ dialog.at-profile {
   display: flex; align-items: center;
   height: var(--top);
   padding: env(safe-area-inset-top) var(--right) 0 var(--left); gap: 1.45vw;
-  background: url('assets/shared-ui/dialog-header.png') center/100% 100% no-repeat;
+  background: var(--aum-system-header) center/100% 100% no-repeat;
   font-size: clamp(20px,min(2.45vw,5.3dvh),54px);
   box-shadow: inset 0 -1px #ffffffc9,0 2px 7px #447cb634;
 }
@@ -74,16 +74,14 @@ dialog.at-profile {
 .ap-nav .ap-icon {width: 1.35em; height: 1.35em}
 .ap-nav button::before {
   content: ''; position: absolute; inset: 5% 4%; z-index: -1;
-  background: linear-gradient(120deg,#fff,#f0f7ffed);
+
   transform: skewX(-20deg);
   border-radius: .3em; border: max(1px,.2dvh) solid #fff;
-  box-shadow: var(--shadow);
-}
-.ap-nav button[aria-pressed=true] {color: #fff}
+  box-shadow: var(--shadow);background:var(--aum-button-secondary) center/100% 100% no-repeat;transform:none;border:0;box-shadow:none;}
+.ap-nav button[aria-pressed=true] {color: var(--aum-ink)}
 .ap-nav button[aria-pressed=true]::before {
-  background: linear-gradient(100deg,#143572,#284fa3);
-  box-shadow: inset .35em 0 var(--ice),var(--shadow);
-}
+
+  box-shadow: inset .35em 0 var(--ice),var(--shadow);background:var(--aum-tab-selected) center/100% 100% no-repeat;transform:none;border:0;box-shadow:none;}
 .ap-tools {
   display: flex; gap: max(5px,1.1vw);
   position: absolute; bottom: max(3.8dvh,env(safe-area-inset-bottom)); left: var(--left);
@@ -94,9 +92,8 @@ dialog.at-profile {
 }
 .ap-tools button::before {
   content: ''; position: absolute; inset: 6%; z-index: -1;
-  background: linear-gradient(#fff,#eef6ff);
-  border: 1px solid #94aed8; border-radius: 50%; box-shadow: var(--shadow);
-}
+
+  border: 1px solid #94aed8; border-radius: 50%; box-shadow: var(--shadow);background:var(--aum-small-button) center/100% 100% no-repeat;transform:none;border:0;box-shadow:none;}
 .ap-clean :is(.ap-head,.ap-nav,.ap-panels,.ap-social,.ap-switch,.ap-toast) {display:none}
 .ap-clean .ap-view {opacity: .56}
 .ap-panels,.ap-social {
@@ -249,17 +246,17 @@ dialog.at-profile {
 .ap-sheet::backdrop {background: #051e4d77}
 .ap-panel,.ap-sheet{
   border: clamp(12px,2dvh,22px) solid transparent;
-  border-image: url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-image: var(--aum-dialog-panel) 65 180 95 75 fill stretch;
   border-radius: 0; background: transparent;}
 .ap-head,.ap-strip,.ap-sheet header{
-  background: url('assets/shared-ui/dialog-header.png') center/100% 100% no-repeat;
+  background: var(--aum-system-header) center/100% 100% no-repeat;
   color: var(--ink);}
 .ap-strip {color: var(--ink)}
 .ap-strip h3 {color: var(--ink)}
 .ap-sheet header {
   display: flex; position: sticky; top: 0; z-index: 1;
   align-items: center; justify-content: space-between; padding: 0 .55em 0 1em;
-  background: url('assets/shared-ui/dialog-header.png') center/100% 100% no-repeat; color: var(--ink);
+  background: var(--aum-system-header) center/100% 100% no-repeat; color: var(--ink);
 }
 .ap-sheet .ap-dismiss {font-size: 1.6em; width: 44px; height: 44px}
 .at-profile input {
@@ -269,12 +266,10 @@ dialog.at-profile {
 }
 .at-profile :is(.ap-social-body,.ap-body,.ap-rewards) button {
   min-height: 42px; margin: .3em 0; width: 100%; padding: .3em .65em;
-  border-radius: 8px; border: 1px solid #adc9ef; background: white;
-}
+  border-radius: 8px; border: 1px solid #adc9ef;background:var(--aum-button-secondary) center/100% 100% no-repeat;border:0;}
 .at-profile .ap-friends > div button {width: auto}
 .at-profile :is(.ap-social-body,.ap-body,.ap-rewards) :is(button.ap-primary,.at-aal-action,button[aria-pressed=true]) {
-  background: linear-gradient(115deg,#3068c4,#194295); color: #fff;
-}
+   color: #fff;background:var(--aum-button-primary) center/100% 100% no-repeat;color:var(--aum-ink);border:0;}
 .ap-choices {display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .6em}
 .ap-choices button {flex-direction: column; gap: .3em}
 .ap-choices b {font-size: .9em; overflow-wrap: anywhere}

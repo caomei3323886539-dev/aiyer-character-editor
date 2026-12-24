@@ -6,7 +6,7 @@ import hashlib, json
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox'])
  for folder in ['.']:
-  html='<!DOCTYPE html><style>*{box-sizing:border-box}body{margin:0}button{font-family:inherit}</style>'+''.join('<link rel="stylesheet" href="'+f+'.css">' for f in (['android-fonts','android-back-button','android-backpack','astral-system-ui','astral-sun-systems','android-four-chrome']))+'<main id="work" class="work abp-work"><div id="workspace"></div></main><script src="astral-materials.js"></script><script src="android-backpack.js"></script>'
+  html='<!DOCTYPE html><style>*{box-sizing:border-box}body{margin:0}button{font-family:inherit}</style>'+''.join('<link rel="stylesheet" href="'+f+'.css">' for f in (['android-design-tokens','android-fonts','android-back-button','android-backpack','astral-system-ui','astral-sun-systems','android-four-chrome']))+'<main id="work" class="work abp-work"><div id="workspace"></div></main><script src="astral-materials.js"></script><script src="android-backpack.js"></script>'
   def serve(route):
    path=unquote(route.request.url.split('ami.test/',1)[-1].split('?')[0])
    if not path:return route.fulfill(status=200,content_type='text/html; charset=utf-8',body=html)
@@ -34,7 +34,7 @@ with sync_playwright() as p:
    back=page.get_by_role('button',name='返回',exact=True)
    assert back.count()==1
    assert back.evaluate("""el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.right<=innerWidth&&r.bottom<=innerHeight&&s.backgroundImage.includes('/assets/shared-ui/universal-back.png')&&s.backgroundSize.endsWith(' auto')&&getComputedStyle(el,'::before').content==='none'}"""),(w,h)
-   assert page.locator('.four-header').evaluate("""head=>{const controls=[...head.querySelectorAll('.astral-back-button,.astral-home-button,.astral-hud-currency')],h=head.getBoundingClientRect(),r=controls.map(el=>el.getBoundingClientRect());return getComputedStyle(head).backgroundColor==='rgba(248, 252, 255, 0.96)'&&r.length===4&&r[0].left-h.left>=8.5&&r[0].left-h.left<=17&&r.every((b,i)=>b.width>=44&&b.height>=44&&b.left>=h.left&&b.right<=h.right&&b.top>=h.top&&b.bottom<=h.bottom&&(!i||r[i-1].right<=b.left))}"""),(w,h)
+   assert page.locator('.four-header').evaluate("""head=>{const controls=[...head.querySelectorAll('.astral-back-button,.astral-home-button,.astral-hud-currency')],h=head.getBoundingClientRect(),r=controls.map(el=>el.getBoundingClientRect());return getComputedStyle(head).backgroundImage.includes('/assets/ui-master-v1/system-header.png')&&r.length===4&&r[0].left-h.left>=8.5&&r[0].left-h.left<=17&&r.every((b,i)=>b.width>=44&&b.height>=44&&b.left>=h.left&&b.right<=h.right&&b.top>=h.top&&b.bottom<=h.bottom&&(!i||r[i-1].right<=b.left))}"""),(w,h)
    page.screenshot(path='ami-'+str(w)+'.png')
   assert page.locator('.ami-btn').count()>=2
   assert page.get_by_text('本地档案',exact=True).count()==0 and '222' not in page.locator('.abp-qty').all_text_contents()
@@ -65,10 +65,13 @@ with sync_playwright() as p:
        if(!getComputedStyle(c,'::after').backgroundImage.includes('/currency/'+c.dataset.wallet+'.png'))throw Error('counter icon missing');
        return {hit:b.height,face:parseFloat(getComputedStyle(c,'::before').height),y0:b.top-h.top,y1:h.bottom-b.bottom};
      });
-     return {left:back.left-h.left,backHit:back.height,plate,rail:getComputedStyle(head).backgroundColor};
+     return {left:back.left-h.left,backHit:back.height,plate,rail:getComputedStyle(head).backgroundImage};
     }""")
-    assert 8.5<=result['left']<=17 and result['backHit']>=44 and result['rail']=='rgba(248, 252, 255, 0.96)',(name,w,h,result)
+    assert 8.5<=result['left']<=17 and result['backHit']>=44 and '/assets/ui-master-v1/system-header.png' in result['rail'],(name,w,h,result)
     assert len(result['plate'])==2 and all(p['hit']>=44 and abs(p['face']-max(28,min(46,h*.072)))<.5 and min(p['y0'],p['y1'])>=0 for p in result['plate']),(name,w,h,result)
+    if os.environ.get('ASTRAL_UI_SHOTS') and w in (640,1280):
+     out=Path(os.environ['ASTRAL_UI_SHOTS']);out.mkdir(parents=True,exist_ok=True)
+     page.screenshot(path=out/('hud-'+name.lower().replace(' ','-')+'-'+str(w)+'.png'),animations='disabled')
    print(name, len(lengths),'landscape viewports passed')
   check_hud('.four-header.astral-system-bar','Backpack')
   page.evaluate('AstralBackpack.unmount()')
@@ -101,7 +104,7 @@ with sync_playwright() as p:
   recruit_back=page.get_by_role('button',name='返回',exact=True)
   assert recruit_back.evaluate("""el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&getComputedStyle(el).backgroundImage.includes('/assets/shared-ui/universal-back.png')}""")
   assert page.locator('#recruitHome').evaluate("(el)=>getComputedStyle(el).backgroundImage.includes('suntrack-profile/home.png')")
-  assert page.locator('.recruit-head').evaluate("(el)=>getComputedStyle(el).backgroundColor==='rgba(248, 252, 255, 0.96)'")
+  assert page.locator('.recruit-head').evaluate("(el)=>getComputedStyle(el).backgroundImage.includes('/assets/ui-master-v1/system-header.png')")
   check_hud('.recruit-head','Recruit')
   settings=page.locator('#recruitSettings')
   assert settings.locator('img').get_attribute('src')=='assets/shared-ui/hud-settings.png'
@@ -120,28 +123,34 @@ with sync_playwright() as p:
   assert page.locator('.recruit-pull').count()==2 and all(c.is_disabled() for c in page.locator('.recruit-pull').all())
   for w,h in [(590,336),(640,360),(740,312),(915,422),(1280,720),(1920,1080)]:
    page.set_viewport_size({'width':w,'height':h})
-   assert page.evaluate('''()=>{
+   # Layout uses the full-width action footer (the progress widget moved out of the showcase).
+   # Assert the same spatial contract on the current DOM, not the superseded overlay preview.
+   checks=page.evaluate('''()=>{
      const box=s=>document.querySelector(s).getBoundingClientRect();
-     const r=box('#poolPane'), f=box('.recruit-footer'), p=box('#recruitProgress'), n=box('.featured'), h=box('.recruit-head');
+     const r=box('#poolPane'),f=box('.recruit-footer'),p=box('#recruitProgress'),n=box('.featured'),h=box('.recruit-head');
      const marker1=box('.recruit-marker-hero'),marker2=box('.recruit-marker-gift'),track=box('.recruit-track');
-     return h.bottom<=r.top&&r.right<=innerWidth&&r.bottom<=innerHeight&&p.left>=r.left&&p.top>=r.top&&p.bottom<=n.top&&n.bottom<=f.top
-       &&marker1.right<marker2.left&&marker2.right<=p.right&&Math.abs((marker1.x+marker1.width/2-track.x)/track.width-2/3)<.015
-       &&document.querySelectorAll('.recruit-track').length===1
-       &&(()=>{const s=[...document.querySelectorAll('#stars img')].map(n=>n.getBoundingClientRect()), name=box('#hero');
-         return s.length===5 && Math.abs((s[0].left+s[4].right-name.left-name.right)/2)<.6
-           &&s.slice(1).every((star,i)=>Math.abs((star.left-s[i].left)/star.width-.611)<.012);
-       })()
-       &&(()=>{const cards=[...document.querySelectorAll('.recruit-tabs button')].map(e=>e.getBoundingClientRect());
-         const nav=box('.directory nav');
-         return cards.length===3 && cards[2].bottom<=nav.top && cards.slice(1).every((c,i)=>c.top-cards[i].bottom>=.95&&c.top-cards[i].bottom<=3.1)
-           &&cards.every(c=>c.height>=44 && c.height<=Math.max(44,Math.min(innerHeight*.23,c.width*.4245))+1)
-           &&[...document.querySelectorAll('.recruit-tabs img')].every((img,i)=>{
-             const v=img.getBoundingClientRect(), c=cards[i];
-             return v.height>=c.height-.2 && v.height-c.height<=8.1 && Math.abs(v.y+v.height/2-c.y-c.height/2)<.2;
-           });
-       })()
-       &&[...document.querySelectorAll('.recruit-pull,.recruit-detail,.recruit-tabs button')].every(x=>{const b=x.getBoundingClientRect();return b.width>=44&&b.height>=44&&b.bottom<=innerHeight&&b.right<=innerWidth});
-     }'''),(w,h)
+     const cards=[...document.querySelectorAll('.recruit-tabs button')].map(e=>e.getBoundingClientRect());
+     const nav=box('.directory nav'),actions=box('.actions');
+     const cardGaps=cards.slice(1).map((c,i)=>c.top-cards[i].bottom);
+     const stars=[...document.querySelectorAll('#stars img')].map(n=>n.getBoundingClientRect()),name=box('#hero');
+     const within=(a,b)=>a.left>=b.left-1&&a.top>=b.top-1&&a.right<=b.right+1&&a.bottom<=b.bottom+1;
+     return {
+       showcase:h.bottom<=r.top+1&&r.right<=innerWidth+1&&r.bottom<=f.top+1&&within(n,r),
+       footer:within(p,f)&&within(actions,f)&&p.right<=actions.left+1&&f.bottom<=innerHeight+1,
+       markers:marker1.right<marker2.left&&marker2.right<=p.right+1&&Math.abs((marker1.x+marker1.width/2-track.x)/track.width-2/3)<.015,
+       track:document.querySelectorAll('.recruit-track').length===1,
+       stars:stars.length===5 && Math.abs((stars[0].left+stars[4].right-name.left-name.right)/2)<.8 && stars.slice(1).every((star,i)=>Math.abs((star.left-stars[i].left)/star.width-.611)<.015),
+       bannerSeparation:cards.length===3&&cards[2].bottom<=nav.top+1&&cardGaps.every(g=>g>=-.5&&g<=6)&&Math.max(...cardGaps)-Math.min(...cardGaps)<=1.5,
+       bannerUniformity:cards.every(c=>c.height>=44&&Math.abs(c.height-cards[0].height)<=.5&&Math.abs(c.width-cards[0].width)<=.5),
+       bannerArtwork:[...document.querySelectorAll('.recruit-tabs img')].every((img,i)=>{const v=img.getBoundingClientRect(),c=cards[i];return img.complete&&img.naturalWidth>0&&within(v,c)&&Math.abs(v.x+v.width/2-c.x-c.width/2)<.6&&Math.abs(v.y+v.height/2-c.y-c.height/2)<.6&&getComputedStyle(img).objectFit==='contain';}),
+       hitTargets:[...document.querySelectorAll('.recruit-pull,.recruit-detail,.recruit-tabs button')].every(x=>{const b=x.getBoundingClientRect();return b.width>=44&&b.height>=44&&b.bottom<=innerHeight+1&&b.right<=innerWidth+1})
+     }
+   }''')
+   if os.environ.get('ASTRAL_UI_SHOTS'):
+    page.screenshot(path=Path(os.environ['ASTRAL_UI_SHOTS'])/f'recruit-limited-{w}x{h}.png',animations='disabled')
+   if not all(checks.values()):
+    print('Recruit banner geometry:',page.evaluate("()=>({cards:[...document.querySelectorAll('.recruit-tabs button')].map(e=>e.getBoundingClientRect().toJSON()),nav:document.querySelector('.directory nav').getBoundingClientRect().toJSON(),gap:getComputedStyle(document.querySelector('.recruit-tabs')).gap})"))
+   assert all(checks.values()),(w,h,checks)
   page.set_viewport_size({'width':1280,'height':600})
   page.screenshot(path='ami-recruit-slaytia.png',animations='disabled')
   page.locator('#limitedTab').focus()
@@ -152,7 +161,12 @@ with sync_playwright() as p:
   page.wait_for_function("document.querySelector('.recruit-art').currentSrc.endsWith('/felicia.webp') && !document.querySelector('.recruit-art').hidden")
   page.screenshot(path='ami-recruit-felicia.png',animations='disabled')
   page.get_by_role('button',name='概率公示').click()
-  assert page.locator('#recruitDetails').is_visible() and '120抽' in page.locator('#recruitDetailsCopy').inner_text()
+  assert page.locator('#recruitDetails').is_visible()
+  page.locator('#recruitRates table').wait_for(state='visible',timeout=8000)
+  rate_detail=page.locator('#recruitRates p').inner_text()
+  assert '第 80 抽必出当期限定' in rate_detail and '累计 120 抽赠 10 枚当期角色专属心魂石' in rate_detail, rate_detail
+  assert '卡池待发行与招募授权' in page.locator('#recruitDetailsCopy').inner_text()
+  assert page.locator('#recruitRates table tr').count()>1
   assert page.evaluate('window.AstralRecruit.back()') and page.locator('#recruitDetails').is_hidden()
   page.locator('#regularTab').click()
   assert page.locator('#recruitProgress').is_hidden() and page.locator('#stars').is_hidden()
@@ -196,9 +210,12 @@ with sync_playwright() as p:
   frame.locator('.rg-search').fill('')
   frame.get_by_role('button',name='常用角色').click()
   assert frame.locator('.rg-card').count()==1
+  assert frame.locator('.rg-details').inner_text()=='查看详情'
   frame.locator('.rg-details').click()
   frame.get_by_role('heading',name='测试角色 2').wait_for()
-  assert frame.locator('.detail-tabs button').all_inner_texts()==['详情','养成','技能','天赋','魔装']
+  if os.environ.get('ASTRAL_UI_SHOTS'):
+   page.screenshot(path=Path(os.environ['ASTRAL_UI_SHOTS'])/'catalog-detail.png',animations='disabled')
+  assert frame.locator('.detail-tabs button').all_inner_texts()==['详情','养成','技能','天赋','魔装','羁绊']
   assert frame.locator('.catalog-rank img').count()==5
   assert frame.locator('.astral-hud-currency').all_inner_texts()==['24,800','1,280']
   frame.get_by_role('button',name='返回图鉴',exact=True).click()

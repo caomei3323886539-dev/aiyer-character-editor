@@ -6,7 +6,7 @@ dialog#astralAccount, dialog#astralUpdate[data-entry] {
   box-sizing:border-box; max-height:94dvh; max-width:94vw; overflow:auto;
   font-size:clamp(13px,min(2.45dvh,1.5vw),23px);
   color:var(--ink); border:clamp(16px,2.4dvh,28px) solid transparent; border-radius:0;
-  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-image:var(--aum-dialog-panel) 65 180 95 75 fill stretch;
   background:transparent;
   box-shadow:0 .7em 2em #12376a4a;}
 dialog#astralAccount {width:min(26em,94vw);margin-right:max(3vw,env(safe-area-inset-right))}
@@ -18,7 +18,7 @@ dialog#astralUpdate[data-entry]::backdrop {background:#0d27558a}
 #astralAccount header, dialog#astralUpdate[data-entry]>.au-head {
   display:flex;align-items:center;gap:.6em;padding:.72em 1.2em;
   border-bottom:1px solid var(--gold-line,#d4c08a);
-  background:url('assets/shared-ui/dialog-header.png') center/100% 100% no-repeat;}
+  background:var(--aum-system-header) center/100% 100% no-repeat;}
 dialog#astralUpdate[data-entry]>.au-head::before,dialog#astralUpdate[data-entry] header small {display:none}
 #astralAccount h2,dialog#astralUpdate[data-entry] .au-head h2 {
   display:flex;align-items:center;gap:.43em;font-size:1.57em;line-height:1.35;
@@ -53,9 +53,9 @@ dialog#astralAccount header button, dialog#astralUpdate[data-entry] header butto
 #astralAccount button.primary,dialog#astralUpdate[data-entry]>footer button:not(.astral-back-button) {
   position:relative;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);border:0;
   min-height:2.35em;font-size:1.19em;font-weight:900;border-radius:0;
-  color:var(--ink);background:url('assets/shared-ui/button-secondary.png') center/100% 100% no-repeat;flex:1;cursor:pointer}
+  color:var(--ink);background:var(--aum-button-secondary) center/100% 100% no-repeat;flex:1;cursor:pointer}
 #astralAccount button.primary,dialog#astralUpdate[data-entry]>footer button.primary:not(.astral-back-button) {
-  background:url('assets/shared-ui/button-primary.png') center/100% 100% no-repeat;color:#fff;}
+  background:var(--aum-button-primary) center/100% 100% no-repeat;color:var(--aum-ink);}
 #astralAccount button.primary {font-size:1.52em;margin-top:.25em}
 #astralAccount .primary::after,#astralUpdate[data-entry] .primary::after {
   content:"»";position:absolute;top:50%;right:10%;transform:translateY(-55%);color:white;font:bold 1.5em Arial}
@@ -117,10 +117,10 @@ dialog#astralAccount header button:focus-visible {outline:2px solid #5aa8c4;outl
 dialog#astralTitlePanel:is([data-kind=menu],[data-kind=news]) {
   color:#132e68;
   border:clamp(16px,2.4dvh,28px) solid transparent;
-  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-image:var(--aum-dialog-panel) 65 180 95 75 fill stretch;
   border-radius:0;background:transparent;}
 dialog#astralTitlePanel:is([data-kind=menu],[data-kind=news])>header {
-  background:url('assets/shared-ui/dialog-header.png') center/100% 100% no-repeat;
+  background:var(--aum-system-header) center/100% 100% no-repeat;
   border-bottom:1px solid var(--gold-line,#d4c08a);}
 dialog#astralTitlePanel:is([data-kind=menu],[data-kind=news])>header::before {display:none}
 #astralTitlePanel :is(.atm-heading,.title-panel-heading b)::before {
@@ -128,13 +128,13 @@ dialog#astralTitlePanel:is([data-kind=menu],[data-kind=news])>header::before {di
   transform:skew(-22deg);background:var(--gold,#cbb57a);}
 dialog#astralTitlePanel[data-kind=menu] button.atm-primary,
 dialog#astralTitlePanel[data-kind=news] .title-news-tabs button[aria-pressed=true] {
-  background:url('assets/shared-ui/button-primary.png') center/100% 100% no-repeat;color:#fff;border:0;
+  background:var(--aum-button-primary) center/100% 100% no-repeat;color:var(--aum-ink);border:0;
   clip-path:none;}
 #astralTitlePanel .atm-build {text-align:center;color:#49668a}
 #astralTitlePanel .atm-maintenance {margin-top:.65em}
 #astralTitlePanel summary {cursor:pointer;padding:.4em 0;font-weight:700}
 #astralTitlePanel .title-news-columns {grid-template-columns:minmax(0,34fr) minmax(0,66fr)}
-#astralTitlePanel .title-news-card[aria-pressed=true] {border-left-color:var(--gold-line,#d4c08a);background:url('assets/shared-ui/card-selected.png') center/100% 100% no-repeat}
+#astralTitlePanel .title-news-card[aria-pressed=true] {border-left-color:var(--gold-line,#d4c08a);background:var(--aum-button-primary) center/100% 100% no-repeat}
 #astralTitlePanel .title-news-new {
   color:#a12647;}
 #astralTitlePanel .title-news-article {line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -185,7 +185,7 @@ dialog.astral-account-dialog .aa-uid {user-select:text;overflow-wrap:anywhere}
 #launchTitle :is(#astralTitleTools button[data-panel],button.aa-title-entry)::before {
   content:"";position:absolute;inset:3px 5px;z-index:-1;transform:skewX(-14deg);
   border:0;border-radius:0;
-  background:url('assets/shared-ui/tab-idle.png') center/100% 100% no-repeat;
+  background:var(--aum-tab-normal) center/100% 100% no-repeat;
   box-shadow:0 3px 8px #143b7029;}
 #launchTitle :is(#astralTitleTools button[data-panel],button.aa-title-entry):active::before {
   background:#eaf4ff;}

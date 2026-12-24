@@ -94,7 +94,7 @@ test('terrace lighting uses real time, keeps the original fade schedule and stay
 
 test('confirmed lobby uses separate white buttons, no legacy composite wallet plate',()=>{
  const css=get('android-four-chrome.css').toString();
- assert.match(css,/\.four-button::before\{[^}]*transform:skewX/);
+ assert.match(css,/\.four-button::before\{[^}]*background:var\(--four-tile\)/);
  assert.match(css,/--four-hit:44px/);
  const lobby=get('android-lobby-topbar.js').toString();
  assert.match(lobby,/el\('button',top,'at-resource four-button astral-hud-currency'\)/);

@@ -15,8 +15,8 @@
 body.asu-catalog{background:linear-gradient(112deg,#ddecfc30,#edf8ff66),var(--ss-gallery) center/cover fixed no-repeat,#e1effc}
 :is(.abp-stage,.awr-stage,.acb-stage,.acr-stage) :is(.asu-title,.acr-ribbon),.asu-catalog header h1,.sun-recruit header h1{
  display:flex;align-items:center;justify-content:center;gap:.45em;
- border:0;border-radius:0;box-shadow:none;background:var(--ss-bezel) center/100% 100% no-repeat;
- color:#fff;text-shadow:0 1px 2px #122c54;font-size:clamp(15px,4.35dvh,36px);
+ border:0;border-radius:0;box-shadow:none;background:none;
+ color:var(--aum-ink);text-shadow:none;font-size:clamp(15px,4.35dvh,36px);
  min-height:var(--astral-back-size);white-space:nowrap;padding:.12em 1.2em;margin:0}
 :is(.abp-stage,.awr-stage,.acb-stage,.acr-stage,.asu-catalog) .asu-title::after,.sun-recruit header h1::before,.sun-recruit header h1::after{content:none}
 :is(.abp-stage,.awr-stage,.acb-stage,.acr-stage,.asu-catalog) .asu-title img{width:clamp(15px,4dvh,31px);height:auto}
@@ -99,10 +99,10 @@ body.asu-catalog{background:linear-gradient(112deg,#ddecfc30,#edf8ff66),var(--ss
 /* Replace the previous skin's forced heading paint; the slanted raster plaque
    is the only heading silhouette, and stays out of the clickable hit areas. */
 :is(.abp-stage,.awr-stage,.acb-stage,.asu-catalog) .asu-title{
- background:var(--ss-bezel) center/100% 100% no-repeat;
- padding:0 .95em;color:#fff;
+ background:none;
+ padding:0 .95em;color:var(--aum-ink);
  font-size:clamp(14px,3.9dvh,32px);
- text-shadow:0 1px 2px #122c54}
+ text-shadow:none}
 :is(.abp-stage,.awr-stage,.acb-stage,.asu-catalog) .asu-title::before{content:none}
 .asu-catalog .character-detail .detail-panel{background:#eef7fff0;border:1px solid white;border-radius:clamp(10px,1.7vw,25px)}
 @media(orientation:landscape){
