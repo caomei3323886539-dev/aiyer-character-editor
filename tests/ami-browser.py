@@ -161,7 +161,12 @@ with sync_playwright() as p:
   page.wait_for_function("document.querySelector('.recruit-art').currentSrc.endsWith('/felicia.webp') && !document.querySelector('.recruit-art').hidden")
   page.screenshot(path='ami-recruit-felicia.png',animations='disabled')
   page.get_by_role('button',name='概率公示').click()
-  assert page.locator('#recruitDetails').is_visible() and '120抽' in page.locator('#recruitDetailsCopy').inner_text()
+  assert page.locator('#recruitDetails').is_visible()
+  page.locator('#recruitRates table').wait_for(state='visible',timeout=8000)
+  rate_detail=page.locator('#recruitRates p').inner_text()
+  assert '第 80 抽必出当期限定' in rate_detail and '累计 120 抽赠 10 枚当期角色专属心魂石' in rate_detail, rate_detail
+  assert '卡池待发行与招募授权' in page.locator('#recruitDetailsCopy').inner_text()
+  assert page.locator('#recruitRates table tr').count()>1
   assert page.evaluate('window.AstralRecruit.back()') and page.locator('#recruitDetails').is_hidden()
   page.locator('#regularTab').click()
   assert page.locator('#recruitProgress').is_hidden() and page.locator('#stars').is_hidden()
