@@ -581,7 +581,7 @@ class AutoPublishTest(unittest.TestCase):
                 code=303,
                 sha256=sha,
                 release_exists=True,
-                release_update=dict(versionName="0.18.0", versionCode=303, sha256="f" * 64),
+                release_update=dict(versionName="0.18.1", versionCode=180100, sha256="f" * 64),
                 repo_update=None,
                 latest_code=303,
             )

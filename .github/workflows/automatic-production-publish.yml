@@ -271,7 +271,11 @@ jobs:
             fi
           fi
           test "$DECISION" = publish -o "$DECISION" = publish-release -o "$DECISION" = repair-metadata
-          cp "$RUNNER_TEMP/update.json" ota/update.json
+          if [ "$DECISION" = repair-metadata ]; then
+            cp "$RUNNER_TEMP/published-ota/update.json" ota/update.json
+          else
+            cp "$RUNNER_TEMP/update.json" ota/update.json
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- ota/update.json
