@@ -50,6 +50,12 @@ jobs:
             echo "Skipping automatic publication for $CANDIDATE ($MESSAGE / $AUTHOR)"
             exit 0
           fi
+          # A merged build-only candidate must not publish live resources or OTA.
+          if [ -f android/release-hold.json ]; then
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            echo "Candidate held for explicit owner publication approval"
+            exit 0
+          fi
           python3 android/tools/auto_publish.py release-notes \
             --gradle android/app/build.gradle.kts \
             --notes-file android/release-notes.json >/dev/null
