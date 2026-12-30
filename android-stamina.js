@@ -44,7 +44,7 @@ function paint(){
   const {el,label}=item;
   if(!el.isConnected&&item.connected){controls.delete(item);continue}
   if(el.isConnected)item.connected=true;
-  label.textContent=data?data.amount+' / 240':'— / 240';
+  label.textContent=data?data.amount+' / 240':'未同步 / 240';
   el.setAttribute('aria-label','星界活力 '+label.textContent);
  }
 }

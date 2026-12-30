@@ -1,0 +1,5 @@
+/* 星界档案母版字体：中文 Noto Sans SC（Noto Sans CJK SC 同源），数字 Barlow Italic */
+@import url("noto-sans-sc.css");
+@font-face{font-family:Barlow;src:url("Barlow-MediumItalic.ttf") format("truetype");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:Barlow;src:url("Barlow-SemiBoldItalic.ttf") format("truetype");font-weight:600;font-style:italic;font-display:swap}
+@font-face{font-family:Barlow;src:url("Barlow-BoldItalic.ttf") format("truetype");font-weight:700;font-style:italic;font-display:swap}
