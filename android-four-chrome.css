@@ -1,12 +1,12 @@
 /* Unified slanted white/ink buttons; unskewed live labels and full hit areas. */
-:root{--four-head:clamp(48px,9.4dvh,68px);--four-hit:44px;--four-ink:var(--ink,#283c69);--four-tile:linear-gradient(140deg,#fbfdff,#e7f0ff);--four-cyan:var(--accent-ice,#5aa8c4)}
+:root{--four-head:clamp(48px,9.4dvh,68px);--four-hit:44px;--four-ink:var(--ink,#283c69);--four-tile:var(--aum-button-secondary);--four-cyan:var(--accent-ice,#5aa8c4)}
 .four-screen{--four-content-top:calc(var(--four-head) + 1.6dvh)}
 .four-header{position:absolute;z-index:12;inset:0 0 auto;height:var(--four-head);display:flex;align-items:center;gap:clamp(3px,1vw,18px);padding:0 max(6px,1vw,env(safe-area-inset-right)) 0 max(6px,1vw,env(safe-area-inset-left));background:linear-gradient(90deg,#f6faffec,#e4efffae);box-shadow:inset 0 -1px #fff9;color:var(--four-ink);box-sizing:border-box}
 .four-header .four-title{position:relative;margin:0;color:var(--four-ink);white-space:nowrap;line-height:1.05;font-size:clamp(14px,4.2dvh,37px);font-style:italic;font-weight:850;padding:0 .2em .16em .38em;text-shadow:none}
 .four-header .four-title::after{content:'';position:absolute;height:.15em;background:var(--gold-line,#d4c08a);bottom:0;left:.33em;right:.1em;border-radius:4px;transform:skewX(-17deg)}
 .four-resources{display:flex;align-items:center;gap:clamp(2px,.5vw,10px);margin-left:auto;min-width:0}
 .four-screen button.four-button,.four-lobby button.four-button{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.35em;min-width:var(--four-hit);min-height:var(--four-hit);padding:0 .65em;background:none;border:0;border-radius:0;color:var(--four-ink);font-style:italic;font-size:clamp(11px,3dvh,28px);font-weight:850;box-shadow:none;touch-action:manipulation;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-.four-button::before{content:'';position:absolute;z-index:-1;inset:4px;transform:skewX(-15deg);background:var(--four-tile);border:1px solid #fff;border-radius:clamp(4px,.9dvh,9px);box-shadow:0 2px 4px #284c8050;pointer-events:none}
+.four-button::before{content:'';position:absolute;z-index:-1;inset:4px;transform:none;background:var(--four-tile) center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;pointer-events:none}
 .four-button:focus-visible{outline:2px solid #087fc1;outline-offset:-2px}
 .four-button:active:not(:disabled){transform:scale(.97)}
 .four-button .four-icon{width:clamp(18px,4.25dvh,37px);height:clamp(18px,4.25dvh,37px);object-fit:contain;pointer-events:none}
@@ -15,8 +15,7 @@
 
 /* Shared white surfaces and cyan inlay for lobby and system controls. */
 :root{
- --astral-hud-plate:linear-gradient(135deg,var(--gold-line,#d4c08a) 0 6px,transparent 6.5px) top left/17px 13px no-repeat,
-                   linear-gradient(180deg,#fff,#f1f7ff);
+ --astral-hud-plate:var(--aum-currency-holder);
  --astral-hud-hit:44px;
  --astral-hud-face:clamp(28px,7.2dvh,46px);
  --astral-hud-control: max(var(--astral-hud-hit),var(--astral-hud-face));
@@ -29,7 +28,7 @@
   position:relative;isolation:isolate;box-sizing:border-box;min-height:var(--astral-bar-height);
   min-width:0;align-items:center;gap:clamp(5px,1vw,16px);
   padding-inline:max(var(--astral-hud-left-inset),env(safe-area-inset-left)) max(clamp(12px,1.6vw,24px),env(safe-area-inset-right))!important;
-  background:#f8fcfff5!important;border:0!important;box-shadow:0 1px 0 var(--astral-hud-edge)!important;
+  background:var(--aum-system-header) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;
 }
 .four-header.astral-system-bar{position:absolute}
 .astral-system-bar > :is(h1,h2,strong,.acr-ribbon,.adm-heading){
@@ -81,11 +80,11 @@ button.astral-home-button::before,button.astral-home-button::after{content:none!
 :is(.astral-system-bar .astral-hud-settings,.astral-topbar .at-actions button)::before{
   content:''!important;position:absolute;z-index:-1;top:50%;left:0;right:0;bottom:auto;
   height:var(--astral-hud-face);box-sizing:border-box;transform:translateY(-50%);
-  pointer-events:none;border:1px solid var(--astral-hud-edge);border-radius:clamp(6px,.8vw,12px);
-  background:var(--astral-hud-plate);box-shadow:var(--astral-hud-shadow)
+  pointer-events:none;border:0;border-radius:0;
+  background:var(--astral-hud-plate) center/100% 100% no-repeat;box-shadow:none
 }
 :is(.astral-system-bar .astral-hud-settings,.astral-topbar .at-actions button)::before{
- left:50%;right:auto;width:var(--astral-hud-face);transform:translate(-50%,-50%)
+ left:50%;right:auto;width:var(--astral-hud-face);transform:translate(-50%,-50%);background-image:var(--aum-small-button)
 }
 button.astral-home-button:focus-visible{outline:2px solid #175dbe;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){button.astral-home-button:active{transform:scale(.975)}}

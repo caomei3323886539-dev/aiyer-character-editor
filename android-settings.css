@@ -4,8 +4,8 @@
 #dialog>header h2{font-size:clamp(16px,4.8dvh,25px);color:#234778;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dialog #close{flex:none;min-width:44px;width:44px;height:40px;padding:0;box-shadow:none}
 #dialog:not(.board-only) #settingsTabs{grid-row:2;grid-column:1;justify-content:flex-start;gap:5px;padding:8px 6px;background:#e4effc;overflow-y:auto;overscroll-behavior:contain}
-#dialog #settingsTabs button{flex:0 0 auto;min-height:44px;height:clamp(44px,13dvh,66px);display:flex;align-items:center;justify-content:flex-start;padding:3px 7px;gap:6px;background:#f8fbff;border:1px solid #c6dbee;border-radius:10px;box-shadow:none}
-#dialog #settingsTabs button[aria-pressed=true]{background:#d4e8ff;border-color:#81b4e5;color:#1e518f}
+#dialog #settingsTabs button{flex:0 0 auto;min-height:44px;height:clamp(44px,13dvh,66px);display:flex;align-items:center;justify-content:flex-start;padding:3px 7px;gap:6px;border:1px solid #c6dbee;border-radius:10px;box-shadow:none;background:var(--aum-button-secondary) center/100% 100% no-repeat;border:0;}
+#dialog #settingsTabs button[aria-pressed=true]{border-color:#81b4e5;color:#1e518f;background:var(--aum-tab-selected) center/100% 100% no-repeat;border:0;}
 #dialog #settingsTabs img{width:clamp(29px,8dvh,45px);height:clamp(29px,8dvh,45px);max-width:40%;flex:none;object-fit:contain}
 #dialog #settingsTabs .asv-label{font-size:clamp(11px,3.5dvh,17px);font-weight:700;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #dialog #generalSettings{padding:8px clamp(10px,2.2vw,28px);background:#f8fbff;scrollbar-width:thin}
@@ -23,26 +23,26 @@
 #dialog button{transition:transform .14s ease,filter .14s ease;touch-action:manipulation}
 #dialog button:active{transform:scale(.97);filter:brightness(.96)}
 #dialog button:focus-visible,#dialog input:focus-visible{outline:2px solid #337ec6;outline-offset:2px}
-#dialog.asv-art-ready:not(.board-only){border:9px solid transparent;border-image:url('assets/settings-v4/panel-frame.png') 18 fill stretch;background:transparent;overflow:hidden}
-#dialog.asv-art-ready>header{background:#eaf3ff url('assets/settings-v4/header-strip.png') center/cover no-repeat}
+#dialog.asv-art-ready:not(.board-only){border:9px solid transparent;border-image:var(--aum-dialog-panel) 65 180 95 75 fill stretch;background:transparent;overflow:hidden}
+#dialog.asv-art-ready>header{background:#eaf3ff var(--aum-system-header) center/cover no-repeat}
 #dialog.asv-art-ready:not(.board-only) #settingsTabs{background:#e4effc url('assets/settings-v4/sidebar-strip.png') bottom center/100% auto no-repeat}
 #dialog.asv-art-ready #generalSettings{background:#f8fbffeb}
-#dialog.asv-art-ready #close{font-size:0;background:transparent url('assets/settings-v4/icon-close.png') center/contain no-repeat;border:0}
-#dialog.asv-art-ready #settingsTabs button[aria-pressed=true]{background:#d5eaff}
-#dialog.asv-art-ready .settings-pane button:not(.astral-select-trigger){border:7px solid transparent;border-image:url('assets/settings-v4/button-reset.png') 14 fill stretch;background:transparent;padding:0 7px}
-#dialog.asv-art-ready #astralCheckUpdate{border-image-source:url('assets/settings-v4/button-apply.png');color:#fff}
-#dialog.asv-art-ready .settings-pane button:active{border-image-source:url('assets/settings-v4/option-pressed.png')}
-#dialog.asv-art-ready .settings-pane button:disabled{border-image-source:url('assets/settings-v4/option-disabled.png');opacity:.65}
-#dialog.asv-art-ready .settings-pane .astral-select-trigger{border:7px solid transparent;border-image:url('assets/settings-v4/option-normal.png') 14 fill stretch;background:transparent;padding:0 7px}
-#dialog.asv-art-ready .settings-pane output{border:6px solid transparent;border-image:url('assets/settings-v4/value-pill.png') 24 fill stretch;background:transparent;padding:0 4px;line-height:1.1}
+#dialog.asv-art-ready #close{font-size:0;background:transparent var(--aum-close-button) center/contain no-repeat;border:0}
+#dialog.asv-art-ready #settingsTabs button[aria-pressed=true]{background:var(--aum-tab-selected) center/100% 100% no-repeat;border:0;}
+#dialog.asv-art-ready .settings-pane button:not(.astral-select-trigger){border:7px solid transparent;border-image:var(--aum-button-secondary) 35 110 40 75 fill stretch;background:transparent;padding:0 7px}
+#dialog.asv-art-ready #astralCheckUpdate{border-image-source:var(--aum-button-primary);color:var(--aum-ink)}
+#dialog.asv-art-ready .settings-pane button:active{border-image-source:var(--aum-tab-selected)}
+#dialog.asv-art-ready .settings-pane button:disabled{border-image-source:var(--aum-button-disabled);opacity:.65}
+#dialog.asv-art-ready .settings-pane .astral-select-trigger{border:7px solid transparent;border-image:var(--aum-button-secondary) 35 110 40 75 fill stretch;background:transparent;padding:0 7px}
+#dialog.asv-art-ready .settings-pane output{border:6px solid transparent;border-image:var(--aum-currency-holder) 35 110 40 75 fill stretch;background:transparent;padding:0 4px;line-height:1.1}
 #dialog.asv-art-ready .settings-pane input[type=range]{appearance:none;-webkit-appearance:none;background:transparent;border:0;padding:0;box-shadow:none}
-#dialog.asv-art-ready .settings-pane input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:10px;background:url('assets/settings-v4/slider-fill.png') left center/var(--asv-fill,0%) 100% no-repeat,url('assets/settings-v4/slider-track.png') center/100% 100% no-repeat}
+#dialog.asv-art-ready .settings-pane input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:10px;background:var(--aum-progress-full) left center/var(--asv-fill,0%) 100% no-repeat,var(--aum-progress-empty) center/100% 100% no-repeat}
 #dialog.asv-art-ready .settings-pane input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:29px;height:29px;margin-top:-9.5px;border:0;background:transparent url('assets/settings-v4/slider-thumb.png') center/contain no-repeat;border-radius:50%;box-shadow:none}
 #dialog.asv-art-ready .settings-pane input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:54px;height:24px;background:transparent url('assets/settings-v4/switch-off.png') center/contain no-repeat;border:0;box-shadow:none}
 #dialog.asv-art-ready .settings-pane input[type=checkbox]:checked{background-image:url('assets/settings-v4/switch-on.png')}
 #dialog.asv-art-ready .settings-pane input[type=checkbox]::after{display:none}
 #dialog.board-only #generalSettings{padding:6px}
-@media(max-width:540px){#dialog:not(.board-only){grid-template-columns:68px minmax(0,1fr)}#dialog #settingsTabs button{flex-direction:column;height:64px;gap:2px;padding:2px}#dialog #settingsTabs img{max-width:100%;width:32px;height:32px}#dialog #settingsTabs .asv-label{font-size:10px}#dialog #portraitAdjust label,#dialog .settings-pane[data-pane="2"] label:has(input[type=range]){grid-template-columns:minmax(0,1fr) 4.1em}#dialog #portraitAdjust label input,#dialog .settings-pane[data-pane="2"] label:has(input[type=range]) input{grid-column:1;grid-row:2}#dialog #portraitAdjust label output,#dialog .settings-pane[data-pane="2"] label:has(input[type=range]) output{grid-column:2;grid-row:2}}
+@media(max-width:540px){#dialog:not(.board-only){grid-template-columns:68px minmax(0,1fr)}#dialog #settingsTabs button{flex-direction:column;height:64px;gap:2px;padding:2px;background:var(--aum-button-secondary) center/100% 100% no-repeat;border:0;}#dialog #settingsTabs img{max-width:100%;width:32px;height:32px}#dialog #settingsTabs .asv-label{font-size:10px}#dialog #portraitAdjust label,#dialog .settings-pane[data-pane="2"] label:has(input[type=range]){grid-template-columns:minmax(0,1fr) 4.1em}#dialog #portraitAdjust label input,#dialog .settings-pane[data-pane="2"] label:has(input[type=range]) input{grid-column:1;grid-row:2}#dialog #portraitAdjust label output,#dialog .settings-pane[data-pane="2"] label:has(input[type=range]) output{grid-column:2;grid-row:2}}
 @media(prefers-reduced-motion:reduce){#dialog button{transition:none}#dialog button:active{transform:none}}
 
 /* Real graphics control: only implemented capabilities have visible options. */
@@ -53,9 +53,9 @@
 #dialog .asv-quality-options{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:4px;flex:1 1 190px;min-width:0}
 #dialog .asv-quality-options button{min-width:0;white-space:nowrap;padding:4px;font-size:clamp(12px,3.3dvh,17px)}
 #dialog .asv-quality-options button[aria-pressed=true]{background:#328bdb;color:#fff;border-color:#328bdb}
-#dialog.asv-art-ready .asv-quality-options button{border-image-source:url('assets/settings-v4/option-normal.png');background:transparent}
-#dialog.asv-art-ready .asv-quality-options button[aria-pressed=true]{border-image-source:url('assets/settings-v4/option-selected.png');background:transparent;color:white}
-#dialog.asv-art-ready .asv-quality-options button:active{border-image-source:url('assets/settings-v4/option-pressed.png');color:#234778}
+#dialog.asv-art-ready .asv-quality-options button{border-image-source:var(--aum-button-secondary);background:transparent}
+#dialog.asv-art-ready .asv-quality-options button[aria-pressed=true]{border-image-source:var(--aum-tab-selected);background:transparent;color:var(--aum-ink)}
+#dialog.asv-art-ready .asv-quality-options button:active{border-image-source:var(--aum-tab-selected);color:#234778}
 #dialog .asv-quality-hint{font-size:12px;color:#54718e;margin:6px 4px}
 @media(max-width:540px){#dialog .asv-quality-options{grid-template-columns:repeat(2,minmax(44px,1fr))}}
 

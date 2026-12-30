@@ -62,7 +62,7 @@ test('shared system bar uses the approved white style and keeps real controls',(
     assert.ok(source('service-worker.js').includes(path),path);
   }
   assert.doesNotMatch(css,/system-top-rail\.png/);
-  assert.match(css,/--astral-hud-plate:linear-gradient/);
+  assert.match(css,/--astral-hud-plate:var\(--aum-currency-holder\)/);
   assert.match(css,/padding-inline:max\(var\(--astral-hud-left-inset\),env\(safe-area-inset-left\)\)/);
   assert.match(chrome,/wallet\(resources,walletAPI\)/);
   assert.match(chrome,/button\(resources,'返回大厅',home,'four-home astral-home-button'\)/);

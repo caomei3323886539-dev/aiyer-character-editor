@@ -264,6 +264,19 @@ jobs:
           with zipfile.ZipFile('android/app/build/outputs/apk/release/app-release.apk') as z:
               for f in ('astral-materials.js','android-backpack.js','android-account-qa.js','astral-account-client.js','android-luminous.js','android-character-selector.js','android-lobby-topbar.js','android-lobby-memorial.js','android-settings.js','android-official-catalog-entry.js','assets/materials/materials.json'):
                   assert z.read('assets/'+f)==pathlib.Path(f).read_bytes(),f
+              master = json.loads(pathlib.Path('assets/ui-master-v1/manifest.json').read_text())
+              skins = [item for item in master['assets'].values() if not item.get('retained')]
+              assert len(skins) == 16
+              for item in skins:
+                  path = item['path']
+                  data = z.read('assets/'+path)
+                  assert hashlib.sha256(data).hexdigest() == item['sha256'], path
+                  with Image.open(io.BytesIO(data)) as image:
+                      assert image.mode == 'RGBA' and image.size == (item['width'],item['height']), path
+                      lo, hi = image.getchannel('A').getextrema()
+                      assert lo < hi and lo < 255, path
+              assert b'assets/ui-master-v1/system-header.png' in z.read('assets/android-design-tokens.css')
+              print("Verified 16 UI master PNGs in signed APK")
               # Android release staging can rewrite asset URLs in landscape HTML.
               lobby=z.read('assets/android-landscape.html')
               assert b'AstralLobbyBoard' in lobby and b'id="portraitZoom"' in lobby

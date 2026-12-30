@@ -51,18 +51,18 @@
 @container (max-width:340px){.work.aw-full #heading .aw-title-en{display:none}.work.aw-full #heading .aw-title-cn{font-size:clamp(8px,3.9cqw,14px)}}
 .workspace-grid.aw-world,#workspace.aw-world{grid-template-columns:minmax(160px,26%) minmax(0,1fr);gap:8px;padding:6px 12px 10px}
 .aw-world .aw-sidebar,.aw-world .aw-main{position:relative;background:#f2f8fff5;border:10px solid #d8e9fb;border-radius:16px;padding:8px;box-shadow:0 2px 8px #214c7226}
-.aw-world.aw-art-panels .aw-sidebar{border-image:url('assets/world-v1/panel-sidebar.png') 25 fill stretch;background:none}
-.aw-world.aw-art-panels .aw-main{border-image:url('assets/world-v1/panel-editor.png') 25 fill stretch;background:none}
+.aw-world.aw-art-panels .aw-sidebar{border-image:var(--aum-content-panel) 65 180 95 75 fill stretch;background:none}
+.aw-world.aw-art-panels .aw-main{border-image:var(--aum-content-panel) 65 180 95 75 fill stretch;background:none}
 .aw-world .aw-sidebar h2{font-size:clamp(14px,3.3dvh,21px);color:#1d5088}
-.aw-world .aw-filter button,.aw-world .aw-list button{display:flex;align-items:center;gap:6px;padding:5px 8px;min-height:44px;background:#edf5ff url('assets/world-v1/category-normal.png') center/100% 100% no-repeat;border:1px solid #d4e5f6;color:#244e82;box-shadow:none}
-.aw-world .aw-filter button[aria-current=true],.aw-world .aw-list button[aria-current=true]{background:#b6ddff url('assets/world-v1/category-selected.png') center/100% 100% no-repeat;border-color:#82b4e1;color:#123c71;padding-left:18px}
+.aw-world .aw-filter button,.aw-world .aw-list button{display:flex;align-items:center;gap:6px;padding:5px 8px;min-height:44px;background:#edf5ff var(--aum-button-secondary) center/100% 100% no-repeat;border:1px solid #d4e5f6;color:#244e82;box-shadow:none}
+.aw-world .aw-filter button[aria-current=true],.aw-world .aw-list button[aria-current=true]{background:#b6ddff var(--aum-tab-selected) center/100% 100% no-repeat;border-color:#82b4e1;color:#123c71;padding-left:18px}
 .aw-world .aw-category-icon{width:30px;height:30px;object-fit:contain;flex:none;pointer-events:none}
 .aw-world .aw-category-name{flex:1;min-width:0;font-weight:700;line-height:1.25;font-size:clamp(12px,3dvh,17px)}
 .aw-world .aw-count{flex:none;font-size:12px;background:#edf6ff;color:#2c5d91;border:1px solid #9dc1e7;border-radius:10px;padding:1px 6px;font-variant-numeric:tabular-nums}
 .aw-world .aw-toolbar{min-height:44px;padding:4px 6px;background:linear-gradient(90deg,#d9ebff,#f5f9ff);border-radius:12px}
-.aw-world .aw-primary{background:#3279bd url('assets/world-v1/button-save.png') center/100% 100% no-repeat;color:white;border:0;min-width:74px;padding:5px 15px}
-.aw-world .aw-new{background-image:url('assets/world-v1/button-new.png');width:100%}
-.aw-world .aw-cancel{background:#f2f7ff url('assets/world-v1/button-cancel.png') center/100% 100% no-repeat;border:1px solid #c1d6ed;color:#274c7b;min-width:68px}
+.aw-world .aw-primary{background:#3279bd var(--aum-button-primary) center/100% 100% no-repeat;color:var(--aum-ink);border:0;min-width:74px;padding:5px 15px}
+.aw-world .aw-new{background-image:var(--aum-button-primary);width:100%}
+.aw-world .aw-cancel{background:#f2f7ff var(--aum-button-secondary) center/100% 100% no-repeat;border:1px solid #c1d6ed;color:#274c7b;min-width:68px}
 .aw-world .aw-delete{background:#fff0f0 url('assets/world-v1/button-delete.png') center/100% 100% no-repeat;border:1px solid #e6b8b8;color:#a53535;min-width:68px}
 .aw-world input:not([type=search]),.aw-world textarea,.aw-world select{background-color:#f8fbff;border-color:#adc9eb}
 .aw-world input:not([type=search]){background-image:url('assets/world-v1/input-field.png');background-size:100% 100%}
@@ -201,14 +201,14 @@
 #workspace .aw-filter .aw-category-icon{width:2.5vw;height:2.5vw;transform:skew(10deg)}
 #workspace .aw-category-name{font-size:1.4vw}
 #workspace .aw-count{font:bold 1.15vw Arial;background:none;padding:0;border:0}
-#workspace .aw-filter button[aria-current=true],#workspace .aw-searchbar .aw-new{background:linear-gradient(115deg,var(--accent-ice),var(--accent-ice) 78%,var(--ice-sky) 78%);box-shadow:0 .18vw #0089c7;color:#173862}
+#workspace .aw-filter button[aria-current=true],#workspace .aw-searchbar .aw-new{box-shadow:0 .18vw #0089c7;color:#173862;background:var(--aum-tab-selected) center/100% 100% no-repeat;border:0;transform:none;}
 .aw-directory{grid-column:2;grid-row:2;padding:0 1vw;display:grid;grid-template-rows:9dvh minmax(0,1fr)}
 #workspace .aw-list-heading,.aw-item-record h3,.adm-title h2{display:flex;align-items:center;gap:.65vw;font-size:1.62vw;font-style:italic;color:#173862;margin:0}
 .aw-list-heading:before,.aw-item-record h3:before,.adm-title h2:before{content:'';height:1em;width:.42vw;transform:skew(-15deg);background:var(--gold-line,#d4c08a)}
 .aw-list-heading small{margin-left:auto;font-size:1.22vw;font-style:normal;color:#456386}
 #workspace .aw-list{display:flex;flex-direction:column;gap:1.1dvh;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
-#workspace .aw-list button{display:flex;align-items:center;gap:1vw;flex:none;min-height:11.4dvh;background:white;color:#173862;border:1px solid #cadff5;box-shadow:0 2px 4px #1c446617;padding:.45vw .85vw;font-size:1.42vw}
-#workspace .aw-list button[aria-current=true]{background:linear-gradient(115deg,#c6f5ff,#effaff 75%,#dbf6ff 75%);border:2px solid #6eb4cc}
+#workspace .aw-list button{display:flex;align-items:center;gap:1vw;flex:none;min-height:11.4dvh;color:#173862;border:1px solid #cadff5;box-shadow:0 2px 4px #1c446617;padding:.45vw .85vw;font-size:1.42vw;background:var(--aum-button-secondary) center/100% 100% no-repeat;border:0;}
+#workspace .aw-list button[aria-current=true]{border:2px solid #6eb4cc;background:var(--aum-tab-selected) center/100% 100% no-repeat;border:0;}
 .aw-list button[aria-current=true]:after{content:'›';font-size:2vw;color:#008bbd;margin-left:auto}
 #workspace .aw-list img{flex:none;width:4vw;height:4vw;object-fit:contain}
 .aw-list button span{min-width:0}
@@ -234,7 +234,7 @@
  #workspace .aw-searchbar .aw-new{width:29vw;font-size:14px}
  #workspace .aw-filter .aw-category-name,#workspace .aw-count,#workspace .aw-list button,#workspace .aw-list small,#workspace .aw-list-heading,#workspace .aw-item-record h3,.aw-quality{font-size:13px}
  #workspace .aw-list img,#workspace .aw-filter .aw-category-icon{width:6vw;height:6vw}
- #workspace .aw-list button{min-height:50px}
+ #workspace .aw-list button{min-height:50px;background:var(--aum-button-secondary) center/100% 100% no-repeat;border:0;}
  .aw-directory{grid-template-rows:35px minmax(0,1fr)}
  #workspace .aw-item-hero h2{font-size:5vw}
  .aw-item-hero{height:14dvh}}

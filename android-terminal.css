@@ -88,8 +88,8 @@ body.terminal-active #terminalOpen{visibility:hidden}
  grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:1.2fr 1fr;}
 .u-story-panel{
  min-width:0;min-height:0;margin:0;border:3px solid white;
- border-radius:clamp(9px,1.3vw,19px);background:#fff;box-shadow:0 5px 16px #31568633;
- color:#102957;overflow:hidden;}
+ border-radius:clamp(9px,1.3vw,19px);box-shadow:0 5px 16px #31568633;
+ color:#102957;overflow:hidden;background:var(--aum-content-panel) center/100% 100% no-repeat;box-shadow:none;}
 .u-story-card,.u-story-cover{
  padding:0;display:grid;grid-template-rows:minmax(0,1fr) auto;text-align:left;}
 .u-story-card{cursor:pointer;font:inherit}
@@ -113,7 +113,7 @@ body.terminal-active #terminalOpen{visibility:hidden}
 .u-story-locked-cover img{opacity:.57}
 .u-story-controls{display:flex;align-items:center;justify-content:center;gap:12px;font-variant-numeric:tabular-nums}
 .u-story-controls button,.u-story-row{
- min-height:44px;background:#ecf7ff;border:1px solid #b8d4ed;border-radius:9px;color:inherit;font:inherit;font-weight:700;}
+ min-height:44px;border:1px solid #b8d4ed;border-radius:9px;color:inherit;font:inherit;font-weight:700;background:var(--aum-button-secondary) center/100% 100% no-repeat;border:0;}
 .u-story-controls button{min-width:44px}
 .u-story-details{align-self:start;max-height:100%;overflow:auto;overscroll-behavior:contain;padding:clamp(8px,1.35vw,24px)}
 .u-story-details h3,.u-story-reader h3{margin:0 0 10px;font-size:1.28em}
@@ -140,7 +140,7 @@ body.terminal-active #terminalOpen{visibility:hidden}
  min-height:0;overflow:auto;overscroll-behavior:contain;font-size:clamp(11px,1.28vw,20px)}
 .u-commission-panel{
  display:flex;flex-direction:column;gap:clamp(4px,1dvh,10px);min-width:0;
- padding:clamp(7px,1.25vw,20px);background:#fcfdfff7;text-align:left}
+ padding:clamp(7px,1.25vw,20px);text-align:left;background:var(--aum-content-panel) center/100% 100% no-repeat;box-shadow:none;}
 .u-commission-panel :is(p,h3,ul){margin:0}
 .u-commission-header{display:flex;gap:.65em;align-items:center;min-height:2.4em}
 .u-commission-header>img{width:clamp(45px,8vw,122px);height:auto;border-radius:.45em}
@@ -172,10 +172,10 @@ body.terminal-active #terminalOpen{visibility:hidden}
 .u-commission-reward img{width:1.35em;height:1.35em;object-fit:contain}
 #terminal .u-commission-claim{
  min-height:44px;margin-top:auto;border:0;border-radius:.55em;font:800 1.15em system-ui;
- color:#fff;background:#007e9a;touch-action:manipulation}
-#terminal .u-commission-claim:disabled{color:#466482;background:#e0eaf8}
+ color:var(--aum-ink);background:var(--aum-button-primary) center/100% 100% no-repeat;touch-action:manipulation}
+#terminal .u-commission-claim:disabled{color:#466482;background:var(--aum-button-disabled) center/100% 100% no-repeat;color:var(--aum-ink);}
 @media (min-height:520px){
- .u-commission-panel{gap:clamp(8px,1.3dvh,14px)}
+ .u-commission-panel{gap:clamp(8px,1.3dvh,14px);background:var(--aum-content-panel) center/100% 100% no-repeat;box-shadow:none;}
  .u-commission-row{min-height:clamp(46px,8.8dvh,72px)}
  .u-commission-stage{min-height:clamp(38px,7.4dvh,60px)}}
 
@@ -196,9 +196,9 @@ body.terminal-active #terminalOpen{visibility:hidden}
 .u-bounty-detail{overflow:auto;align-content:start}
 #terminal .u-story-screen[data-page="bounty"] button{
  min-height:44px;padding:4px 7px;border:1px solid #bed2e6;border-radius:8px;
- color:#102957;font-weight:800;background:#f8fbff;box-shadow:none}
-#terminal .u-story-screen[data-page="bounty"] button:disabled{color:#52647f;background:#e7eef8}
-#terminal .u-story-screen[data-page="bounty"] button[aria-pressed=true]{color:#102957;background:#d7eaf8;border-color:#5aa8c4}
+ color:#102957;font-weight:800;box-shadow:none;background:var(--aum-button-secondary) center/100% 100% no-repeat;border:0;}
+#terminal .u-story-screen[data-page="bounty"] button:disabled{color:#52647f;background:var(--aum-button-disabled) center/100% 100% no-repeat;}
+#terminal .u-story-screen[data-page="bounty"] button[aria-pressed=true]{color:#102957;border-color:#5aa8c4;background:var(--aum-tab-selected) center/100% 100% no-repeat;}
 .u-bounty-info,.u-bounty-status{margin:0;padding:.45em .65em;border-radius:8px;background:#eef5fc}
 .u-bounty-status{font-size:.84em;color:#456483}
 @media(orientation:portrait){

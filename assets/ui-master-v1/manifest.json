@@ -1,0 +1,179 @@
+{
+  "schema": "astral-ui-master/v1",
+  "version": "1.0.0",
+  "assets": {
+    "button-primary": {
+      "path": "assets/ui-master-v1/button-primary.png",
+      "width": 446,
+      "height": 129,
+      "sha256": "8a8054efc65b9f8c131bfe82058d4a8432ab52709537bca6ff36c78d90ca1021"
+    },
+    "button-secondary": {
+      "path": "assets/ui-master-v1/button-secondary.png",
+      "width": 448,
+      "height": 128,
+      "sha256": "46806ef3443f93f563f4ef6b4649179c4d2a79e5a14ab0fa4088ae3ce382fac1"
+    },
+    "button-disabled": {
+      "path": "assets/ui-master-v1/button-disabled.png",
+      "width": 449,
+      "height": 128,
+      "sha256": "8da4c1c900b560bee80f2d497acefda685330caecd26d255fe82ef6c4e8349b1"
+    },
+    "tab-selected": {
+      "path": "assets/ui-master-v1/tab-selected.png",
+      "width": 441,
+      "height": 124,
+      "sha256": "e6b1c3afb99d56c4bef0c40b38ab61fde80b62cabb9560f3a88d2df699290cc2"
+    },
+    "tab-normal": {
+      "path": "assets/ui-master-v1/tab-normal.png",
+      "width": 440,
+      "height": 122,
+      "sha256": "d3a9b0c3ac9a6855d9848f77688457b3833474b2997accf296f9296c4e533629"
+    },
+    "currency-holder": {
+      "path": "assets/ui-master-v1/currency-holder.png",
+      "width": 454,
+      "height": 119,
+      "sha256": "18886938f77ab3ca5b901498452fda33143805c0a536f4cd7f5f1f475c671a68"
+    },
+    "dialog-panel": {
+      "path": "assets/ui-master-v1/dialog-panel.png",
+      "width": 513,
+      "height": 238,
+      "sha256": "4fb58de11131755223ab79063a8759349441cfbc098ef81d66615582fab62d84"
+    },
+    "content-panel": {
+      "path": "assets/ui-master-v1/content-panel.png",
+      "width": 505,
+      "height": 238,
+      "sha256": "ce8581e36159b711c8b83070df85c0fee54e185d1132448a298dc7d2b2554d08"
+    },
+    "item-slot": {
+      "path": "assets/ui-master-v1/item-slot.png",
+      "width": 275,
+      "height": 263,
+      "sha256": "ef6a681da85f0591db84cb70e9ade419134909f19d0e48ec26122023f0c54ece"
+    },
+    "system-header": {
+      "path": "assets/ui-master-v1/system-header.png",
+      "width": 1454,
+      "height": 137,
+      "sha256": "75fe2f15ea02d2064f93349e30901347b59b66f22e8b029f1a216cc875b8d1f2"
+    },
+    "nav-rail": {
+      "path": "assets/ui-master-v1/nav-rail.png",
+      "width": 1454,
+      "height": 137,
+      "sha256": "c02eb1da95fa26730a163b78dd01593353ce339652526b86bccfaf0353ede60e"
+    },
+    "progress-empty": {
+      "path": "assets/ui-master-v1/progress-empty.png",
+      "width": 680,
+      "height": 73,
+      "sha256": "26f30345689752cbaf9f01c18b95be7cf84ce45108f029c609fe061d315a9e94"
+    },
+    "progress-full": {
+      "path": "assets/ui-master-v1/progress-full.png",
+      "width": 678,
+      "height": 73,
+      "sha256": "c00445000d4526202ea39dea833dd10f452f71962e7f058ca18db5448923aca3"
+    },
+    "small-button": {
+      "path": "assets/ui-master-v1/small-button.png",
+      "width": 189,
+      "height": 181,
+      "sha256": "13544fa828a642c64dda21306a695634b2428be506e8e98b3da2338eb9aa9e06"
+    },
+    "check-button": {
+      "path": "assets/ui-master-v1/check-button.png",
+      "width": 190,
+      "height": 181,
+      "sha256": "a20b5fce1e8ed7746c1abfa4d03a26f90298cbd212183589c595eec5e9baa62d"
+    },
+    "close-button": {
+      "path": "assets/ui-master-v1/close-button.png",
+      "width": 189,
+      "height": 179,
+      "sha256": "b07804e6760e7a9619eb2d120f1646ff4086d36cc91ce8b28838b7d9f3ea2eaf"
+    },
+    "back": {
+      "path": "assets/shared-ui/universal-back.png",
+      "width": 800,
+      "height": 440,
+      "sha256": "487d00967a76ce2474e8988e05e20d825a08935856489af50aef6c2d4fe0e6a6",
+      "retained": true
+    },
+    "home": {
+      "path": "assets/suntrack-profile/home.png",
+      "width": 800,
+      "height": 440,
+      "sha256": "d48684616b4a7f71c4f28a8cad490d003334157ff3ad40366d7e8218a88f4185",
+      "retained": true
+    },
+    "inmana": {
+      "path": "assets/currency/inmana.png",
+      "width": 512,
+      "height": 512,
+      "sha256": "03f1ede38e0aa8cb6c6a6435c35bb6d5f72424cdc20e18851abce2b4e2f07e01",
+      "retained": true
+    },
+    "starstone": {
+      "path": "assets/currency/starstone.png",
+      "width": 512,
+      "height": 512,
+      "sha256": "df0f5dfe3fbacf75b9c2610e06453aabc11075db98a9b63122680946ba0b1844",
+      "retained": true
+    },
+    "stamina": {
+      "path": "assets/stamina/astral-stamina.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "72cfccd9c171473b4edcb27cb5f583acf7967be80efcfaa53cf8d6aa495b51a0",
+      "retained": true
+    },
+    "nav-character": {
+      "path": "assets/lobby-startrack-nav/01-character.png",
+      "width": 512,
+      "height": 512,
+      "sha256": "77165e92e92ac8cbaef3be96ff2fd899811bdefe694d1c027d351f30be52e096",
+      "retained": true
+    },
+    "nav-backpack": {
+      "path": "assets/lobby-startrack-nav/02-backpack.png",
+      "width": 512,
+      "height": 512,
+      "sha256": "1ba8158328b9962c1eebd51117046b8ca0a9929c55fe847331024c563744ab35",
+      "retained": true
+    },
+    "nav-weapon": {
+      "path": "assets/lobby-startrack-nav/03-weapon.png",
+      "width": 512,
+      "height": 512,
+      "sha256": "db19efeb0ddbccdc8f31bbd84d5b98da6cade4cc913fa176bd6f5c1622033528",
+      "retained": true
+    },
+    "nav-contract": {
+      "path": "assets/lobby-startrack-nav/04-contract.png",
+      "width": 512,
+      "height": 512,
+      "sha256": "4b7f8d8cb34419ba461ab3aac5b6a629f75a0d78bf164ea23bbcf97919202fb4",
+      "retained": true
+    },
+    "nav-recruit": {
+      "path": "assets/lobby-startrack-nav/05-recruit.png",
+      "width": 512,
+      "height": 512,
+      "sha256": "eeeabcc34a9d37cdc1165591257d4292da3bc24fcf70bd716a4e2c6260e631aa",
+      "retained": true
+    },
+    "nav-terminal": {
+      "path": "assets/lobby-startrack-nav/06-u-terminal.png",
+      "width": 512,
+      "height": 512,
+      "sha256": "52db3a6ee81803f9fee02e41549ce6e70ab5d2f9b739c56ae207dbba3e0b53f8",
+      "retained": true
+    }
+  }
+}

@@ -47,12 +47,12 @@
  height:100%;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,minmax(36px,1fr));
  gap:clamp(3px,.55vw,10px);overflow:auto;overscroll-behavior:contain;padding:2px;scrollbar-width:thin}
 .acb-stage.acb-confirmed .acb-grid.has-records{grid-template-rows:repeat(5,minmax(44px,1fr))}
-.acb-stage.acb-confirmed .acb-grid :is(.acb-slot,.acb-slot-empty){position:relative;isolation:isolate;min-width:0;min-height:0;overflow:hidden;border-radius:clamp(5px,1.25dvh,15px);border:1px solid white;box-shadow:0 2px 4px #365b8e36}
+.acb-stage.acb-confirmed .acb-grid :is(.acb-slot,.acb-slot-empty){position:relative;isolation:isolate;min-width:0;min-height:0;overflow:hidden;border-radius:clamp(5px,1.25dvh,15px);border:1px solid white;box-shadow:0 2px 4px #365b8e36;background:var(--aum-content-panel) center/100% 100% no-repeat;border:0;}
 .acb-stage.acb-confirmed .acb-grid .acb-slot{background:linear-gradient(155deg,#fff8,#dbeafe 56%,#eef6ff)}
 .acb-stage.acb-confirmed .acb-grid .acb-slot-empty{display:grid;place-items:center;background:#e8effc8a;box-shadow:inset 0 0 0 2px #f8fbffb8,0 2px 4px #365b8e26}
 .acb-stage.acb-confirmed .acb-grid .acb-slot-empty::before{content:'';position:absolute;inset:3px;border:1px dashed #9eb9e7;border-radius:inherit;pointer-events:none}
 .acb-stage.acb-confirmed .acb-grid .acb-slot-empty::after{content:'+';color:#a1b4db;font-size:clamp(14px,5.2dvh,45px);font-style:italic;font-weight:400;line-height:1}
-.acb-stage.acb-confirmed .acb-grid .acb-slot[aria-pressed=true]{border-color:#6eb4cc;outline:2px solid #6eb4cc;outline-offset:-2px;filter:none;box-shadow:0 1px 4px #7eb8cc63}
+.acb-stage.acb-confirmed .acb-grid .acb-slot[aria-pressed=true]{border-color:#6eb4cc;outline:2px solid #6eb4cc;outline-offset:-2px;filter:none;box-shadow:0 1px 4px #7eb8cc63;background:var(--aum-content-panel) center/100% 100% no-repeat;outline:2px solid #2f6fad;outline-offset:-2px;}
 .acb-stage.acb-confirmed .acb-grid .acb-slot[aria-pressed=true]::after{
  content:'';position:absolute;inset:3px 3px auto auto;width:26%;height:24%;min-width:0;
  background:#ffe351;clip-path:polygon(0 0,100% 0,100% 100%);pointer-events:none}
@@ -127,9 +127,9 @@
 .work .awr-stage .awr-split-detail:has(.loadout-actions) .awr-hero{height:20dvh}
 .loadout-actions{display:flex;gap:1vw;padding:1.15dvh 1.55vw 1.6dvh;background:white;border-top:1px solid #d9ecff}
 .work .loadout-actions button,.work .acb-usage .acb-archive,.loadout-dialog button{
- flex:1;min-width:0;height:clamp(32px,7.4dvh,66px);background:#e4f1ff;color:#173863;
- font:bold min(1.6vw,3.6dvh) "Astral Rounded",sans-serif;transform:skew(-11deg);border:0;border-radius:.55vw;box-shadow:0 2px 3px #23588742;cursor:pointer}
-.work .loadout-actions button:nth-child(2):enabled,.work .loadout-actions button:nth-child(3):enabled,.work .acb-usage .acb-archive,.loadout-dialog button:last-child{background:url('assets/shared-ui/button-primary.png') center/100% 100% no-repeat;color:#fff}
+ flex:1;min-width:0;height:clamp(32px,7.4dvh,66px);color:#173863;
+ font:bold min(1.6vw,3.6dvh) "Astral Rounded",sans-serif;transform:skew(-11deg);border:0;border-radius:.55vw;box-shadow:0 2px 3px #23588742;cursor:pointer;background:var(--aum-button-secondary) center/100% 100% no-repeat;border:0;transform:none;box-shadow:none;}
+.work .loadout-actions button:nth-child(2):enabled,.work .loadout-actions button:nth-child(3):enabled,.work .acb-usage .acb-archive,.loadout-dialog button:last-child{background:var(--aum-button-primary) center/100% 100% no-repeat;color:var(--aum-ink)}
 .work .loadout-actions button:disabled{opacity:.52;cursor:default}
 .work .acb-usage .acb-archive{flex:none;margin-left:auto;padding-inline:1.5vw}
 .loadout-dialog{width:min(480px,75vw);max-height:90dvh;overflow:auto;background:#f9fcff;color:#173863;border:2px solid white;border-radius:14px;font:clamp(14px,3.4dvh,22px) "Astral Rounded",sans-serif;padding:2vw}
@@ -142,34 +142,34 @@
 .acb-stage.acb-confirmed .acb-list,
 .work .acb-stage.acb-confirmed .acb-list{
   border:clamp(12px,2dvh,22px) solid transparent;
-  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-image:var(--aum-dialog-panel) 65 180 95 75 fill stretch;
   border-radius:0;background:transparent;box-shadow:none;}
 .acb-stage.acb-confirmed :is(.acb-flip,.acb-filter,.acb-library,.acb-box-title)::before{
   transform:none;border:0;border-radius:0;box-shadow:none;
-  background:url('assets/shared-ui/tab-idle.png') center/100% 100% no-repeat;}
+  background:var(--aum-tab-normal) center/100% 100% no-repeat;}
 .acb-stage.acb-confirmed .acb-box-title::before{
-  background:url('assets/shared-ui/tab-active.png') center/100% 100% no-repeat;}
+  background:var(--aum-tab-selected) center/100% 100% no-repeat;}
 .acb-stage.acb-confirmed .acb-filters{
   border:clamp(12px,2dvh,20px) solid transparent;
-  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-image:var(--aum-dialog-panel) 65 180 95 75 fill stretch;
   border-radius:0;background:transparent;}
 .acb-stage.acb-confirmed .acb-chip{
-  border:0;background:url('assets/shared-ui/tab-idle.png') center/100% 100% no-repeat;}
+  border:0;background:var(--aum-tab-normal) center/100% 100% no-repeat;}
 .acb-stage.acb-confirmed .acb-chip[aria-pressed=true]{
-  background:url('assets/shared-ui/tab-active.png') center/100% 100% no-repeat;color:#fff;}
+  background:var(--aum-tab-selected) center/100% 100% no-repeat;color:var(--aum-ink);}
 .acb-stage.acb-confirmed .acb-grid :is(.acb-slot,.acb-slot-empty){
-  border:0;background:url('assets/shared-ui/card-normal.png') center/100% 100% no-repeat;}
+  border:0;background:var(--aum-content-panel) center/100% 100% no-repeat;border:0;}
 .acb-stage.acb-confirmed .acb-grid .acb-slot[aria-pressed=true]{
-  border:0;outline:none;background:url('assets/shared-ui/card-selected.png') center/100% 100% no-repeat;}
+  border:0;outline:none;background:var(--aum-content-panel) center/100% 100% no-repeat;outline:2px solid #2f6fad;outline-offset:-2px;}
 .acb-stage.acb-confirmed .acb-info,
 .work .acb-stage.acb-confirmed .acb-detail:not(.acb-detail-empty){
   border:clamp(12px,2dvh,20px) solid transparent;
-  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-image:var(--aum-dialog-panel) 65 180 95 75 fill stretch;
   border-radius:0;background:transparent;}
 .acb-six div{border-left-color:var(--gold-line,#d4c08a)}
 .work .loadout-actions button:nth-child(2):enabled,.work .loadout-actions button:nth-child(3):enabled,.work .acb-usage .acb-archive,.loadout-dialog button:last-child{
-  background:url('assets/shared-ui/button-primary.png') center/100% 100% no-repeat;color:#fff;transform:none;}
+  background:var(--aum-button-primary) center/100% 100% no-repeat;color:var(--aum-ink);transform:none;}
 .loadout-dialog{
   border:clamp(14px,2.2dvh,24px) solid transparent;
-  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-image:var(--aum-dialog-panel) 65 180 95 75 fill stretch;
   border-radius:0;background:transparent;}

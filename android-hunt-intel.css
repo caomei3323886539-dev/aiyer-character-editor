@@ -1,6 +1,6 @@
 dialog.ahi-dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) 15%;background:none;border:0;font:inherit;padding:max(2dvh,var(--safe-top)) max(2.7vw,var(--safe-right)) max(2dvh,var(--safe-bottom)) max(2.7vw,var(--safe-left));box-sizing:border-box}
 .ahi-body{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw;min-height:0}
-.ahi-body>section{display:block;padding:0;overflow:auto;min-width:0;scrollbar-width:thin;background:url(assets/shared-ui/hunt-panel.png) center/100% 100% no-repeat,var(--silver-card)}
+.ahi-body>section{display:block;padding:0;overflow:auto;min-width:0;scrollbar-width:thin;background:var(--aum-content-panel) center/100% 100% no-repeat,var(--silver-card)}
 .ahi-cover{height:47%;position:relative;overflow:hidden;color:var(--silver-panel)}
 .ahi-cover-art,.ahi-cover:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ahi-cover:after{content:'';background:linear-gradient(transparent,#173e70db)}
@@ -8,8 +8,8 @@ dialog.ahi-dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) 15%;backgr
 .ahi-cover-title h3{font-size:1.8em;font-style:italic}
 .ahi-cover-badges{top:7%;bottom:auto;display:flex;gap:.6em;color:var(--ink)}
 .ahi-group,.ahi-resist,.ahi-actions,.ahi-unit,.ahi-target-head,.ahi-objective{display:flex;gap:.55em;align-items:center}
-.ahi-pill,.ahs-kind,.ahi-dialog .ahi-unit button{display:inline-flex;align-items:center;gap:.3em;font-size:.86em;padding:.3em .55em;border-radius:.35em;background:url(assets/shared-ui/tab-idle.png) center/100% 100% no-repeat,var(--ice-mist);white-space:nowrap;color:var(--ink)}
-.ahi-unit button[aria-pressed=true]{background:url(assets/shared-ui/tab-active.png) center/100% 100% no-repeat;color:var(--silver-panel)}
+.ahi-pill,.ahs-kind,.ahi-dialog .ahi-unit button{display:inline-flex;align-items:center;gap:.3em;font-size:.86em;padding:.3em .55em;border-radius:.35em;background:var(--aum-tab-normal) center/100% 100% no-repeat,var(--ice-mist);white-space:nowrap;color:var(--ink)}
+.ahi-unit button[aria-pressed=true]{background:var(--aum-tab-selected) center/100% 100% no-repeat;color:var(--aum-ink)}
 .ahi-element,.aht-element{width:1.4em;height:1.4em;object-fit:contain}
 .ahi-section-title,.ahi-target-head,.ahi-objective,.ahi-note,.ahi-unit,.ahi-resist,.ahi-data-note{padding:.55em 4%}
 .ahi-section-title,.ahi-target-head h3,.ahi-unit strong{font-size:1.25em;font-style:italic;color:var(--ink)}
@@ -22,7 +22,7 @@ dialog.ahi-dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) 15%;backgr
 .ahi-weak{background:var(--threat-wash);color:var(--threat-ink);border:1px solid var(--threat-line)}
 .ahi-attributes{display:flex;justify-content:space-around;background:var(--ice-mist);padding:.45em 0;text-align:center;font-size:.88em;border-top:1px solid var(--gold-line);border-bottom:1px solid var(--ice-line)}
 .ahi-attributes strong{display:block;font:bold 1.3em Arial;color:var(--ink)}
-.ahi-footer{justify-content:space-between;background:url(assets/shared-ui/hunt-hud.png) center/100% 100% no-repeat,var(--silver-panel)}
+.ahi-footer{justify-content:space-between;background:var(--aum-system-header) center/100% 100% no-repeat,var(--silver-panel)}
 .ahi-actions{gap:1.3vw}
 .ahi-dialog .ahi-actions button.astral-back-button{transform:none;padding:0;background:none}
 @media(orientation:landscape) and (max-height:420px){.ahi-cover{height:40%}.ahi-projection{height:30%}.ahi-section-title,.ahi-target-head,.ahi-objective,.ahi-note,.ahi-unit,.ahi-resist,.ahi-data-note{padding:.38em 3.4%}}

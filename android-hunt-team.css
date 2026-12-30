@@ -1,7 +1,7 @@
 .aht-layout{display:grid;grid-template-rows:12% minmax(0,1fr) 15%;padding:max(0px,var(--safe-top)) max(0px,var(--safe-right)) max(0px,var(--safe-bottom)) max(0px,var(--safe-left));box-sizing:border-box}
-.aht-top{gap:.7em;background:url(assets/shared-ui/hunt-hud.png) center/100% 100% no-repeat,var(--silver-panel)}
+.aht-top{gap:.7em;background:var(--aum-system-header) center/100% 100% no-repeat,var(--silver-panel)}
 .aht-stage{font-size:1.3em;font-style:italic;margin-right:2vw;color:var(--ink)}
-.aht-count{display:flex;align-items:center;gap:.8em;margin-left:auto;background:url(assets/shared-ui/tab-idle.png) center/100% 100% no-repeat,var(--ice-mist);border-radius:.4em;padding:.4em .8em;border:1px solid var(--gold-line)}
+.aht-count{display:flex;align-items:center;gap:.8em;margin-left:auto;background:var(--aum-tab-normal) center/100% 100% no-repeat,var(--ice-mist);border-radius:.4em;padding:.4em .8em;border:1px solid var(--gold-line)}
 .aht-count h3{font-size:1em}
 .aht-core{min-height:0}
 .aht-slots{display:grid;height:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.45vw}
@@ -21,20 +21,20 @@
 .aht-art~span.aht-meta{bottom:0;height:12%;justify-content:space-between;font-size:.95em}
 .aht-rating{display:flex}.aht-rating img{width:2.1vw}.aht-rating img+img{margin-left:-.82vw}
 .aht-bottom,.aht-actions{display:flex;align-items:center;gap:1.4vw}
-.aht-bottom{background:url(assets/shared-ui/hunt-hud.png) center/100% 100% no-repeat,var(--silver-panel)}
+.aht-bottom{background:var(--aum-system-header) center/100% 100% no-repeat,var(--silver-panel)}
 .aht-actions{width:100%}
 .aht-actions p{margin-right:auto;color:var(--ink-mid)}
 .aht-layout .aht-demo{display:flex;align-items:center;justify-content:center;order:1;text-align:center}
 .aht-actions .aht-launch{order:2}
 .aht-actions .aht-launch:disabled{filter:grayscale(.85);opacity:.65}
-.aht-bench{position:absolute;z-index:4;bottom:max(1.6dvh,var(--safe-bottom));left:max(2vw,var(--safe-left));right:max(2vw,var(--safe-right));padding:1em;background:url(assets/shared-ui/hunt-panel.png) center/100% 100% no-repeat,var(--silver-panel);border-radius:1vw;box-shadow:0 -4px 2vw #18396054}
+.aht-bench{position:absolute;z-index:4;bottom:max(1.6dvh,var(--safe-bottom));left:max(2vw,var(--safe-left));right:max(2vw,var(--safe-right));padding:1em;background:var(--aum-content-panel) center/100% 100% no-repeat,var(--silver-panel);border-radius:1vw;box-shadow:0 -4px 2vw #18396054}
 .aht-bench h3{font-size:1em;color:var(--ink)}
-.aht-layout .aht-bench .aht-close{position:absolute;right:1em;top:.45em;background:url(assets/shared-ui/hunt-action.png) center/100% 100% no-repeat;border-radius:.45em;padding:.5em 1em}
+.aht-layout .aht-bench .aht-close{position:absolute;right:1em;top:.45em;background:var(--aum-button-secondary) center/100% 100% no-repeat;border-radius:.45em;padding:.5em 1em}
 .aht-bar,.aht-pool{display:flex;gap:.75em;min-width:0}
 .aht-bar{padding-top:1em}.aht-pool{overflow:auto;flex:1}
-.aht-bench .aht-bar button{flex:none;background:url(assets/shared-ui/card-normal.png) center/100% 100% no-repeat,var(--ice-mist);border-radius:.55em;padding:.4em}
+.aht-bench .aht-bar button{flex:none;background:var(--aum-content-panel) center/100% 100% no-repeat,var(--ice-mist);border-radius:.55em;padding:.4em}
 .aht-bench .aht-bar .aht-pick{width:10vw;min-width:78px;display:grid;gap:.24em;font-size:.92em}
-.aht-bench .aht-bar button[aria-pressed=true]{background:url(assets/shared-ui/card-selected.png) center/100% 100% no-repeat,var(--ice-sky);box-shadow:inset 0 0 0 2px var(--gold)}
+.aht-bench .aht-bar button[aria-pressed=true]{background:var(--aum-button-primary) center/100% 100% no-repeat,var(--ice-sky);box-shadow:inset 0 0 0 2px var(--gold)}
 .aht-avatar{position:relative;display:grid;place-items:center;height:13dvh;font-size:2em}
 .aht-bar .aht-nav{width:4vw;font-size:1.7em}
 .aht-layout [hidden]{display:none!important}

@@ -8,11 +8,11 @@
 .ahl-footer{position:absolute;display:grid;grid-template-columns:auto auto;align-items:center;gap:.24em .52em;bottom:max(2.9dvh,var(--safe-bottom));right:max(4vw,var(--safe-right));max-width:23vw}
 .ahl-progress strong{display:block;font:italic 850 1.03em sans-serif;color:var(--ink);white-space:nowrap}.ahl-progress progress{display:block;width:100%;height:.27em;margin-top:.31em;border:0;border-radius:99px;overflow:hidden;accent-color:var(--blue);background:var(--ice-bg-deep)}
 .ahl-progress progress::-webkit-progress-bar{background:var(--ice-bg-deep)}.ahl-progress progress::-webkit-progress-value{background:linear-gradient(90deg,var(--blue),var(--accent-ice))}
-.ahl-u{width:1.6em;height:1.6em;object-fit:contain}.ahl-footer .ahl-skip{justify-self:end;grid-column:1/-1;border:0;color:var(--ink);background:url(assets/shared-ui/hunt-action.png) center/100% 100% no-repeat;border-radius:.52em;padding:.22em .62em;min-height:29px;box-shadow:none;font-size:.7em}
+.ahl-u{width:1.6em;height:1.6em;object-fit:contain}.ahl-footer .ahl-skip{justify-self:end;grid-column:1/-1;border:0;color:var(--ink);background:var(--aum-button-secondary) center/100% 100% no-repeat;border-radius:.52em;padding:.22em .62em;min-height:29px;box-shadow:none;font-size:.7em}
 .ahl-footer .ahl-skip:disabled{opacity:.6}.ahl-screen [hidden]{display:none!important}
 @media(orientation:portrait){.ahl-comic{width:min(90vw,62dvh);height:min(90vw,62dvh)}.ahl-stage{display:none}.ahl-footer{max-width:none}}
 /* Battle clock and text roles are live, independent from the portrait bitmap. */
-.apb-clock{display:inline-flex;align-self:center;justify-content:center;align-items:center;gap:.55em;padding:.28em .67em;color:var(--ink);background:url(assets/shared-ui/hunt-hud.png) center/100% 100% no-repeat,var(--silver-panel);border:1px solid var(--gold-line);border-radius:.62em;box-shadow:0 2px #8dbbe267;white-space:nowrap}
+.apb-clock{display:inline-flex;align-self:center;justify-content:center;align-items:center;gap:.55em;padding:.28em .67em;color:var(--ink);background:var(--aum-system-header) center/100% 100% no-repeat,var(--silver-panel);border:1px solid var(--gold-line);border-radius:.62em;box-shadow:0 2px #8dbbe267;white-space:nowrap}
 .apb-clock span{font-size:.72em;font-weight:750;color:var(--ink-soft)}.apb-clock strong{font:800 1.15em sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.025em}
 .apb-top-right{display:flex;gap:.8em;align-items:center;justify-content:end;white-space:nowrap}
 .apb-timeline .apb-order{position:relative;display:flex;justify-content:center;align-items:center;gap:.27em;flex:0 0 auto;padding:.12em .35em;min-width:0;height:auto;min-height:1.83em;font-size:.9em;white-space:nowrap}
@@ -20,7 +20,7 @@
 .apb-cardtitle>small{font-size:.8em}.apb-visual>small{position:absolute;top:7%;left:9%;padding:.16em .45em;background:#f5fbffe9;color:var(--ink-mid);border:1px solid var(--gold-line);border-radius:99px;z-index:2;font-weight:750;white-space:nowrap;font-size:.73em}
 #workspace.apb-workspace:has(.apb-hunt){padding:clamp(4px,1dvh,11px) max(2vw,var(--safe-right)) max(7px,var(--safe-bottom)) max(2vw,var(--safe-left));background:linear-gradient(180deg,#d8eeff8c,#e5f3ffdb),url('assets/character/hunt/skybridge-cover.png') center/cover}
 .apb-panel.apb-hunt{min-height:240px;background:transparent;padding:0;gap:clamp(5px,1.65dvh,15px);font-size:clamp(11px,2.86dvh,23px)}
-.apb-hunt .apb-top{position:relative;z-index:6;padding:.36em .74em;gap:.4em;background:url(assets/shared-ui/hunt-hud.png) center/100% 100% no-repeat,var(--silver-panel);border:1px solid var(--gold-line);border-radius:.86em;box-shadow:0 2px #91bbdf74}
+.apb-hunt .apb-top{position:relative;z-index:6;padding:.36em .74em;gap:.4em;background:var(--aum-system-header) center/100% 100% no-repeat,var(--silver-panel);border:1px solid var(--gold-line);border-radius:.86em;box-shadow:0 2px #91bbdf74}
 .apb-hunt .apb-stage small{font-size:.65em;letter-spacing:.075em;font-weight:750}.apb-hunt .apb-stage strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.11em}
 .apb-hunt .apb-order{border-color:var(--ice-line);border-radius:.58em;background:var(--ice-mist);color:var(--ink)}.apb-hunt .apb-order.enemy{background:var(--threat-wash);border-color:var(--threat-line);color:var(--threat-ink)}.apb-hunt .apb-order.now{border-color:var(--blue);background:var(--ice-sky)}.apb-hunt .apb-order.enemy.now{border-color:var(--threat);background:#f3e0e6}
 .apb-hunt .apb-board{grid-template-columns:minmax(0,1fr) minmax(96px,.55fr) minmax(0,1fr);gap:clamp(5px,1.9vw,30px);padding:0 2vw}
@@ -37,12 +37,12 @@
 .apb-hunt .apb-center{align-items:center;justify-content:safe center;gap:.47em;overflow:auto;padding:.26em .18em}.apb-hunt .apb-dial{display:grid;place-content:center;text-align:center;width:clamp(65px,22dvh,203px);aspect-ratio:1;flex:none;border:1px dashed var(--gold-line);border-radius:50%;background:#e9f6fff2;box-shadow:inset 0 0 0 .36em #ffffff8e,0 0 0 .2em #b8def77d}
 .apb-hunt .apb-dial .apb-brand{letter-spacing:.06em;font-size:.57em;font-weight:800}.apb-hunt .apb-active{font-size:1.12em;color:var(--blue-strong)}
 .apb-hunt .apb-log{width:100%;min-height:0;max-height:4.7em;flex:none;overflow:auto;padding:.36em .48em;border:1px solid var(--gold-line);border-radius:.58em;background:#f6fbffed;font-weight:680;scrollbar-width:thin}.apb-hunt .apb-log p{white-space:normal;overflow-wrap:anywhere;font-size:.78em}
-.apb-hunt .apb-pass{min-height:24px;width:auto;padding:.22em .73em;flex:none;background:url(assets/shared-ui/hunt-action.png) center/100% 100% no-repeat,var(--silver-panel);font-size:.77em;box-shadow:none}
-.apb-hunt .apb-commands{padding:.35em .6em .46em;background:url(assets/shared-ui/hunt-hud.png) center/100% 100% no-repeat,var(--silver-panel);border:1px solid var(--gold-line);border-radius:.82em;box-shadow:0 2px #8bb6d969}
+.apb-hunt .apb-pass{min-height:24px;width:auto;padding:.22em .73em;flex:none;background:var(--aum-button-secondary) center/100% 100% no-repeat,var(--silver-panel);font-size:.77em;box-shadow:none}
+.apb-hunt .apb-commands{padding:.35em .6em .46em;background:var(--aum-system-header) center/100% 100% no-repeat,var(--silver-panel);border:1px solid var(--gold-line);border-radius:.82em;box-shadow:0 2px #8bb6d969}
 .apb-command-title{display:block;font-size:.82em;color:var(--blue);margin-bottom:.27em}
-.apb-hunt .apb-actions{gap:.44em}.apb-hunt .apb-actions button{justify-content:start;padding:.23em .49em;gap:.38em;border-radius:.55em;border-color:transparent;background:url(assets/shared-ui/hunt-action.png) center/100% 100% no-repeat,linear-gradient(150deg,#fafdff,#e2f2fe);box-shadow:none;min-height:clamp(36px,9.4dvh,74px)}
-.apb-hunt .apb-actions button:last-child{background:url(assets/shared-ui/hunt-action-primary.png) center/100% 100% no-repeat;border-color:transparent;color:var(--silver-panel)}.apb-hunt .apb-actions button:last-child small{color:var(--gold-soft)}.apb-hunt .apb-actions button strong{font-size:.86em}.apb-hunt .apb-actions button small{font-size:.71em}.apb-hunt .apb-skill-art{width:1.8em;height:1.8em}
-.apb-tools{position:relative}.apb-tools summary{cursor:pointer;background:url(assets/shared-ui/tab-idle.png) center/100% 100% no-repeat,var(--ice-mist);border:1px solid var(--gold-line);border-radius:.5em;padding:.28em .48em;font-size:.75em;color:var(--ink)}.apb-options{position:absolute;z-index:8;right:0;top:calc(100% + .45em);width:min(62vw,28em);max-height:61dvh;overflow:auto;padding:.61em;background:url(assets/shared-ui/hunt-panel.png) center/100% 100% no-repeat,var(--silver-panel);border:1px solid var(--ice-line);border-radius:.77em;box-shadow:0 8px 21px #26496b56;white-space:normal;display:grid;gap:.4em}
+.apb-hunt .apb-actions{gap:.44em}.apb-hunt .apb-actions button{justify-content:start;padding:.23em .49em;gap:.38em;border-radius:.55em;border-color:transparent;background:var(--aum-button-secondary) center/100% 100% no-repeat,linear-gradient(150deg,#fafdff,#e2f2fe);box-shadow:none;min-height:clamp(36px,9.4dvh,74px)}
+.apb-hunt .apb-actions button:last-child{background:var(--aum-button-primary) center/100% 100% no-repeat;border-color:transparent;color:var(--aum-ink)}.apb-hunt .apb-actions button:last-child small{color:var(--gold-soft)}.apb-hunt .apb-actions button strong{font-size:.86em}.apb-hunt .apb-actions button small{font-size:.71em}.apb-hunt .apb-skill-art{width:1.8em;height:1.8em}
+.apb-tools{position:relative}.apb-tools summary{cursor:pointer;background:var(--aum-tab-normal) center/100% 100% no-repeat,var(--ice-mist);border:1px solid var(--gold-line);border-radius:.5em;padding:.28em .48em;font-size:.75em;color:var(--ink)}.apb-options{position:absolute;z-index:8;right:0;top:calc(100% + .45em);width:min(62vw,28em);max-height:61dvh;overflow:auto;padding:.61em;background:var(--aum-content-panel) center/100% 100% no-repeat,var(--silver-panel);border:1px solid var(--ice-line);border-radius:.77em;box-shadow:0 8px 21px #26496b56;white-space:normal;display:grid;gap:.4em}
 .apb-options button{min-height:31px;box-shadow:none}.apb-options .apb-note{font-size:.72em}
 @media(orientation:landscape) and (max-height:360px){.apb-hunt .apb-center{gap:.32em}.apb-hunt .apb-dial{width:clamp(56px,19dvh,85px)}.apb-hunt .apb-log{max-height:3.25em}.apb-hunt .apb-board{padding:0 1vw}}
 @media(orientation:portrait){.apb-panel.apb-hunt{height:auto;min-height:100%}.apb-hunt .apb-board{grid-template-columns:1fr 1fr;grid-template-rows:minmax(150px,32dvh) auto;padding:0}.apb-hunt .apb-center{grid-column:1/-1;grid-row:2}.apb-hunt .apb-log{width:min(100%,330px)}}
@@ -72,29 +72,29 @@
  .apb-panel.apb-hunt .apb-orbit,.apb-hunt .apb-brand,.apb-party-strip:has(>:only-child){display:none}
  .apb-panel.apb-hunt .apb-portrait{filter:drop-shadow(0 0 3px white) drop-shadow(0 .3vw .45vw #2837704d);padding:0 0 2%}
  .apb-panel.apb-hunt .enemy .apb-portrait{padding:2% 0 5%}
- .apb-panel.apb-hunt .apb-cardtitle,.apb-panel.apb-hunt .apb-stats{background:url(assets/shared-ui/hunt-hud.png) center/100% 100% no-repeat,#fbfdfff7;padding:.25em .8em;border-left:.3vw solid var(--gold)}
+ .apb-panel.apb-hunt .apb-cardtitle,.apb-panel.apb-hunt .apb-stats{background:var(--aum-system-header) center/100% 100% no-repeat,#fbfdfff7;padding:.25em .8em;border-left:.3vw solid var(--gold)}
  .apb-panel.apb-hunt .apb-cardtitle{border-radius:.6em .6em 0 0}
  .apb-panel.apb-hunt .enemy :is(.apb-cardtitle,.apb-stats){border-color:var(--threat)}
  .apb-hunt .apb-party-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
- .apb-hunt .apb-center .apb-dial{aspect-ratio:auto;width:100%;border:0;border-bottom:.22vw solid var(--gold);border-radius:.55em;box-shadow:none;background:url(assets/shared-ui/hunt-hud.png) center/100% 100% no-repeat,#fbfdfff5;padding:.58em}
+ .apb-hunt .apb-center .apb-dial{aspect-ratio:auto;width:100%;border:0;border-bottom:.22vw solid var(--gold);border-radius:.55em;box-shadow:none;background:var(--aum-system-header) center/100% 100% no-repeat,#fbfdfff5;padding:.58em}
  .apb-hunt .apb-dial .apb-active{font-size:1.45em}
  .apb-hunt .apb-commands{display:flex;align-items:center;gap:1vw;padding:1.35dvh 1.25vw}
  .apb-hunt .apb-actions{flex:1;min-width:0;height:100%;gap:.8vw}
- .apb-panel.apb-hunt .apb-actions button{height:100%;padding:.4vw .75vw;gap:.75vw;border-radius:.65vw;border:0;border-bottom:.32vw solid var(--gold);background:url(assets/shared-ui/hunt-action.png) center/100% 100% no-repeat}
- .apb-panel.apb-hunt .apb-actions button:disabled{opacity:1;background:var(--ice-mist);color:var(--ink-soft);border-color:var(--ice-line)}
+ .apb-panel.apb-hunt .apb-actions button{height:100%;padding:.4vw .75vw;gap:.75vw;border-radius:.65vw;border:0;border-bottom:.32vw solid var(--gold);background:var(--aum-button-secondary) center/100% 100% no-repeat}
+ .apb-panel.apb-hunt .apb-actions button:disabled{opacity:1;color:var(--ink-soft);border-color:var(--ice-line);background:var(--aum-button-disabled) center/100% 100% no-repeat;color:var(--aum-ink);}
  .apb-hunt .apb-actions button:disabled img{filter:grayscale(.9);opacity:.68}
  .apb-panel.apb-hunt .apb-actions button strong{font-size:min(1.6vw,3.6dvh)}
  .apb-panel.apb-hunt .apb-actions button small{font-size:min(1.22vw,2.8dvh);color:var(--ink-mid)}
  .apb-panel.apb-hunt .apb-actions button:last-child small{color:var(--gold-soft)}
  .apb-panel.apb-hunt .apb-actions .apb-skill-art{width:min(4.55vw,10dvh);height:min(4.55vw,10dvh)}
- .apb-hunt .apb-commands .apb-pass{font-size:1em;padding:.6em 1em;min-height:38px;background:url(assets/shared-ui/hunt-action.png) center/100% 100% no-repeat,white;box-shadow:0 2px 5px #133c7440;transform:skew(-10deg)}}
+ .apb-hunt .apb-commands .apb-pass{font-size:1em;padding:.6em 1em;min-height:38px;background:var(--aum-button-secondary) center/100% 100% no-repeat,white;box-shadow:0 2px 5px #133c7440;transform:skew(-10deg)}}
 
 /* Independent settlement dialog over the completed battlefield. */
 .apb-panel dialog.apb-hunt-result {
  --result-accent:var(--gold);
  width:min(820px,92vw); max-width:none; max-height:94dvh;
  padding:0; border:clamp(14px,2.4dvh,26px) solid transparent; border-radius:0;
- border-image:url(assets/shared-ui/hunt-panel.png) 48 fill stretch;
+ border-image:var(--aum-content-panel) 65 180 95 75 fill stretch;
  box-shadow:0 20px 70px #06193495; background:transparent; color:var(--ink);}
 .apb-panel dialog.apb-hunt-result::backdrop {background:#173e70a8;backdrop-filter:blur(2px)}
 .apb-panel dialog.apb-hunt-result[data-outcome=lose] {--result-accent:var(--threat)}
@@ -110,6 +110,6 @@
 .apb-result-stats b {display:block;font:bold clamp(16px,4.4dvh,26px) Arial;margin-top:.6dvh}
 .apb-result-body .apb-result-note {margin:2dvh 0;padding:2dvh 1.5vw;background:var(--silver-panel);border:1px solid var(--ice-line);border-left:5px solid var(--result-accent);border-radius:8px}
 .apb-result-body .apb-result-actions {display:flex;justify-content:flex-end;gap:1.5vw;margin:0}
-.apb-result-actions button {padding:1.15dvh 2vw;min-height:36px;color:var(--ink);transform:skew(-10deg);background:url(assets/shared-ui/hunt-action.png) center/100% 100% no-repeat;border:0;border-radius:6px}
+.apb-result-actions button {padding:1.15dvh 2vw;min-height:36px;color:var(--ink);transform:skew(-10deg);background:var(--aum-button-secondary) center/100% 100% no-repeat;border:0;border-radius:6px}
 .apb-hunt-result[data-outcome=win] .apb-result-actions button:last-child,
-.apb-hunt-result[data-outcome=lose] .apb-result-actions button:nth-child(2) {background:url(assets/shared-ui/hunt-action-primary.png) center/100% 100% no-repeat;border-color:transparent;box-shadow:none;color:var(--silver-panel)}
+.apb-hunt-result[data-outcome=lose] .apb-result-actions button:nth-child(2) {background:var(--aum-button-primary) center/100% 100% no-repeat;border-color:transparent;box-shadow:none;color:var(--aum-ink)}

@@ -69,24 +69,24 @@ dialog#astralTitlePanel[data-kind="menu"] .atm-stop{flex:none;min-height:34px;ma
 /* Phase 2: independent raster dialog skin. */
 dialog#astralTitlePanel[data-kind="menu"]{
   border:clamp(16px,2.4dvh,28px) solid transparent;
-  border-image:url('assets/shared-ui/dialog-panel.png') 48 fill stretch;
+  border-image:var(--aum-dialog-panel) 65 180 95 75 fill stretch;
   border-radius:0;background:transparent;
   box-shadow:0 18px 48px #1a3f8638;}
 dialog#astralTitlePanel[data-kind="menu"] .atm-head{
-  background:url('assets/shared-ui/dialog-header.png') center/100% 100% no-repeat;
+  background:var(--aum-system-header) center/100% 100% no-repeat;
   border-bottom:1px solid var(--gold-line,#d4c08a);}
 .atm-head:before{background:linear-gradient(90deg,var(--accent-ice,#6eb4cc) 0 32%,#2f6fad 32% 56%,#d8efff 56%)}
 .atm-overline:before{background:var(--gold,#cbb57a)}
 dialog#astralTitlePanel[data-kind="menu"] .atm-close{
-  background:transparent url('assets/mailbox-v1/close-icon.png') center/contain no-repeat;
+  background:transparent var(--aum-close-button) center/contain no-repeat;
   border:0;color:transparent;font-size:0;}
 dialog#astralTitlePanel[data-kind="menu"] .atm-action{
-  border:0;border-radius:0;background:url('assets/shared-ui/tab-idle.png') center/100% 100% no-repeat;}
+  border:0;border-radius:0;background:var(--aum-tab-normal) center/100% 100% no-repeat;}
 dialog#astralTitlePanel[data-kind="menu"] .atm-primary{
-  color:#fff;background:url('assets/shared-ui/button-primary.png') center/100% 100% no-repeat;
+  color:var(--aum-ink);background:var(--aum-button-primary) center/100% 100% no-repeat;
   border:0;box-shadow:none;}
 .atm-primary .atm-icon{background:transparent;border-color:transparent}
 .atm-icon{border-color:var(--gold-line,#d4c08a);background:#f4f9ff}
 .atm-version{border-color:var(--gold-line,#d4c08a);background:#f7fbff}
 .atm-section-label:before{background:var(--gold,#cbb57a)}
-.atm-storage,.atm-tasks>div{border-color:var(--ice-line,#9ec4e4);background:url('assets/shared-ui/card-normal.png') center/100% 100% no-repeat}
+.atm-storage,.atm-tasks>div{border-color:var(--ice-line,#9ec4e4);background:var(--aum-content-panel) center/100% 100% no-repeat}

@@ -1,0 +1,52 @@
+name: Astral UI Master visual acceptance
+on:
+  push:
+    branches: [integration/astral-ui-master-v1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-ui:
+    if: github.ref == 'refs/heads/integration/astral-ui-master-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      ASTRAL_UI_SHOTS: ui-master-shots
+      ASTRAL_MEMORIAL_SHOTS: ui-master-shots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify visual resource inventory and regressions
+        run: |
+          node --test tests/ui-master-v1.test.mjs tests/ui-master-migration.test.mjs tests/archive-regression.test.mjs tests/back-button.test.mjs tests/navigation-icons.test.mjs tests/astral-recruit.test.cjs tests/character-glass.test.mjs tests/u-terminal-grid.test.mjs tests/portrait-combat.test.cjs
+          python android/tools/verify_ui_consistency.py
+      - name: Install browser test dependencies and fonts
+        run: |
+          python -m pip install playwright==1.55.0 fonttools==4.60.1 Brotli==1.1.0
+          python android/tools/prepare_rounded_fonts.py
+          echo "CHROME=$(which google-chrome)" >> "$GITHUB_ENV"
+          mkdir -p "$ASTRAL_UI_SHOTS"
+      - name: Test actual catalog, inventory, terminal and recruitment in six viewports
+        run: python tests/ami-browser.py
+      - name: Exercise account profile and full player route
+        if: ${{ !cancelled() && env.CHROME != '' }}
+        run: |
+          set +e
+          failed=0
+          python tests/account-profile-layout.py || failed=1
+          python tests/roster-glass.py || failed=1
+          python tests/player-only-client.py || failed=1
+          python tests/audio-controls.py || failed=1
+          exit "$failed"
+      - name: Store real browser captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-master-visual-screenshots
+          path: |
+            ui-master-shots/
+            ami-*.png
+          if-no-files-found: warn
+          retention-days: 3
